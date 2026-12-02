@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "baseBranch": "dev",
+  "backend": "codex",
+  "providerIsolation": "strict",
+  "maxConcurrency": 2,
+  "agentExecution": {
+    "subagentsEnabled": false
+  },
+  "detectedSDK": {
+    "@iwsdk/core": "1.1.0",
+    "@iwsdk/cli": "1.1.0",
+    "@iwsdk/reference": "1.1.0",
+    "@iwsdk/vite-plugin-dev": "1.1.0",
+    "iwsdk-agent-kit": "github:oscoDOTblog/iwsdk-agent-kit#main"
+  }
+}

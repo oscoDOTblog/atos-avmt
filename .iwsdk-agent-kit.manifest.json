@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "managed": {
+    "scripts/agents.mjs": "ebfd8c2f210b7225c1315b9d5132fdf600c5f09b4b46a11afbc50948070a8a4e",
+    "scripts/backends.mjs": "c6e33c9fd1897e0bd219e2ce715243a64b1644bf189a068f9ae1db674486cc28",
+    "scripts/handoff.mjs": "2e59a6f2a51d2f9add2f6110712a27c2389d2a0c4d130988af4dc44cb7bdd7bc",
+    "scripts/provider-policy.mjs": "39abe46adbc37fb4f4c17b2015d38c25c370a92b62089e3ad0cd9910c19f912a",
+    "scripts/prompt.mjs": "4ff12ce5e6f98093976150136bc31620329bb27bb18a66351cd945864b01f76c",
+    "scripts/usage.mjs": "ac148f07b4f107ae12df5f8634b0cef58603e7b967bc604830f8d825cecb9831",
+    "scripts/review.mjs": "aef28cfb94d7addfa0e082734790f2620b485edc0dd305c7f5d4d79c6c500574",
+    "scripts/cache-audit.mjs": "f73ef17bcc7001c546c4916058909a735d62c3345c1af1ead427abb231d8a097",
+    "scripts/conductor-config.mjs": "fd9be9f7806fd791454ac8d01fd6ff46cfe67930f8d7a3c21edfd776129bbdb9",
+    "scripts/conductor-ai.mjs": "2b4e3797476313d2c0073a0208181d9bd0aafd63c77389147f138384acfdf02b",
+    "scripts/conductor.mjs": "a21cf5dde2fb14127986491373a669404a04db460e86fa52d0504919bd2a0592",
+    "scripts/evidence.mjs": "2acda29d7c800ae5f75551970794cb37970acc83324383b04ae21ad4d1939994",
+    "scripts/agent-execution-policy.mjs": "14b37e3f80a81a6e17898494543828a33e1c3662c396828e246e704762812c96",
+    "scripts/runtime-guard.mjs": "44317d8b97b490a142e4c88eccd2c222f96d4afa8afcab5acb0f4865fd013bc8",
+    "scripts/check-gpu-renderer.mjs": "a59922d315394068baaef75ec2e563de0e3ac9a22e4d69cb9a9750d5b5dce0fa",
+    "scripts/performance.mjs": "02ef854ff43770a7c3f11b34ea63892e65f9608c0e6b69fbcc73fe6fec64bd65",
+    "scripts/performance-sample.mjs": "0f3a2d46695889884e2edf2069d9cbd058d48e57eeb842bce7fa81b5a4d3d716",
+    "scripts/patch-iwsdk-gpu.mjs": "4127e592977a826c6264a4c17032f038a5aff5dd67a4c3a46af544e12254c9e8"
+  }
+}
