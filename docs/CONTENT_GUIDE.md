@@ -1,0 +1,174 @@
+# AVMT — Content and Learning Guide
+
+**Baseline:** V1 · documentation revision 1.1 · 2026-12-01  
+**Status:** Proposed implementation baseline; no implementation or hardware verification claimed.
+
+**Owns:** Mandarin immersion rules, beginner curriculum, minigame behavior, mastery and scheduling, content schemas, generation and language QA.
+
+Product scope and milestone order: [V1_IMPLEMENTATION.md](V1_IMPLEMENTATION.md). Runtime contracts and handwriting capture/evaluation: [ARCHITECTURE.md](ARCHITECTURE.md). Verification: [TESTING.md](TESTING.md). The curriculum is an authoring blueprint, not an approved Mandarin corpus. Do not invent learning evidence or ship unreviewed language assets.
+
+## 1. Curriculum and immersion
+
+The learning unit is a concept with skill-specific introduction state: a spoken word can be known before its written form or handwriting. Never equate seeing a word with being able to write it. Each lesson step follows introduce → demonstrate → guided interaction → independent practice → recall → later review. New concepts show object/action/quantity with Mandarin audio and written form; pinyin is optional. No translation prompts. Teach actions through short animations or demonstrations, abstract meanings through contrasting examples. Do not use an English fallback to hide unclear content; improve demonstration or defer concept. Basic tones are heard from the first lesson; formal discrimination appears later. Introduce neutral tone and natural tone variation with reviewed examples, not rigid pitch-curve matching.
+
+### 1.1 Foundations content plan
+
+The following is a seed authoring plan, not a production-complete, language-reviewed corpus. Exact item counts and readings must be validated against authored manifests. Review days introduce no mandatory new items. Use short chunks of 3–5 new items; if a lesson is long or the learner struggles, split into repeatable substeps.
+
+| Day | New/featured concepts (examples) | Writing / exercise | Exit evidence |
+|---|---|---|---|
+| 01 | 你好、苹果、水、书、一、二、三 | Observe/trace 横; write 一二三; object discovery/sound hunt | Match three objects by audio; quantities 1–3; guided writing |
+| 02 | 猫、狗、茶、香蕉、椅子 | Review 一二三; memory grid and object/word association | Independent matching on introduced items |
+| 03 | 四、五、六、七、八、九、十 | 竖; write 十; count and Number Rush (untimed until eligible) | Recognize counts 1–10 in small chunks; trace 十 |
+| 04 | 人、大、小、口、山 | 撇、捺、点 and turns as needed; write 人、大、口 | Match sizes/people; guided writing |
+| 05 | 红色、蓝色、绿色、黄色、黑色、白色 | Color matching; introduce abbreviated color forms before conflict | Match spoken/written colors with unambiguous swatches |
+| 06 | Formal tone contrasts, neutral tone intro | Listen then choose contour/contrast; visual/audio replay | Distinguish reviewed sounds, no speaking grade |
+| 07 | Review only | Mixed listening, reading and writing checkpoint | Review weak concepts; benchmark only on familiar items |
+| 08 | 米饭、面包、牛奶、鸡蛋、橙子 | Food discovery; one-item market orders | Identify food/drink without translation |
+| 09 | 上、下、左、右、桌子 | Write 上、下; visual location contrasts | Match spatial meanings; no unseen sentence test |
+| 10 | 吃、喝、拿、放、开、关 | Short action animations; select matching action | Identify actions in multiple contexts |
+| 11 | 木、日、月、火、土 | Write 木、日、月; introduce character components, not false etymologies | Recognize shapes and guided order |
+| 12 | 个、杯、瓶、本; 两 in quantity context | Orders with quantities/measure words | Fulfill reviewed one- and two-item orders |
+| 13 | 我、你、要、喜欢、谢谢、再见 | Scene/audio matching; simple patterns such as 我要水 | Understand introduced phrases in context |
+| 14 | Review only | Mixed daily workout and benchmark | Completion summary, targeted review plan |
+
+Additional guided packs complete the catalog: objects, animals, food, colors, actions, positions and descriptors/social expressions. The 50-character writing bank must have guided introductions accessible in writing practice; do not unlock independent recall for unintroduced writing skills. Sentence Builder and other full productive grammar activities are deferred; phrase comprehension is supported by existing selection/market activities. Example phrase patterns (author review required): 这是什么？、这是…、我要…、我喜欢…、…在桌子上、请给我…、一个…、两杯…、这里有…、…在哪里？. Do not generate arbitrary combinations that are grammatically invalid or unintroduced.
+
+### 1.2 First three days vertical slice
+
+The first playable milestone implements Days 1–3 in both clients with identical lesson structure and evidence. Day 1 uses three real-world objects and quantity visualization, then horizontal strokes; Day 2 reviews before introducing five objects and a 2×2 memory grid; Day 3 introduces counts in two chunks, vertical stroke and 十. Each lesson can be interrupted, resumed or replayed. Test on at least three complete beginners per early usability round where feasible; ask whether they understand a task without English explanation. Initial independent target: at least 80% correct across a minimum of five unassisted recall prompts per relevant skill pool, with repeat option and no penalty. Do not require all 10 numbers to be mastered on Day 3. Completion and mastery are separate; allow a lesson to be marked practiced with weak concepts queued for review. Never unlock a timed variant purely because a lesson completed.
+
+## 2. V1 minigames
+
+Ten configurations, not ten unrelated engines. Implement reusable discovery, selection, memory, writing and placement patterns only when a second real consumer exists. No mandatory timer during discovery/guided learning. Initial benchmark variants 60–120 seconds; correctness first, speed only for familiar content. Audio replay always available in learning; assessment uses standardized replay policy. Each game must have a visual demo and correction state, keyboard/tap alternative in 2D as appropriate, and both-controller support in AR.
+
+| ID / activity | Shared rule | 2D | AR | Initial difficulty / scoring |
+|---|---|---|---|---|
+| `object-discovery` | Inspect item; associate sound + written form | Tap image | Select/inspect model | Untimed; introduction evidence only; no score |
+| `sound-hunt` | Hear word, choose referent | Image tiles | Select 3D prop | 2→4→6 options; correct/attempts |
+| `character-smash` | Audio or picture → matching Hanzi | Tap tile | Point/select target | 2→4→6 options; confusable distractors only when known |
+| `number-rush` | Audio or quantity → written number | Tap number | Select number panel | 1–3, 1–5, 1–10; accuracy then speed |
+| `stroke-master` | Follow or independently write target | Stylus canvas | Floating/desk plane brush | 1–4 strokes initially; order/direction/shape; assisted flag |
+| `memory-chamber` | Memorize positions; hide; recall target location | Grid | Spatial arrangement in reach | 2×2 for 5s → 3×2; correct locations; separate memory benchmark |
+| `tone-master` | Listen; select tone/contrast | Contour buttons | Floating contours | 2→4 options, then neutral/word context; quality-reviewed audio |
+| `color-conflict` | Identify written meaning or ink color following demonstrated rule | Colored tiles | Spatial tiles | Basic color match first, then conflict and rule switches; both rule/answer accuracy |
+| `whats-missing` | Observe set; hide one; choose missing item/word | Image grid | Object set | 3→5→7 objects; recall accuracy |
+| `mandarin-market` | Fulfill spoken quantity/item order | Tap/drag into basket | Grab/place into tray | One item, then multiple; item/quantity correctness, not physics |
+
+### 2.1 Eligibility and evidence rules
+
+- A question has stable prompt concept, target skill, correct answer(s) and distractors; no duplicate option IDs or ambiguous visuals. Randomize order with seed, avoid position biases, keep all options understandable. If content pool cannot meet requirements, reduce option count or skip activity, never pull unknown distractors without teaching them.
+- Independent correct response updates the explicitly tested skill. Object Discovery unlocks introduction, not mastery. Spatial memory and conflict accuracy may measure game performance rather than vocabulary knowledge; only emit language evidence for actual language-dependent trials.
+- Market evidence distinguishes item identification from quantity/measure-word comprehension. In a multi-part order, do not mark all concepts correct if only one succeeds. A visual hint or answer reveal marks evidence assisted; repeat prompted attempts are not independent first attempts.
+- User may pause, replay, retry or skip. Skips/technical cancellations are distinct from wrong answers. Timing begins only when prompt becomes actionable (after audio where appropriate), excludes pause/background and uses a monotonic clock. No time bonuses for novice learning.
+- For assessment, record fixed protocol version, seed, mode, input type, content cohort and difficulty. Compare like with like; AR vs 2D and pen vs controller are not equivalent reaction-time or handwriting benchmarks.
+
+## 3. Learning progress and daily scheduling
+
+### 3.1 Skill mastery
+
+Per `(conceptId, skill)` store `introducedAt`, stage 0–5, `lastReviewedAt`, `dueAt`, `intervalIndex`, `independentCorrectStreak`, `lastOutcome` and evidence counts. Stages: 0 unknown, 1 introduced, 2 guided/familiar, 3 independently recognized, 4 retained, 5 maintained/contextually applied. Stage 5 does not mean fluency. Proposed deterministic V1 rules:
+
+- Introduction sets stage 1 and due now; guided success sets at most stage 2 and schedules same-session practice. Do not promote independent mastery through repeated assisted answers.
+- A concept/skill can reach stage 3 after two independent correct trials; schedule next-day review. Subsequent successful due reviews advance interval index across 1, 3, 7, 14, 30 days, each interval measured from current successful review. Stage 4 requires success on a later day; stage 5 requires at least two later-day successes including a ≥7-day interval plus a relevant contextual trial where supported (otherwise label retained, not context-mastered).
+- Incorrect independent answer resets streak, reduces stage at most one but not below introduced, resets interval to 1 day and queues an optional same-session correction after at least two other prompts. Assisted/abandoned attempts do not advance the interval. Early practice may reinforce familiarity but does not repeatedly advance future review intervals.
+- Dates calculated via injected clock; due timestamps UTC, daily streak by chosen local calendar date (persist date/time zone at session completion). No penalty for missing days. Never update unrelated skills. Rebuild derived state from deduplicated evidence history in chronological order if importing a backup.
+
+These rules are heuristics to tune with playtesting. Keep a versioned scheduler and tests for early practice, missed days, same-day repeats, clock changes and imported attempts.
+
+### 3.2 Daily training generator
+
+Quick 5 min: ~1 min review, 1 writing, 1 listening, 1 rotating challenge, 1 recall. Full 15 min: ~3 review, 3 writing, 3 listening/tones, 4 rotating challenge, 2 recall. Durations are targets, not forced timeouts for novices; finish the active prompt, allow early exit and do not insert unavailable activity types.
+
+Select known, skill-eligible content with deterministic seed (profile + date + mode + generator version), avoid duplicating question IDs in a session. Target allocation: 40% due reviews, 25% weak/recent mistakes, 20% newly introduced, 15% maintenance. Buckets mutually exclusive by priority (due > weak > recent > maintenance); fill missing quota from remaining eligible content. Do not over-practice to hit exact percentages. Prioritize weak skill dimensions and variety, cap consecutive same-concept questions, then select activity types compatible with mode/capabilities and content. If no eligible writing/tones, reallocate. New words come via Foundations/discovery packs, never a surprise test. Persist generated plan and checkpoint each completed question; daily completion counts once per local day if a planned session or Foundations lesson is finished, separately from partial practice totals.
+
+### 3.3 Assessment and progress
+
+Separate three indicators: introduced/retained concept skills, game performance, consistency. Display counts and stage distributions, not pseudo-precise fluency percentages. Weekly benchmark uses stable difficulty and known fixed cohort; first eligible benchmark sets baseline. New cohort/protocol starts a new comparison series. Minimum 10 valid trials for timed score (provisional). Report accuracy and median correct response time; for leaderboard/personal best, use correct answers as primary sort and median time as tie-breaker. Memory reports correct positions at comparable grid/duration. Writing reports independent completed characters and order accuracy, separate by input mode. No universal cognitive score required; if a composite is later used, label it game-specific and publish calculation. Display no clinical brain age. Practice history is local and no microphone recording is required.
+
+## 4. Content contracts and production pipeline
+
+Use versioned, stable IDs independent of English display text, file paths and platform. Author in JSON (or validated TypeScript records if preferred by the starter), compile into immutable packs. Separate lexical entry, character, stroke and contextual phrase. Vocabulary can reference characters not in the writable bank; those references must resolve to character metadata without requiring stroke assets unless writing is enabled. Developer-only English glosses may exist in source, but strip them from exercise view models. Use licensed assets, document provenance, avoid any runtime AI requirement.
+
+```ts
+interface AssetRef { id: string; path: string; sha256: string; licenseId: string }
+interface VocabularyItem {
+  id: string; hanzi: string; pinyin: string; category: string;
+  characterIds: string[]; audioId: string;
+  imageId?: string; modelId?: string; demonstrationId?: string;
+  skills: Skill[]; tags: string[];
+}
+interface CharacterItem {
+  id: string; hanzi: string; pinyin: string[];
+  strokeCount?: number; strokeAssetId?: string; audioId?: string;
+  writingEnabled: boolean; componentIds?: string[];
+}
+interface PhraseItem {
+  id: string; hanzi: string; audioId: string;
+  prerequisiteConceptIds: string[]; sceneId: string;
+  targetConceptIds: string[];
+}
+interface ConceptSkillRef { conceptId: string; skill: Skill }
+interface LessonStep {
+  id: string; activityId: string; purpose: Purpose;
+  introduces: ConceptSkillRef[]; practices: ConceptSkillRef[];
+  durationTargetSeconds: number; variant: string;
+}
+interface Lesson {
+  id: string; version: number; titleZh: string;
+  prerequisiteLessonIds: string[]; steps: LessonStep[];
+}
+interface ContentPack {
+  id: string; version: string; schemaVersion: number;
+  lessons: string[]; assetIds: string[]; dependencies: string[];
+  modes: Mode[]; bytes: number;
+}
+```
+
+Example vocabulary record (illustrative IDs; validator must require actual catalog entries):
+
+```json
+{
+  "id": "vocab.apple",
+  "hanzi": "苹果",
+  "pinyin": "píngguǒ",
+  "category": "food",
+  "characterIds": ["char.苹", "char.果"],
+  "audioId": "audio.apple",
+  "imageId": "image.apple",
+  "modelId": "model.apple",
+  "skills": ["listening", "reading", "visual-recall"],
+  "tags": ["countable", "physical-object"]
+}
+```
+
+### 4.1 Content generation tooling
+
+| Command (proposed) | Behavior |
+|---|---|
+| `npm run content:validate` | Validate schemas, IDs, references, prerequisites, lesson ordering, allowed modes and asset availability; fail build on missing required data |
+| `npm run content:audio -- --pack foundations` | Generate missing/changed speech assets with a local credential chain, deterministic request hash and bounded concurrency |
+| `npm run content:strokes` | Import pinned licensed stroke dataset, normalize coordinates, validate stroke counts, output manifest and license notices |
+| `npm run content:build` | Build versioned manifest, hashes, byte sizes, shared and mode-specific asset packs |
+| `npm run content:report` | Report item/character/pattern counts, coverage by skill/mode, missing review and license status |
+
+Audio: Amazon Polly `cmn-CN`, Zhiyu neural when available in selected region, configurable engine [R10]. Generate complete words and contextual sentences separately; use vetted SSML only as needed. Keep generation in Node script, AWS credentials outside source/client, never expose an AWS secret in static app. Request hash includes text, SSML, engine, voice, language and format. Retry transient failures with bounded backoff; write temp file then atomically rename. Do not re-synthesize unchanged files. For tones, polyphonic characters, natural pronunciation and context-sensitive readings, a fluent speaker reviews every launch-critical sample; replace incorrect synthetic clips with reviewed alternatives or recordings. Keep consistent loudness, trim excess silence without clipping phonemes. Runtime voice channel permits one prompt at a time, replay restarts prompt; effects may overlap within a cap. Initialize audio from user gesture; handle interruptions and offline missing assets without penalizing answer.
+
+Strokes: evaluate Hanzi Writer Data / Make Me a Hanzi as a candidate, pin version and verify its data license separately from animation library [R11]. Keep required notices and redistribution obligations. Normalize median coordinates including original y-axis orientation and preserve stroke order. Store outlines for animation/tracing and medians for evaluation. Review samples against standard simplified forms. Reuse existing flashcard audio/stroke data only after verifying IDs, rights, pronunciation and coordinate conventions.
+
+Assets: begin with simple original meshes for common props, licensed GLB models as necessary; 2D illustrations use same referent, distinct size/shape, neutral background. Store source attribution/license, author and source URL for each external asset. No externally hosted required resources at runtime. Each vocabulary concept needs at least one unambiguous visual/demonstration and approved audio. AR may use image cards when a model adds no benefit, provided the exercise remains understandable. Asset budgets: shared audio compressed mono where suitable; typical model texture ≤512–1024 px, no dynamic shadows initially. Validate audio, images and models in both modes.
+
+### 4.2 Authoring and language QA gates
+
+- Every assessed concept/skill must be introduced by a reachable prior step (or current guided step); validate dependency graph and reject cycles. Include mode-specific coverage and alternatives for all required lesson steps.
+- Every scored activity has eligible distractors, distinct correct option, valid approved prompt audio and visual assets. Review ambiguous referents (e.g., cup vs water), quantity/measure words, sentence order, tone sandhi and script consistency.
+- Every writable character has stroke count/order/path consistency and reviewed glyph. Preserve license notices for fonts and stroke assets.
+- All required navigation labels contain Mandarin and English; no developer gloss rendered in learning views. UI tests check known exercise text rather than banning all Latin characters (pinyin is permitted).
+- Maintain content review status (`draft`, `reviewed`, `approved`) and reviewer/date metadata; production build includes approved items only. Report any shortages against the release library targets, do not silently pad with invalid content.
+
+## 5. Technical references
+
+References retained from the previous V1 specification (dated 2026-12-01). Verify the installed SDK version, feature support and licensing before implementation. These links are candidate technical references, not evidence that AVMT has been implemented or tested.
+
+- [R10] Amazon Polly available voices: https://docs.aws.amazon.com/polly/latest/dg/available-voices.html
+- [R11] Hanzi Writer and data repository (candidate; review separate licenses): https://github.com/chanind/hanzi-writer and https://github.com/chanind/hanzi-writer-data

@@ -1,0 +1,188 @@
+# AVMT — V1 Implementation
+
+**Baseline:** V1 · documentation revision 1.1 · 2026-12-01  
+**Status:** Proposed implementation baseline; no implementation or hardware verification claimed.
+
+**Product:** A Very Mandarin Time (AVMT)  
+**Target release:** 1.0.0  
+**Repository:** `avmt`
+
+## Start here
+
+This document owns product scope, UX, milestones, dependencies and delivery decisions. The four reference documents and root `AGENTS.md` replace earlier LIAN, VR-only, Phase 1 and supplemental multi-platform plans. Do not use older plans as requirements. The previous all-in-one V1 specification was reorganized into this set; retain it only as historical material outside the active references.
+
+| Canonical file | Owns | Read when |
+|---|---|---|
+| [AGENTS.md](../AGENTS.md) | Engineering workflow and constraints | Every coding task |
+| [V1_IMPLEMENTATION.md](V1_IMPLEMENTATION.md) | Product scope, UX, release targets, milestone backlog | Every milestone |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Repository layout, technical boundaries, platform behavior, input and persistence | Implementation / refactors |
+| [CONTENT_GUIDE.md](CONTENT_GUIDE.md) | Curriculum, activity rules, mastery, scheduling, content pipeline | Learning/content work |
+| [TESTING.md](TESTING.md) | Test commands, acceptance IDs, hardware gates, budgets | Every milestone / release |
+
+Ownership is by topic, not file precedence. If requirements conflict, document the issue and resolve it against the owning file; never silently choose or expand scope. A product-scope change belongs here first; update affected owning documents and record consequential decisions in `docs/adr/`. Code and tests describe actual behavior, not authorization to change requirements. MUST denotes a requirement; SHOULD a preferred implementation; MAY optional. Numeric thresholds and dimensions are proposed defaults to validate, not external standards.
+
+## Current milestone
+
+Start at **M0** unless repository inspection demonstrates it is already complete. No checkboxes are pre-completed. Update this document's backlog only with evidence; if physical-device validation is unavailable, mark the milestone blocked/unverified and record what was actually tested. Do not start a later milestone merely because a code scaffold exists.
+
+## 1. Product and scope
+
+AVMT is a daily Mandarin practice application inspired by Brain Age's short repeatable challenges and Rosetta Stone's direct association approach. The player learns to connect Mandarin sounds and characters with objects, quantities, actions and situations, without using English translations during exercises. It supports responsive 2D practice and an AR/passthrough workstation on Quest, with one shared learning model.
+
+| Decision | V1 baseline |
+|---|---|
+| Audience | Adult-oriented, absolute beginners; no prior Mandarin or XR knowledge required |
+| Language | Standard Mandarin, simplified Chinese, optional pinyin assistance |
+| Interface | Mandarin above English in navigation, settings, safety/error messages; exercise content Mandarin-only, pictorial or demonstrative |
+| Platforms | 2D browser/PWA (phone, tablet, desktop), Quest 3 immersive AR |
+| Input | Touch, pen, mouse and keyboard in 2D; both controllers in AR; hands when supported and validated |
+| Session | 5-minute quick training, 15-minute full training; Foundations lessons typically 8–12 minutes, untimed |
+| Deployment | One static HTTPS site; no mandatory backend |
+| Storage | IndexedDB, versioned local profile and practice history; offline content cache; manual backup/import |
+| AR | Stationary, floating workstation always available; optional physical surface hit testing |
+| Visual style | Calm jade/ivory/charcoal palette, clear typography, minimal decorative distractions |
+| Audio | Build-time generated/recorded and reviewed Mandarin, bundled locally |
+
+### 1.1 Release content inventory
+
+- 14 ordered Foundations lessons, including two review checkpoints.
+- 100 vocabulary items available in the release library; 50 characters with validated stroke data; 20 contextual phrase/sentence patterns; approximately 30 reusable object models/illustrations.
+- Ten activity types supported on both 2D and AR, using shared rules and mode-specific presentation.
+- A daily session generator, practice library, writing practice, weekly assessment, progress, settings and local backup.
+- 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. The proposed core path introduces roughly 50–60 receptive items and a smaller writable set; remaining catalog items appear in optional guided discovery packs with explicit prerequisites. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
+
+### 1.2 Non-goals
+
+No immersive VR mode, virtual room/furniture, artificial locomotion, persistent spatial anchors, room scanning, plane/mesh scene understanding, camera image access, rigid-body physics, native apps, multiplayer, cloud login/sync, LLM-generated runtime lessons, live TTS, speech recognition/grading, clinical cognitive metrics or full HSK certification. Physical desk writing is an enhancement gated on accuracy; failure does not block floating AR writing or stylus writing. No ads, payment or telemetry integration is required for V1. Do not claim that the game measures brain age or improves general intelligence.
+
+## 2. User experience and information architecture
+
+### 2.1 Startup and onboarding
+
+1. Load 2D shell and validate local profile; show a recoverable error if initialization fails. Never initialize the XR world for ordinary mobile visits.
+2. First-time user sees 欢迎 / Welcome, chooses beginner path, optional pinyin and audio preferences. Show an interaction demo appropriate to the current device. Default to absolute beginner; experienced users can select already known content for guided review, but automatic placement testing is deferred.
+3. First Foundations lesson is the primary action. Daily training unlocks after at least one eligible concept; if there is no eligible review, offer Foundations rather than an empty or fabricated workout.
+4. On an AR-capable browser expose 空间学习 / Spatial Training. Prepare AR code and critical assets first, then show an explicit Enter AR action. If loading delays consume the user gesture, request a second click; do not assume an asynchronous import preserves user activation.
+5. AR entry starts passthrough and a floating workstation; physical desk placement is optional. AR tutorial demonstrates select, grab/release, reposition, return to menu. Save tutorial status separately for 2D and AR. Both tutorials can be replayed or skipped; skipped is not completed.
+6. On AR exit, dispose the XR world/session resources and restore the 2D route; checkpoint the session before switching. On unsupported devices/denied permissions, remain in 2D.
+
+### 2.2 Navigation
+
+| Route | Visible bilingual menu label | Behavior |
+|---|---|---|
+| `/` | 主页 / Home | Resume lesson, quick/full workout, progress summary, AR entry when available |
+| `/foundations` | 入门学习 / Foundations | Ordered lessons, locked prerequisites, resume/replay |
+| `/training` | 每日训练 / Daily Training | Choose quick/full, preview eligible activities, start/resume |
+| `/practice` | 自由练习 / Free Practice | Known activities, guided discovery packs, no forced timers |
+| `/writing` | 书写练习 / Writing Practice | Introduced characters, guide/trace/recall modes |
+| `/assessment` | 能力测试 / Skill Assessment | Weekly benchmark and personal records; unavailable until eligible |
+| `/progress` | 学习进度 / Progress | Skill-level progress, review due, active days, mode-separated performance |
+| `/settings` | 设置 / Settings | Audio, pinyin, accessibility, AR setup, backups |
+| `/tutorial` | 操作教程 / Controls Tutorial | Replay appropriate tutorial |
+
+Activity screen is a route/substate with pause, replay audio, visual hint, undo where applicable, and exit confirmation. Controls which navigate or change settings can be bilingual; questions, hints teaching meanings, feedback and answers must not contain English translations. Use icons and demos for controls inside activities. Allow bilingual safety instructions and error recovery. Back returns to the last valid route; settings preserves active session. Locked screens explain why; never display a fake score.
+
+### 2.3 Visual and accessibility baseline
+
+Shared palette: background `#F5F1E6` or dark `#223A30`, surface `#304B3E`, accent jade `#54795E`, gold `#BC8A4C`, text `#F5F1E6` on dark. Use high-contrast variants when necessary; verify contrast, rather than treating palette as proof of accessibility. Chinese labels larger than English. Use local Simplified Chinese font with Latin and tone-mark coverage; validate font licenses and glyphs in both DOM and spatial UI. No reliance on color alone except explicit color-learning tasks (offer non-color alternatives for review). Avoid flashing, mandatory reach overhead, fixed left/right-handed assumptions or forced time pressure. 2D targets at least 44 CSS px as a product default; keyboard focus and screen-reader labels for navigational controls. Support responsive portrait/landscape (320 CSS px minimum) and tablet-sized canvas; no global scroll lock. AR panels remain world-stable until explicit reposition, not head-locked.
+
+## 3. Implementation milestones and dependency gates
+
+Implement sequential vertical slices; do not create empty future abstractions. Each task gets a PR or coherent commit, tests, and a short record of deviations. Milestones M0–M1 are Phase 1; later milestones map to the content/game phases. Unverified hardware behavior remains open even if emulator checks pass.
+
+### M0 — Starter integration and technical spikes (Phase 1A/B)
+
+- [ ] Inspect generated repo and exact manifest/dependencies; preserve working starter in a baseline commit.
+- [ ] Verify existing AR entry on Quest; disable immersive VR, locomotion, physics, scene understanding and unnecessary permissions.
+- [ ] Add Vue/Vite support, retain SDK managed tooling/editor; validate build and asset catalogs.
+- [ ] Test default 2D route, lazy AR load, explicit session request after preload, AR exit and return.
+- [ ] Validate Chinese/pinyin glyphs on Quest spatial UI and 2D browsers.
+- [ ] Test both controllers, optional hand tracking, hit-test capability/floating fallback, simple Canvas pen/touch capture and IndexedDB/audio.
+- [ ] Record SDK/Node/browser versions, hardware results and any manifest/editor integration limitations in ADRs.
+
+**Gate:** AR starter works on hardware or has an explicit unverified blocker; 2D starts without XR engine; no incompatible toolchain workaround accepted silently. If hardware unavailable, continue pure core work only while manual gates remain open. Surface mode may remain experimental; floating mode cannot depend on it.
+
+### M1 — Application foundation (Phase 1C–J)
+
+- [ ] Shared bootstrap, capabilities, route/overlay lifecycle and bilingual navigation.
+- [ ] Responsive 2D home, settings, progress placeholders, tutorial, simple drawing surface.
+- [ ] AR workstation mounts, floating placement, optional hit-test preview/confirmation, resize/recenter, safe interaction ownership.
+- [ ] Shared audio service, validated profile/settings repositories, transactional saving and temporary fallback.
+- [ ] Separate input tutorials, interruption handling, debug panel, 2D/AR mode switching.
+- [ ] PWA manifest and basic offline shell, CI and automated tests; preserve SDK workflows.
+
+**Gate:** User enters both modes, completes interaction tutorials, manipulates objects/draws test strokes, changes settings, exits/resumes and retains profile. No real Mandarin curriculum required yet. Both modes meet shell acceptance. Placeholder buttons disabled/explained.
+
+### M2 — Shared content and first activities (Phases 2–3)
+
+- [ ] Implement content contracts, registry, authoring validator and build pipeline.
+- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review.
+- [ ] Core activity state/action/result contract and deterministic question generator.
+- [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation.
+- [ ] Demo/correction states, replay, eligibility and skill-specific evidence.
+
+**Gate:** Same seeded questions/evidence across clients; an absolute beginner can learn the first three words through demonstration and identify them independently. Asset validation and content QA pass.
+
+### M3 — Writing and three-day vertical slice (Phases 4–5)
+
+- [ ] Import reviewed strokes, normalized input contract and deterministic evaluator fixtures.
+- [ ] 2D stylus/finger/mouse Canvas with guide, animation, undo, clear and independent recall.
+- [ ] AR floating brush, optional physical surface evaluation, mode-specific tolerance tests.
+- [ ] Memory Chamber, lesson sequencing, checkpoint/resume, Days 1–3 fully authored in both modes.
+- [ ] Conduct novice playtests, tune prompt clarity, stroke tolerances and reach; record evidence and changes.
+
+**Gate:** Three days playable end-to-end in both clients; handwriting works on a physical tablet and floating AR on Quest. Physical desk writing only enabled as a labeled experimental feature until validated; no incorrect claims of stylus/AR equivalence. No forced speed for new material.
+
+### M4 — Daily training and progress (Phase 6)
+
+- [ ] Implement versioned mastery transitions and interval scheduler, injected clock and seeded generator.
+- [ ] Persist unique attempts/checkpoints and materialized progress; test idempotency and migrations.
+- [ ] Quick/full workouts with eligibility, reallocation, variety and pause/resume.
+- [ ] Progress screen, per-mode/input records, manual backup/restore, daily consistency.
+
+**Gate:** Simulate weeks of review including missed days, errors and duplicate events; no unintroduced concepts, no double counting. Real user completes daily session on either mode, local progress retained and shared within same browser origin.
+
+### M5 — Full beginner content and activity library (Phase 7)
+
+- [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market on both clients.
+- [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory.
+- [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
+- [ ] Build mode-specific offline packs and install/remove/recovery flow.
+
+**Gate:** All ten activities playable in both modes; all 14 lessons and guided catalog items reachable, reviewed and valid; no missing assets or dead-end prerequisites. Every required lesson can complete without hit testing or hand tracking. If content targets cannot be met, record scope change rather than mark complete.
+
+### M6 — Assessment, release and polish (Phases 8–9)
+
+- [ ] Fixed protocol benchmarks, mode/input-separated comparison groups and personal records.
+- [ ] Accessibility, font/contrast, mobile layout, audio, error and storage recovery checks.
+- [ ] Physical device tests, performance profiling and novice retention/usability review.
+- [ ] Offline 2D launch test, pack updates, export/import round trip, production HTTPS deploy and smoke test.
+- [ ] Final licenses, privacy notice, release notes, known limitations, README, test report and version tag.
+
+**Gate:** Release checklist in [TESTING.md](TESTING.md) satisfied; no P0 defects, documented supported/unsupported devices and no unverified feature marketed as working. AR physical placement may be disabled if safety/tracking tests fail; controller-based floating AR and stylus-based 2D are essential.
+
+## 4. Decisions requiring confirmation or validation
+
+| Decision | Baseline | When resolved |
+|---|---|---|
+| Working product spelling | A Very Mandarin Time (AVMT) | Adopted from prior discussion; confirm branding before release |
+| SDK version and integration | Use actual generated starter, not guessed APIs | M0 |
+| Optional hit-test behavior | Floating always works; disable raycast when unavailable | M0/M1 |
+| Chinese font | Bundled licensed CJK font; subset where useful | M0 |
+| Writing algorithm thresholds | Heuristic, device-specific calibration | M3 |
+| Tone/speech corpus | Polly candidate, fluent speaker approval; recorded alternatives | M2/M5 |
+| Full content inventory | 100/50/20 library; 14 core lessons plus guided packs | M2/M5 |
+| Performance budgets / score thresholds | Proposed defaults, measured and tuned | M3/M6 |
+| Cloud sync | Deferred; manual backup/import in V1 | Future scope review |
+| Offline AR | Best-effort, advertise only if tested | M5/M6 |
+| Final visual identity and distribution | Calm jade/ivory; static HTTPS launch first | M1/M6 |
+
+No project repository inspection, implementation, hardware testing, native-speaker review or license audit has been performed in preparing this document. References in ARCHITECTURE.md and CONTENT_GUIDE.md establish candidate platform capabilities, not proof that a particular generated project integrates successfully. The design is a proposed baseline ready for implementation; the first engineering action is M0 verification, not building the entire V1 in a single agent run.
+
+## 5. First coding task
+
+> Implement M0 only from `docs/V1_IMPLEMENTATION.md`. Read root `AGENTS.md`, `docs/ARCHITECTURE.md` and `docs/TESTING.md`. Inspect the existing IWSDK starter and preserve its working manifest, asset catalogs, managed editor/runtime behavior and any existing tooling. Record actual package versions. Add minimal Vue 2D shell and lazy AR capability/entry integration with correct user-gesture handling. Create technical probes for Chinese spatial fonts, left/right input, optional hit testing, floating fallback, pen/touch Canvas, local audio and IndexedDB. Do not implement full navigation, curriculum, mastery, lessons, minigames, offline pack downloads or cloud services yet. Add tests and run applicable checks. Report changed files, commands/results, decisions and explicit Quest/tablet verification steps. Never mark physical-device checks passed unless actually performed. Stop at the M0 gate and document unresolved blockers.
+
+## 6. Documentation maintenance
+
+Do not create additional overlapping GAME_DESIGN, CURRICULUM, IMMERSION_RULES, PLATFORM_SUPPORT, ROADMAP or standalone phase specs for V1. Put milestone status and any approved scope changes here; content inventories live in versioned source data, not duplicated Markdown. Add short ADRs only when a consequential decision needs rationale, and add actual device/test evidence to the test report location defined in TESTING.md. Retain the generated README for actual setup/run commands and link it to this file; do not overwrite existing starter instructions with speculative commands.
