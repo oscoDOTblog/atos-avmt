@@ -1,0 +1,60 @@
+// A12 (partial, automated): the bundled font subset contains every Chinese
+// character the app currently displays, and the AR MSDF charset covers every
+// Hanzi used by the spatial probe. Visual rendering on devices stays manual.
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { AR_CHARSET } from '../../src/clients/ar/ui/ar-charset';
+import { readCmap } from './helpers/cmap';
+
+const root = join(__dirname, '../..');
+const HAN = /[㐀-䶿一-鿿]/gu;
+
+function filesUnder(dir: string, exts: string[]): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return filesUnder(path, exts);
+    return exts.includes(extname(name)) ? [path] : [];
+  });
+}
+
+function hanzi(paths: string[]): Set<string> {
+  const chars = new Set<string>();
+  for (const path of paths) {
+    for (const [ch] of readFileSync(path, 'utf8').matchAll(HAN)) chars.add(ch);
+  }
+  return chars;
+}
+
+let fontCodepoints: Set<number>;
+
+beforeAll(() => {
+  fontCodepoints = readCmap(readFileSync(join(root, 'public/fonts/avmt-sc-subset.otf')));
+});
+
+describe('Chinese glyph coverage', () => {
+  it('reads a non-trivial character map from the subset', () => {
+    expect(fontCodepoints.has('汉'.codePointAt(0)!)).toBe(true);
+    expect(fontCodepoints.has('ǚ'.codePointAt(0)!)).toBe(true);
+    // A traditional-only character is absent: the subset is not the full font.
+    expect(fontCodepoints.has('漢'.codePointAt(0)!)).toBe(false);
+  });
+
+  it('bundled subset covers all Hanzi in src/ and public/ui/', () => {
+    const used = hanzi([
+      ...filesUnder(join(root, 'src'), ['.ts', '.vue']),
+      ...filesUnder(join(root, 'public/ui'), ['.uikitml']),
+    ]);
+    const missing = [...used].filter((ch) => !fontCodepoints.has(ch.codePointAt(0)!));
+    expect(missing, 'run `npm run font:subset`').toEqual([]);
+  });
+
+  it('AR MSDF charset covers every Hanzi shown by the spatial probe', () => {
+    const used = hanzi([
+      join(root, 'public/ui/avmt-probe.uikitml'),
+      join(root, 'src/clients/ar/systems/probe-system.ts'),
+    ]);
+    const missing = [...used].filter((ch) => !AR_CHARSET.includes(ch));
+    expect(missing).toEqual([]);
+  });
+});

@@ -1,0 +1,203 @@
+/* AVMT palette (docs/V1_IMPLEMENTATION.md §2.3). Contrast still needs review. */
+@font-face {
+  font-family: 'AVMT SC';
+  src: url('/fonts/avmt-sc-subset.otf') format('opentype');
+  font-display: swap;
+}
+
+:root {
+  --bg: #f5f1e6;
+  --surface: #fffdf7;
+  --paper: #fffdf7;
+  --text: #223a30;
+  --muted: #4a5f54;
+  --accent: #54795e;
+  --gold: #8a6232;
+  --error: #8f2d22;
+  --on-accent: #f5f1e6;
+  color-scheme: light dark;
+  font-family: 'AVMT SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #223a30;
+    --surface: #304b3e;
+    --paper: #f5f1e6;
+    --text: #f5f1e6;
+    --muted: #d7d1c2;
+    --gold: #bc8a4c;
+    --error: #ffb4a6;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.shell {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  gap: 16px;
+}
+
+.shell__header h1 {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.zh {
+  font-size: 1.2em;
+}
+
+.shell__header .en {
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.card p {
+  margin: 0;
+}
+
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 2px solid var(--accent);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.hanzi {
+  font-size: 2rem;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.pinyin {
+  font-size: 1.15rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 10;
+}
+
+.scene__host,
+.scene__host > canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scene__bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(34, 58, 48, 0.92);
+  color: #f5f1e6;
+  --text: #f5f1e6;
+}
+
+.scene__status {
+  flex: 1 1 auto;
+}

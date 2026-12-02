@@ -1,19 +1,28 @@
-/**
- * Copyright (c) Meta Platforms, Inc. and affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */
+// Composition root. Boots the 2D (Vue) client only; the IWSDK AR client is a
+// separate chunk loaded on demand when the user prepares spatial mode.
 
-import { World } from '@iwsdk/core';
-import projectOptions from 'virtual:iwsdk-project';
-import { PanelSystem } from './panel.js';
-import { RobotSystem } from './robot.js';
+import {
+  ArSessionController,
+  isImmersiveArSupported,
+} from './app/ar-session.js';
+import { mountWebClient } from './clients/web/mount.js';
+import { openLocalStore } from './shared/storage/local-store.js';
 
-World.create(
-  document.getElementById('scene-container') as HTMLDivElement,
-  projectOptions,
-).then((world) => {
-  world.registerSystem(RobotSystem);
-  world.registerSystem(PanelSystem);
+const ar = new ArSessionController({
+  isSupported: isImmersiveArSupported,
+  load: async (container, callbacks) => {
+    const { mountArClient } = await import('./clients/ar/mount.js');
+    return mountArClient(container, callbacks);
+  },
+});
+
+const params = new URLSearchParams(window.location.search);
+
+mountWebClient(document.getElementById('app') as HTMLElement, {
+  ar,
+  openStore: () => openLocalStore(),
+  chimeUrl: `${import.meta.env.BASE_URL}audio/chime.mp3`,
+  // Explicit opt-in for development/automation (managed emulator, MCP tools):
+  // prepares the AR world without requesting a session.
+  autoPreloadAr: params.get('ar') === 'preload',
 });

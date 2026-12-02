@@ -92,13 +92,15 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 
 ### M0 — Starter integration and technical spikes (Phase 1A/B)
 
-- [ ] Inspect generated repo and exact manifest/dependencies; preserve working starter in a baseline commit.
-- [ ] Verify existing AR entry on Quest; disable immersive VR, locomotion, physics, scene understanding and unnecessary permissions.
-- [ ] Add Vue/Vite support, retain SDK managed tooling/editor; validate build and asset catalogs.
-- [ ] Test default 2D route, lazy AR load, explicit session request after preload, AR exit and return.
-- [ ] Validate Chinese/pinyin glyphs on Quest spatial UI and 2D browsers.
-- [ ] Test both controllers, optional hand tracking, hit-test capability/floating fallback, simple Canvas pen/touch capture and IndexedDB/audio.
-- [ ] Record SDK/Node/browser versions, hardware results and any manifest/editor integration limitations in ADRs.
+- [x] Inspect generated repo and exact manifest/dependencies; preserve working starter in a baseline commit. *(baseline `d7dd236`; versions in [ADR 0001](adr/0001-m0-starter-integration.md))*
+- [ ] Verify existing AR entry on Quest; disable immersive VR, locomotion, physics, scene understanding and unnecessary permissions. *(config done: AR-only, optional hand tracking/hit test, `offer: none`; Quest entry **unverified**)*
+- [x] Add Vue/Vite support, retain SDK managed tooling/editor; validate build and asset catalogs. *(build, managed runtime and `scene render-file` validated; editor preview lacks CJK glyphs, ADR 0003)*
+- [ ] Test default 2D route, lazy AR load, explicit session request after preload, AR exit and return. *(production E2E + IWER emulator pass; Quest **unverified**)*
+- [ ] Validate Chinese/pinyin glyphs on Quest spatial UI and 2D browsers. *(cmap tests, desktop Chromium and emulator pass; physical devices **unverified**)*
+- [ ] Test both controllers, optional hand tracking, hit-test capability/floating fallback, simple Canvas pen/touch capture and IndexedDB/audio. *(emulator/Playwright probes pass; Quest and tablet **unverified**)*
+- [x] Record SDK/Node/browser versions, hardware results and any manifest/editor integration limitations in ADRs. *(ADRs 0001–0003; hardware recorded as not run)*
+
+**M0 status (2026-12-01): BLOCKED on physical-device verification.** Evidence: [docs/test-results/2026-12-01-m0.md](test-results/2026-12-01-m0.md).
 
 **Gate:** AR starter works on hardware or has an explicit unverified blocker; 2D starts without XR engine; no incompatible toolchain workaround accepted silently. If hardware unavailable, continue pure core work only while manual gates remain open. Surface mode may remain experimental; floating mode cannot depend on it.
 

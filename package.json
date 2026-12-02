@@ -10,7 +10,11 @@
     "dev:status": "iwsdk dev status",
     "reference:status": "iwsdk reference status",
     "reference:warmup": "iwsdk reference warmup",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "font:subset": "node scripts/subset-cjk-font.mjs",
+    "check": "npm run typecheck && npm run test && npm run build",
     "build": "vite build",
     "preview": "vite preview",
     "agents:mode": "node scripts/agents.mjs mode",
@@ -49,17 +53,24 @@
     "@pmndrs/uikit": "^1.0.74",
     "@pmndrs/uikit-horizon": "^1.0.74",
     "@pmndrs/uikit-lucide": "^1.0.74",
-    "three": "npm:super-three@0.185.0"
+    "three": "npm:super-three@0.185.0",
+    "vue": "^3.5.46"
   },
   "devDependencies": {
     "@iwsdk/cli": "1.1.0",
     "@iwsdk/reference": "1.1.0",
     "@iwsdk/vite-plugin-dev": "1.1.0",
     "@meta-quest/metavr": "^1.8.1",
+    "@playwright/test": "1.65.2",
     "@types/three": "^0.185.0",
+    "@vitejs/plugin-vue": "^6.1.0",
+    "fake-indexeddb": "^6.2.8",
+    "harfbuzzjs": "^0.4.15",
     "iwsdk-agent-kit": "github:oscoDOTblog/iwsdk-agent-kit#main",
     "typescript": "^5.5.0",
-    "vite": "^7.1.4"
+    "vite": "^7.1.4",
+    "vitest": "^3.2.7",
+    "vue-tsc": "^3.3.14"
   },
   "overrides": {
     "sharp": "0.35.4",

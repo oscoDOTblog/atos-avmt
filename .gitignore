@@ -44,3 +44,7 @@ pids/
 .vscode/mcp.json
 .codex/config.toml
 .iwsdk-agent-kit-backups/
+
+# Playwright output
+test-results/
+playwright-report/

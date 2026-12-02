@@ -11,27 +11,38 @@ context file. Never use a historical statement here to select a paid CLI.
 
 ## Project goal
 
-<!-- What are we building, for whom, and what does done mean? -->
+A Very Mandarin Time (AVMT): beginner Mandarin practice with a Vue 2D client and
+an IWSDK Quest 3 AR client. Scope/milestones: docs/V1_IMPLEMENTATION.md.
 
 ## Current architecture
 
-<!-- IWSDK version, entry points, enabled features, important systems and contracts. -->
+IWSDK 1.1.0, Vite 7, Vue 3.5. `src/index.ts` = composition root (Vue only);
+`src/clients/ar/mount.ts` lazy chunk creates/destroys the World;
+`src/app/ar-session.ts` owns the prepare → enter → exit lifecycle;
+`ProbeSystem` is the only app system. Pure rules in `src/core/`, browser
+adapters (IndexedDB `avmt-local` v1, Web Audio) in `src/shared/`.
 
 ## Decisions and constraints
 
-<!-- Decisions that later agents must not casually reverse. -->
+See docs/adr/0001–0003: `xr.offer` is `none` (explicit Enter AR); the world is
+destroyed on every AR exit; Chinese text uses the bundled Noto Sans CJK SC
+subset (face 2 of the .ttc, never face 0); web and AR clients never import
+each other (enforced by tests/unit/boundaries.test.ts).
 
 ## Current milestone and status
 
-<!-- Confirmed working behavior; what remains. Link to commits/PRs when useful. -->
+M0 implemented; gate BLOCKED pending Quest 3 and pen-tablet checks
+(docs/test-results/2026-12-01-m0.md).
 
 ## Verification
 
-<!-- Commands actually run, latest results, Quest/browser checks and limitations. -->
+2026-12-01: `npm run check` and `npm run test:e2e` pass; IWER emulator probes
+pass. No physical-device testing yet.
 
 ## Next actions
 
-<!-- Small, prioritized, concrete next steps with ownership if known. -->
+1. Run the Quest 3 and tablet checks listed in the M0 test report.
+2. Then M1 (pre-generated MSDF atlas, lint/CI, PWA shell).
 
 ## Handoff protocol
 

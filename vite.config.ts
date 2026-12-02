@@ -6,10 +6,11 @@
  */
 
 import { iwsdkDev } from '@iwsdk/vite-plugin-dev';
+import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [iwsdkDev()],
+  plugins: [vue(), iwsdkDev()],
   // Prefer 8083; if it is taken, Vite tries 8084, 8085, … The IWSDK plugin
   // defaults strictPort to true for a configured port, so opt out explicitly.
   server: { host: '0.0.0.0', port: 8083, strictPort: false, open: false },
@@ -17,6 +18,8 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: process.env.NODE_ENV !== 'production',
     target: 'esnext',
+    // Used by tests/e2e to prove the AR chunk is not fetched at 2D startup.
+    manifest: true,
     rollupOptions: { input: './index.html' },
   },
   esbuild: { target: 'esnext' },
