@@ -7,7 +7,7 @@ import type { AppUpdate } from '../../pwa/register.js';
 import DebugPanel from './components/DebugPanel.vue';
 import NavMenu from './components/NavMenu.vue';
 import StorageBanner from './components/StorageBanner.vue';
-import { COLOR_SCHEME_OPTIONS } from './labels.js';
+import { COLOR_SCHEME_OPTIONS, LIGHT_CHROME } from './labels.js';
 import { PREPARE_AR, useWeb } from './context.js';
 import HomeScreen from './screens/HomeScreen.vue';
 import LockedScreen from './screens/LockedScreen.vue';
@@ -48,14 +48,33 @@ const showWelcome = computed(
 const screen = computed(() => (showWelcome.value ? WelcomeScreen : SCREENS[route.value.id]));
 
 // ---- Display settings -----------------------------------------------------
+// Light/dark: an explicit setting wins; `system` follows the OS and updates
+// live. The resolved mode is always written to <html data-mode>.
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+const systemDark = ref(darkQuery.matches);
+const onSystemChange = (event: MediaQueryListEvent) => (systemDark.value = event.matches);
+darkQuery.addEventListener('change', onSystemChange);
+const mode = computed<'light' | 'dark' | 'classic'>(() => {
+  const appearance = dataState.value.settings.web.appearance;
+  if (appearance === 'system') return systemDark.value ? 'dark' : 'light';
+  return appearance;
+});
+// The header button flips between light and dark (classic counts as dark).
+function toggleMode(): void {
+  data.updateSettings('web', { appearance: mode.value === 'light' ? 'dark' : 'light' });
+}
+
 watchEffect(() => {
   const shared = dataState.value.settings.shared;
   const root = document.documentElement;
   root.style.setProperty('--text-scale', String(shared.textScale));
   const scheme = dataState.value.settings.web.colorScheme;
-  root.dataset.scheme = scheme;
-  const chrome = COLOR_SCHEME_OPTIONS.find((option) => option.id === scheme)?.chrome;
-  if (chrome) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', chrome);
+  const option = COLOR_SCHEME_OPTIONS.find((candidate) => candidate.id === scheme) ?? COLOR_SCHEME_OPTIONS[0];
+  root.dataset.scheme = option.id;
+  root.dataset.look = option.look;
+  root.dataset.mode = mode.value;
+  const chrome = mode.value === 'light' ? LIGHT_CHROME[option.look] : option.chrome;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', chrome);
   if (shared.reducedMotion === 'system') delete root.dataset.motion;
   else root.dataset.motion = shared.reducedMotion;
 });
@@ -107,7 +126,10 @@ onMounted(async () => {
   await ar.detect();
   if (props.autoPreloadAr && ar.snapshot.phase === 'available') prepareAr();
 });
-onBeforeUnmount(() => stopUpdates());
+onBeforeUnmount(() => {
+  stopUpdates();
+  darkQuery.removeEventListener('change', onSystemChange);
+});
 </script>
 
 <template>
@@ -118,16 +140,38 @@ onBeforeUnmount(() => stopUpdates());
         <span class="zh" lang="zh-Hans">轻松学中文</span>
         <span class="en" lang="en">A Very Mandarin Time</span>
       </a>
-      <button
-        type="button"
-        class="topbar__menu"
-        aria-controls="main-menu"
-        :aria-expanded="menuOpen"
-        data-testid="menu-toggle"
-        @click="menuOpen = !menuOpen"
-      >
-        菜单 / Menu
-      </button>
+      <div class="topbar__actions">
+        <button
+          type="button"
+          class="topbar__mode"
+          :aria-pressed="mode !== 'light'"
+          data-testid="mode-toggle"
+          title="深色模式 / Dark mode"
+          @click="toggleMode"
+        >
+          <svg v-if="mode !== 'light'" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path fill="currentColor" d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5z" />
+          </svg>
+          <svg v-else viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+            <path
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+            />
+          </svg>
+          <span class="visually-hidden">深色模式 / Dark mode</span>
+        </button>
+        <button
+          type="button"
+          class="topbar__menu"
+          aria-controls="main-menu"
+          :aria-expanded="menuOpen"
+          data-testid="menu-toggle"
+          @click="menuOpen = !menuOpen"
+        >
+          菜单 / Menu
+        </button>
+      </div>
     </header>
 
     <div class="layout">

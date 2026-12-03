@@ -237,7 +237,8 @@ defineExpose({ stats });
 .pad__canvas {
   width: min(100%, 420px);
   aspect-ratio: 1;
-  background: var(--paper);
+  /* The writing sheet stays light in every theme (ink is dark). */
+  background: var(--sheet, var(--paper));
   border: 2px solid var(--accent);
   border-radius: 8px;
   touch-action: none;

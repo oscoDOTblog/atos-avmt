@@ -66,10 +66,13 @@ function lowContrast(page: Page): Promise<ContrastFailure[]> {
   });
 }
 
-async function chooseScheme(page: Page, scheme: 'sao' | 'jade'): Promise<void> {
+type Scheme = 'sao' | 'sakura' | 'azure' | 'emerald' | 'vermilion' | 'violet' | 'jade';
+
+async function chooseScheme(page: Page, scheme: Scheme): Promise<void> {
   await navigate(page, 'settings');
   await page.getByTestId(`color-scheme-${scheme}`).check();
   await expect(page.locator('html')).toHaveAttribute('data-scheme', scheme);
+  await expect(page.locator('html')).toHaveAttribute('data-look', scheme === 'jade' ? 'classic' : 'hud');
 }
 
 test('SAO is the default scheme on first launch', async ({ page }) => {
@@ -92,25 +95,69 @@ test('the scheme preset persists across reload', async ({ page }) => {
   await expect(page.getByTestId('color-scheme-jade')).toBeChecked();
 });
 
-const RUNS = [
-  { scheme: 'sao', os: 'light' },
-  { scheme: 'jade', os: 'light' },
-  { scheme: 'jade', os: 'dark' },
-] as const;
+const SCHEMES: readonly Scheme[] = ['sao', 'sakura', 'azure', 'emerald', 'vermilion', 'violet', 'jade'];
 
-for (const { scheme, os } of RUNS) {
-  test(`A24: text contrast meets 4.5:1 on every screen (${scheme}, OS ${os})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: os });
-    await skipWelcome(page);
-    await chooseScheme(page, scheme);
-    const results: Record<string, ContrastFailure[]> = {};
-    for (const route of ['home', 'settings', 'progress', 'writing', 'foundations', 'tutorial']) {
-      await navigate(page, route);
-      await expect(page.locator('main h1')).toBeVisible();
-      if (route === 'tutorial') await page.getByTestId('tutorial-begin').click();
-      results[route] = await lowContrast(page);
-    }
-    const failures = Object.entries(results).filter(([, list]) => list.length > 0);
-    expect(failures).toEqual([]);
-  });
+test('the header toggle switches light/dark and the choice persists', async ({ page }) => {
+  await skipWelcome(page);
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-mode', 'dark');
+  await expect(page.getByTestId('mode-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('mode-toggle').click();
+  await expect(html).toHaveAttribute('data-mode', 'light');
+  await expect(page.getByTestId('mode-toggle')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#e7e8ec');
+  await page.waitForTimeout(SAVE_DEBOUNCE_MS);
+  await page.reload();
+  await expect(html).toHaveAttribute('data-mode', 'light');
+  await navigate(page, 'settings');
+  await expect(page.getByTestId('appearance-light')).toBeChecked();
+});
+
+test('dark mode darkens the cards; classic keeps light cards on a dark page', async ({ page }) => {
+  await skipWelcome(page);
+  const lightness = () =>
+    page.locator('.card').first().evaluate((el) => {
+      const [r, g, b] = getComputedStyle(el).backgroundColor.match(/[\d.]+/g)!.map(Number);
+      return (r + g + b) / 3;
+    });
+  expect(await lightness()).toBeLessThan(90);
+  await navigate(page, 'settings');
+  await page.getByTestId('appearance-classic').check();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'classic');
+  expect(await lightness()).toBeGreaterThan(200);
+  // The header button treats classic as dark and switches to light.
+  await expect(page.getByTestId('mode-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('mode-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
+});
+
+test('System appearance follows the OS setting live', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await skipWelcome(page);
+  await navigate(page, 'settings');
+  await page.getByTestId('appearance-system').check();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-mode', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveAttribute('data-mode', 'dark');
+});
+
+for (const scheme of SCHEMES) {
+  for (const mode of ['dark', 'light', 'classic'] as const) {
+    test(`A24: text contrast meets 4.5:1 on every screen (${scheme}, ${mode})`, async ({ page }) => {
+      await skipWelcome(page);
+      await chooseScheme(page, scheme);
+      await page.getByTestId(`appearance-${mode}`).check();
+      await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
+      const results: Record<string, ContrastFailure[]> = {};
+      for (const route of ['home', 'settings', 'progress', 'writing', 'foundations', 'tutorial']) {
+        await navigate(page, route);
+        await expect(page.locator('main h1')).toBeVisible();
+        if (route === 'tutorial') await page.getByTestId('tutorial-begin').click();
+        results[route] = await lowContrast(page);
+      }
+      const failures = Object.entries(results).filter(([, list]) => list.length > 0);
+      expect(failures).toEqual([]);
+    });
+  }
 }

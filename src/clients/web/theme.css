@@ -26,7 +26,6 @@
   --accent-fill: var(--accent);
   --scene-bar: rgba(34, 58, 48, 0.92);
   --text-scale: 1;
-  color-scheme: light dark;
   font-family: 'AVMT SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
     system-ui, sans-serif;
   /* Text-size setting scales every rem-based size. */
@@ -36,17 +35,25 @@
   background: var(--bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root[data-scheme='jade'] {
-    --bg: #223a30;
-    --surface: #304b3e;
-    --paper: #f5f1e6;
-    --text: #f5f1e6;
-    --muted: #d7d1c2;
-    --gold: #bc8a4c;
-    --error: #ffb4a6;
-    --warn-bg: #4d4330;
-  }
+/* Light/dark mode is resolved by the app (setting or OS) into data-mode. */
+:root[data-mode='light'] {
+  color-scheme: light;
+}
+
+:root:is([data-mode='dark'], [data-mode='classic']) {
+  color-scheme: dark;
+}
+
+/* Jade has no split look: Classic is the same as Dark. */
+:root[data-scheme='jade']:is([data-mode='dark'], [data-mode='classic']) {
+  --bg: #223a30;
+  --surface: #304b3e;
+  --paper: #f5f1e6;
+  --text: #f5f1e6;
+  --muted: #d7d1c2;
+  --gold: #bc8a4c;
+  --error: #ffb4a6;
+  --warn-bg: #4d4330;
 }
 
 /* Reduced motion: explicit setting wins; "system" follows the OS. */
@@ -101,6 +108,18 @@ body {
 }
 
 /* ---- Layout --------------------------------------------------------------- */
+.topbar__actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.topbar__mode {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -647,15 +666,42 @@ input[type='range'] {
 }
 
 /* ---- Scheme swatches and loading bar -------------------------------------- */
-.swatches {
-  display: inline-flex;
-  gap: 2px;
+/* Each tile previews its preset: secondary backdrop, primary bar. */
+.scheme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
 }
 
-.swatch {
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--muted);
+.scheme-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border-left: 8px solid var(--preview-primary);
+  background: var(--preview-secondary);
+  color: #f4f4f5;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scheme-option input[type='radio'] {
+  accent-color: var(--preview-primary);
+}
+
+.scheme-option:has(input:checked) {
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.scheme-option:has(input:focus-visible) {
+  outline: 3px dashed var(--gold);
+  outline-offset: 6px;
+}
+
+.scheme-option input[type='radio']:focus-visible {
+  outline: none;
 }
 
 /* Skewed groove with a sweeping block (the SAO "HP bar" motif in motion). */
@@ -665,7 +711,7 @@ input[type='range'] {
   height: 10px;
   margin-top: 8px;
   overflow: hidden;
-  background: #d4d6db;
+  background: var(--loader-groove, #d4d6db);
   transform: skewX(-16deg);
 }
 
@@ -711,7 +757,7 @@ input[type='range'] {
   cursor: pointer;
 }
 
-/* ==== SAO scheme (default) ==================================================
+/* ==== HUD look: SAO (default) and its colour presets =======================
  * From .claude/skills/sao-ux-web: light panels on a flat charcoal page, amber
  * marks selected/active, angular corner cuts, condensed uppercase Latin
  * labels, an amber side rail, and round shapes only for dial-style switchers.
@@ -719,31 +765,136 @@ input[type='range'] {
  * skill's white (2.0:1), and amber used as text or lines on light panels is
  * deepened to #8a5a00 (5.4:1). See docs/adr/0005-sao-color-schemes.md.
  */
-:root[data-scheme='sao'] {
-  --bg: #2f2f33;
-  --surface: #1e2024;
+:root[data-look='hud'] {
   --paper: #f4f4f5;
   --text: #f4f4f5;
   --muted: #a9afb9;
-  --accent: #f5a800;
-  --accent-fill: #f5a800;
   --on-accent: #232529;
-  --gold: #ffc94d;
   --error: #ff8a7a;
   --warn-bg: #fbe7b5;
-  --scene-bar: rgba(30, 32, 36, 0.94);
+  --bg: var(--hud-base);
+  --gold: var(--hud-tint);
+  --sheet: #fbfbfc;
+  --loader-groove: #d4d6db;
+  /* Computed here, so panels that redefine --surface keep the page strip. */
+  --hud-strip: var(--surface);
+  --hud-strip-text: #f4f4f5;
+  --hud-strip-line: #4a4e57;
   --font-hud: 'Arial Narrow', 'HelveticaNeue-CondensedBold', 'Franklin Gothic Medium',
     'AVMT SC', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
-  color-scheme: dark;
+}
+
+/* HUD colour presets. Each sets the backdrop (--hud-base), the dark control
+   strip (--surface), the fill colour (--accent-fill, ink text on it), a light
+   tint for highlights on dark surfaces (--hud-tint), the deep variant used for text
+   and lines on light panels (--panel-accent), the rail end and the glow.
+   Contrast for every preset is checked by tests/e2e/theme.spec.ts. */
+:root[data-scheme='sao'] {
+  --hud-base: #2f2f33;
+  --surface: #1e2024;
+  --accent: #f5a800;
+  --accent-fill: #f5a800;
+  --hud-tint: #ffc94d;
+  --panel-accent: #8a5a00;
+  --hud-rail-end: #c07f00;
+  --hud-glow: rgba(245, 168, 0, 0.1);
+  --scene-bar: rgba(30, 32, 36, 0.94);
+}
+
+:root[data-scheme='sakura'] {
+  --hud-base: #2e2730;
+  --surface: #1f1a21;
+  --accent: #ff7aa8;
+  --accent-fill: #ff7aa8;
+  --hud-tint: #ffb3cd;
+  --panel-accent: #a8285a;
+  --hud-rail-end: #c94a7a;
+  --hud-glow: rgba(255, 122, 168, 0.1);
+  --scene-bar: rgba(31, 26, 33, 0.94);
+}
+
+:root[data-scheme='azure'] {
+  --hud-base: #232a36;
+  --surface: #171c25;
+  --accent: #5cb8ff;
+  --accent-fill: #5cb8ff;
+  --hud-tint: #a8d8ff;
+  --panel-accent: #1a5f99;
+  --hud-rail-end: #2f7fc4;
+  --hud-glow: rgba(92, 184, 255, 0.1);
+  --scene-bar: rgba(23, 28, 37, 0.94);
+}
+
+:root[data-scheme='emerald'] {
+  --hud-base: #222c29;
+  --surface: #161e1b;
+  --accent: #34d399;
+  --accent-fill: #34d399;
+  --hud-tint: #9be8c8;
+  --panel-accent: #0f6b4c;
+  --hud-rail-end: #1a9a6c;
+  --hud-glow: rgba(52, 211, 153, 0.1);
+  --scene-bar: rgba(22, 30, 27, 0.94);
+}
+
+:root[data-scheme='vermilion'] {
+  --hud-base: #2e2624;
+  --surface: #201a18;
+  --accent: #ff7448;
+  --accent-fill: #ff7448;
+  --hud-tint: #ffb59c;
+  --panel-accent: #a8381a;
+  --hud-rail-end: #c9502a;
+  --hud-glow: rgba(255, 116, 72, 0.1);
+  --scene-bar: rgba(32, 26, 24, 0.94);
+}
+
+:root[data-scheme='violet'] {
+  --hud-base: #29263a;
+  --surface: #1c1a29;
+  --accent: #b794ff;
+  --accent-fill: #b794ff;
+  --hud-tint: #d8c6ff;
+  --panel-accent: #6a3fc4;
+  --hud-rail-end: #8462d6;
+  --hud-glow: rgba(183, 148, 255, 0.1);
+  --scene-bar: rgba(28, 26, 41, 0.94);
+}
+
+/* True dark mode for every HUD preset: the page darkens below the preset
+   backdrop and the panels become dark (see the panel rule further down).
+   Classic mode (data-mode='classic') keeps the original light panels on the
+   preset backdrop and needs no overrides. */
+:root[data-look='hud'][data-mode='dark'] {
+  --bg: color-mix(in srgb, var(--hud-base) 65%, #000);
+  --surface: var(--hud-base);
+  --hud-strip: var(--hud-base);
+}
+
+/* Light mode for every HUD preset: pale page, white panels, ink text. The
+   bright fill stays (ink text on it); lines, focus rings and highlight text
+   on the page switch to the preset's deep --panel-accent. */
+:root[data-look='hud'][data-mode='light'] {
+  --bg: #e7e8ec;
+  --surface: #d9dce2;
+  --paper: #fbfbfc;
+  --text: #232529;
+  --muted: #4f535a;
+  --accent: var(--panel-accent);
+  --gold: var(--panel-accent);
+  --error: #b3261e;
+  --hud-strip: #d9dce2;
+  --hud-strip-text: #232529;
+  --hud-strip-line: #a9adb6;
 }
 
 /* Panels redefine the tokens, so everything inside reads dark-on-light. */
-[data-scheme='sao'] :is(.card, .banner, .debug, .topbar) {
+[data-look='hud'] :is(.card, .banner, .debug, .topbar) {
   --surface: #e3e3e7;
   --text: #232529;
   --muted: #5f636b;
-  --accent: #8a5a00;
-  --gold: #8a5a00;
+  --accent: var(--panel-accent);
+  --gold: var(--panel-accent);
   --error: #b3261e;
   color-scheme: light;
   color: var(--text);
@@ -752,54 +903,68 @@ input[type='range'] {
   border-top: 3px solid var(--accent-fill);
 }
 
-[data-scheme='sao'] body {
+/* Dark panels: lifted slightly above the backdrop, light text, bright accents. */
+[data-look='hud'][data-mode='dark'] :is(.card, .banner, .debug, .topbar) {
+  --paper: color-mix(in srgb, var(--hud-base) 93%, #fff);
+  --surface: color-mix(in srgb, var(--hud-base) 86%, #fff);
+  --text: #f4f4f5;
+  --muted: #b4b9c2;
+  --accent: var(--accent-fill);
+  --gold: var(--hud-tint);
+  --error: #ff9a8c;
+  --warn-bg: #4d4330;
+  --loader-groove: rgba(255, 255, 255, 0.16);
+  color-scheme: dark;
+}
+
+[data-look='hud'] body {
   padding-left: 6px;
   background:
-    radial-gradient(ellipse 80% 320px at 50% 0, rgba(245, 168, 0, 0.1), transparent 70%),
+    radial-gradient(ellipse 80% 320px at 50% 0, var(--hud-glow), transparent 70%),
     var(--bg);
 }
 
 /* Side rail echoing the menu's side band. */
-[data-scheme='sao'] body::before {
+[data-look='hud'] body::before {
   content: '';
   position: fixed;
   inset: 0 auto 0 0;
   width: 6px;
-  background: linear-gradient(#f5a800, #c07f00);
+  background: linear-gradient(var(--accent-fill), var(--hud-rail-end));
   pointer-events: none;
   z-index: 4;
 }
 
-[data-scheme='sao'] .topbar {
+[data-look='hud'] .topbar {
   margin: 12px max(16px, calc((100% - 1080px) / 2)) 16px;
   clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 }
 
-[data-scheme='sao'] .card {
+[data-look='hud'] .card {
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 }
 
-[data-scheme='sao'] .banner {
+[data-look='hud'] .banner {
   border-left: 0;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
 }
 
-[data-scheme='sao'] .banner--warn {
+[data-look='hud'] .banner--warn {
   background: var(--warn-bg);
   border-top-color: #8a5a00;
 }
 
-[data-scheme='sao'] :is(.card--primary, .card--success) {
+[data-look='hud'] :is(.card--primary, .card--success) {
   border-left: 0;
   border-top-width: 5px;
 }
 
-[data-scheme='sao'] .debug {
+[data-look='hud'] .debug {
   clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px));
 }
 
 /* Amber diamonds before titles. */
-[data-scheme='sao'] :is(.brand .zh, .screen h1 .zh, .card h2, .card legend)::before {
+[data-look='hud'] :is(.brand .zh, .screen h1 .zh, .card h2, .card legend)::before {
   content: '';
   display: inline-block;
   width: 0.42em;
@@ -811,24 +976,24 @@ input[type='range'] {
 }
 
 /* Condensed uppercase HUD type for Latin labels (CJK falls back per glyph). */
-[data-scheme='sao'] :is(.brand .en, .screen h1 .en, .card h2, .card legend, .nav a, .eyebrow, button, .steps li) {
+[data-look='hud'] :is(.brand .en, .screen h1 .en, .card h2, .card legend, .nav a, .eyebrow, button, .steps li) {
   font-family: var(--font-hud);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 
-[data-scheme='sao'] :is(.pinyin, [lang='zh-Latn-pinyin']) {
+[data-look='hud'] :is(.pinyin, [lang='zh-Latn-pinyin']) {
   text-transform: none;
   letter-spacing: normal;
 }
 
-[data-scheme='sao'] .brand .zh {
+[data-look='hud'] .brand .zh {
   font-size: 1.2rem;
 }
 
 /* Buttons: clipped blocks with an amber base line instead of borders.
    clip-path trims outlines, so focus is an inset ring. */
-[data-scheme='sao'] button:not(.tile, .zone) {
+[data-look='hud'] button:not(.tile, .zone) {
   border: 0;
   border-radius: 0;
   background: var(--surface);
@@ -838,60 +1003,60 @@ input[type='range'] {
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 
-[data-scheme='sao'] button:not(.tile, .zone):hover:not(:disabled) {
+[data-look='hud'] button:not(.tile, .zone):hover:not(:disabled) {
   box-shadow: inset 0 -3px 0 var(--accent), inset 0 0 0 1px var(--accent);
 }
 
-[data-scheme='sao'] button.primary:not(.tile, .zone) {
+[data-look='hud'] button.primary:not(.tile, .zone) {
   background: var(--accent-fill);
   color: var(--on-accent);
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.28);
 }
 
-[data-scheme='sao'] button:not(.tile, .zone):focus-visible {
+[data-look='hud'] button:not(.tile, .zone):focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 3px var(--gold);
 }
 
-[data-scheme='sao'] button.primary:not(.tile, .zone):focus-visible {
+[data-look='hud'] button.primary:not(.tile, .zone):focus-visible {
   box-shadow: inset 0 0 0 3px var(--on-accent);
 }
 
-[data-scheme='sao'] :is(select, .tile, .zone) {
+[data-look='hud'] :is(select, .tile, .zone) {
   border-radius: 0;
 }
 
 /* Navigation: dark tab strip, active tab is an amber block with a diamond. */
-[data-scheme='sao'] .nav {
+[data-look='hud'] .nav {
   background: var(--surface);
   border-top: 3px solid var(--accent-fill);
   padding: 8px;
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 }
 
-[data-scheme='sao'] .nav a {
+[data-look='hud'] .nav a {
   border-radius: 0;
   font-weight: 700;
 }
 
-[data-scheme='sao'] .nav a:hover {
+[data-look='hud'] .nav a:hover {
   background: var(--bg);
 }
 
-[data-scheme='sao'] .nav a[aria-current='page'] {
+[data-look='hud'] .nav a[aria-current='page'] {
   background: var(--accent-fill);
   color: var(--on-accent);
 }
 
-[data-scheme='sao'] .nav a {
+[data-look='hud'] .nav a {
   justify-content: flex-start;
 }
 
-[data-scheme='sao'] .nav__lock {
+[data-look='hud'] .nav__lock {
   margin-left: auto;
 }
 
-[data-scheme='sao'] .nav a[aria-current='page']::before {
+[data-look='hud'] .nav a[aria-current='page']::before {
   content: '';
   flex: none;
   width: 0.45em;
@@ -901,16 +1066,16 @@ input[type='range'] {
 }
 
 /* Tutorial step indicator: angular chips on the page. */
-[data-scheme='sao'] .steps li {
+[data-look='hud'] .steps li {
   border-radius: 0;
   font-size: 0.9rem;
 }
 
-[data-scheme='sao'] .steps__mark {
+[data-look='hud'] .steps__mark {
   border-radius: 0;
 }
 
-[data-scheme='sao'] .success-mark {
+[data-look='hud'] .success-mark {
   border-radius: 0;
   width: 76px;
   height: 76px;
@@ -918,20 +1083,20 @@ input[type='range'] {
 }
 
 /* Dial-style switchers (the one round shape): dark strip, amber pill. */
-[data-scheme='sao'] .switcher {
+[data-look='hud'] .switcher {
   width: fit-content;
   max-width: 100%;
   padding: 4px;
   gap: 4px;
-  background: #1e2024;
-  border: 1px solid #4a4e57;
+  background: var(--hud-strip);
+  border: 1px solid var(--hud-strip-line);
   border-radius: 9999px;
 }
 
-[data-scheme='sao'] .switcher .choice {
+[data-look='hud'] .switcher .choice {
   padding: 0 16px 0 12px;
   border-radius: 9999px;
-  color: #f4f4f5;
+  color: var(--hud-strip-text);
   font-family: var(--font-hud);
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -939,17 +1104,17 @@ input[type='range'] {
   cursor: pointer;
 }
 
-[data-scheme='sao'] .switcher .choice:has(input:checked) {
-  background: #f5a800;
-  color: #232529;
+[data-look='hud'] .switcher .choice:has(input:checked) {
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 
-[data-scheme='sao'] .switcher .choice:has(input:focus-visible) {
-  outline: 3px solid #8a5a00;
+[data-look='hud'] .switcher .choice:has(input:focus-visible) {
+  outline: 3px solid var(--panel-accent);
   outline-offset: 2px;
 }
 
-[data-scheme='sao'] .switcher input[type='radio'] {
+[data-look='hud'] .switcher input[type='radio'] {
   appearance: none;
   width: 12px;
   height: 12px;
@@ -958,18 +1123,31 @@ input[type='range'] {
   transform: rotate(45deg);
 }
 
-[data-scheme='sao'] .switcher input[type='radio']:checked {
+[data-look='hud'] .switcher input[type='radio']:checked {
   background: currentColor;
 }
 
-[data-scheme='sao'] .switcher input[type='radio']:focus-visible {
+[data-look='hud'] .switcher input[type='radio']:focus-visible {
   outline: none;
 }
 
-[data-scheme='sao'] .swatch {
-  border-color: rgba(255, 255, 255, 0.6);
+
+[data-look='hud'] .scheme-option {
+  border-radius: 0;
+  font-family: var(--font-hud);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-[data-scheme='sao'] .switcher .choice:has(input:checked) .swatch {
-  border-color: #232529;
+[data-look='hud'] .scheme-option input[type='radio'] {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 4px;
+  border: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+[data-look='hud'] .scheme-option input[type='radio']:checked {
+  background: currentColor;
 }

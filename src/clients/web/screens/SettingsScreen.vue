@@ -15,6 +15,13 @@ import {
 import { useWeb } from '../context.js';
 import { COLOR_SCHEME_OPTIONS } from '../labels.js';
 
+const APPEARANCE_OPTIONS = [
+  { id: 'system', label: '跟随系统 / System' },
+  { id: 'light', label: '浅色 / Light' },
+  { id: 'dark', label: '深色 / Dark' },
+  { id: 'classic', label: '经典 / Classic' },
+] as const;
+
 const { data, dataState, audio, audioState, assetUrl } = useWeb();
 const AUDIO_LABEL = {
   idle: '待机 / Idle',
@@ -120,22 +127,34 @@ const storageLabel = computed(() => {
       <legend><span class="zh">显示与辅助功能</span> / Display and accessibility</legend>
       <div class="field field--stack" role="radiogroup" aria-labelledby="color-scheme-label">
         <span id="color-scheme-label">颜色主题 / Color scheme</span>
-        <div class="row switcher">
-          <label v-for="scheme in COLOR_SCHEME_OPTIONS" :key="scheme.id" class="choice">
+        <div class="scheme-grid">
+          <label
+            v-for="scheme in COLOR_SCHEME_OPTIONS" :key="scheme.id" class="scheme-option"
+            :style="{ '--preview-primary': scheme.primary, '--preview-secondary': scheme.secondary }"
+          >
             <input
               type="radio" name="color-scheme" :value="scheme.id" :data-testid="`color-scheme-${scheme.id}`"
               :checked="settings.web.colorScheme === scheme.id" @change="web('colorScheme', scheme.id)"
             />
-            <span class="swatches" aria-hidden="true">
-              <span class="swatch" :style="{ background: scheme.primary }" />
-              <span class="swatch" :style="{ background: scheme.secondary }" />
-            </span>
             <span><span class="zh">{{ scheme.zh }}</span> / {{ scheme.en }}</span>
           </label>
         </div>
         <p class="muted" data-testid="color-scheme-detail">
           {{ COLOR_SCHEME_OPTIONS.find((s) => s.id === settings.web.colorScheme)?.detail }}
         </p>
+      </div>
+      <div class="field field--stack" role="radiogroup" aria-labelledby="appearance-label">
+        <span id="appearance-label">外观 / Appearance</span>
+        <div class="row switcher">
+          <label v-for="option in APPEARANCE_OPTIONS" :key="option.id" class="choice">
+            <input
+              type="radio" name="appearance" :value="option.id" :data-testid="`appearance-${option.id}`"
+              :checked="settings.web.appearance === option.id" @change="web('appearance', option.id)"
+            />
+            <span>{{ option.label }}</span>
+          </label>
+        </div>
+        <p class="muted">经典：深色背景上的浅色卡片。 / Classic: light cards on a dark backdrop.</p>
       </div>
       <div class="field field--stack" role="radiogroup" aria-label="文字大小 / Text size">
         <span>文字大小 / Text size</span>

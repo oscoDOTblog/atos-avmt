@@ -25,11 +25,18 @@ export interface SharedSettings {
 
 export type PenPreference = 'auto' | 'pen-only';
 /** 2D colour schemes; `sao` is the default (docs/adr/0005-sao-color-schemes.md). */
-export const COLOR_SCHEMES = ['sao', 'jade'] as const;
+export const COLOR_SCHEMES = ['sao', 'sakura', 'azure', 'emerald', 'vermilion', 'violet', 'jade'] as const;
 export type ColorScheme = (typeof COLOR_SCHEMES)[number];
+/**
+ * Light/dark mode; `system` follows prefers-color-scheme. `classic` is the
+ * original SAO split: light panels on a dark backdrop (ADR 0005).
+ */
+export const APPEARANCES = ['system', 'light', 'dark', 'classic'] as const;
+export type Appearance = (typeof APPEARANCES)[number];
 export interface WebSettings {
   penPreference: PenPreference;
   colorScheme: ColorScheme;
+  appearance: Appearance;
 }
 
 export type DominantHand = 'right' | 'left';
@@ -71,7 +78,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
     textScale: 1,
     timerPressure: false,
   }),
-  web: Object.freeze({ penPreference: 'auto', colorScheme: 'sao' }),
+  web: Object.freeze({ penPreference: 'auto', colorScheme: 'sao', appearance: 'dark' }),
   ar: Object.freeze({ dominantHand: 'right', haptics: true, heightOffset: 0, scale: 1 }),
 }) as Readonly<Settings>;
 
@@ -108,7 +115,11 @@ const SCHEMA: { [S in SettingsScope]: { [K in keyof Settings[S]]: Validator } } 
     textScale: oneOf(...TEXT_SCALES),
     timerPressure: bool,
   },
-  web: { penPreference: oneOf('auto', 'pen-only'), colorScheme: oneOf(...COLOR_SCHEMES) },
+  web: {
+    penPreference: oneOf('auto', 'pen-only'),
+    colorScheme: oneOf(...COLOR_SCHEMES),
+    appearance: oneOf(...APPEARANCES),
+  },
   ar: {
     dominantHand: oneOf('right', 'left'),
     haptics: bool,

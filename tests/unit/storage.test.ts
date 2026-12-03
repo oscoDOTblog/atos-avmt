@@ -171,13 +171,13 @@ describe('local store', () => {
   });
 });
 
-describe('2D colour scheme', () => {
+describe('2D colour scheme and appearance', () => {
   it('defaults to SAO, including for M1 records saved before the setting existed', async () => {
     expect(DEFAULT_SETTINGS.web.colorScheme).toBe('sao');
     const store = createMemoryStore();
     await store.put('settings', '2d', { penPreference: 'pen-only' });
     const loaded = await loadSettings(store);
-    expect(loaded.web).toEqual({ penPreference: 'pen-only', colorScheme: 'sao' });
+    expect(loaded.web).toEqual({ penPreference: 'pen-only', colorScheme: 'sao', appearance: 'dark' });
   });
 
   it('round-trips a preset and rejects unknown schemes', async () => {
@@ -188,6 +188,10 @@ describe('2D colour scheme', () => {
     expect((await loadSettings(store)).web.colorScheme).toBe('jade');
 
     await store.put('settings', '2d', { penPreference: 'auto', colorScheme: 'neon' });
+    await expect(loadSettings(store)).rejects.toBeInstanceOf(InvalidRecordError);
+    await store.put('settings', '2d', { penPreference: 'auto', colorScheme: 'sao', appearance: 'classic' });
+    expect((await loadSettings(store)).web.appearance).toBe('classic');
+    await store.put('settings', '2d', { penPreference: 'auto', colorScheme: 'sao', appearance: 'dim' });
     await expect(loadSettings(store)).rejects.toBeInstanceOf(InvalidRecordError);
     const bad = defaultSettings();
     (bad.web as { colorScheme: string }).colorScheme = 'neon';
