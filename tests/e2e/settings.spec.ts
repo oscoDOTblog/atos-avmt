@@ -1,128 +1,155 @@
 // A17 (persistence), A21 (audio), A24 (display settings), storage recovery.
-import { expect, test } from '@playwright/test';
-import { navigate, SAVE_DEBOUNCE_MS, skipWelcome } from './helpers';
+import { expect, test } from "@playwright/test";
+import {
+  navigate,
+  SAVE_DEBOUNCE_MS,
+  skipWelcome,
+  storedRecord,
+} from "./helpers";
 
-test('A17: profile and settings persist across reload (IndexedDB)', async ({ page }) => {
+test("A17: profile and settings persist across reload (IndexedDB)", async ({
+  page,
+}) => {
   await skipWelcome(page);
-  await navigate(page, 'settings');
-  await expect(page.getByTestId('storage-status')).toContainText('Saved on this device');
-  const profileId = await page.getByTestId('profile-id').textContent();
-  const created = await page.getByTestId('profile-created').textContent();
+  await navigate(page, "settings");
+  await expect(page.getByTestId("storage-status")).toContainText(
+    "Saved on this device",
+  );
+  const profileId = await page.getByTestId("profile-id").textContent();
+  const created = await page.getByTestId("profile-created").textContent();
 
-  await page.getByTestId('volume').fill('0.35');
-  await page.getByTestId('voice-volume').fill('0.5');
-  await page.getByTestId('timer-pressure').check();
-  await page.getByTestId('pen-preference').selectOption('pen-only');
-  await page.getByTestId('dominant-hand').selectOption('left');
-  await page.getByTestId('workstation-scale').selectOption('1.125');
-  await page.getByTestId('height-offset').fill('-0.05');
+  await page.getByTestId("volume").fill("0.35");
+  await page.getByTestId("voice-volume").fill("0.5");
+  await page.getByTestId("timer-pressure").check();
+  await page.getByTestId("pen-preference").selectOption("pen-only");
+  await page.getByTestId("dominant-hand").selectOption("left");
+  await page.getByTestId("workstation-scale").selectOption("1.125");
+  await page.getByTestId("height-offset").fill("-0.05");
   await page.waitForTimeout(SAVE_DEBOUNCE_MS);
 
   await page.reload();
-  await expect(page.getByTestId('storage-status')).toContainText('Saved on this device');
-  await expect(page.getByTestId('profile-id')).toHaveText(profileId ?? '');
-  await expect(page.getByTestId('profile-created')).toHaveText(created ?? '');
-  await expect(page.getByTestId('volume')).toHaveValue('0.35');
-  await expect(page.getByTestId('voice-volume')).toHaveValue('0.5');
-  await expect(page.getByTestId('timer-pressure')).toBeChecked();
-  await expect(page.getByTestId('pen-preference')).toHaveValue('pen-only');
-  await expect(page.getByTestId('dominant-hand')).toHaveValue('left');
-  await expect(page.getByTestId('workstation-scale')).toHaveValue('1.125');
-  await expect(page.getByTestId('height-value')).toHaveText('-5.0 cm');
+  await expect(page.getByTestId("storage-status")).toContainText(
+    "Saved on this device",
+  );
+  await expect(page.getByTestId("profile-id")).toHaveText(profileId ?? "");
+  await expect(page.getByTestId("profile-created")).toHaveText(created ?? "");
+  await expect(page.getByTestId("volume")).toHaveValue("0.35");
+  await expect(page.getByTestId("voice-volume")).toHaveValue("0.5");
+  await expect(page.getByTestId("timer-pressure")).toBeChecked();
+  await expect(page.getByTestId("pen-preference")).toHaveValue("pen-only");
+  await expect(page.getByTestId("dominant-hand")).toHaveValue("left");
+  await expect(page.getByTestId("workstation-scale")).toHaveValue("1.125");
+  await expect(page.getByTestId("height-value")).toHaveText("-5.0 cm");
 });
 
-test('settings are flushed when leaving the route (no debounce wait)', async ({ page }) => {
-  await page.goto('/?debug=1');
-  await page.getByTestId('welcome-skip').click();
-  await navigate(page, 'settings');
-  await page.getByTestId('effects-volume').fill('0.2');
-  await expect(page.getByTestId('debug-storage')).toContainText('dirty');
-  await navigate(page, 'home');
+test("settings are flushed when leaving the route (no debounce wait)", async ({
+  page,
+}) => {
+  await page.goto("/?debug=1");
+  await page.getByTestId("welcome-skip").click();
+  await navigate(page, "settings");
+  await page.getByTestId("effects-volume").fill("0.2");
+  await expect(page.getByTestId("debug-storage")).toContainText("dirty");
+  await navigate(page, "home");
   // The 250 ms debounce would still be pending; leaving the route wrote it.
-  await expect(page.getByTestId('debug-storage')).not.toContainText('dirty', { timeout: 200 });
+  await expect(page.getByTestId("debug-storage")).not.toContainText("dirty", {
+    timeout: 200,
+  });
   await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          new Promise<unknown>((resolve) => {
-            const open = indexedDB.open('avmt-local');
-            open.onsuccess = () => {
-              const get = open.result.transaction('settings').objectStore('settings').get('shared');
-              get.onsuccess = () => {
-                open.result.close();
-                resolve((get.result as { effectsVolume?: number } | undefined)?.effectsVolume);
-              };
-            };
-          }),
-      ),
+    .poll(
+      async () =>
+        (
+          await storedRecord<{ effectsVolume?: number }>(
+            page,
+            "settings",
+            "shared",
+          )
+        )?.effectsVolume,
     )
     .toBe(0.2);
   await page.reload();
-  await navigate(page, 'settings');
-  await expect(page.getByTestId('effects-volume')).toHaveValue('0.2');
+  await navigate(page, "settings");
+  await expect(page.getByTestId("effects-volume")).toHaveValue("0.2");
 });
 
-test('reset settings needs confirmation and keeps tutorial status', async ({ page }) => {
+test("reset settings needs confirmation and keeps tutorial status", async ({
+  page,
+}) => {
   await skipWelcome(page);
-  await navigate(page, 'settings');
-  await page.getByTestId('timer-pressure').check();
-  await page.getByTestId('reset-settings').click();
-  await page.getByRole('button', { name: /取消/ }).click();
-  await expect(page.getByTestId('timer-pressure')).toBeChecked();
+  await navigate(page, "settings");
+  await page.getByTestId("timer-pressure").check();
+  await page.getByTestId("reset-settings").click();
+  await page.getByRole("button", { name: /取消/ }).click();
+  await expect(page.getByTestId("timer-pressure")).toBeChecked();
 
-  await page.getByTestId('reset-settings').click();
-  await page.getByTestId('reset-confirm').click();
-  await expect(page.getByTestId('reset-done')).toBeVisible();
-  await expect(page.getByTestId('timer-pressure')).not.toBeChecked();
+  await page.getByTestId("reset-settings").click();
+  await page.getByTestId("reset-confirm").click();
+  await expect(page.getByTestId("reset-done")).toBeVisible();
+  await expect(page.getByTestId("timer-pressure")).not.toBeChecked();
   await page.reload();
-  await expect(page.getByTestId('timer-pressure')).not.toBeChecked();
-  await navigate(page, 'home');
-  await expect(page.getByTestId('web-tutorial-status')).toContainText('Skipped');
+  await expect(page.getByTestId("timer-pressure")).not.toBeChecked();
+  await navigate(page, "home");
+  await expect(page.getByTestId("web-tutorial-status")).toContainText(
+    "Skipped",
+  );
 });
 
-test('A24: text size and reduced motion apply to the whole app', async ({ page }) => {
+test("A24: text size and reduced motion apply to the whole app", async ({
+  page,
+}) => {
   await skipWelcome(page);
-  await navigate(page, 'settings');
+  await navigate(page, "settings");
   const rootSize = () =>
-    page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    );
   const base = await rootSize();
-  await page.getByTestId('text-scale-1.5').check();
+  await page.getByTestId("text-scale-1.5").check();
   await expect.poll(rootSize).toBeCloseTo(base * 1.5, 1);
-  await page.getByTestId('reduced-motion').selectOption('reduce');
-  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
-  await page.getByTestId('reduced-motion').selectOption('system');
-  await expect(page.locator('html')).not.toHaveAttribute('data-motion', /.*/);
+  await page.getByTestId("reduced-motion").selectOption("reduce");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
+  await page.getByTestId("reduced-motion").selectOption("system");
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion", /.*/);
 });
 
-test('A21: local audio plays from a user gesture without errors', async ({ page }) => {
+test("A21: local audio plays from a user gesture without errors", async ({
+  page,
+}) => {
   const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on("pageerror", (error) => errors.push(error.message));
   const audioRequests: number[] = [];
-  page.on('response', (response) => {
-    if (response.url().endsWith('/audio/chime.mp3')) audioRequests.push(response.status());
+  page.on("response", (response) => {
+    if (response.url().endsWith("/audio/chime.mp3"))
+      audioRequests.push(response.status());
   });
   await skipWelcome(page);
-  await navigate(page, 'settings');
-  await expect(page.getByTestId('audio-state')).toHaveText(/Idle/);
-  await page.getByTestId('audio-play').click();
-  await expect(page.getByTestId('audio-state')).toHaveText(/Playing|Idle/);
-  await expect(page.getByTestId('audio-state')).not.toHaveText(/failed/);
+  await navigate(page, "settings");
+  await expect(page.getByTestId("audio-state")).toHaveText(/Idle/);
+  await page.getByTestId("audio-play").click();
+  await expect(page.getByTestId("audio-state")).toHaveText(/Playing|Idle/);
+  await expect(page.getByTestId("audio-state")).not.toHaveText(/failed/);
   // Leaving the route stops playback.
-  await navigate(page, 'home');
-  await navigate(page, 'settings');
-  await expect(page.getByTestId('audio-state')).toHaveText(/Idle/);
+  await navigate(page, "home");
+  await navigate(page, "settings");
+  await expect(page.getByTestId("audio-state")).toHaveText(/Idle/);
   expect(audioRequests.every((status) => status === 200)).toBe(true);
   expect(audioRequests.length).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
-test('without IndexedDB the app warns that nothing is saved', async ({ page }) => {
+test("without IndexedDB the app warns that nothing is saved", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window, 'indexedDB', { value: undefined });
+    Object.defineProperty(window, "indexedDB", { value: undefined });
   });
-  await page.goto('/');
-  await expect(page.getByTestId('storage-banner')).toContainText('nothing is saved');
-  await page.getByTestId('welcome-skip').click();
-  await navigate(page, 'settings');
-  await expect(page.getByTestId('storage-status')).toContainText('Temporary session');
+  await page.goto("/");
+  await expect(page.getByTestId("storage-banner")).toContainText(
+    "nothing is saved",
+  );
+  await page.getByTestId("welcome-skip").click();
+  await navigate(page, "settings");
+  await expect(page.getByTestId("storage-status")).toContainText(
+    "Temporary session",
+  );
 });
