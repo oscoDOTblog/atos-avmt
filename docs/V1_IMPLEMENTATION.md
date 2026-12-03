@@ -32,7 +32,7 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 | Decision | V1 baseline |
 |---|---|
 | Audience | Adult-oriented, absolute beginners; no prior Mandarin or XR knowledge required |
-| Language | Standard Mandarin, simplified Chinese, optional pinyin assistance |
+| Language | Standard Mandarin, simplified Chinese; pinyin hidden by default and revealed by a hint, which marks the answer assisted ([ADR 0007](adr/0007-pinyin-hint.md)) |
 | Interface | Mandarin above English in navigation, settings, safety/error messages; exercise content Mandarin-only, pictorial or demonstrative |
 | Platforms | 2D browser/PWA (phone, tablet, desktop), Quest 3 immersive AR |
 | Input | Touch, pen, mouse and keyboard in 2D; both controllers in AR; hands when supported and validated |
@@ -61,7 +61,7 @@ No immersive VR mode, virtual room/furniture, artificial locomotion, persistent 
 ### 2.1 Startup and onboarding
 
 1. Load 2D shell and validate local profile; show a recoverable error if initialization fails. Never initialize the XR world for ordinary mobile visits.
-2. First-time user sees 欢迎 / Welcome, chooses beginner path, optional pinyin and audio preferences. Show an interaction demo appropriate to the current device. Default to absolute beginner; experienced users can select already known content for guided review, but automatic placement testing is deferred.
+2. First-time user sees 欢迎 / Welcome, chooses beginner path and audio preferences. Show an interaction demo appropriate to the current device. Default to absolute beginner; experienced users can select already known content for guided review, but automatic placement testing is deferred.
 3. First Foundations lesson is the primary action. Daily training unlocks after at least one eligible concept; if there is no eligible review, offer Foundations rather than an empty or fabricated workout.
 4. On an AR-capable browser expose 空间学习 / Spatial Training. Prepare AR code and critical assets first, then show an explicit Enter AR action. If loading delays consume the user gesture, request a second click; do not assume an asynchronous import preserves user activation.
 5. AR entry starts passthrough and a floating workstation; physical desk placement is optional. AR tutorial demonstrates select, grab/release, reposition, return to menu. Save tutorial status separately for 2D and AR. Both tutorials can be replayed or skipped; skipped is not completed.
@@ -78,10 +78,10 @@ No immersive VR mode, virtual room/furniture, artificial locomotion, persistent 
 | `/writing` | 书写练习 / Writing Practice | Introduced characters, guide/trace/recall modes |
 | `/assessment` | 能力测试 / Skill Assessment | Weekly benchmark and personal records; unavailable until eligible |
 | `/progress` | 学习进度 / Progress | Skill-level progress, review due, active days, mode-separated performance |
-| `/settings` | 设置 / Settings | Audio, pinyin, accessibility, AR setup, backups |
+| `/settings` | 设置 / Settings | Audio, accessibility, AR setup, backups |
 | `/tutorial` | 操作教程 / Controls Tutorial | Replay appropriate tutorial |
 
-Activity screen is a route/substate with pause, replay audio, visual hint, undo where applicable, and exit confirmation. Controls which navigate or change settings can be bilingual; questions, hints teaching meanings, feedback and answers must not contain English translations. Use icons and demos for controls inside activities. Allow bilingual safety instructions and error recovery. Back returns to the last valid route; settings preserves active session. Locked screens explain why; never display a fake score.
+Activity screen is a route/substate with pause, replay audio, visual hint, pinyin hint, undo where applicable, and exit confirmation. Pinyin is never shown first: the pinyin hint reveals it for the current question, and a scored answer after it is assisted ([ADR 0007](adr/0007-pinyin-hint.md)). Controls which navigate or change settings can be bilingual; questions, hints teaching meanings, feedback and answers must not contain English translations. Use icons and demos for controls inside activities. Allow bilingual safety instructions and error recovery. Back returns to the last valid route; settings preserves active session. Locked screens explain why; never display a fake score.
 
 ### 2.3 Visual and accessibility baseline
 
@@ -123,8 +123,9 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 - [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; audio generation, model import and `content:build` not started)*
 - [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; owner review, Polly audio and Poly Pizza models pending)*
 - [x] Core activity state/action/result contract and deterministic question generator. *(selection activities and Object Discovery; unit tests, [2026-12-02-m2.md](test-results/2026-12-02-m2.md))*
-- [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D done with placeholder pictures/voice, E2E + contrast pass; AR client not started)*
-- [ ] Demo/correction states, replay, eligibility and skill-specific evidence. *(core + 2D; evidence in memory only until M4; AR pending)*
+- [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D done with placeholder pictures/voice, E2E + contrast pass; AR done 2026-12-03 with placeholder cards, IWER emulator only, no Quest evidence)*
+- [ ] Pinyin hint on both clients: hidden by default, revealed per question, answers after it assisted, hint kinds in evidence; retire the Show pinyin setting ([ADR 0007](adr/0007-pinyin-hint.md)). *(done 2026-12-03 in 2D, unit + E2E; AR in IWER only, no Quest evidence)*
+- [ ] Demo/correction states, replay, eligibility and skill-specific evidence. *(core, 2D and AR on the same reducers and seeds; evidence in memory only until M4; Quest not tested)*
 
 **Gate:** Same seeded questions/evidence across clients; an absolute beginner can learn the first three words through demonstration and identify them independently. Asset validation and content QA pass.
 

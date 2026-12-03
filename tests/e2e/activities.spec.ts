@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId('foundations-screen')).toBeVisible();
 });
 
-/** Exercise area text must carry no English (pinyin is allowed). */
+/** Exercise area text must carry no English (pinyin is allowed once revealed). */
 async function expectNoEnglish(page: Page, testId: string): Promise<void> {
   const text = (await page.getByTestId(testId).innerText()).toLowerCase();
   for (const word of GLOSSES) expect(text).not.toMatch(new RegExp(`\\b${word}\\b`));
@@ -124,6 +124,67 @@ test('Number Rush shows quantities or audio and written numbers 1–3', async ({
     await page.getByTestId('activity-continue').click();
   }
   await expect(page.getByTestId('activity-result')).toBeVisible();
+});
+
+/** A stand-in Mandarin voice that finishes at once, so prompts are not degraded. */
+function stubVoice(): void {
+  const w = window as unknown as Record<string, unknown>;
+  w.SpeechSynthesisUtterance = class {
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    constructor(public text: string) {}
+  };
+  speechSynthesis.getVoices = () => [{ lang: 'zh-CN', name: 'stub' } as SpeechSynthesisVoice];
+  speechSynthesis.speak = (u) => void setTimeout(() => (u as unknown as { onend?: () => void }).onend?.(), 20);
+  speechSynthesis.cancel = () => undefined;
+}
+
+test('pinyin stays hidden until the pinyin hint; hinted answers are assisted (ADR 0007)', async ({ page }) => {
+  await page.addInitScript(stubVoice);
+  await page.reload();
+  await expect(page.getByTestId('foundations-screen')).toBeVisible();
+
+  // Discovery: revealing pinyin is free, and each item starts hidden again.
+  await page.getByTestId('step-d1-objects').click();
+  await expect(page.getByTestId('discovery-activity')).toHaveAttribute('data-inspected', 'true');
+  await expect(page.getByTestId('discovery-pinyin')).toHaveCount(0);
+  await page.getByTestId('activity-pinyin').click();
+  await expect(page.getByTestId('discovery-pinyin')).toBeVisible();
+  await expect(page.getByTestId('activity-pinyin')).toHaveCount(0);
+  await page.getByTestId('discovery-next').click();
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('水');
+  await expect(page.getByTestId('discovery-pinyin')).toHaveCount(0);
+  await page.getByTestId('activity-exit').click();
+  await page.getByTestId('exit-leave').click();
+
+  // Sound Hunt: the hinted first answer is assisted; the rest are independent.
+  await page.getByTestId('step-d1-sound-hunt').click();
+  await page.getByTestId('activity-start').click();
+  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+  await expect(page.getByTestId('prompt-fallback')).toHaveCount(0);
+  await page.getByTestId('activity-pinyin').click();
+  await expect(page.getByTestId('prompt-fallback')).toBeVisible();
+  await expectNoEnglish(page, 'selection-activity');
+  await answer(page, true);
+  await page.getByTestId('activity-continue').click();
+  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+  await expect(page.getByTestId('prompt-fallback')).toHaveCount(0);
+  await expect(page.getByTestId('activity-pinyin')).toBeVisible();
+  await playSelection(page, 5);
+  await expect(page.getByTestId('result-score')).toContainText('5 / 6');
+});
+
+test('Character Smash shows option pinyin only after the pinyin hint', async ({ page }) => {
+  await page.getByTestId('step-d1-character-smash').click();
+  await page.getByTestId('activity-start').click();
+  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+  await expect(page.getByTestId('option-pinyin')).toHaveCount(0);
+  await page.getByTestId('activity-pinyin').click();
+  await expect(page.getByTestId('option-pinyin')).toHaveCount(await page.getByTestId('activity-option').count());
+  await answer(page, true);
+  await page.getByTestId('activity-continue').click();
+  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+  await expect(page.getByTestId('option-pinyin')).toHaveCount(0);
 });
 
 test('hint hides distractors; pause blocks input; exit asks first and returns to the list', async ({ page }) => {

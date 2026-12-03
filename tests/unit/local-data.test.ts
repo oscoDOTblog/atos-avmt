@@ -64,7 +64,7 @@ describe('LocalData', () => {
     expect(data.snapshot.invalid).toEqual(['settings']);
     expect(data.snapshot.profile?.id).toBe('uuid-1');
 
-    data.updateSettings('shared', { pinyin: false });
+    data.updateSettings('shared', { timerPressure: true });
     await data.flush();
     expect(await store.get('settings', 'shared')).toEqual({ masterVolume: 9 });
 
@@ -85,14 +85,14 @@ describe('LocalData', () => {
     };
     const data = make(async () => flaky);
     await data.init();
-    data.updateSettings('shared', { pinyin: false });
+    data.updateSettings('shared', { timerPressure: true });
     expect(await data.flush()).toBe(false);
     expect(data.snapshot.saveFailed).toBe(true);
     expect(data.snapshot.dirty).toBe(true);
     fail = false;
     expect(await data.flush()).toBe(true);
     expect(data.snapshot.saveFailed).toBe(false);
-    expect((await loadSettings(store)).shared.pinyin).toBe(false);
+    expect((await loadSettings(store)).shared.timerPressure).toBe(true);
   });
 
   it('saves onboarding immediately and separately per mode', async () => {
@@ -111,7 +111,7 @@ describe('LocalData', () => {
     });
     await data.init();
     expect(data.snapshot.status).toBe('error');
-    expect(data.updateSettings('shared', { pinyin: false })).toBe(true);
+    expect(data.updateSettings('shared', { timerPressure: true })).toBe(true);
     expect(await data.flush()).toBe(false);
   });
 });

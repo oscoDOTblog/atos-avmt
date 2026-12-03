@@ -11,7 +11,7 @@ test('A17: profile and settings persist across reload (IndexedDB)', async ({ pag
 
   await page.getByTestId('volume').fill('0.35');
   await page.getByTestId('voice-volume').fill('0.5');
-  await page.getByTestId('pinyin').uncheck();
+  await page.getByTestId('timer-pressure').check();
   await page.getByTestId('pen-preference').selectOption('pen-only');
   await page.getByTestId('dominant-hand').selectOption('left');
   await page.getByTestId('workstation-scale').selectOption('1.125');
@@ -24,7 +24,7 @@ test('A17: profile and settings persist across reload (IndexedDB)', async ({ pag
   await expect(page.getByTestId('profile-created')).toHaveText(created ?? '');
   await expect(page.getByTestId('volume')).toHaveValue('0.35');
   await expect(page.getByTestId('voice-volume')).toHaveValue('0.5');
-  await expect(page.getByTestId('pinyin')).not.toBeChecked();
+  await expect(page.getByTestId('timer-pressure')).toBeChecked();
   await expect(page.getByTestId('pen-preference')).toHaveValue('pen-only');
   await expect(page.getByTestId('dominant-hand')).toHaveValue('left');
   await expect(page.getByTestId('workstation-scale')).toHaveValue('1.125');
@@ -65,17 +65,17 @@ test('settings are flushed when leaving the route (no debounce wait)', async ({ 
 test('reset settings needs confirmation and keeps tutorial status', async ({ page }) => {
   await skipWelcome(page);
   await navigate(page, 'settings');
-  await page.getByTestId('pinyin').uncheck();
+  await page.getByTestId('timer-pressure').check();
   await page.getByTestId('reset-settings').click();
   await page.getByRole('button', { name: /取消/ }).click();
-  await expect(page.getByTestId('pinyin')).not.toBeChecked();
+  await expect(page.getByTestId('timer-pressure')).toBeChecked();
 
   await page.getByTestId('reset-settings').click();
   await page.getByTestId('reset-confirm').click();
   await expect(page.getByTestId('reset-done')).toBeVisible();
-  await expect(page.getByTestId('pinyin')).toBeChecked();
+  await expect(page.getByTestId('timer-pressure')).not.toBeChecked();
   await page.reload();
-  await expect(page.getByTestId('pinyin')).toBeChecked();
+  await expect(page.getByTestId('timer-pressure')).not.toBeChecked();
   await navigate(page, 'home');
   await expect(page.getByTestId('web-tutorial-status')).toContainText('Skipped');
 });

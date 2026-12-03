@@ -13,6 +13,8 @@ import {
   VisibilityState,
 } from '@iwsdk/core';
 import type { ArClientContext } from '../../../app/ar-context.js';
+import { ACTIVITY_LABELS, contentRegistry, LESSONS, stepConcepts } from '../../../app/lesson-runs.js';
+import { ACTIVITY_DEFINITIONS } from '../../../core/activities/definitions.js';
 import {
   AR_TUTORIAL_STEPS,
   completeStep,
@@ -21,11 +23,33 @@ import {
 } from '../../../app/tutorial.js';
 import type { OnboardingRecord } from '../../../shared/storage/onboarding.js';
 import { loadArFont } from '../ui/spatial-font.js';
+import type { ActivitySystem, ActivityView } from './activity-system.js';
 import type { WorkstationEvent, WorkstationSystem } from './workstation-system.js';
 
 const PANEL_SCALE = 0.25;
 const COLOR_MENU = '#54795e';
 const COLOR_TUTORIAL = '#8a6232';
+const COLOR_LESSONS = '#3e5f6e';
+const COLOR_ACTIVITY = '#3e5f6e';
+const COLOR_PAUSED = '#4a5f54';
+const COLOR_WRONG = '#a4493a';
+const COLOR_DEMO = '#8a6232';
+const STEP_SLOTS = 6;
+const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+/** Foundations steps that can run in M2, per lesson. */
+const PLAYABLE = LESSONS.map((lesson) => ({
+  lesson,
+  steps: lesson.steps.filter((step) => ACTIVITY_DEFINITIONS[step.activityId].milestone === 'M2').slice(0, STEP_SLOTS),
+}));
+/** Mandarin-only status inside an activity (no English in learning activities). */
+const STATUS: Record<string, string> = {
+  demo: '示范',
+  presenting: '请听',
+  answering: '请选择',
+  correction: '再看看',
+  feedback: '对了',
+  complete: '完成',
+};
 const STEP_DONE = '#54795e';
 const STEP_CURRENT = '#bc8a4c';
 const STEP_TODO = '#4a5f54';
@@ -61,11 +85,13 @@ const STEP_COPY: Record<(typeof AR_TUTORIAL_STEPS)[number], StepCopy> = {
   },
 };
 
-type View = 'menu' | 'tutorial';
+type View = 'menu' | 'tutorial' | 'lessons' | 'activity';
 
 export class PanelSystem extends createSystem({}) {
   private context: ArClientContext | null = null;
   private workstation: WorkstationSystem | null = null;
+  private activities: ActivitySystem | null = null;
+  private day = 0;
   private panel: UIKitMLAsset | undefined;
   private readonly elements = new Map<string, UIKit.Text>();
   private view: View = 'menu';
@@ -86,7 +112,11 @@ export class PanelSystem extends createSystem({}) {
       'step-0', 'step-1', 'step-2', 'step-3', 'tut-zh', 'tut-en', 'tut-body',
       'btn-tut-ok', 'btn-tut-recenter', 'btn-tut-menu',
       'dbg-input', 'dbg-owner', 'dbg-placement', 'dbg-fps',
+      'lessons-view', 'activity-view', 'day-title', 'act-progress', 'act-status',
+      'btn-act-replay', 'btn-act-pinyin', 'btn-act-hint', 'btn-act-skip', 'btn-act-prev', 'btn-act-next',
+      'btn-act-pause', 'btn-act-resume', 'btn-act-start', 'btn-act-continue', 'btn-act-back', 'btn-act-exit',
     ];
+    for (let i = 0; i < STEP_SLOTS; i++) ids.push(`btn-step-${i}`, `step-label-${i}`);
     for (const id of ids) {
       const element = this.panel?.getElementById<UIKit.Text>(id);
       if (element) this.elements.set(id, element);
@@ -104,6 +134,23 @@ export class PanelSystem extends createSystem({}) {
     this.bind('btn-tut-recenter', () => this.workstation?.recenter());
     this.bind('btn-tut-menu', () => this.finishStep('menu'));
     this.bind('btn-tut-skip', () => this.skip());
+    this.bind('btn-learn', () => this.setView('lessons'));
+    this.bind('btn-lessons-back', () => this.setView('menu'));
+    this.bind('btn-day-prev', () => this.stepDay(-1));
+    this.bind('btn-day-next', () => this.stepDay(1));
+    for (let i = 0; i < STEP_SLOTS; i++) this.bind(`btn-step-${i}`, () => this.startStep(i));
+    this.bind('btn-act-replay', () => this.activities?.command('replay'));
+    this.bind('btn-act-pinyin', () => this.activities?.command('pinyin'));
+    this.bind('btn-act-hint', () => this.activities?.command('hint'));
+    this.bind('btn-act-skip', () => this.activities?.command('skip'));
+    this.bind('btn-act-prev', () => this.activities?.command('previous'));
+    this.bind('btn-act-next', () => this.activities?.command('next'));
+    this.bind('btn-act-pause', () => this.activities?.command('pause'));
+    this.bind('btn-act-resume', () => this.activities?.command('resume'));
+    this.bind('btn-act-start', () => this.activities?.command('start'));
+    this.bind('btn-act-continue', () => this.activities?.command('continue'));
+    this.bind('btn-act-exit', () => this.activities?.command('exit'));
+    this.bind('btn-act-back', () => this.leaveActivity());
 
     this.cleanupFuncs.push(
       this.world.visibilityState.subscribe((state) => {
@@ -119,10 +166,14 @@ export class PanelSystem extends createSystem({}) {
   }
 
   /** Called once by the AR mount after registration. */
-  configure(context: ArClientContext, workstation: WorkstationSystem): void {
+  configure(context: ArClientContext, workstation: WorkstationSystem, activities: ActivitySystem): void {
     this.context = context;
     this.workstation = workstation;
-    this.cleanupFuncs.push(workstation.subscribe((event) => this.onWorkstation(event)));
+    this.activities = activities;
+    this.cleanupFuncs.push(
+      workstation.subscribe((event) => this.onWorkstation(event)),
+      activities.subscribe(() => this.onActivity()),
+    );
     const textScale = context.settings().shared.textScale;
     this.panel?.scale.setScalar(PANEL_SCALE * textScale);
     this.show('debug-view', context.debug);
@@ -209,12 +260,116 @@ export class PanelSystem extends createSystem({}) {
     this.view = view;
     this.show('menu-view', view === 'menu');
     this.show('tutorial-view', view === 'tutorial');
-    this.elements.get('ws-header')?.setProperties({
-      backgroundColor: view === 'tutorial' ? COLOR_TUTORIAL : COLOR_MENU,
-    });
-    this.setText('ws-title', view === 'tutorial' ? '操作教程 Controls tutorial' : '空间学习 Spatial Training');
-    if (view === 'tutorial') this.renderTutorial();
-    else this.workstation?.setTargetVisible(false);
+    this.show('lessons-view', view === 'lessons');
+    this.show('activity-view', view === 'activity');
+    this.workstation?.setTutorialObjectsVisible(view !== 'activity');
+    if (view === 'tutorial') {
+      this.setHeader('操作教程 Controls tutorial', COLOR_TUTORIAL);
+      this.renderTutorial();
+      return;
+    }
+    this.workstation?.setTargetVisible(false);
+    if (view === 'lessons') {
+      this.setHeader('入门学习 Foundations', COLOR_LESSONS);
+      this.renderLessons();
+    } else if (view === 'activity') {
+      this.renderActivity();
+    } else {
+      this.setHeader('空间学习 Spatial Training', COLOR_MENU);
+    }
+  }
+
+  private setHeader(title: string, color: string): void {
+    this.setText('ws-title', title);
+    this.elements.get('ws-header')?.setProperties({ backgroundColor: color });
+  }
+
+  // ---- Foundations activities (M2) ------------------------------------------------
+
+  private stepDay(delta: number): void {
+    const next = Math.min(PLAYABLE.length - 1, Math.max(0, this.day + delta));
+    if (next === this.day) return;
+    this.day = next;
+    this.renderLessons();
+  }
+
+  private renderLessons(): void {
+    const entry = PLAYABLE[this.day];
+    if (!entry) return;
+    this.setText('day-title', `第${DAY_ZH[entry.lesson.day] ?? entry.lesson.day}天 ${entry.lesson.titleZh}`);
+    for (let i = 0; i < STEP_SLOTS; i++) {
+      const step = entry.steps[i];
+      this.show(`btn-step-${i}`, Boolean(step));
+      if (!step) continue;
+      const label = ACTIVITY_LABELS[step.activityId];
+      const preview = stepConcepts(step).map((id) => contentRegistry.exercise(id).hanzi).join(' ');
+      this.setText(`step-label-${i}`, `${label.zh} ${label.en}  ${preview}`);
+    }
+    this.show('btn-day-prev', this.day > 0);
+    this.show('btn-day-next', this.day < PLAYABLE.length - 1);
+  }
+
+  private startStep(slot: number): void {
+    const entry = PLAYABLE[this.day];
+    const step = entry?.steps[slot];
+    if (!entry || !step || this.view !== 'lessons') return;
+    if (this.activities?.startStep(entry.lesson.id, step.id)) this.setView('activity');
+    else this.notice('这个练习暂时不可用 Not available');
+  }
+
+  private leaveActivity(): void {
+    this.activities?.dismiss();
+    this.setView('lessons');
+  }
+
+  private onActivity(): void {
+    if (this.view !== 'activity') return;
+    const view = this.activities?.view();
+    // Leaving mid-run abandons it and returns to the step list (as in 2D).
+    if (view?.result?.status === 'abandoned') this.leaveActivity();
+    else if (!view) this.setView('lessons');
+    else this.renderActivity();
+  }
+
+  private renderActivity(): void {
+    const view: ActivityView | null | undefined = this.activities?.view();
+    if (!view) return;
+    const label = ACTIVITY_LABELS[view.activityId];
+    const result = view.result;
+    let color = COLOR_ACTIVITY;
+    if (result) color = COLOR_MENU;
+    else if (view.paused) color = COLOR_PAUSED;
+    else if (view.phase === 'feedback') color = COLOR_MENU;
+    else if (view.phase === 'correction') color = COLOR_WRONG;
+    else if (view.phase === 'demo') color = COLOR_DEMO;
+    this.setHeader(label.zh, color);
+
+    let status: string;
+    if (result) status = STATUS.complete;
+    else if (view.paused) status = '暂停';
+    else if (view.phase === 'discovery') status = view.inspected ? '' : '请听';
+    else if (view.phase === 'presenting' || view.phase === 'answering') status = view.promptMissing || view.phase === 'answering' ? STATUS.answering : STATUS.presenting;
+    else status = STATUS[view.phase] ?? '';
+    this.setText('act-status', status);
+
+    let progress = view.phase === 'demo' ? '' : `${view.current} / ${view.total}`;
+    if (result?.score) progress = `${result.score.correct} / ${result.score.answered}`;
+    else if (result) progress = `${view.total} / ${view.total}`;
+    this.setText('act-progress', progress);
+
+    const running = !result;
+    this.show('btn-act-replay', running && view.canReplay);
+    this.show('btn-act-pinyin', running && view.canPinyin);
+    this.show('btn-act-hint', running && view.canHint);
+    this.show('btn-act-skip', running && view.canSkip);
+    this.show('btn-act-prev', running && view.canPrevious);
+    this.show('btn-act-next', running && view.canNext);
+    this.show('btn-act-pause', running && !view.paused);
+    this.show('btn-act-resume', running && view.paused);
+    this.show('btn-act-exit', running);
+    this.show('btn-act-start', running && view.canStart);
+    this.show('btn-act-continue', running && view.canContinue);
+    this.show('btn-act-back', !running);
   }
 
   // ---- workstation feedback ---------------------------------------------------

@@ -1314,9 +1314,25 @@ button.option {
   visibility: hidden;
 }
 
+.option__text {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
 .option__hanzi {
   font-size: 2.6rem;
   line-height: 1.2;
+}
+
+.option__pinyin {
+  font-size: 1.1rem;
+}
+
+.activity__pinyin-glyph {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 button.option.option--correct {

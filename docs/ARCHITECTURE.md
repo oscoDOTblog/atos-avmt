@@ -89,7 +89,8 @@ type ActivityAction =
   | { type: 'select'; optionId: string }
   | { type: 'place'; itemId: string; zoneId: string }
   | { type: 'stroke'; stroke: Stroke }
-  | { type: 'hint' | 'replay' | 'undo' | 'pause' | 'resume' | 'cancel' };
+  | { type: 'hint'; kind: 'visual' | 'pinyin' } // either marks the answer assisted (ADR 0007)
+  | { type: 'replay' | 'undo' | 'pause' | 'resume' | 'cancel' };
 interface ActivityDefinition {
   id: string; version: number; modes: Mode[];
   requiredCapabilities: Capability[]; skills: Skill[];
@@ -187,7 +188,7 @@ Database `avmt-local`, initial schema version 1, versioned migrations. Use an In
 | Store | Key | Data |
 |---|---|---|
 | `profile` | local-player | profile UUID, created/updated time, schema version |
-| `settings` | scope | shared audio/pinyin/accessibility; 2D pen preference; AR height/scale/hand preference |
+| `settings` | scope | shared audio/accessibility; 2D pen preference; AR height/scale/hand preference |
 | `onboarding` | mode | not-started/in-progress/skipped/completed, current step |
 | `attempts` | eventId | completed trial evidence, run ID, sequence, timestamp, mode/input, protocol version |
 | `skillProgress` | conceptId + skill | materialized mastery and due date |
@@ -210,7 +211,7 @@ Pack install is transactional at the manifest level: fetch into temporary versio
 | Setting | Default | Scope |
 |---|---|---|
 | Master/effects/voice volume | 0.8 / 0.7 / 1.0 | Shared local profile |
-| Pinyin assistance | On for new learners, adaptive by skill | Shared |
+| Pinyin | No setting: hidden in activities, revealed per question by the pinyin hint ([ADR 0007](adr/0007-pinyin-hint.md)) | Shared |
 | Reduced motion | Follow system where available; user override | Shared |
 | Text scale | 1.0; options 1.25, 1.5 | Shared, verify AR separately |
 | Timer pressure | Off for learning; timed practice optional | Shared |

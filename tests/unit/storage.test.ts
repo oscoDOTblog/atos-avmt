@@ -96,11 +96,9 @@ describe('local store', () => {
     const profile = await loadOrCreateProfile(store, deps('2026-12-03T00:00:00Z', 'new'));
     expect(profile.id).toBe('m0-profile');
     const settings = await loadSettings(store);
-    expect(settings.shared).toEqual({
-      ...DEFAULT_SETTINGS.shared,
-      masterVolume: 0.35,
-      pinyin: false,
-    });
+    // The retired M0/M1 pinyin toggle is dropped on load (ADR 0007).
+    expect(settings.shared).toEqual({ ...DEFAULT_SETTINGS.shared, masterVolume: 0.35 });
+    expect(settings.shared).not.toHaveProperty('pinyin');
     expect(settings.ar).toEqual(DEFAULT_SETTINGS.ar);
     expect((await loadOnboarding(store))['2d'].status).toBe('not-started');
     store.close();

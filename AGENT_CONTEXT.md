@@ -20,8 +20,9 @@ IWSDK 1.1.0, Vite 7, Vue 3.5. `src/index.ts` = composition root: creates
 `LocalData` (profile/settings/onboarding, `src/app/local-data.ts`), the shared
 `AudioService` and the AR session controller, mounts the Vue client and passes an
 `ArClientContext` to the lazy AR chunk (`src/clients/ar/mount.ts`). AR systems:
-`WorkstationSystem` (placement, resize, grab ownership) and `PanelSystem`
-(navigation/tutorial panel). Pure rules in `src/core/` (activities: seeded
+`WorkstationSystem` (placement, resize, grab ownership), `ActivitySystem`
+(M2 activity cards below the panel) and `PanelSystem` (navigation, tutorial,
+Foundations step list and activity controls). Pure rules in `src/core/` (activities: seeded
 selection generator/reducer, Object Discovery) and `src/app/`; content catalog,
 registry and validator in `src/content/` (core contracts only); browser
 adapters (IndexedDB `avmt-local` v2, Web Audio) in `src/shared/`, service
@@ -37,7 +38,9 @@ hosting; the service worker precaches only the 2D shell and runs only in
 production builds; the 2D default theme is SAO with a Jade preset (ADR 0005,
 design skill `sao-ux-web`). M2 content sources (ADR 0006): Amazon Polly audio
 generated off-client, Poly Pizza models (CC0/CC-BY, attribution recorded), the
-owner reviews language; all content is draft until reviewed.
+owner reviews language; all content is draft until reviewed. Pinyin (ADR 0007):
+hidden by default, revealed per question by a pinyin hint, scored answers after
+it are assisted; no English hint; the Show pinyin setting is retired.
 
 ## Current milestone and status
 
@@ -46,7 +49,8 @@ Quest, tablet/stylus and phone-offline checks and the first CI run
 (docs/test-results/2026-12-02-m1.md); paused by owner decision. M2 active:
 contracts, validator, activity engine and draft Days 1–3 catalog done
 (docs/test-results/2026-12-02-m2.md). 2D activity screens (Foundations route,
-placeholder emoji and browser voice) done 2026-12-03; AR screens next.
+placeholder emoji and browser voice) done 2026-12-03; AR activities (placeholder
+cards below the panel, same reducers/seeds) done 2026-12-03 in IWER only.
 
 ## Verification
 
@@ -55,11 +59,14 @@ placeholder emoji and browser voice) done 2026-12-03; AR screens next.
 cycles pass. No physical-device testing in this run. M2 slice: `npm run check`
 (98 unit tests, `content:validate` 0 errors) passes. 2026-12-03 2D activities:
 `npm run check` (102 unit tests) and `npm run test:e2e` (117 passed, 1 skipped)
-pass; no physical-device testing.
+pass; no physical-device testing. AR activities: `npm run check` (109 unit
+tests), E2E 117 passed/1 skipped, IWER run of all four activities with both
+controllers and hands; no Quest testing. Pinyin hint (ADR 0007): 111 unit
+tests, E2E 121 passed/1 skipped, AR button checked in IWER.
 
 ## Next actions
 
-1. The four activities in the AR client (same core reducers and seeds).
+1. Quest check of the AR activities (reach, card legibility, emoji, voice).
 2. Owner review of the Days 1–3 catalog; Polly generation script; Poly Pizza models.
 3. Later: M1 hardware checks and first CI run (push needs approval).
 

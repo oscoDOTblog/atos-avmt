@@ -34,6 +34,9 @@ const arContext: ArClientContext = {
   setTutorial: (record) => void data.setOnboarding('ar', record),
   play: (url, channel) =>
     void audio.play(url, channel).catch((error) => console.error('[AVMT] audio failed', error)),
+  say: (prompt) => prompts.say(prompt),
+  stopPrompt: () => prompts.stop(),
+  profileId: () => data.snapshot.profile?.id ?? 'temporary',
   assetUrl,
   debug,
 };

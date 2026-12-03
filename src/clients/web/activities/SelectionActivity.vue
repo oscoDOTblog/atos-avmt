@@ -20,7 +20,7 @@ import ConceptVisual from './ConceptVisual.vue';
 
 const props = defineProps<{ config: SelectionConfig }>();
 const emit = defineEmits<{ finished: [result: ActivityResult | null] }>();
-const { prompts, audio, assetUrl, dataState, capabilities } = useWeb();
+const { prompts, audio, assetUrl, capabilities } = useWeb();
 
 const now = () => performance.now();
 const started = startSelection(props.config, conceptFacts(), now());
@@ -28,7 +28,8 @@ const state = shallowRef<SelectionState | null>(started.ok ? started.state : nul
 const question = computed(() => (state.value ? currentQuestion(state.value) : undefined));
 const phase = computed(() => state.value?.phase);
 const paused = computed(() => Boolean(state.value?.clock.paused));
-const showPinyin = computed(() => dataState.value.settings.shared.pinyin);
+/** Pinyin stays hidden until the learner asks for it (ADR 0007). */
+const showPinyin = computed(() => Boolean(state.value?.pinyinShown));
 const speaking = ref(false);
 const promptMissing = ref(false);
 const continueButton = ref<HTMLButtonElement | null>(null);
@@ -169,10 +170,12 @@ const optionsLive = computed(() => phase.value === 'answering' || phase.value ==
     :total="state.questions.length"
     :paused="paused"
     :can-replay="canReplay"
-    :can-hint="phase === 'answering' && !state.hintUsed && question.options.length > 2"
+    :can-pinyin="!state.pinyinShown"
+    :can-hint="phase === 'answering' && !state.hints.includes('visual') && question.options.length > 2"
     :can-skip="phase !== 'demo' && phase !== 'feedback'"
     @replay="replay"
-    @hint="dispatch({ type: 'hint', atMs: now() })"
+    @pinyin="dispatch({ type: 'hint', kind: 'pinyin', atMs: now() })"
+    @hint="dispatch({ type: 'hint', kind: 'visual', atMs: now() })"
     @skip="skip"
     @pause="pause"
     @resume="resume"
@@ -195,7 +198,7 @@ const optionsLive = computed(() => phase.value === 'answering' || phase.value ==
         >
           <ActIcon :name="promptMissing ? 'mute' : 'sound'" :size="56" />
         </button>
-        <p v-if="question.prompt.kind === 'audio' && promptMissing" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="prompt-fallback">
+        <p v-if="question.prompt.kind === 'audio' && (promptMissing || showPinyin)" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="prompt-fallback">
           {{ concept(question.prompt.conceptId).pinyin }}
         </p>
         <ConceptVisual
@@ -221,7 +224,10 @@ const optionsLive = computed(() => phase.value === 'answering' || phase.value ==
           @click="select(id, $event)"
         >
           <ConceptVisual v-if="question.optionKind === 'picture'" :concept="concept(id)" />
-          <span v-else class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
+          <span v-else class="option__text">
+            <span class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
+            <span v-if="showPinyin" class="option__pinyin pinyin" lang="zh-Latn-pinyin" data-testid="option-pinyin">{{ concept(id).pinyin }}</span>
+          </span>
           <span v-if="optionState(id)['option--correct']" class="option__mark option__mark--ok"><ActIcon name="check" /></span>
           <span v-else-if="optionState(id)['option--wrong']" class="option__mark option__mark--no"><ActIcon name="cross" /></span>
           <span v-if="optionState(id)['option--demo'] || (phase === 'correction' && optionState(id)['option--correct'])" class="option__pointer" />

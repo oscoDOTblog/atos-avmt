@@ -20,7 +20,7 @@ Use Vitest for pure domain rules/fixtures; browser integration with Playwright a
 | ID | Acceptance case | Verification |
 |---|---|---|
 | A01 | Fresh launch 2D; no XR engine/model fetch until requested | Browser network + E2E |
-| A02 | All navigation bilingual, Mandarin first; exercise view models lack English glosses | E2E/content check + human review |
+| A02 | All navigation bilingual, Mandarin first; exercise view models lack English glosses; pinyin appears in activities only after the pinyin hint or as the missing-audio fallback (ADR 0007) | E2E/content check + human review |
 | A03 | Day 1 beginner learns without English translation; Days 1–14 reachable and resumable | Human novice + integration |
 | A04 | 10 activity types work in both modes; same seed → same logical question sequence | Core fixture + E2E/emulator/Quest |
 | A05 | Pointer capture, undo, cancel, rotation/resizing, touch/pen/mouse drawing; no page scroll while inking | E2E + real Android tablet/S Pen or equivalent; iPad where available |

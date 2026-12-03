@@ -8,6 +8,7 @@ import type {
   ArClientCallbacks,
   ArClientHandle,
 } from '../../app/ar-session.js';
+import { ActivitySystem } from './systems/activity-system.js';
 import { PanelSystem } from './systems/panel-system.js';
 import { WorkstationSystem } from './systems/workstation-system.js';
 
@@ -19,12 +20,14 @@ export async function mountArClient(
   context: ArClientContext,
 ): Promise<ArClientHandle> {
   const world = await World.create(container, projectOptions);
-  world.registerSystem(WorkstationSystem).registerSystem(PanelSystem);
+  world.registerSystem(WorkstationSystem).registerSystem(ActivitySystem).registerSystem(PanelSystem);
   const workstation = world.getSystem(WorkstationSystem);
+  const activities = world.getSystem(ActivitySystem);
   const panel = world.getSystem(PanelSystem);
-  if (!workstation || !panel) throw new Error('AR systems failed to register');
+  if (!workstation || !activities || !panel) throw new Error('AR systems failed to register');
   workstation.configure(context);
-  panel.configure(context, workstation);
+  activities.configure(context);
+  panel.configure(context, workstation, activities);
 
   let presenting = false;
   const unsubscribeVisibility = world.visibilityState.subscribe((state) => {

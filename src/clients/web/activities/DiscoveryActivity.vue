@@ -13,7 +13,7 @@ import ConceptVisual from './ConceptVisual.vue';
 
 const props = defineProps<{ config: DiscoveryConfig }>();
 const emit = defineEmits<{ finished: [result: ActivityResult | null] }>();
-const { prompts, assetUrl, dataState } = useWeb();
+const { prompts, assetUrl } = useWeb();
 
 const now = () => performance.now();
 const state = shallowRef(startDiscovery(props.config, now()));
@@ -22,7 +22,8 @@ const concept = computed(() => contentRegistry.exercise(conceptId.value));
 const inspected = computed(() => state.value.inspected.includes(conceptId.value));
 const paused = computed(() => state.value.clock.paused);
 const last = computed(() => state.value.index === state.value.config.conceptIds.length - 1);
-const showPinyin = computed(() => dataState.value.settings.shared.pinyin);
+/** Hidden until asked for, per item; free here because discovery is not scored (ADR 0007). */
+const showPinyin = ref(false);
 const speaking = ref(false);
 const audioMissing = ref(false);
 let token = 0;
@@ -55,6 +56,10 @@ async function present(): Promise<void> {
 }
 
 watch(
+  () => state.value.index,
+  () => (showPinyin.value = false),
+);
+watch(
   () => `${state.value.index}:${paused.value}`,
   () => (paused.value ? stop() : void present()),
 );
@@ -81,6 +86,8 @@ onBeforeUnmount(() => {
     :total="config.conceptIds.length"
     :paused="paused"
     :can-replay="true"
+    :can-pinyin="!showPinyin"
+    @pinyin="showPinyin = true"
     @replay="replay"
     @pause="dispatch({ type: 'pause', atMs: now() })"
     @resume="dispatch({ type: 'resume', atMs: now() })"
@@ -97,7 +104,7 @@ onBeforeUnmount(() => {
       >
         <ConceptVisual size="stage" :concept="concept" />
         <span class="discovery__hanzi hanzi" lang="zh-Hans" data-testid="discovery-hanzi">{{ concept.hanzi }}</span>
-        <span v-if="showPinyin || audioMissing" class="pinyin" lang="zh-Latn-pinyin">{{ concept.pinyin }}</span>
+        <span v-if="showPinyin || audioMissing" class="pinyin" lang="zh-Latn-pinyin" data-testid="discovery-pinyin">{{ concept.pinyin }}</span>
         <span class="discovery__sound"><ActIcon :name="audioMissing ? 'mute' : 'sound'" :size="28" /></span>
       </button>
       <div class="discovery__nav">

@@ -37,6 +37,15 @@ M1 is implemented but its gate is open: Quest, tablet/stylus and phone-offline c
 - **No voice at all.** When the browser has no Mandarin voice, the prompt shows its pinyin, and the core marks that answer as assisted (`prompt-ready` with `degraded`). Such answers never count as independent evidence.
 - **No English in exercises.** Controls inside activities are icons with bilingual accessible names. Picture options are announced as "选项 n / Option n", not by emoji names, which would be English. The pause and exit dialogs are bilingual, as allowed for controls and safety.
 
+## AR activities with placeholder cards (2026-12-03)
+
+- **Entry point.** The AR panel menu has 入门学习 Foundations. It opens the same M2 steps per day (day stepper, up to six step buttons). Runs use `planRun(..., { mode: 'ar' })` and the core reducers, so a given profile, step, date and attempt produce the same questions as in 2D. AR keeps its own attempt count per page session; progress storage is M4.
+- **Cards, not models.** Prompts and options are flat cards with canvas-drawn placeholders: the same emoji as 2D for pictures, counted dots for quantities, a speaker for sound prompts (with pinyin when no voice exists), and Hanzi in the bundled subset font. The Poly Pizza models replace the picture cards when they arrive.
+- **Placement.** Cards hang in the navigation panel's plane, just below its compact activity view (`src/clients/ar/activities/card-layout.ts`). Earlier positions in front of the panel put a card between the hands and the panel, where it covered the panel and caught rays aimed at its buttons. The band offset uses the measured panel height, scaled by text size and the dev diagnostics rows.
+- **Input.** Either controller or hand ray selects a card (`RayInteractable`/`Pressed`). Evidence records `controller` or `hand` from the session's `selectstart` source. Visible cards keep `RayInteractable` and ignore presses while they do not accept answers. Removing the component from a card the ray was pressing lost the next panel click in IWER.
+- **Controls.** Inside an activity the panel shows icons and Mandarin status only (示范, 请听, 请选择, 再看看, 对了, 暂停, 完成), with no English. Exit abandons the run and returns to the step list, as in 2D (without the 2D confirmation dialog). Blur pauses, and ending the session abandons the run.
+- **Tutorial objects.** The M1 grab cube and gem are hidden during activities. In IWER, the hidden gem got no hover, press or grab from a ray.
+
 ## Not done yet
 
-Activity screens in the AR client; audio generation; model download and attribution notices; `content:build`; stroke import (M3); language review; persisting evidence (M4).
+Audio generation; model download and attribution notices; `content:build`; stroke import (M3); language review; persisting evidence (M4).

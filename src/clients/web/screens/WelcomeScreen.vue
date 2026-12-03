@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 欢迎 / Welcome: first launch (docs/V1_IMPLEMENTATION.md §2.1 step 2).
-// Beginner path, pinyin and audio preferences, then the controls tutorial.
+// Beginner path and audio preferences, then the controls tutorial.
 import { useWeb } from '../context.js';
 import { skipTutorial, startTutorial } from '../../../app/tutorial.js';
 
@@ -8,10 +8,6 @@ const { data, dataState, audio, router, assetUrl } = useWeb();
 
 function setVolume(event: Event): void {
   data.updateSettings('shared', { masterVolume: Number((event.target as HTMLInputElement).value) });
-}
-
-function setPinyin(event: Event): void {
-  data.updateSettings('shared', { pinyin: (event.target as HTMLInputElement).checked });
 }
 
 function testSound(): void {
@@ -57,15 +53,9 @@ function skip(): void {
 
     <fieldset class="card">
       <legend><span class="zh">偏好</span> / Preferences</legend>
-      <label class="field">
-        <input
-          type="checkbox"
-          data-testid="welcome-pinyin"
-          :checked="dataState.settings.shared.pinyin"
-          @change="setPinyin"
-        />
-        <span>显示拼音 / Show pinyin <span class="pinyin" lang="zh-Latn-pinyin">nǐ hǎo</span></span>
-      </label>
+      <p class="muted" data-testid="welcome-pinyin-note">
+        练习中按「拼」显示拼音。 / In activities, press 拼 to show pinyin <span class="pinyin" lang="zh-Latn-pinyin">(pīnyīn)</span>.
+      </p>
       <label class="field field--stack">
         <span>音量 / Volume</span>
         <input

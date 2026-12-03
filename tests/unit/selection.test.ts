@@ -156,11 +156,45 @@ describe('selection run', () => {
 
   it('marks hinted answers assisted and hides removed options', () => {
     let s = start({ eligibleConceptIds: OBJECTS.map((c) => c.id), difficulty: 2 });
-    s = run(s, { type: 'prompt-ready', atMs: 1000 }, { type: 'hint', atMs: 1100 });
+    s = run(s, { type: 'prompt-ready', atMs: 1000 }, { type: 'hint', kind: 'visual', atMs: 1100 });
     expect(s.hiddenOptions).toHaveLength(currentQuestion(s)!.options.length - 2);
+    expect(run(s, { type: 'hint', kind: 'visual', atMs: 1150 })).toBe(s);
     expect(run(s, { type: 'select', conceptId: s.hiddenOptions[0], inputKind: 'touch', atMs: 1200 })).toBe(s);
     s = run(s, { type: 'select', conceptId: target(s), inputKind: 'touch', atMs: 1300 });
-    expect(s.evidence[0]).toMatchObject({ correct: true, assisted: true, firstAttempt: true });
+    expect(s.evidence[0]).toMatchObject({ correct: true, assisted: true, firstAttempt: true, hints: ['visual'] });
+  });
+
+  it('keeps pinyin hidden until the pinyin hint, which makes the answer assisted (ADR 0007)', () => {
+    let s = run(start(), { type: 'prompt-ready', atMs: 1000 });
+    expect(s.pinyinShown).toBe(false);
+    s = run(s, { type: 'hint', kind: 'pinyin', atMs: 1100 });
+    expect(s.pinyinShown).toBe(true);
+    expect(run(s, { type: 'hint', kind: 'pinyin', atMs: 1150 })).toBe(s);
+    s = run(s, { type: 'select', conceptId: target(s), inputKind: 'touch', atMs: 1200 });
+    expect(s.evidence[0]).toMatchObject({ correct: true, assisted: true, firstAttempt: true, hints: ['pinyin'] });
+    expect(s.hiddenOptions).toEqual([]);
+    // The next question starts hidden again and unassisted.
+    s = run(s, { type: 'continue', atMs: 1300 }, { type: 'prompt-ready', atMs: 1400 });
+    expect(s.pinyinShown).toBe(false);
+    s = run(s, { type: 'select', conceptId: target(s), inputKind: 'touch', atMs: 1500 });
+    expect(s.evidence[1]).toMatchObject({ assisted: false, hints: [] });
+  });
+
+  it('reveals pinyin for free once the answer is known or in the demo', () => {
+    let s = run(start(), { type: 'prompt-ready', atMs: 1000 });
+    s = run(s, { type: 'select', conceptId: target(s), inputKind: 'touch', atMs: 1100 });
+    expect(s.phase).toBe('feedback');
+    s = run(s, { type: 'hint', kind: 'pinyin', atMs: 1200 });
+    expect(s.pinyinShown).toBe(true);
+    expect(s.hints).toEqual([]);
+    expect(s.evidence[0]).toMatchObject({ assisted: false, hints: [] });
+    let d = start({ demo: true });
+    expect(d.phase).toBe('demo');
+    d = run(d, { type: 'hint', kind: 'pinyin', atMs: 1000 });
+    expect(d.pinyinShown).toBe(true);
+    d = run(d, { type: 'start', atMs: 1100 });
+    expect(d.pinyinShown).toBe(false);
+    expect(d.hints).toEqual([]);
   });
 
   it('records skips separately from wrong answers and completes with a score', () => {

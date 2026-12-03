@@ -110,10 +110,9 @@ const storageLabel = computed(() => {
 
     <fieldset class="card">
       <legend><span class="zh">学习辅助</span> / Learning aids</legend>
-      <label class="field">
-        <input type="checkbox" data-testid="pinyin" :checked="settings.shared.pinyin" @change="shared('pinyin', checked($event))" />
-        <span>拼音辅助 / Pinyin assistance <span class="pinyin" lang="zh-Latn-pinyin">pīn yīn</span></span>
-      </label>
+      <p class="muted" data-testid="pinyin-note">
+        拼音提示：练习中按「拼」。用了提示的答案不算独立完成。 / Pinyin hint: press 拼 in an activity. Answers after a hint are not counted as independent.
+      </p>
       <label class="field">
         <input
           type="checkbox" data-testid="timer-pressure"

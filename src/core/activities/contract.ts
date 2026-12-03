@@ -20,6 +20,12 @@ export interface ConceptFacts {
   audio: boolean;
 }
 
+/**
+ * Help a learner can ask for while answering (ADR 0007): `visual` removes
+ * wrong options, `pinyin` reveals pinyin. Either makes the answer assisted.
+ */
+export type HintKind = 'visual' | 'pinyin';
+
 /** One committed answer. `eventId` is deterministic so a replayed save is a no-op. */
 export interface Evidence {
   eventId: string;
@@ -27,8 +33,10 @@ export interface Evidence {
   conceptId: string;
   skill: Skill;
   correct: boolean;
-  /** A hint or answer reveal was shown before this answer. */
+  /** A hint, answer reveal or degraded prompt preceded this answer. */
   assisted: boolean;
+  /** Hint kinds used on this question before the answer. */
+  hints: HintKind[];
   firstAttempt: boolean;
   /** Active time from the prompt becoming answerable to the answer. */
   responseMs: number;

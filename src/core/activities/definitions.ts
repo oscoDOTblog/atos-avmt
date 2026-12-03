@@ -29,9 +29,9 @@ export interface ActivityDefinition {
 
 export const ACTIVITY_DEFINITIONS: Readonly<Record<ActivityId, ActivityDefinition>> = {
   'object-discovery': { id: 'object-discovery', version: 1, skills: ['listening', 'reading', 'visual-recall'], scored: false, milestone: 'M2' },
-  'sound-hunt': { id: 'sound-hunt', version: 1, skills: ['listening'], scored: true, milestone: 'M2' },
-  'character-smash': { id: 'character-smash', version: 1, skills: ['reading'], scored: true, milestone: 'M2' },
-  'number-rush': { id: 'number-rush', version: 1, skills: ['reading'], scored: true, milestone: 'M2' },
+  'sound-hunt': { id: 'sound-hunt', version: 2, skills: ['listening'], scored: true, milestone: 'M2' },
+  'character-smash': { id: 'character-smash', version: 2, skills: ['reading'], scored: true, milestone: 'M2' },
+  'number-rush': { id: 'number-rush', version: 2, skills: ['reading'], scored: true, milestone: 'M2' },
   'stroke-master': { id: 'stroke-master', version: 1, skills: ['writing'], scored: true, milestone: 'M3' },
   'memory-chamber': { id: 'memory-chamber', version: 1, skills: ['visual-recall'], scored: true, milestone: 'M3' },
   'tone-master': { id: 'tone-master', version: 1, skills: ['tone'], scored: true, milestone: 'M5' },

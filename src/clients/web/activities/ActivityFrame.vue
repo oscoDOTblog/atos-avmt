@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Shared activity chrome: icon toolbar (replay, hint, skip, pause, exit),
+// Shared activity chrome: icon toolbar (replay, pinyin hint, hint, skip,
+// pause, exit),
 // progress pips, pause overlay and exit confirmation. Controls carry
 // bilingual accessible names; the exercise area stays free of English.
 import { nextTick, ref } from 'vue';
@@ -11,9 +12,11 @@ const props = defineProps<{
   paused: boolean;
   canReplay?: boolean;
   canHint?: boolean;
+  /** Pinyin is hidden until asked for (ADR 0007). */
+  canPinyin?: boolean;
   canSkip?: boolean;
 }>();
-const emit = defineEmits<{ replay: []; hint: []; skip: []; pause: []; resume: []; exit: [] }>();
+const emit = defineEmits<{ replay: []; pinyin: []; hint: []; skip: []; pause: []; resume: []; exit: [] }>();
 
 const confirming = ref(false);
 const resumeButton = ref<HTMLButtonElement | null>(null);
@@ -47,6 +50,9 @@ async function pause(): Promise<void> {
       <div class="activity__tools">
         <button v-if="canReplay" type="button" class="icon-button" data-testid="activity-replay" aria-label="重播 / Replay sound" :disabled="paused" @click="emit('replay')">
           <ActIcon name="sound" />
+        </button>
+        <button v-if="canPinyin" type="button" class="icon-button" data-testid="activity-pinyin" aria-label="拼音提示 / Pinyin hint" :disabled="paused" @click="emit('pinyin')">
+          <span class="activity__pinyin-glyph" lang="zh-Hans" aria-hidden="true">拼</span>
         </button>
         <button v-if="canHint" type="button" class="icon-button" data-testid="activity-hint" aria-label="提示 / Hint" :disabled="paused" @click="emit('hint')">
           <ActIcon name="hint" />

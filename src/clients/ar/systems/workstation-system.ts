@@ -238,6 +238,12 @@ export class WorkstationSystem extends createSystem({
     }
   }
 
+  /** Hides the tutorial objects while an activity uses the activity mount. */
+  setTutorialObjectsVisible(visible: boolean): void {
+    if (!visible) this.resetObjects();
+    for (const object of this.anchors.keys()) object.visible = visible;
+  }
+
   /** Returns every tutorial object to its spawn anchor (releasing it first). */
   resetObjects(): void {
     this.releaseAll();

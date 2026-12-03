@@ -174,6 +174,7 @@ for (const scheme of SCHEMES) {
       await page.getByTestId('activity-start').click();
       const activity = page.getByTestId('selection-activity');
       await expect(activity).toHaveAttribute('data-phase', 'answering');
+      await page.getByTestId('activity-pinyin').click(); // option pinyin is checked too (ADR 0007)
       const target = await page.getByTestId('activity-prompt').getAttribute('data-concept');
       await page.locator(`.option:not([data-concept="${target}"])`).first().click();
       await expect(activity).toHaveAttribute('data-phase', 'correction');

@@ -3,8 +3,11 @@
   scene places it at scale 0.25, so 440 units = 1.1 m wide and buttons are at
   least 44 units (11 cm) tall. Chinese glyphs need the bundled CJK MSDF font,
   which PanelSystem generates at runtime and applies to #ws-root; the editor
-  preview therefore shows Latin text only. Three views share the panel:
-  #menu-view, #tutorial-view and the dev-only #debug-view. Runtime copy uses
+  preview therefore shows Latin text only. Five views share the panel:
+  #menu-view, #tutorial-view, #lessons-view (M2 Foundations steps),
+  #activity-view (one row of icon controls; Mandarin and icons only, no
+  English inside an activity; the 3D cards hang below it, see
+  src/clients/ar/activities/card-layout.ts) and the dev-only #debug-view. Runtime copy uses
   plain ASCII punctuation (the subset covers those glyphs).
 -->
 <style>
@@ -150,6 +153,64 @@
     color: #f5f1e6;
   }
 
+  .primary {
+    flex-grow: 1;
+    height: 52px;
+    justify-content: center;
+  }
+
+  .act-button {
+    width: 56px;
+    height: 56px;
+    justify-content: center;
+  }
+
+  .act-glyph {
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .day-title {
+    flex-grow: 1;
+    color: #223a30;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .day-title:dark {
+    color: #f5f1e6;
+  }
+
+  .step-button {
+    flex-grow: 1;
+    height: 46px;
+    justify-content: flex-start;
+    padding-left: 16px;
+  }
+
+  .act-progress {
+    color: #4a5f54;
+    font-size: 18px;
+    width: 90px;
+  }
+
+  .act-progress:dark {
+    color: #d7d1c2;
+  }
+
+  .act-status {
+    flex-grow: 1;
+    color: #223a30;
+    font-size: 30px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .act-status:dark {
+    color: #f5f1e6;
+  }
+
   .debug {
     flex-direction: column;
     gap: 2px;
@@ -174,6 +235,11 @@
   </div>
 
   <div id="menu-view" class="view">
+    <div class="row">
+      <Button id="btn-learn" class="primary">
+        <ButtonLabel class="label">入门学习 Foundations</ButtonLabel>
+      </Button>
+    </div>
     <div class="row">
       <Button id="btn-tutorial" class="grow">
         <ButtonLabel class="label">教程 Tutorial</ButtonLabel>
@@ -248,6 +314,110 @@
       </Button>
       <Button id="btn-tut-skip" class="grow">
         <ButtonLabel class="label">跳过 Skip</ButtonLabel>
+      </Button>
+    </div>
+  </div>
+
+  <div id="lessons-view" class="view" style="display: none">
+    <div class="row">
+      <Button id="btn-day-prev" class="square">
+        <ButtonIcon>
+          <ChevronLeft></ChevronLeft>
+        </ButtonIcon>
+      </Button>
+      <div id="day-title" class="day-title">第一天</div>
+      <Button id="btn-day-next" class="square">
+        <ButtonIcon>
+          <ChevronRight></ChevronRight>
+        </ButtonIcon>
+      </Button>
+    </div>
+    <Button id="btn-step-0" class="step-button">
+      <ButtonLabel id="step-label-0" class="label">-</ButtonLabel>
+    </Button>
+    <Button id="btn-step-1" class="step-button">
+      <ButtonLabel id="step-label-1" class="label">-</ButtonLabel>
+    </Button>
+    <Button id="btn-step-2" class="step-button">
+      <ButtonLabel id="step-label-2" class="label">-</ButtonLabel>
+    </Button>
+    <Button id="btn-step-3" class="step-button">
+      <ButtonLabel id="step-label-3" class="label">-</ButtonLabel>
+    </Button>
+    <Button id="btn-step-4" class="step-button">
+      <ButtonLabel id="step-label-4" class="label">-</ButtonLabel>
+    </Button>
+    <Button id="btn-step-5" class="step-button">
+      <ButtonLabel id="step-label-5" class="label">-</ButtonLabel>
+    </Button>
+    <div class="row">
+      <Button id="btn-lessons-back" class="grow">
+        <ButtonLabel class="label">菜单 Menu</ButtonLabel>
+      </Button>
+    </div>
+  </div>
+
+  <div id="activity-view" class="view" style="display: none">
+    <div class="row">
+      <div id="act-progress" class="act-progress">1 / 5</div>
+      <div id="act-status" class="act-status">请选择</div>
+    </div>
+    <div class="row">
+      <Button id="btn-act-replay" class="act-button">
+        <ButtonIcon>
+          <Volume2></Volume2>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-pinyin" class="act-button">
+        <ButtonLabel class="act-glyph">拼</ButtonLabel>
+      </Button>
+      <Button id="btn-act-hint" class="act-button">
+        <ButtonIcon>
+          <Lightbulb></Lightbulb>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-skip" class="act-button">
+        <ButtonIcon>
+          <SkipForward></SkipForward>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-prev" class="act-button">
+        <ButtonIcon>
+          <ChevronLeft></ChevronLeft>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-next" class="act-button">
+        <ButtonIcon>
+          <ChevronRight></ChevronRight>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-start" class="act-button">
+        <ButtonIcon>
+          <Play></Play>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-continue" class="act-button">
+        <ButtonIcon>
+          <ArrowRight></ArrowRight>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-pause" class="act-button">
+        <ButtonIcon>
+          <Pause></Pause>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-resume" class="act-button">
+        <ButtonIcon>
+          <Play></Play>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-exit" class="act-button">
+        <ButtonIcon>
+          <X></X>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-back" class="primary">
+        <ButtonLabel class="label">返回 Back</ButtonLabel>
       </Button>
     </div>
   </div>

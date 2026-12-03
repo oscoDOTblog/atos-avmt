@@ -7,7 +7,7 @@ import { ACTIVITY_DEFINITIONS } from './definitions.js';
 import type { Mode, Purpose, Skill, InputKind } from '../learning.js';
 import { createRng, hashSeed, shuffle, type Rng } from '../random.js';
 import { pauseClock, resumeClock, startClock, tick, type ActiveClock } from './clock.js';
-import type { ActivityResult, CommonAction, ConceptFacts, Evidence } from './contract.js';
+import type { ActivityResult, CommonAction, ConceptFacts, Evidence, HintKind } from './contract.js';
 
 export const SELECTION_ACTIVITIES = ['sound-hunt', 'character-smash', 'number-rush'] as const;
 export type SelectionActivityId = (typeof SELECTION_ACTIVITIES)[number];
@@ -200,7 +200,10 @@ export interface SelectionState {
   hiddenOptions: string[];
   /** Wrong options chosen for the current question. */
   wrongOptions: string[];
-  hintUsed: boolean;
+  /** Hints used on the current question while it was unanswered (they make the answer assisted). */
+  hints: HintKind[];
+  /** Pinyin is revealed for the current question (ADR 0007: hidden until asked for). */
+  pinyinShown: boolean;
   /** The prompt could not be presented as authored (e.g. audio missing); answers count as assisted. */
   promptDegraded: boolean;
   replays: number;
@@ -214,7 +217,7 @@ export type SelectionAction =
   | { type: 'start'; atMs: number }
   | { type: 'prompt-ready'; atMs: number; degraded?: boolean }
   | { type: 'select'; conceptId: string; inputKind: InputKind; atMs: number }
-  | { type: 'hint'; atMs: number }
+  | { type: 'hint'; kind: HintKind; atMs: number }
   | { type: 'replay'; atMs: number }
   | { type: 'skip'; atMs: number }
   | { type: 'continue'; atMs: number };
@@ -238,7 +241,8 @@ export function startSelection(
       answerableAtMs: 0,
       hiddenOptions: [],
       wrongOptions: [],
-      hintUsed: false,
+      hints: [],
+      pinyinShown: false,
       promptDegraded: false,
       replays: 0,
       evidence: [],
@@ -278,7 +282,7 @@ function finish(state: SelectionState, status: 'completed' | 'abandoned'): Selec
 function nextQuestion(state: SelectionState): SelectionState {
   const index = state.index + 1;
   if (index >= state.questions.length) return finish(state, 'completed');
-  return { ...state, index, phase: 'presenting', hiddenOptions: [], wrongOptions: [], hintUsed: false, promptDegraded: false, replays: 0 };
+  return { ...state, index, phase: 'presenting', hiddenOptions: [], wrongOptions: [], hints: [], pinyinShown: false, promptDegraded: false, replays: 0 };
 }
 
 function answer(state: SelectionState, conceptId: string, inputKind: InputKind): SelectionState {
@@ -296,7 +300,8 @@ function answer(state: SelectionState, conceptId: string, inputKind: InputKind):
     conceptId: question.targetConceptId,
     skill: question.skill,
     correct,
-    assisted: state.hintUsed || state.promptDegraded || !firstAttempt,
+    assisted: state.hints.length > 0 || state.promptDegraded || !firstAttempt,
+    hints: [...state.hints],
     firstAttempt,
     responseMs: Math.max(0, state.clock.activeMs - state.answerableAtMs),
     inputKind,
@@ -325,7 +330,7 @@ export function reduceSelection(state: SelectionState, action: SelectionAction):
     case 'resume':
       return state;
     case 'start':
-      return state.phase === 'demo' ? { ...timed, phase: 'presenting' } : state;
+      return state.phase === 'demo' ? { ...timed, phase: 'presenting', pinyinShown: false } : state;
     case 'prompt-ready':
       return state.phase === 'presenting'
         ? { ...timed, phase: 'answering', answerableAtMs: clock.activeMs, promptDegraded: Boolean(action.degraded) }
@@ -333,12 +338,19 @@ export function reduceSelection(state: SelectionState, action: SelectionAction):
     case 'replay':
       return state.phase === 'demo' ? state : { ...timed, replays: state.replays + 1 };
     case 'hint': {
-      if (state.phase !== 'answering' || state.hintUsed) return state;
+      if (action.kind === 'pinyin') {
+        if (state.pinyinShown) return state;
+        // Before the question is answered pinyin is help; in the demo or once
+        // the answer is known it is free (ADR 0007).
+        const unanswered = state.phase === 'presenting' || state.phase === 'answering';
+        return { ...timed, pinyinShown: true, hints: unanswered ? [...state.hints, 'pinyin'] : state.hints };
+      }
+      if (state.phase !== 'answering' || state.hints.includes('visual')) return state;
       // Keep the answer and one distractor.
       const question = state.questions[state.index];
       const keep = question.options.find((id) => id !== question.targetConceptId);
       const hidden = question.options.filter((id) => id !== question.targetConceptId && id !== keep);
-      return { ...timed, hintUsed: true, hiddenOptions: hidden };
+      return { ...timed, hints: [...state.hints, 'visual'], hiddenOptions: hidden };
     }
     case 'select': {
       if (state.phase !== 'answering' && state.phase !== 'correction') return state;

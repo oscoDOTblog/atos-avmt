@@ -16,7 +16,8 @@ test('first launch: welcome, preferences, then the tutorial; completion persists
   await page.goto('/');
   await expect(page.getByTestId('welcome-screen')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('欢迎');
-  await page.getByTestId('welcome-pinyin').uncheck();
+  // Pinyin is a hint inside activities, not a preference (ADR 0007).
+  await expect(page.getByTestId('welcome-pinyin-note')).toBeVisible();
   await page.getByTestId('welcome-start').click();
 
   await expect(page).toHaveURL(/\/tutorial$/);
@@ -40,7 +41,7 @@ test('first launch: welcome, preferences, then the tutorial; completion persists
   await expect(page.getByTestId('home-screen')).toBeVisible();
   await expect(page.getByTestId('web-tutorial-status')).toContainText('Completed');
   await navigate(page, 'settings');
-  await expect(page.getByTestId('pinyin')).not.toBeChecked();
+  await expect(page.getByTestId('pinyin-note')).toBeVisible();
 });
 
 test('tutorial move step accepts a drag into the box; an invalid drop returns', async ({ page }) => {
@@ -92,6 +93,8 @@ test('an interrupted tutorial resumes at its step; skipping is not completion', 
 
   await page.getByTestId('tutorial-skip').click();
   await expect(page.getByTestId('tutorial-skipped')).toBeVisible();
+  // The skip is written asynchronously; reloading at once raced it under load.
+  await page.waitForTimeout(SAVE_DEBOUNCE_MS);
   await page.goto('/');
   await expect(page.getByTestId('home-screen')).toBeVisible();
   await expect(page.getByTestId('web-tutorial-status')).toContainText('Skipped');

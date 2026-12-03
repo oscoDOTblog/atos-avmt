@@ -3,7 +3,8 @@
 // placement is session-only and never stored.
 //
 // Records written by older versions may lack fields added later; missing
-// fields take their defaults. A field that is present but invalid makes the
+// fields take their defaults, and retired fields (`shared.pinyin`, ADR 0007)
+// are dropped on load. A field that is present but invalid makes the
 // whole record invalid: it is reported and left untouched.
 
 import type { LocalStore, StoreWrite } from './local-store.js';
@@ -17,7 +18,6 @@ export interface SharedSettings {
   masterVolume: number;
   effectsVolume: number;
   voiceVolume: number;
-  pinyin: boolean;
   reducedMotion: ReducedMotion;
   textScale: TextScale;
   timerPressure: boolean;
@@ -73,7 +73,6 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
     masterVolume: 0.8,
     effectsVolume: 0.7,
     voiceVolume: 1,
-    pinyin: true,
     reducedMotion: 'system',
     textScale: 1,
     timerPressure: false,
@@ -110,7 +109,6 @@ const SCHEMA: { [S in SettingsScope]: { [K in keyof Settings[S]]: Validator } } 
     masterVolume: volume,
     effectsVolume: volume,
     voiceVolume: volume,
-    pinyin: bool,
     reducedMotion: oneOf('system', 'reduce', 'no-preference'),
     textScale: oneOf(...TEXT_SCALES),
     timerPressure: bool,
