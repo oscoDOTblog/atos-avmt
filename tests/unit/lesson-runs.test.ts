@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { conceptFacts, findStep, LESSONS, planRun, type RunContext } from '../../src/app/lesson-runs';
+import { generateSelectionQuestions } from '../../src/core/activities/selection';
+
+const context = (extra: Partial<RunContext> = {}): RunContext => ({ profileId: 'p1', localDate: '2026-12-03', attempt: 0, mode: '2d', ...extra });
+const plan = (stepId: string, extra: Partial<RunContext> = {}) => {
+  const lesson = LESSONS.find((l) => l.steps.some((s) => s.id === stepId))!;
+  const found = findStep(lesson.id, stepId)!;
+  return planRun(found.lesson, found.step, context(extra));
+};
+
+describe('lesson run planning', () => {
+  it('plans discovery with the step’s concepts and introduced skills', () => {
+    expect(plan('d1-objects')).toMatchObject({
+      kind: 'discovery',
+      config: { conceptIds: ['vocab.apple', 'vocab.water', 'vocab.book'], introduces: ['listening', 'reading', 'visual-recall'] },
+    });
+  });
+
+  it('only offers concepts introduced before the step as options', () => {
+    const day1 = plan('d1-sound-hunt');
+    if (day1.kind !== 'selection') throw new Error('expected selection');
+    // 你好 is introduced for listening but has no object picture, so the
+    // generator never offers it in Sound Hunt.
+    expect(day1.config.eligibleConceptIds).toEqual(['vocab.hello', 'vocab.apple', 'vocab.water', 'vocab.book']);
+    const generated = generateSelectionQuestions(day1.config, conceptFacts());
+    expect(generated.ok && generated.questions.flatMap((q) => q.options).includes('vocab.hello')).toBe(false);
+    const day2 = plan('d2-sound-hunt');
+    // 你好, eight objects and 一二三 (numbers are filtered out by Sound Hunt's rules).
+    expect(day2.kind === 'selection' && day2.config.eligibleConceptIds).toHaveLength(12);
+    const numbers = plan('d3-number-rush-a');
+    if (numbers.kind !== 'selection') throw new Error('expected selection');
+    expect(numbers.config.eligibleConceptIds).not.toContain('vocab.six');
+    const numberQuestions = generateSelectionQuestions(numbers.config, conceptFacts());
+    const offered = new Set(numberQuestions.ok ? numberQuestions.questions.flatMap((q) => q.options) : []);
+    expect([...offered].sort()).toEqual(['vocab.five', 'vocab.four', 'vocab.one', 'vocab.three', 'vocab.two']);
+  });
+
+  it('gives the same questions in 2D and AR, and new ones on another attempt or day', () => {
+    const questions = (extra: Partial<RunContext>) => {
+      const run = plan('d2-character-smash', extra);
+      if (run.kind !== 'selection') throw new Error('expected selection');
+      const generated = generateSelectionQuestions(run.config, conceptFacts());
+      if (!generated.ok) throw new Error(generated.reason);
+      return generated.questions;
+    };
+    expect(questions({ mode: 'ar' })).toEqual(questions({ mode: '2d' }));
+    expect(questions({ attempt: 1 })).not.toEqual(questions({}));
+    expect(questions({ localDate: '2026-12-04' })).not.toEqual(questions({}));
+  });
+
+  it('leaves later-milestone activities unplayable', () => {
+    expect(plan('d1-write')).toEqual({ kind: 'later', milestone: 'M3' });
+    expect(plan('d2-memory')).toEqual({ kind: 'later', milestone: 'M3' });
+  });
+});

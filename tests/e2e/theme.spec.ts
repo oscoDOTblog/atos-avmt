@@ -145,6 +145,11 @@ test('System appearance follows the OS setting live', async ({ page }) => {
 for (const scheme of SCHEMES) {
   for (const mode of ['dark', 'light', 'classic'] as const) {
     test(`A24: text contrast meets 4.5:1 on every screen (${scheme}, ${mode})`, async ({ page }) => {
+      // No speech voices: audio prompts take the deterministic fallback path.
+      await page.addInitScript(() => {
+        if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
+      });
+      test.setTimeout(60_000);
       await skipWelcome(page);
       await chooseScheme(page, scheme);
       await page.getByTestId(`appearance-${mode}`).check();
@@ -156,6 +161,28 @@ for (const scheme of SCHEMES) {
         if (route === 'tutorial') await page.getByTestId('tutorial-begin').click();
         results[route] = await lowContrast(page);
       }
+      // Activity states (M2): discovery card, demo, correction and feedback.
+      await navigate(page, 'foundations');
+      await page.getByTestId('step-d1-objects').click();
+      await expect(page.locator('[data-inspected="true"]')).toBeVisible();
+      results.discovery = await lowContrast(page);
+      await page.getByTestId('activity-exit').click();
+      results['exit-confirm'] = await lowContrast(page);
+      await page.getByTestId('exit-leave').click();
+      await page.getByTestId('step-d1-character-smash').click();
+      results['smash-demo'] = await lowContrast(page);
+      await page.getByTestId('activity-start').click();
+      const activity = page.getByTestId('selection-activity');
+      await expect(activity).toHaveAttribute('data-phase', 'answering');
+      const target = await page.getByTestId('activity-prompt').getAttribute('data-concept');
+      await page.locator(`.option:not([data-concept="${target}"])`).first().click();
+      await expect(activity).toHaveAttribute('data-phase', 'correction');
+      results['smash-correction'] = await lowContrast(page);
+      await page.locator('.option--correct').click();
+      await expect(page.getByTestId('activity-feedback')).toBeVisible();
+      results['smash-feedback'] = await lowContrast(page);
+      await page.getByTestId('activity-pause').click();
+      results.paused = await lowContrast(page);
       const failures = Object.entries(results).filter(([, list]) => list.length > 0);
       expect(failures).toEqual([]);
     });

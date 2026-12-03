@@ -1,0 +1,59 @@
+// Activity state/action/result contract (docs/ARCHITECTURE.md §1.2). Core
+// activities are pure reducers: clients send semantic actions with a
+// monotonic timestamp, render the returned state and persist the result once.
+import type { ConceptSkillRef, InputKind, Mode, Purpose, Skill } from '../learning.js';
+import type { ActivityId } from './definitions.js';
+
+/**
+ * What the core needs to know about a concept to build questions. The content
+ * registry derives these from the authored catalog; no display text, paths
+ * or developer glosses reach the rules.
+ */
+export interface ConceptFacts {
+  id: string;
+  category: string;
+  /** Numeric value of a number word (一 → 1). */
+  quantity?: number;
+  /** A picture or model shows the referent. */
+  visual: boolean;
+  /** Prompt audio is authored for the concept. */
+  audio: boolean;
+}
+
+/** One committed answer. `eventId` is deterministic so a replayed save is a no-op. */
+export interface Evidence {
+  eventId: string;
+  questionId: string;
+  conceptId: string;
+  skill: Skill;
+  correct: boolean;
+  /** A hint or answer reveal was shown before this answer. */
+  assisted: boolean;
+  firstAttempt: boolean;
+  /** Active time from the prompt becoming answerable to the answer. */
+  responseMs: number;
+  inputKind: InputKind;
+}
+
+export interface ActivityResult {
+  runId: string;
+  activityId: ActivityId;
+  activityVersion: number;
+  mode: Mode;
+  purpose: Purpose;
+  status: 'completed' | 'abandoned';
+  evidence: Evidence[];
+  /** Concept skills introduced by discovery; introduction is not mastery. */
+  introduced: ConceptSkillRef[];
+  /** Skipped questions are neither correct nor wrong. */
+  skippedQuestionIds: string[];
+  activeMs: number;
+  /** Independent first-attempt accuracy, for scored activities. */
+  score?: { correct: number; answered: number };
+}
+
+/** Actions every activity accepts. */
+export type CommonAction =
+  | { type: 'pause'; atMs: number }
+  | { type: 'resume'; atMs: number }
+  | { type: 'cancel'; atMs: number };

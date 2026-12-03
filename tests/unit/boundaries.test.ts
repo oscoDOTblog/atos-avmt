@@ -34,13 +34,19 @@ function violations(dir: string, forbidden: RegExp, allowTypeOnly = false): stri
 describe('import boundaries', () => {
   it('core imports no framework, SDK, client or browser adapter', () => {
     expect(
-      violations('core', /^(vue|three|@iwsdk\/|@pmndrs\/|virtual:)|\/(clients|shared|app)\//),
+      violations('core', /^(vue|three|@iwsdk\/|@pmndrs\/|virtual:)|\/(clients|shared|app|content)\//),
+    ).toEqual([]);
+  });
+
+  it('content imports only core contracts', () => {
+    expect(
+      violations('content', /^(vue|three|@iwsdk\/|@pmndrs\/|virtual:)|\/(clients|shared|app)\//),
     ).toEqual([]);
   });
 
   it('core uses no browser globals', () => {
     const globals = /\b(window|document|navigator|indexedDB|localStorage|performance)\./;
-    const offenders = files(join(src, 'core')).filter((p) => globals.test(readFileSync(p, 'utf8')));
+    const offenders = [...files(join(src, 'core')), ...files(join(src, 'content'))].filter((p) => globals.test(readFileSync(p, 'utf8')));
     expect(offenders).toEqual([]);
   });
 

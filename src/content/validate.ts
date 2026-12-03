@@ -1,0 +1,248 @@
+// Content validator (docs/CONTENT_GUIDE.md §4, §4.2). Pure: file presence is
+// injected so the same rules run in unit tests and in `npm run content:validate`.
+//
+// error   — the catalog is broken; the build fails.
+// pending — allowed while content is in draft (unreviewed items, planned
+//           assets, missing stroke data); fails a release validation.
+// warning — worth a look, never fails.
+import { ACTIVITY_DEFINITIONS, ACTIVITY_IDS, type ActivityId } from '../core/activities/definitions.js';
+import { generateSelectionQuestions, SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId } from '../core/activities/selection.js';
+import { knownBeforeSteps, stepKey } from '../core/curriculum/introductions.js';
+import { conceptSkillKey, type ConceptSkillRef, type Skill } from '../core/learning.js';
+import { createRegistry } from './registry.js';
+import type { AssetKind, AssetRecord, ContentSource, Lesson, Review } from './schema.js';
+
+export type IssueLevel = 'error' | 'pending' | 'warning';
+
+export interface Issue {
+  level: IssueLevel;
+  code: string;
+  id: string;
+  message: string;
+}
+
+export interface ValidateOptions {
+  /** Checks a path under `public/`. Omit to skip file checks. */
+  fileExists?: (publicPath: string) => boolean;
+  /** Release validation: pending issues become errors. */
+  release?: boolean;
+}
+
+const HAN = /^\p{Script=Han}+$/u;
+const PINYIN_SYLLABLES = /^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+(?:[ '][a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+)*$/;
+const ID_PREFIX: Record<AssetKind, string> = { audio: 'audio.', image: 'image.', model: 'model.', demonstration: 'demo.' };
+const EXTENSIONS: Record<AssetKind, RegExp> = {
+  audio: /\.(mp3|ogg|m4a)$/,
+  image: /\.(png|webp|jpg|svg)$/,
+  model: /\.glb$/,
+  demonstration: /\.json$/,
+};
+const PROVIDER_LICENSES: Record<AssetRecord['source']['provider'], readonly string[]> = {
+  'amazon-polly': ['AWS-Polly-output'],
+  'poly-pizza': ['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0'],
+  avmt: ['AVMT-original'],
+};
+const isSelection = (id: ActivityId): id is SelectionActivityId => (SELECTION_ACTIVITIES as readonly string[]).includes(id);
+
+export function validateContent(source: ContentSource, options: ValidateOptions = {}): Issue[] {
+  const issues: Issue[] = [];
+  const add = (level: IssueLevel, code: string, id: string, message: string) => issues.push({ level, code, id, message });
+  const registry = createRegistry(source);
+  const licenses = new Map(source.licenses.map((l) => [l.id, l]));
+
+  // ---- IDs ------------------------------------------------------------------
+  const seen = new Set<string>();
+  for (const { id } of [...source.assets, ...source.characters, ...source.vocabulary, ...source.lessons]) {
+    if (seen.has(id)) add('error', 'DUPLICATE_ID', id, 'ID is used more than once');
+    seen.add(id);
+  }
+
+  const checkReview = (id: string, review: Review) => {
+    if (review.status !== 'draft' && (!review.reviewer || !review.date)) {
+      add('error', 'REVIEW_INCOMPLETE', id, `${review.status} needs a reviewer and a date`);
+    }
+    if (review.status !== 'approved') add('pending', 'NOT_APPROVED', id, `review status is ${review.status}`);
+  };
+
+  // ---- Assets ---------------------------------------------------------------
+  for (const asset of source.assets) {
+    if (!asset.id.startsWith(ID_PREFIX[asset.kind])) add('error', 'ID_FORMAT', asset.id, `${asset.kind} IDs start with ${ID_PREFIX[asset.kind]}`);
+    if (asset.path.startsWith('/') || asset.path.includes('..') || !EXTENSIONS[asset.kind].test(asset.path)) {
+      add('error', 'ASSET_PATH', asset.id, `invalid ${asset.kind} path ${asset.path}`);
+    }
+    const license = asset.licenseId ? licenses.get(asset.licenseId) : undefined;
+    if (asset.licenseId && !license) add('error', 'UNKNOWN_LICENSE', asset.id, `unknown licence ${asset.licenseId}`);
+    if (asset.licenseId && !PROVIDER_LICENSES[asset.source.provider].includes(asset.licenseId)) {
+      add('error', 'LICENSE_MISMATCH', asset.id, `${asset.licenseId} is not accepted for ${asset.source.provider}`);
+    }
+    if (asset.kind === 'audio' && !asset.text) add('error', 'AUDIO_TEXT', asset.id, 'audio needs the Mandarin text it speaks');
+    const exists = options.fileExists?.(asset.path);
+    if (asset.status === 'present') {
+      if (!license) add('error', 'LICENSE_REQUIRED', asset.id, 'a present asset needs a licence');
+      if (asset.source.provider !== 'avmt' && asset.source.provider !== 'amazon-polly' && !asset.source.url) {
+        add('error', 'SOURCE_URL', asset.id, 'external assets record their source URL');
+      }
+      if (license?.attribution && !asset.source.author) add('error', 'ATTRIBUTION', asset.id, `${license.id} needs the author's name`);
+      if (exists === false) add('error', 'MISSING_FILE', asset.id, `public/${asset.path} does not exist`);
+    } else {
+      add('pending', 'ASSET_PLANNED', asset.id, `planned (${asset.source.provider})`);
+      if (exists) add('warning', 'ASSET_UNMARKED', asset.id, `public/${asset.path} exists but the asset is still planned`);
+    }
+    checkReview(asset.id, asset.review);
+  }
+
+  const assetOfKind = (owner: string, id: string | undefined, kind: AssetKind, approved: boolean) => {
+    if (!id) return;
+    const asset = registry.assets.get(id);
+    if (!asset) add('error', 'UNKNOWN_ASSET', owner, `${id} does not exist`);
+    else if (asset.kind !== kind) add('error', 'ASSET_KIND', owner, `${id} is ${asset.kind}, expected ${kind}`);
+    else if (approved && (asset.status !== 'present' || asset.review.status !== 'approved')) {
+      add('error', 'APPROVED_DEPENDS_ON_UNAPPROVED', owner, `${id} is not a present, approved asset`);
+    }
+  };
+
+  // ---- Characters -----------------------------------------------------------
+  for (const c of source.characters) {
+    if (!HAN.test(c.hanzi) || [...c.hanzi].length !== 1) add('error', 'HANZI', c.id, 'a character is exactly one Han character');
+    if (c.id !== `char.${c.hanzi}`) add('error', 'ID_FORMAT', c.id, `expected char.${c.hanzi}`);
+    if (c.pinyin.length === 0 || c.pinyin.some((p) => !PINYIN_SYLLABLES.test(p))) add('error', 'PINYIN', c.id, 'invalid pinyin');
+    if (c.writingEnabled && !(c.strokeCount && c.strokeCount > 0)) add('error', 'STROKE_COUNT', c.id, 'writable characters need a stroke count');
+    if (c.writingEnabled && !c.strokeAssetId) add('pending', 'STROKES_MISSING', c.id, 'stroke data not imported yet (M3)');
+    checkReview(c.id, c.review);
+  }
+
+  // ---- Vocabulary -----------------------------------------------------------
+  for (const v of source.vocabulary) {
+    const approved = v.review.status === 'approved';
+    if (!v.id.startsWith('vocab.')) add('error', 'ID_FORMAT', v.id, 'vocabulary IDs start with vocab.');
+    if (!HAN.test(v.hanzi)) add('error', 'HANZI', v.id, 'hanzi must be Han characters only');
+    if (!PINYIN_SYLLABLES.test(v.pinyin)) add('error', 'PINYIN', v.id, `invalid pinyin "${v.pinyin}"`);
+    const chars = v.characterIds.map((id) => registry.characters.get(id));
+    chars.forEach((c, i) => c || add('error', 'UNKNOWN_CHARACTER', v.id, `${v.characterIds[i]} does not exist`));
+    if (chars.every(Boolean) && chars.map((c) => c?.hanzi).join('') !== v.hanzi) {
+      add('error', 'CHARACTER_MISMATCH', v.id, 'characterIds do not spell the word');
+    }
+    if (new Set(v.skills).size !== v.skills.length) add('error', 'DUPLICATE_SKILL', v.id, 'skills repeat');
+    if (v.skills.includes('writing') && chars.some((c) => c && !c.writingEnabled)) {
+      add('error', 'NOT_WRITABLE', v.id, 'writing skill needs every character writing-enabled');
+    }
+    if ((v.quantity !== undefined) !== (v.category === 'number') || (v.quantity !== undefined && !(Number.isInteger(v.quantity) && v.quantity > 0))) {
+      add('error', 'QUANTITY', v.id, 'number words, and only number words, have a positive integer quantity');
+    }
+    if (!v.imageId && !v.modelId && !v.demonstrationId && v.quantity === undefined) {
+      add('error', 'NO_VISUAL', v.id, 'every concept needs a picture, model, demonstration or quantity');
+    }
+    if (HAN.test(v.devGloss) || /\p{Script=Han}/u.test(v.devGloss)) add('warning', 'GLOSS', v.id, 'devGloss should be developer English');
+    assetOfKind(v.id, v.audioId, 'audio', approved);
+    assetOfKind(v.id, v.imageId, 'image', approved);
+    assetOfKind(v.id, v.modelId, 'model', approved);
+    assetOfKind(v.id, v.demonstrationId, 'demonstration', approved);
+    if (approved && chars.some((c) => c && c.review.status !== 'approved')) {
+      add('error', 'APPROVED_DEPENDS_ON_UNAPPROVED', v.id, 'all characters must be approved first');
+    }
+    checkReview(v.id, v.review);
+  }
+
+  validateLessons(source.lessons, registry, add);
+
+  // ---- Coverage -------------------------------------------------------------
+  const used = new Set(source.lessons.flatMap((l) => l.steps.flatMap((s) => [...s.introduces, ...s.practices].map((r) => r.conceptId))));
+  for (const v of source.vocabulary) if (!used.has(v.id)) add('warning', 'UNUSED', v.id, 'not used by any lesson');
+
+  return options.release ? issues.map((i) => (i.level === 'pending' ? { ...i, level: 'error' } : i)) : issues;
+}
+
+type Add = (level: IssueLevel, code: string, id: string, message: string) => void;
+
+function validateLessons(lessons: readonly Lesson[], registry: ReturnType<typeof createRegistry>, add: Add): void {
+  const byId = new Map(lessons.map((l) => [l.id, l]));
+  const days = new Set<number>();
+  const stepIds = new Set<string>();
+  for (const lesson of lessons) {
+    if (!lesson.id.startsWith('lesson.')) add('error', 'ID_FORMAT', lesson.id, 'lesson IDs start with lesson.');
+    if (days.has(lesson.day)) add('error', 'DUPLICATE_DAY', lesson.id, `day ${lesson.day} is used twice`);
+    days.add(lesson.day);
+    if (!HAN.test(lesson.titleZh.replace(/[、，。！？\s]/g, ''))) add('error', 'TITLE', lesson.id, 'titleZh must be Mandarin');
+    for (const pre of lesson.prerequisiteLessonIds) {
+      const prerequisite = byId.get(pre);
+      if (!prerequisite) add('error', 'UNKNOWN_LESSON', lesson.id, `prerequisite ${pre} does not exist`);
+      else if (prerequisite.day >= lesson.day) add('error', 'PREREQUISITE_ORDER', lesson.id, `${pre} is not an earlier day`);
+    }
+    for (const step of lesson.steps) {
+      if (stepIds.has(step.id)) add('error', 'DUPLICATE_ID', step.id, 'step ID is used more than once');
+      stepIds.add(step.id);
+    }
+    if (lesson.review.status !== 'approved') add('pending', 'NOT_APPROVED', lesson.id, `review status is ${lesson.review.status}`);
+  }
+
+  const knownBefore = knownBeforeSteps(lessons);
+  const facts = registry.conceptFacts();
+  for (const lesson of lessons) {
+    for (const step of lesson.steps) {
+      const where = stepKey(lesson.id, step.id);
+      const known = knownBefore.get(where) ?? new Set<string>();
+      if (!(ACTIVITY_IDS as readonly string[]).includes(step.activityId)) {
+        add('error', 'UNKNOWN_ACTIVITY', where, `${step.activityId} is not a V1 activity`);
+        continue;
+      }
+      const definition = ACTIVITY_DEFINITIONS[step.activityId];
+      const checkRef = (ref: ConceptSkillRef) => {
+        const concept = registry.vocabulary.get(ref.conceptId);
+        if (!concept) add('error', 'UNKNOWN_CONCEPT', where, `${ref.conceptId} does not exist`);
+        else if (!concept.skills.includes(ref.skill)) add('error', 'SKILL', where, `${ref.conceptId} has no ${ref.skill} skill`);
+        if (!definition.skills.includes(ref.skill)) add('error', 'ACTIVITY_SKILL', where, `${step.activityId} cannot teach or test ${ref.skill}`);
+      };
+      step.introduces.forEach(checkRef);
+      step.practices.forEach(checkRef);
+      if (!definition.scored && (step.practices.length > 0 || step.introduces.length === 0)) {
+        add('error', 'DISCOVERY_STEP', where, 'discovery introduces concepts and practises none');
+      }
+      if (definition.scored && step.practices.length === 0 && step.introduces.length === 0) {
+        add('error', 'EMPTY_STEP', where, 'a scored step needs concepts');
+      }
+      for (const ref of step.practices) {
+        if (!known.has(conceptSkillKey(ref))) {
+          add('error', 'NOT_INTRODUCED', where, `${conceptSkillKey(ref)} is practised before it is introduced`);
+        }
+      }
+      if (isSelection(step.activityId)) checkPlayable(step.activityId, step, known, facts, where, add);
+    }
+  }
+}
+
+/** A scored selection step must generate questions from introduced concepts only. */
+function checkPlayable(
+  activityId: SelectionActivityId,
+  step: Lesson['steps'][number],
+  known: ReadonlySet<string>,
+  facts: ReturnType<ReturnType<typeof createRegistry>['conceptFacts']>,
+  where: string,
+  add: Add,
+): void {
+  const skill: Skill = SELECTION_RULES[activityId].skill;
+  const difficulty = step.difficulty ?? 0;
+  const eligible = facts.filter((f) => known.has(conceptSkillKey({ conceptId: f.id, skill }))).map((f) => f.id);
+  const targets = step.practices.map((r) => r.conceptId);
+  for (const id of targets) {
+    const fact = facts.find((f) => f.id === id);
+    if (fact && !SELECTION_RULES[activityId].candidate(fact, difficulty)) {
+      add('error', 'NOT_A_CANDIDATE', where, `${id} cannot be asked in ${activityId} at difficulty ${difficulty}`);
+    }
+  }
+  const generated = generateSelectionQuestions(
+    {
+      runId: 'validate',
+      seed: 1,
+      activityId,
+      purpose: step.purpose,
+      mode: '2d',
+      eligibleConceptIds: eligible,
+      targetConceptIds: targets,
+      difficulty,
+      questionCount: step.questionCount ?? 5,
+      demo: true,
+    },
+    facts,
+  );
+  if (!generated.ok) add('error', 'STEP_UNPLAYABLE', where, `cannot generate questions (${generated.reason})`);
+}

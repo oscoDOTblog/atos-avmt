@@ -125,6 +125,8 @@ interface ContentPack {
 }
 ```
 
+Implemented contracts: `src/content/schema.ts`; deviations from this sketch are listed in [ADR 0006](adr/0006-m2-content-sources.md).
+
 Example vocabulary record (illustrative IDs; validator must require actual catalog entries):
 
 ```json

@@ -3,6 +3,7 @@ import type { ArSessionController } from '../../app/ar-session.js';
 import type { LocalData } from '../../app/local-data.js';
 import type { AppUpdate } from '../../pwa/register.js';
 import type { AudioService } from '../../shared/audio.js';
+import type { PromptAudio } from '../../shared/prompt-audio.js';
 import App from './App.vue';
 import { WEB_CONTEXT, type WebContext } from './context.js';
 import { detectCapabilities } from './input/capabilities.js';
@@ -13,6 +14,7 @@ export interface WebClientDeps {
   ar: ArSessionController;
   data: LocalData;
   audio: AudioService;
+  prompts: PromptAudio;
   updates: AppUpdate;
   assetUrl: (path: string) => string;
   debug: boolean;
@@ -27,6 +29,7 @@ export function mountWebClient(element: HTMLElement, deps: WebClientDeps) {
     dataState: shallowRef(deps.data.snapshot),
     audio: deps.audio,
     audioState: ref(deps.audio.state),
+    prompts: deps.prompts,
     router: createRouter(),
     capabilities: detectCapabilities(),
     assetUrl: deps.assetUrl,

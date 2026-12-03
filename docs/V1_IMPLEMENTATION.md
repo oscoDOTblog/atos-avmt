@@ -23,7 +23,7 @@ Ownership is by topic, not file precedence. If requirements conflict, document t
 
 ## Current milestone
 
-**Active: M1** (M0 closed by owner decision on 2026-12-02; see [M0 closure](test-results/2026-12-02-m0-closure.md)). Start at **M0** unless repository inspection demonstrates it is already complete. No checkboxes are pre-completed. Update this document's backlog only with evidence; if physical-device validation is unavailable, mark the milestone blocked/unverified and record what was actually tested. Do not start a later milestone merely because a code scaffold exists.
+**Active: M2** (owner decision 2026-12-02: M1 paused with its gate still open; see [ADR 0006](adr/0006-m2-content-sources.md)). M0 closed by owner decision on 2026-12-02; see [M0 closure](test-results/2026-12-02-m0-closure.md). Start at **M0** unless repository inspection demonstrates it is already complete. No checkboxes are pre-completed. Update this document's backlog only with evidence; if physical-device validation is unavailable, mark the milestone blocked/unverified and record what was actually tested. Do not start a later milestone merely because a code scaffold exists.
 
 ## 1. Product and scope
 
@@ -40,8 +40,9 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 | Deployment | One static HTTPS site; no mandatory backend |
 | Storage | IndexedDB, versioned local profile and practice history; offline content cache; manual backup/import |
 | AR | Stationary, floating workstation always available; optional physical surface hit testing |
-| Visual style | Calm jade/ivory/charcoal palette, clear typography, minimal decorative distractions |
-| Audio | Build-time generated/recorded and reviewed Mandarin, bundled locally |
+| Visual style | 2D: SAO-inspired angular HUD look, amber on charcoal by default, five further colour presets plus the calm Jade preset; light, dark and Classic appearances ([ADR 0005](adr/0005-sao-color-schemes.md)). AR panel: jade/ivory/charcoal until restyled. Clear typography, minimal decorative distractions |
+| Audio | Build-time generated Mandarin (Amazon Polly), reviewed by the owner and bundled locally; recordings replace rejected clips |
+| Object visuals | Licensed models from Poly Pizza with per-asset attribution; 2D pictures show the same referent ([ADR 0006](adr/0006-m2-content-sources.md)) |
 
 ### 1.1 Release content inventory
 
@@ -113,17 +114,17 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 - [ ] Separate input tutorials, interruption handling, debug panel, 2D/AR mode switching. *(2D E2E pass; AR tutorial and 5 enter/exit cycles pass in emulator; Quest **unverified**)*
 - [ ] PWA manifest and basic offline shell, CI and automated tests; preserve SDK workflows. *(manifest, offline shell, lint and tests pass locally; CI workflow **not yet run** on GitHub)*
 
-**M1 status (2026-12-02): implemented; gate OPEN.** Automated checks and the IWER emulator run pass; Quest, tablet/stylus and phone-offline checks and the first CI run are pending. Evidence: [2026-12-02-m1.md](test-results/2026-12-02-m1.md), decisions: [ADR 0004](adr/0004-m1-application-foundation.md).
+**M1 status (2026-12-02): implemented; gate OPEN, paused by owner decision while M2 proceeds.** Automated checks and the IWER emulator run pass; Quest, tablet/stylus and phone-offline checks and the first CI run are pending. Evidence: [2026-12-02-m1.md](test-results/2026-12-02-m1.md), decisions: [ADR 0004](adr/0004-m1-application-foundation.md).
 
 **Gate:** User enters both modes, completes interaction tutorials, manipulates objects/draws test strokes, changes settings, exits/resumes and retains profile. No real Mandarin curriculum required yet. Both modes meet shell acceptance. Placeholder buttons disabled/explained.
 
 ### M2 — Shared content and first activities (Phases 2–3)
 
-- [ ] Implement content contracts, registry, authoring validator and build pipeline.
-- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review.
-- [ ] Core activity state/action/result contract and deterministic question generator.
-- [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation.
-- [ ] Demo/correction states, replay, eligibility and skill-specific evidence.
+- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; audio generation, model import and `content:build` not started)*
+- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; owner review, Polly audio and Poly Pizza models pending)*
+- [x] Core activity state/action/result contract and deterministic question generator. *(selection activities and Object Discovery; unit tests, [2026-12-02-m2.md](test-results/2026-12-02-m2.md))*
+- [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D done with placeholder pictures/voice, E2E + contrast pass; AR client not started)*
+- [ ] Demo/correction states, replay, eligibility and skill-specific evidence. *(core + 2D; evidence in memory only until M4; AR pending)*
 
 **Gate:** Same seeded questions/evidence across clients; an absolute beginner can learn the first three words through demonstration and identify them independently. Asset validation and content QA pass.
 
@@ -174,7 +175,9 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 | Optional hit-test behavior | Floating always works; disable raycast when unavailable | M0/M1 |
 | Chinese font | Bundled licensed CJK font; subset where useful | M0 |
 | Writing algorithm thresholds | Heuristic, device-specific calibration | M3 |
-| Tone/speech corpus | Polly candidate, fluent speaker approval; recorded alternatives | M2/M5 |
+| Tone/speech corpus | Amazon Polly `cmn-CN` Zhiyu, generated later from the owner's machine; the owner reviews every clip; recordings replace rejected clips (owner decision 2026-12-02, ADR 0006) | M2/M5 |
+| Object visuals | Poly Pizza models, CC0 or CC-BY only, author/source/licence recorded per asset (owner decision 2026-12-02, ADR 0006) | M2/M5 |
+| Language review | The owner reviews vocabulary, readings, tones and audio (owner decision 2026-12-02); absolute-beginner playtests still needed for gates | M2 onward |
 | Full content inventory | 100/50/20 library; 14 core lessons plus guided packs | M2/M5 |
 | Performance budgets / score thresholds | Proposed defaults, measured and tuned | M3/M6 |
 | Cloud sync | Deferred; manual backup/import in V1 | Future scope review |

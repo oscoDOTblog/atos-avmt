@@ -1,0 +1,11 @@
+import type { License } from '../schema.js';
+
+// Only licences that allow redistribution in a static app are accepted.
+// Poly Pizza lists models as CC0 or CC-BY; anything else is rejected.
+export const LICENSES: readonly License[] = [
+  { id: 'CC0-1.0', name: 'CC0 1.0 Universal', url: 'https://creativecommons.org/publicdomain/zero/1.0/', attribution: false },
+  { id: 'CC-BY-3.0', name: 'Creative Commons Attribution 3.0', url: 'https://creativecommons.org/licenses/by/3.0/', attribution: true },
+  { id: 'CC-BY-4.0', name: 'Creative Commons Attribution 4.0', url: 'https://creativecommons.org/licenses/by/4.0/', attribution: true },
+  { id: 'AWS-Polly-output', name: 'Amazon Polly generated speech (AWS Service Terms)', url: 'https://aws.amazon.com/service-terms/', attribution: false },
+  { id: 'AVMT-original', name: 'Original AVMT project asset', url: 'https://github.com/oscodotblog/atos-avmt', attribution: false },
+];

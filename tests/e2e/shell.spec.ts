@@ -59,14 +59,15 @@ test('A02: every route has a Mandarin-first bilingual label and heading', async 
 
 test('locked routes explain why and show no scores', async ({ page }) => {
   await skipWelcome(page);
-  for (const id of ['foundations', 'training', 'practice', 'assessment']) {
+  for (const id of ['training', 'practice', 'assessment']) {
     await navigate(page, id);
     await expect(page.getByTestId('locked-screen')).toBeVisible();
     await expect(page.getByTestId('locked-reason')).not.toBeEmpty();
     await expect(page.getByTestId('locked-screen')).not.toContainText(/\d+\s*%|分数|score/i);
   }
   await navigate(page, 'home');
-  await expect(page.getByRole('button', { name: /开始第一课/ })).toBeDisabled();
+  await page.getByTestId('home-foundations').click();
+  await expect(page.getByTestId('foundations-screen')).toBeVisible();
 });
 
 test('deep links survive reload, unknown paths go home, Back returns', async ({ page }) => {

@@ -25,6 +25,7 @@ export class AudioService {
   private context: AudioContext | null = null;
   private readonly gains = new Map<AudioChannel, GainNode>();
   private readonly current = new Map<AudioChannel, AudioBufferSourceNode>();
+  private readonly endHandlers = new Map<AudioBufferSourceNode, () => void>();
   private readonly buffers = new Map<string, Promise<AudioBuffer>>();
   private volumes: AudioVolumes = { masterVolume: 1, effectsVolume: 1, voiceVolume: 1 };
   private stateValue: AudioState = 'idle';
@@ -53,7 +54,19 @@ export class AudioService {
   }
 
   /** Call from a user gesture. Resolves when playback has started. */
-  async play(url: string, channel: AudioChannel = 'effect'): Promise<void> {
+  play(url: string, channel: AudioChannel = 'effect'): Promise<void> {
+    return this.start(url, channel);
+  }
+
+  /** Like `play`, but resolves when the clip ends or is stopped. */
+  async playToEnd(url: string, channel: AudioChannel = 'voice'): Promise<void> {
+    let finished: () => void = () => undefined;
+    const ended = new Promise<void>((resolve) => (finished = resolve));
+    await this.start(url, channel, finished);
+    return ended;
+  }
+
+  private async start(url: string, channel: AudioChannel, onEnd?: () => void): Promise<void> {
     const context = this.ensureContext();
     this.stopChannel(channel);
     this.onState('loading');
@@ -63,7 +76,9 @@ export class AudioService {
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.connect(this.gain(context, channel));
+      if (onEnd) this.endHandlers.set(source, onEnd);
       source.onended = () => {
+        this.finish(source);
         if (this.current.get(channel) === source) {
           this.current.delete(channel);
           if (this.current.size === 0) this.onState('idle');
@@ -79,10 +94,13 @@ export class AudioService {
     }
   }
 
-  stop(): void {
+  /** Stops one channel, or every channel when none is given. */
+  stop(channel?: AudioChannel): void {
     const playing = this.current.size > 0;
-    for (const channel of [...this.current.keys()]) this.stopChannel(channel);
-    if (playing) this.onState('idle');
+    for (const playingChannel of [...this.current.keys()]) {
+      if (!channel || channel === playingChannel) this.stopChannel(playingChannel);
+    }
+    if (playing && this.current.size === 0) this.onState('idle');
   }
 
   /** Interruption: stop playback and suspend the context until the next play. */
@@ -105,12 +123,19 @@ export class AudioService {
     this.current.delete(channel);
     if (!source) return;
     source.onended = null;
+    this.finish(source);
     try {
       source.stop();
     } catch {
       // Already stopped.
     }
     source.disconnect();
+  }
+
+  private finish(source: AudioBufferSourceNode): void {
+    const handler = this.endHandlers.get(source);
+    this.endHandlers.delete(source);
+    handler?.();
   }
 
   private ensureContext(): AudioContext {

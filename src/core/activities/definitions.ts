@@ -1,0 +1,41 @@
+// The ten V1 activity configurations (docs/CONTENT_GUIDE.md §2). Every
+// activity runs in both modes with shared rules; only presentation differs.
+import type { Skill } from '../learning.js';
+
+export const ACTIVITY_IDS = [
+  'object-discovery',
+  'sound-hunt',
+  'character-smash',
+  'number-rush',
+  'stroke-master',
+  'memory-chamber',
+  'tone-master',
+  'color-conflict',
+  'whats-missing',
+  'mandarin-market',
+] as const;
+export type ActivityId = (typeof ACTIVITY_IDS)[number];
+
+export interface ActivityDefinition {
+  id: ActivityId;
+  version: number;
+  /** Skills this activity can produce evidence for. */
+  skills: readonly Skill[];
+  /** Discovery introduces concepts and has no score. */
+  scored: boolean;
+  /** The milestone that implements it (docs/V1_IMPLEMENTATION.md §3). */
+  milestone: 'M2' | 'M3' | 'M5';
+}
+
+export const ACTIVITY_DEFINITIONS: Readonly<Record<ActivityId, ActivityDefinition>> = {
+  'object-discovery': { id: 'object-discovery', version: 1, skills: ['listening', 'reading', 'visual-recall'], scored: false, milestone: 'M2' },
+  'sound-hunt': { id: 'sound-hunt', version: 1, skills: ['listening'], scored: true, milestone: 'M2' },
+  'character-smash': { id: 'character-smash', version: 1, skills: ['reading'], scored: true, milestone: 'M2' },
+  'number-rush': { id: 'number-rush', version: 1, skills: ['reading'], scored: true, milestone: 'M2' },
+  'stroke-master': { id: 'stroke-master', version: 1, skills: ['writing'], scored: true, milestone: 'M3' },
+  'memory-chamber': { id: 'memory-chamber', version: 1, skills: ['visual-recall'], scored: true, milestone: 'M3' },
+  'tone-master': { id: 'tone-master', version: 1, skills: ['tone'], scored: true, milestone: 'M5' },
+  'color-conflict': { id: 'color-conflict', version: 1, skills: ['reading', 'listening'], scored: true, milestone: 'M5' },
+  'whats-missing': { id: 'whats-missing', version: 1, skills: ['visual-recall', 'listening'], scored: true, milestone: 'M5' },
+  'mandarin-market': { id: 'mandarin-market', version: 1, skills: ['listening', 'context'], scored: true, milestone: 'M5' },
+};

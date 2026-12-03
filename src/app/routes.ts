@@ -1,5 +1,5 @@
 // Route table (docs/V1_IMPLEMENTATION.md §2.2). Labels are Mandarin first,
-// English second. M1 has no curriculum, so learning routes are locked with an
+// English second. Routes whose content does not exist yet are locked with an
 // explanation instead of placeholder content or fake scores.
 
 export type RouteId =
@@ -32,7 +32,7 @@ export const ROUTES: readonly RouteDef[] = [
     id: 'foundations',
     path: '/foundations',
     label: { zh: '入门学习', en: 'Foundations' },
-    locked: { zh: '课程尚未开放。', en: 'Lessons are not available yet.' },
+    locked: null,
   },
   {
     id: 'training',

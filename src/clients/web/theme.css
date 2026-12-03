@@ -993,7 +993,7 @@ input[type='range'] {
 
 /* Buttons: clipped blocks with an amber base line instead of borders.
    clip-path trims outlines, so focus is an inset ring. */
-[data-look='hud'] button:not(.tile, .zone) {
+[data-look='hud'] button:not(.tile, .zone, .option) {
   border: 0;
   border-radius: 0;
   background: var(--surface);
@@ -1003,22 +1003,22 @@ input[type='range'] {
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 
-[data-look='hud'] button:not(.tile, .zone):hover:not(:disabled) {
+[data-look='hud'] button:not(.tile, .zone, .option):hover:not(:disabled) {
   box-shadow: inset 0 -3px 0 var(--accent), inset 0 0 0 1px var(--accent);
 }
 
-[data-look='hud'] button.primary:not(.tile, .zone) {
+[data-look='hud'] button.primary:not(.tile, .zone, .option) {
   background: var(--accent-fill);
   color: var(--on-accent);
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.28);
 }
 
-[data-look='hud'] button:not(.tile, .zone):focus-visible {
+[data-look='hud'] button:not(.tile, .zone, .option):focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 3px var(--gold);
 }
 
-[data-look='hud'] button.primary:not(.tile, .zone):focus-visible {
+[data-look='hud'] button.primary:not(.tile, .zone, .option):focus-visible {
   box-shadow: inset 0 0 0 3px var(--on-accent);
 }
 
@@ -1150,4 +1150,428 @@ input[type='range'] {
 
 [data-look='hud'] .scheme-option input[type='radio']:checked {
   background: currentColor;
+}
+
+/* ---- Activities (M2) --------------------------------------------------------
+   Shared frame, choose-one options and discovery cards. Icons and pictures
+   carry the exercise; controls have bilingual accessible names only. */
+.activity {
+  position: relative;
+  gap: 16px;
+}
+
+.activity__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.activity__pips {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+}
+
+.activity__pips li {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
+
+.activity__pips li.done {
+  background: var(--accent);
+}
+
+.activity__pips li.now {
+  background: var(--accent-fill);
+  transform: scale(1.3);
+}
+
+.activity__tools {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px;
+}
+
+.icon-button--wide {
+  min-width: 112px;
+}
+
+.activity__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: inherit;
+}
+
+.activity__overlay p {
+  margin: 0;
+}
+
+.activity__overlay :is(#pause-title, #exit-title) {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.selection,
+.discovery {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+}
+
+.selection__demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.prompt {
+  min-height: 132px;
+  display: grid;
+  place-items: center;
+  gap: 8px;
+}
+
+.prompt__sound {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+}
+
+.prompt__sound--speaking {
+  animation: prompt-pulse 1s ease-in-out infinite;
+}
+
+@keyframes prompt-pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.prompt__fallback {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.options {
+  width: 100%;
+  max-width: 560px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.options:is([data-count='3'], [data-count='6']) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+button.option {
+  position: relative;
+  min-height: 112px;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: 16px;
+  /* The page colour, not --paper: on Jade dark panels --paper and --text are
+     both ivory. */
+  background: var(--bg);
+  color: var(--text);
+}
+
+.option[aria-disabled='true'] {
+  cursor: default;
+}
+
+.option--hidden {
+  visibility: hidden;
+}
+
+.option__hanzi {
+  font-size: 2.6rem;
+  line-height: 1.2;
+}
+
+button.option.option--correct {
+  border-width: 4px;
+  border-color: var(--gold);
+}
+
+button.option.option--wrong {
+  border-style: dashed;
+}
+
+.option__mark {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.option__mark--ok {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.option__mark--no {
+  border: 2px solid currentColor;
+  color: var(--error);
+}
+
+.option__pointer {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  background: var(--accent-fill);
+  transform: rotate(45deg);
+  animation: pointer-bob 1.2s ease-in-out infinite;
+}
+
+@keyframes pointer-bob {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+.option--demo {
+  animation: demo-pulse 1.6s ease-in-out infinite;
+}
+
+.selection__next,
+.selection__feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.selection__ok {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.visual {
+  display: grid;
+  place-items: center;
+}
+
+.visual__emoji {
+  font-size: 3.4rem;
+  line-height: 1;
+  font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+
+.visual--stage .visual__emoji {
+  font-size: 5.5rem;
+}
+
+.visual__image {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.visual--stage .visual__image {
+  width: 160px;
+  height: 160px;
+}
+
+.visual__dots {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 10px;
+}
+
+.visual__dots:is([data-count='1'], [data-count='2'], [data-count='3'], [data-count='4']) {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+}
+
+.visual__dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+}
+
+.visual--stage .visual__dot {
+  width: 30px;
+  height: 30px;
+}
+
+.discovery__card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: min(100%, 320px);
+  padding: 24px 32px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.discovery__card--speaking .discovery__sound {
+  animation: prompt-pulse 1s ease-in-out infinite;
+}
+
+.discovery__hanzi {
+  font-size: 3.4rem;
+}
+
+.discovery__nav {
+  display: flex;
+  gap: 12px;
+}
+
+.lesson__steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson__step {
+  display: grid;
+  gap: 2px;
+}
+
+.lesson__start {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.lesson__preview {
+  font-size: 1.15rem;
+}
+
+.lesson__check {
+  display: inline-flex;
+  color: var(--accent);
+}
+
+.lesson__later {
+  font-size: 0.9rem;
+}
+
+.result {
+  justify-items: center;
+  text-align: center;
+}
+
+.result__mark {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.result__score {
+  margin: 0;
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+
+/* HUD look: clipped option blocks, diamond counters and marks. */
+[data-look='hud'] .discovery__card {
+  background: var(--surface);
+}
+
+[data-look='hud'] button.option {
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--accent);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+[data-look='hud'] button.option:hover:not(:disabled, [aria-disabled='true']) {
+  box-shadow: inset 0 -3px 0 var(--accent), inset 0 0 0 1px var(--accent);
+}
+
+[data-look='hud'] button.option:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+
+[data-look='hud'] button.option.option--correct {
+  box-shadow: inset 0 0 0 4px var(--accent);
+}
+
+[data-look='hud'] button.option.option--wrong {
+  box-shadow: inset 0 0 0 2px var(--error);
+}
+
+[data-look='hud'] :is(.activity__pips li, .visual__dot) {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.85);
+}
+
+[data-look='hud'] .activity__pips li.now {
+  transform: rotate(45deg) scale(1.15);
+}
+
+[data-look='hud'] :is(.result__mark, .selection__ok) {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+[data-look='hud'] .selection__demo-badge {
+  border-radius: 0;
+  font-family: var(--font-hud);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+[data-look='hud'] .lesson__start {
+  text-transform: none;
+}
+
+[data-look='hud'] .lesson__start .en {
+  text-transform: uppercase;
 }

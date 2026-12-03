@@ -4,6 +4,7 @@ import { inject, type InjectionKey, type Ref, type ShallowRef } from 'vue';
 import type { ArSessionController, ArSessionState } from '../../app/ar-session.js';
 import type { LocalData, LocalDataState } from '../../app/local-data.js';
 import type { AudioService, AudioState } from '../../shared/audio.js';
+import type { PromptAudio } from '../../shared/prompt-audio.js';
 import type { Capabilities } from './input/capabilities.js';
 import type { Router } from './router.js';
 
@@ -14,6 +15,7 @@ export interface WebContext {
   dataState: ShallowRef<Readonly<LocalDataState>>;
   audio: AudioService;
   audioState: Ref<AudioState>;
+  prompts: PromptAudio;
   router: Router;
   capabilities: Capabilities;
   assetUrl: (path: string) => string;

@@ -1,0 +1,162 @@
+// M2 activities in 2D (A02, A04 partial, A14 partial): Object Discovery,
+// Sound Hunt, Character Smash and Number Rush on the draft Days 1–3 content.
+// The browser is forced to report no speech voices, so audio prompts take
+// the deterministic "audio unavailable" path (pinyin fallback, answers
+// counted as assisted). Simulated input only.
+import { expect, test, type Page } from '@playwright/test';
+import { navigate, skipWelcome } from './helpers';
+
+const GLOSSES = ['hello', 'apple', 'water', 'book', 'cat', 'dog', 'tea', 'banana', 'chair', 'three'];
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
+  });
+  await skipWelcome(page);
+  await navigate(page, 'foundations');
+  await expect(page.getByTestId('foundations-screen')).toBeVisible();
+});
+
+/** Exercise area text must carry no English (pinyin is allowed). */
+async function expectNoEnglish(page: Page, testId: string): Promise<void> {
+  const text = (await page.getByTestId(testId).innerText()).toLowerCase();
+  for (const word of GLOSSES) expect(text).not.toMatch(new RegExp(`\\b${word}\\b`));
+}
+
+async function answer(page: Page, correct: boolean): Promise<void> {
+  const activity = page.getByTestId('selection-activity');
+  await expect(activity).toHaveAttribute('data-phase', 'answering');
+  const target = await page.getByTestId('activity-prompt').getAttribute('data-concept');
+  const options = page.getByTestId('activity-option');
+  const pick = correct
+    ? options.and(page.locator(`[data-concept="${target}"]`))
+    : options.and(page.locator(`:not([data-concept="${target}"])`)).first();
+  await pick.click();
+}
+
+/** Plays a selection step to the end; the first `wrong` questions start with a miss. */
+async function playSelection(page: Page, questions: number, wrong = 0): Promise<void> {
+  if (await page.getByTestId('activity-demo').isVisible()) {
+    await expectNoEnglish(page, 'selection-activity');
+    await page.getByTestId('activity-start').click();
+  }
+  for (let i = 0; i < questions; i++) {
+    if (i < wrong) {
+      await answer(page, false);
+      await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'correction');
+      await expect(page.locator('.option--wrong .option__mark--no')).toHaveCount(1);
+      await page.locator('.option--correct').click();
+    } else {
+      await answer(page, true);
+    }
+    await expect(page.getByTestId('activity-feedback')).toBeVisible();
+    await expectNoEnglish(page, 'selection-activity');
+    await page.getByTestId('activity-continue').click();
+  }
+  await expect(page.getByTestId('activity-result')).toBeVisible();
+}
+
+test('Foundations lists Days 1–3; later-milestone steps are disabled and explained', async ({ page }) => {
+  await expect(page.getByTestId('draft-notice')).toBeVisible();
+  for (const day of [1, 2, 3]) await expect(page.getByTestId(`lesson-${day}`)).toBeVisible();
+  await expect(page.getByTestId('step-d1-objects')).toBeEnabled();
+  await expect(page.getByTestId('step-d1-write')).toBeDisabled();
+  await expect(page.getByTestId('step-d2-memory')).toBeDisabled();
+});
+
+test('Object Discovery shows each item before moving on and lists what was introduced', async ({ page }) => {
+  await page.getByTestId('step-d1-objects').click();
+  const discovery = page.getByTestId('discovery-activity');
+  for (const hanzi of ['苹果', '水', '书']) {
+    await expect(page.getByTestId('discovery-hanzi')).toHaveText(hanzi);
+    await expect(discovery).toHaveAttribute('data-inspected', 'true');
+    await expect(discovery.locator('[data-placeholder]')).toBeVisible();
+    await expectNoEnglish(page, 'discovery-activity');
+    await page.getByTestId('discovery-next').click();
+  }
+  await expect(page.getByTestId('result-learned')).toHaveText('苹果 水 书');
+  await page.getByTestId('result-back').click();
+  await expect(page.getByTestId('step-d1-objects')).toContainText('已完成');
+});
+
+test('Sound Hunt: demo, correction after a miss, independent score excludes assisted answers', async ({ page }) => {
+  await page.getByTestId('step-d1-sound-hunt').click();
+  await expect(page.getByTestId('activity-demo')).toBeVisible();
+  await expect(page.locator('.option--demo')).toHaveCount(1);
+  await page.getByTestId('activity-start').click();
+  // No voice: the prompt falls back to pinyin and the answer counts as assisted.
+  await expect(page.getByTestId('prompt-fallback')).toBeVisible();
+  await playSelection(page, 6, 1);
+  await expect(page.getByTestId('result-score')).toContainText('0 / 6');
+});
+
+test('Character Smash uses Hanzi options; picture prompts give independent evidence', async ({ page }) => {
+  await page.getByTestId('step-d1-character-smash').click();
+  await page.getByTestId('activity-start').click();
+  await expect(page.getByTestId('activity-option').first().locator('.option__hanzi')).toBeVisible();
+  const kinds = new Set<string>();
+  let independent = 0;
+  for (let i = 0; i < 6; i++) {
+    await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+    const kind = (await page.getByTestId('activity-prompt').getAttribute('data-kind')) as string;
+    kinds.add(kind);
+    if (kind === 'picture') independent++;
+    await answer(page, true);
+    await page.getByTestId('activity-continue').click();
+  }
+  expect([...kinds].every((k) => ['audio', 'picture'].includes(k))).toBe(true);
+  await expect(page.getByTestId('result-score')).toContainText(`${independent} / 6`);
+});
+
+test('Number Rush shows quantities or audio and written numbers 1–3', async ({ page }) => {
+  await page.getByTestId('step-d1-number-rush').click();
+  await page.getByTestId('activity-start').click();
+  for (let i = 0; i < 6; i++) {
+    await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+    const prompt = page.getByTestId('activity-prompt');
+    if ((await prompt.getAttribute('data-kind')) === 'quantity') {
+      const target = (await prompt.getAttribute('data-concept')) as string;
+      const expected = { 'vocab.one': 1, 'vocab.two': 2, 'vocab.three': 3 }[target];
+      await expect(prompt.locator('.visual__dot')).toHaveCount(expected as number);
+    }
+    for (const text of await page.locator('.option__hanzi').allInnerTexts()) expect(['一', '二', '三']).toContain(text);
+    await answer(page, true);
+    await page.getByTestId('activity-continue').click();
+  }
+  await expect(page.getByTestId('activity-result')).toBeVisible();
+});
+
+test('hint hides distractors; pause blocks input; exit asks first and returns to the list', async ({ page }) => {
+  await page.getByTestId('step-d2-sound-hunt').click();
+  await page.getByTestId('activity-start').click();
+  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+  await expect(page.locator('.option:not(.option--hidden)')).toHaveCount(4);
+  await page.getByTestId('activity-hint').click();
+  await expect(page.locator('.option:not(.option--hidden)')).toHaveCount(2);
+
+  await page.getByTestId('activity-pause').click();
+  await expect(page.getByTestId('pause-overlay')).toBeVisible();
+  await expect(page.getByTestId('activity-resume')).toBeFocused();
+  await page.getByTestId('activity-resume').click();
+  await expect(page.getByTestId('pause-overlay')).toHaveCount(0);
+
+  await page.getByTestId('activity-exit').click();
+  await expect(page.getByTestId('exit-confirm')).toBeVisible();
+  await page.getByTestId('exit-stay').click();
+  await expect(page.getByTestId('selection-activity')).toBeVisible();
+  await page.getByTestId('activity-exit').click();
+  await page.getByTestId('exit-leave').click();
+  await expect(page.getByTestId('lesson-1')).toBeVisible();
+});
+
+test('skip moves on without counting the question as wrong', async ({ page }) => {
+  await page.getByTestId('step-d2-review-numbers').click();
+  await expect(page.getByTestId('activity-demo')).toHaveCount(0);
+  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+  await page.getByTestId('activity-skip').click();
+  for (let i = 0; i < 2; i++) {
+    await answer(page, true);
+    await page.getByTestId('activity-continue').click();
+  }
+  await expect(page.getByTestId('result-score')).toContainText('/ 2');
+});

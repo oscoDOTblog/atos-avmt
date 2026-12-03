@@ -69,7 +69,7 @@ describe('routes', () => {
 
   it('explains every locked route in both languages', () => {
     const locked = ROUTES.filter((r) => r.locked);
-    expect(locked.map((r) => r.id)).toEqual(['foundations', 'training', 'practice', 'assessment']);
+    expect(locked.map((r) => r.id)).toEqual(['training', 'practice', 'assessment']);
     for (const route of locked) {
       expect(route.locked!.zh).toMatch(/\p{Script=Han}/u);
       expect(route.locked!.en.length).toBeGreaterThan(10);

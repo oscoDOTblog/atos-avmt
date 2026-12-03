@@ -10,6 +10,7 @@ import StorageBanner from './components/StorageBanner.vue';
 import { COLOR_SCHEME_OPTIONS, LIGHT_CHROME } from './labels.js';
 import { PREPARE_AR, useWeb } from './context.js';
 import HomeScreen from './screens/HomeScreen.vue';
+import FoundationsScreen from './screens/FoundationsScreen.vue';
 import LockedScreen from './screens/LockedScreen.vue';
 import ProgressScreen from './screens/ProgressScreen.vue';
 import SettingsScreen from './screens/SettingsScreen.vue';
@@ -18,11 +19,11 @@ import WelcomeScreen from './screens/WelcomeScreen.vue';
 import WritingScreen from './screens/WritingScreen.vue';
 
 const props = defineProps<{ updates: AppUpdate; autoPreloadAr: boolean }>();
-const { ar, arState, data, dataState, audio, router, debug } = useWeb();
+const { ar, arState, data, dataState, prompts, router, debug } = useWeb();
 
 const SCREENS: Record<RouteId, Component> = {
   home: HomeScreen,
-  foundations: LockedScreen,
+  foundations: FoundationsScreen,
   training: LockedScreen,
   practice: LockedScreen,
   writing: WritingScreen,
@@ -84,7 +85,7 @@ watch(
   () => route.value.id,
   async () => {
     menuOpen.value = false;
-    audio.stop();
+    prompts.stop();
     void data.flush();
     await nextTick();
     mainEl.value?.querySelector<HTMLElement>('h1')?.focus();
@@ -105,7 +106,7 @@ provide(PREPARE_AR, prepareAr);
 function enterAr(): void {
   // requestSession runs synchronously inside enter(); checkpoint afterwards.
   void ar.enter();
-  audio.stop();
+  prompts.stop();
   void data.flush();
 }
 

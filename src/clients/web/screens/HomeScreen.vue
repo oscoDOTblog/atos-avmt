@@ -1,15 +1,12 @@
 <script setup lang="ts">
-// 主页 / Home (docs/V1_IMPLEMENTATION.md §2.2). M1 has no curriculum: the
-// primary Foundations action is shown but disabled with an explanation, and
-// progress shows no invented numbers.
+// 主页 / Home (docs/V1_IMPLEMENTATION.md §2.2). The primary action opens the
+// draft Foundations lessons; progress shows no invented numbers.
 import { computed } from 'vue';
-import { routeById } from '../../../app/routes.js';
 import SpatialCard from '../components/SpatialCard.vue';
 import { useWeb } from '../context.js';
 import { TUTORIAL_STATUS_LABEL } from '../labels.js';
 
 const { router, dataState } = useWeb();
-const foundations = routeById('foundations');
 const tutorial = computed(() => dataState.value.onboarding['2d']);
 const tutorialAction = computed(() => {
   switch (tutorial.value.status) {
@@ -32,13 +29,13 @@ const tutorialAction = computed(() => {
 
     <section class="card card--primary" aria-labelledby="foundations-title">
       <h2 id="foundations-title"><span class="zh">入门学习</span> / Foundations</h2>
-      <p data-testid="foundations-locked">
-        <span lang="zh-Hans">{{ foundations.locked?.zh }}</span>
-        <span lang="en"> {{ foundations.locked?.en }}</span>
+      <p data-testid="foundations-draft">
+        <span lang="zh-Hans">第一到三天（草稿，临时图片和语音）。</span>
+        <span lang="en"> Days 1–3 (draft, placeholder pictures and voice).</span>
       </p>
       <div class="row">
-        <button type="button" class="primary" disabled aria-describedby="foundations-title">
-          开始第一课 / Start lesson 1
+        <button type="button" class="primary" data-testid="home-foundations" @click="router.navigate('foundations')">
+          开始学习 / Start learning
         </button>
       </div>
     </section>

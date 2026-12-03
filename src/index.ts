@@ -11,6 +11,7 @@ import { LocalData } from './app/local-data.js';
 import { mountWebClient } from './clients/web/mount.js';
 import { NO_UPDATES, registerServiceWorker } from './pwa/register.js';
 import { AudioService } from './shared/audio.js';
+import { PromptAudio } from './shared/prompt-audio.js';
 import { openLocalStore } from './shared/storage/local-store.js';
 
 const params = new URLSearchParams(window.location.search);
@@ -24,6 +25,7 @@ const data = new LocalData({
 });
 const audio = new AudioService();
 data.subscribe((state) => audio.setVolumes(state.settings.shared));
+const prompts = new PromptAudio(audio, () => data.snapshot.settings.shared);
 
 const arContext: ArClientContext = {
   settings: () => data.snapshot.settings,
@@ -50,7 +52,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     // Some browsers hide the page while an immersive session presents; AR
     // handles its own interruptions through the XR visibility state.
-    if (ar.snapshot.phase !== 'active' && ar.snapshot.phase !== 'entering') audio.suspend();
+    if (ar.snapshot.phase !== 'active' && ar.snapshot.phase !== 'entering') {
+      prompts.stop();
+      audio.suspend();
+    }
     void data.flush();
   }
 });
@@ -64,6 +69,7 @@ mountWebClient(document.getElementById('app') as HTMLElement, {
   ar,
   data,
   audio,
+  prompts,
   updates,
   assetUrl,
   debug,

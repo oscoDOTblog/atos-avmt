@@ -60,8 +60,15 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [...sdk, 'vue', '**/clients/**', '**/shared/**', '**/app/**'] },
+        { patterns: [...sdk, 'vue', '**/clients/**', '**/shared/**', '**/app/**', '**/content/**'] },
       ],
+    },
+  },
+  {
+    // Content is data plus pure validation: it may use core contracts only.
+    files: ['src/content/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [...sdk, 'vue', '**/clients/**', '**/shared/**', '**/app/**'] }],
     },
   },
   {
