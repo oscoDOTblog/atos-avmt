@@ -48,13 +48,21 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 
 - 14 ordered Foundations lessons, including two review checkpoints.
 - 100 vocabulary items available in the release library; 50 characters with validated stroke data; 20 contextual phrase/sentence patterns; approximately 30 reusable object models/illustrations.
-- Ten activity types supported on both 2D and AR, using shared rules and mode-specific presentation.
+- Twelve activity types supported on both 2D and AR, using shared rules and mode-specific presentation: the original ten plus Number Order and Radical Finder, and a Head Count mode of Number Rush ([ADR 0010](adr/0010-brain-training-activities.md)).
 - A daily session generator, practice library, writing practice, weekly assessment, progress, settings and local backup.
 - 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. The proposed core path introduces roughly 50–60 receptive items and a smaller writable set; remaining catalog items appear in optional guided discovery packs with explicit prerequisites. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
 
 ### 1.2 Non-goals
 
 No immersive VR mode, virtual room/furniture, artificial locomotion, persistent spatial anchors, room scanning, plane/mesh scene understanding, camera image access, rigid-body physics, native apps, multiplayer, cloud login/sync, LLM-generated runtime lessons, live TTS, speech recognition/grading, clinical cognitive metrics or full HSK certification. Physical desk writing is an enhancement gated on accuracy; failure does not block floating AR writing or stylus writing. No ads, payment or telemetry integration is required for V1. Do not claim that the game measures brain age or improves general intelligence.
+
+### 1.3 After V1 (candidates, not scheduled)
+
+From the brain-training review ([ADR 0010](adr/0010-brain-training-activities.md)). Each needs a scope decision before work starts:
+- **Speaking games.** Reading Aloud, counting aloud, spoken answers, voice Rock-Paper-Scissors and tone reproduction. They need an on-device or privacy-reviewed speech recognizer.
+- **Grammar games.** Sentence Scramble and particle finding. They wait for the reviewed phrase patterns.
+- **Time and Calendar challenges.** They need a word pack first: numbers 11–60, 点/分, 月/日, 星期.
+- **Mandarin Market with prices and change.**
 
 ## 2. User experience and information architecture
 
@@ -134,7 +142,7 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 - [ ] Import reviewed strokes, normalized input contract and deterministic evaluator fixtures.
 - [ ] 2D stylus/finger/mouse Canvas with guide, animation, undo, clear and independent recall.
 - [ ] AR floating brush, optional physical surface evaluation, mode-specific tolerance tests.
-- [ ] Memory Chamber, lesson sequencing, checkpoint/resume, Days 1–3 fully authored in both modes.
+- [ ] Memory Chamber as a reusable memory-grid engine, and Number Order on it ([ADR 0010](adr/0010-brain-training-activities.md)); lesson sequencing, checkpoint/resume, Days 1–3 fully authored in both modes.
 - [ ] Conduct novice playtests, tune prompt clarity, stroke tolerances and reach; record evidence and changes.
 
 **Gate:** Three days playable end-to-end in both clients; handwriting works on a physical tablet and floating AR on Quest. Physical desk writing only enabled as a labeled experimental feature until validated; no incorrect claims of stylus/AR equivalence. No forced speed for new material.
@@ -145,21 +153,22 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 - [ ] Persist unique attempts/checkpoints and materialized progress; test idempotency and migrations.
 - [ ] Quick/full workouts with eligibility, reallocation, variety and pause/resume.
 - [ ] Progress screen, per-mode/input records, manual backup/restore, daily consistency.
+- [ ] Daily routine ([ADR 0010](adr/0010-brain-training-activities.md)): completion stamp calendar, activities unlocking when their content is eligible (with a first-time demo), per-activity personal-best history, suggested activities for the day.
 
 **Gate:** Simulate weeks of review including missed days, errors and duplicate events; no unintroduced concepts, no double counting. Real user completes daily session on either mode, local progress retained and shared within same browser origin.
 
 ### M5 — Full beginner content and activity library (Phase 7)
 
-- [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market on both clients.
+- [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market, Radical Finder and the Head Count mode of Number Rush on both clients ([ADR 0010](adr/0010-brain-training-activities.md)).
 - [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; Day 8 Week 1 review day added the same day; unreviewed)*
 - [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
 - [ ] Build mode-specific offline packs and install/remove/recovery flow.
 
-**Gate:** All ten activities playable in both modes; all 14 lessons and guided catalog items reachable, reviewed and valid; no missing assets or dead-end prerequisites. Every required lesson can complete without hit testing or hand tracking. If content targets cannot be met, record scope change rather than mark complete.
+**Gate:** All twelve activities (and the Head Count mode) playable in both modes; all 14 lessons and guided catalog items reachable, reviewed and valid; no missing assets or dead-end prerequisites. Every required lesson can complete without hit testing or hand tracking. If content targets cannot be met, record scope change rather than mark complete.
 
 ### M6 — Assessment, release and polish (Phases 8–9)
 
-- [ ] Fixed protocol benchmarks, mode/input-separated comparison groups and personal records.
+- [ ] Weekly skill check: a fixed three-activity protocol, the same each week, with a dated history per activity, no combined score; mode/input-separated comparison groups and personal records ([ADR 0010](adr/0010-brain-training-activities.md)).
 - [ ] Accessibility, font/contrast, mobile layout, audio, error and storage recovery checks.
 - [ ] Physical device tests, performance profiling and novice retention/usability review.
 - [ ] Offline 2D launch test, pack updates, export/import round trip, production HTTPS deploy and smoke test.

@@ -62,6 +62,9 @@ the plan) added 2026-12-03 at the owner's request (ADR 0008 decision 11).
 Spatial mode follows the 2D layout and flow (exercise centred, panel underneath,
 exit confirmation, play again); the MSDF atlas is prebuilt (`npm run font:msdf`) and Chinese
 text stays hidden until it is ready (ADR 0009), IWER only.
+Roadmap (ADR 0010, owner decision 2026-12-03): V1 adds Number Order (M3), Radical Finder
+and a Head Count mode of Number Rush (M5), and a daily routine (stamps, unlocks, records) in M4.
+Speech stays out of V1. Weekly skill check in M6: three fixed activities, separate results, no combined score.
 
 ## Verification
 
