@@ -1,4 +1,11 @@
-/* AVMT palette (docs/V1_IMPLEMENTATION.md §2.3). Contrast still needs review. */
+/*
+ * AVMT 2D theme. Two colour schemes, chosen in Settings and applied as
+ * <html data-scheme>: `sao` (default, from the sao-ux-web design skill; see
+ * the SAO section at the end) and `jade` (the original jade/ivory palette).
+ * Token roles: --accent = primary lines and text, --accent-fill = primary
+ * fills, --on-accent = text on fills, --gold = secondary (highlights, focus).
+ * tests/e2e/theme.spec.ts checks text contrast for both schemes.
+ */
 @font-face {
   font-family: 'AVMT SC';
   src: url('/fonts/avmt-sc-subset.otf') format('opentype');
@@ -11,21 +18,26 @@
   --paper: #fffdf7;
   --text: #223a30;
   --muted: #4a5f54;
-  --accent: #54795e;
+  --accent: #4e7258; /* was #54795e: 4.35:1 with ivory text */
   --gold: #8a6232;
   --error: #8f2d22;
+  --warn-bg: #f3e2c4;
   --on-accent: #f5f1e6;
+  --accent-fill: var(--accent);
+  --scene-bar: rgba(34, 58, 48, 0.92);
+  --text-scale: 1;
   color-scheme: light dark;
   font-family: 'AVMT SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
     system-ui, sans-serif;
-  font-size: 16px;
+  /* Text-size setting scales every rem-based size. */
+  font-size: calc(100% * var(--text-scale));
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root[data-scheme='jade'] {
     --bg: #223a30;
     --surface: #304b3e;
     --paper: #f5f1e6;
@@ -33,6 +45,24 @@
     --muted: #d7d1c2;
     --gold: #bc8a4c;
     --error: #ffb4a6;
+    --warn-bg: #4d4330;
+  }
+}
+
+/* Reduced motion: explicit setting wins; "system" follows the OS. */
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='no-preference']) *,
+  :root:not([data-motion='no-preference']) *::before,
+  :root:not([data-motion='no-preference']) *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -46,28 +76,191 @@ body {
   color: var(--text);
 }
 
-.shell {
-  max-width: 760px;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 5;
+  padding: 8px 12px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+/* ---- Layout --------------------------------------------------------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.brand .zh {
+  font-size: 1.3rem;
+}
+
+.brand .en {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.layout {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
   display: grid;
   gap: 16px;
 }
 
-.shell__header h1 {
+.layout__main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+
+.layout__nav {
+  display: none;
+}
+
+.layout__nav--open {
+  display: block;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .layout__nav {
+    display: block;
+    position: sticky;
+    top: 16px;
+  }
+
+  .topbar__menu {
+    display: none;
+  }
+}
+
+.nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  background: var(--surface);
+}
+
+.nav a[aria-current='page'] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.nav a[aria-current='page'] .en {
+  color: inherit;
+}
+
+.nav__link--locked .nav__lock {
+  opacity: 0.85;
+}
+
+.bi--stacked {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.bi--stacked .bi__sep {
+  display: none;
+}
+
+.bi .en,
+h1 .en {
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+/* ---- Screens -------------------------------------------------------------- */
+.screen {
+  display: grid;
+  gap: 16px;
+}
+
+.screen h1 {
   margin: 0;
   display: flex;
   flex-direction: column;
+  line-height: 1.2;
+}
+
+.screen h1 .zh {
+  font-size: 1.9rem;
+}
+
+.screen h1 .en {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h1:focus-visible {
+  outline: 3px solid var(--gold);
+}
+
+.lead {
+  margin: 0;
+  font-size: 1.1rem;
 }
 
 .zh {
-  font-size: 1.2em;
-}
-
-.shell__header .en {
-  font-size: 0.6em;
-  font-weight: 500;
-  color: var(--muted);
+  font-size: 1.15em;
 }
 
 .eyebrow {
@@ -83,6 +276,43 @@ body {
   padding: 16px;
   display: grid;
   gap: 10px;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+
+fieldset.card {
+  padding-top: 8px;
+}
+
+.card legend {
+  float: left;
+  width: 100%;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 8px 0 0;
+}
+
+.card--primary {
+  border-left: 6px solid var(--accent);
+}
+
+.card--success {
+  border-left: 6px solid var(--accent);
+  text-align: center;
+  justify-items: center;
+}
+
+.success-mark {
+  font-size: 2.5rem;
+  margin: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 
 .card h2 {
@@ -94,7 +324,36 @@ body {
   margin: 0;
 }
 
-button {
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border-left: 6px solid var(--accent);
+}
+
+.banner--warn {
+  background: var(--warn-bg);
+  border-left-color: var(--gold);
+  font-weight: 600;
+}
+
+.locked-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.locked-note > span {
+  display: grid;
+}
+
+/* ---- Controls ------------------------------------------------------------- */
+button,
+select {
   min-height: 44px;
   min-width: 44px;
   padding: 8px 16px;
@@ -106,8 +365,19 @@ button {
   cursor: pointer;
 }
 
+select {
+  width: 100%;
+  max-width: 100%;
+  background: var(--surface);
+}
+
+fieldset {
+  min-width: 0;
+  min-inline-size: 0;
+}
+
 button.primary {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
 }
 
@@ -117,9 +387,25 @@ button:disabled {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
 }
 
 .row {
@@ -136,6 +422,24 @@ input:focus-visible {
   min-height: 44px;
 }
 
+.field--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.choice {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding-right: 12px;
+}
+
+.choice--disabled {
+  opacity: 0.6;
+}
+
 .hanzi {
   font-size: 2rem;
   line-height: 1.4;
@@ -144,7 +448,7 @@ input:focus-visible {
 }
 
 .pinyin {
-  font-size: 1.15rem;
+  font-size: 1.05em;
 }
 
 .muted {
@@ -168,6 +472,145 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* ---- Tutorial ------------------------------------------------------------- */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid transparent;
+}
+
+.steps__mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--accent);
+  font-weight: 700;
+}
+
+.steps__item--current {
+  border-color: var(--accent) !important;
+  font-weight: 700;
+}
+
+.steps__item--done .steps__mark {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.stage {
+  position: relative;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.stage--move {
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+.tile {
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.tile--draggable {
+  touch-action: none;
+  position: relative;
+  z-index: 1;
+}
+
+.tile[aria-pressed='true'] {
+  border-width: 4px;
+  border-color: var(--gold);
+}
+
+.tile__shape--circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+}
+
+.zone {
+  width: 120px;
+  height: 120px;
+  border: 3px dashed var(--accent);
+  border-radius: 16px;
+}
+
+.zone--ready {
+  border-style: solid;
+  border-color: var(--gold);
+}
+
+.demo-pulse {
+  animation: demo-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes demo-pulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.demo-path {
+  position: absolute;
+  left: 56px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.8;
+  pointer-events: none;
+  animation: demo-path 2.4s ease-in-out infinite;
+}
+
+@keyframes demo-path {
+  0%,
+  15% {
+    left: 56px;
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.8;
+  }
+  85% {
+    left: calc(100% - 70px);
+    opacity: 0.8;
+  }
+  100% {
+    left: calc(100% - 70px);
+    opacity: 0;
+  }
+}
+
+/* ---- Spatial mode overlay -------------------------------------------------- */
 .scene {
   position: fixed;
   inset: 0;
@@ -193,11 +636,340 @@ input:focus-visible {
   align-items: center;
   padding: 12px;
   border-radius: 12px;
-  background: rgba(34, 58, 48, 0.92);
+  background: var(--scene-bar);
   color: #f5f1e6;
   --text: #f5f1e6;
+  --muted: #d7d1c2;
 }
 
 .scene__status {
   flex: 1 1 auto;
+}
+
+/* ---- Scheme swatches and loading bar -------------------------------------- */
+.swatches {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--muted);
+}
+
+/* Skewed groove with a sweeping block (the SAO "HP bar" motif in motion). */
+.loader {
+  display: block;
+  width: min(240px, 100%);
+  height: 10px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: #d4d6db;
+  transform: skewX(-16deg);
+}
+
+.loader__block {
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: var(--accent-fill);
+  animation: loader-sweep 1.2s ease-in-out infinite;
+}
+
+@keyframes loader-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+:root[data-motion='reduce'] .loader__block {
+  width: 55%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='no-preference']) .loader__block {
+    width: 55%;
+  }
+}
+
+/* ---- Diagnostics ---------------------------------------------------------- */
+.debug {
+  font-size: 0.8rem;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 8px 16px;
+}
+
+.debug summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* ==== SAO scheme (default) ==================================================
+ * From .claude/skills/sao-ux-web: light panels on a flat charcoal page, amber
+ * marks selected/active, angular corner cuts, condensed uppercase Latin
+ * labels, an amber side rail, and round shapes only for dial-style switchers.
+ * Deviation: text on amber fills is dark ink (#232529, 7.7:1) instead of the
+ * skill's white (2.0:1), and amber used as text or lines on light panels is
+ * deepened to #8a5a00 (5.4:1). See docs/adr/0005-sao-color-schemes.md.
+ */
+:root[data-scheme='sao'] {
+  --bg: #2f2f33;
+  --surface: #1e2024;
+  --paper: #f4f4f5;
+  --text: #f4f4f5;
+  --muted: #a9afb9;
+  --accent: #f5a800;
+  --accent-fill: #f5a800;
+  --on-accent: #232529;
+  --gold: #ffc94d;
+  --error: #ff8a7a;
+  --warn-bg: #fbe7b5;
+  --scene-bar: rgba(30, 32, 36, 0.94);
+  --font-hud: 'Arial Narrow', 'HelveticaNeue-CondensedBold', 'Franklin Gothic Medium',
+    'AVMT SC', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+/* Panels redefine the tokens, so everything inside reads dark-on-light. */
+[data-scheme='sao'] :is(.card, .banner, .debug, .topbar) {
+  --surface: #e3e3e7;
+  --text: #232529;
+  --muted: #5f636b;
+  --accent: #8a5a00;
+  --gold: #8a5a00;
+  --error: #b3261e;
+  color-scheme: light;
+  color: var(--text);
+  background: var(--paper);
+  border-radius: 0;
+  border-top: 3px solid var(--accent-fill);
+}
+
+[data-scheme='sao'] body {
+  padding-left: 6px;
+  background:
+    radial-gradient(ellipse 80% 320px at 50% 0, rgba(245, 168, 0, 0.1), transparent 70%),
+    var(--bg);
+}
+
+/* Side rail echoing the menu's side band. */
+[data-scheme='sao'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: linear-gradient(#f5a800, #c07f00);
+  pointer-events: none;
+  z-index: 4;
+}
+
+[data-scheme='sao'] .topbar {
+  margin: 12px max(16px, calc((100% - 1080px) / 2)) 16px;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+}
+
+[data-scheme='sao'] .card {
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+[data-scheme='sao'] .banner {
+  border-left: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+
+[data-scheme='sao'] .banner--warn {
+  background: var(--warn-bg);
+  border-top-color: #8a5a00;
+}
+
+[data-scheme='sao'] :is(.card--primary, .card--success) {
+  border-left: 0;
+  border-top-width: 5px;
+}
+
+[data-scheme='sao'] .debug {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+/* Amber diamonds before titles. */
+[data-scheme='sao'] :is(.brand .zh, .screen h1 .zh, .card h2, .card legend)::before {
+  content: '';
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin: 0 0.5em 0.12em 0.1em;
+  background: var(--accent-fill);
+  transform: rotate(45deg);
+  vertical-align: middle;
+}
+
+/* Condensed uppercase HUD type for Latin labels (CJK falls back per glyph). */
+[data-scheme='sao'] :is(.brand .en, .screen h1 .en, .card h2, .card legend, .nav a, .eyebrow, button, .steps li) {
+  font-family: var(--font-hud);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+[data-scheme='sao'] :is(.pinyin, [lang='zh-Latn-pinyin']) {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+[data-scheme='sao'] .brand .zh {
+  font-size: 1.2rem;
+}
+
+/* Buttons: clipped blocks with an amber base line instead of borders.
+   clip-path trims outlines, so focus is an inset ring. */
+[data-scheme='sao'] button:not(.tile, .zone) {
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--accent);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+[data-scheme='sao'] button:not(.tile, .zone):hover:not(:disabled) {
+  box-shadow: inset 0 -3px 0 var(--accent), inset 0 0 0 1px var(--accent);
+}
+
+[data-scheme='sao'] button.primary:not(.tile, .zone) {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.28);
+}
+
+[data-scheme='sao'] button:not(.tile, .zone):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+
+[data-scheme='sao'] button.primary:not(.tile, .zone):focus-visible {
+  box-shadow: inset 0 0 0 3px var(--on-accent);
+}
+
+[data-scheme='sao'] :is(select, .tile, .zone) {
+  border-radius: 0;
+}
+
+/* Navigation: dark tab strip, active tab is an amber block with a diamond. */
+[data-scheme='sao'] .nav {
+  background: var(--surface);
+  border-top: 3px solid var(--accent-fill);
+  padding: 8px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+[data-scheme='sao'] .nav a {
+  border-radius: 0;
+  font-weight: 700;
+}
+
+[data-scheme='sao'] .nav a:hover {
+  background: var(--bg);
+}
+
+[data-scheme='sao'] .nav a[aria-current='page'] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+[data-scheme='sao'] .nav a {
+  justify-content: flex-start;
+}
+
+[data-scheme='sao'] .nav__lock {
+  margin-left: auto;
+}
+
+[data-scheme='sao'] .nav a[aria-current='page']::before {
+  content: '';
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+/* Tutorial step indicator: angular chips on the page. */
+[data-scheme='sao'] .steps li {
+  border-radius: 0;
+  font-size: 0.9rem;
+}
+
+[data-scheme='sao'] .steps__mark {
+  border-radius: 0;
+}
+
+[data-scheme='sao'] .success-mark {
+  border-radius: 0;
+  width: 76px;
+  height: 76px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* Dial-style switchers (the one round shape): dark strip, amber pill. */
+[data-scheme='sao'] .switcher {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  gap: 4px;
+  background: #1e2024;
+  border: 1px solid #4a4e57;
+  border-radius: 9999px;
+}
+
+[data-scheme='sao'] .switcher .choice {
+  padding: 0 16px 0 12px;
+  border-radius: 9999px;
+  color: #f4f4f5;
+  font-family: var(--font-hud);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+[data-scheme='sao'] .switcher .choice:has(input:checked) {
+  background: #f5a800;
+  color: #232529;
+}
+
+[data-scheme='sao'] .switcher .choice:has(input:focus-visible) {
+  outline: 3px solid #8a5a00;
+  outline-offset: 2px;
+}
+
+[data-scheme='sao'] .switcher input[type='radio'] {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 4px;
+  border: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+[data-scheme='sao'] .switcher input[type='radio']:checked {
+  background: currentColor;
+}
+
+[data-scheme='sao'] .switcher input[type='radio']:focus-visible {
+  outline: none;
+}
+
+[data-scheme='sao'] .swatch {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+[data-scheme='sao'] .switcher .choice:has(input:checked) .swatch {
+  border-color: #232529;
 }

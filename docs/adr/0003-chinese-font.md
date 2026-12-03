@@ -25,6 +25,17 @@ only), so it cannot supply Chinese glyphs.
   per page and applies the resulting family to `#probe-root` via `setProperties`. The CFF
   `.otf` worked with the bundled MSDF generator in the emulator.
 
+## M1 update (2026-12-02)
+
+- The probe panel was replaced by `public/ui/avmt-workstation.uikitml`. `PanelSystem` loads the
+  font through `src/clients/ar/ui/spatial-font.ts` (once per page, reused across AR sessions)
+  and applies it to `#ws-root`.
+- `AR_HANZI` in `src/clients/ar/ui/ar-charset.ts` is the set of Hanzi used by the workstation
+  panel and AR sources (81 characters); `glyph-coverage.test.ts` fails when a new one is
+  missing from it or from the subset.
+- The subset now has 517 code points (150.5 KiB). The atlas is still generated at runtime;
+  build-time pre-generation remains open (no supported UIKitML path found in IWSDK 1.1.0).
+
 ## Consequences / follow-up
 
 - Runtime MSDF generation downloads a ~456 kB worker + WASM and costs startup time on Quest

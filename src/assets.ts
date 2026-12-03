@@ -42,5 +42,5 @@ export default defineAssets({
   'label-grab': uikitml('label-grab.uikitml', 'Grab Label'),
   'label-select': uikitml('label-select.uikitml', 'Select Label'),
   'label-spin': uikitml('label-spin.uikitml', 'Spin Label'),
-  'avmt-probe-panel': uikitml('avmt-probe.uikitml', 'AVMT M0 Probe Panel'),
+  'avmt-workstation-panel': uikitml('avmt-workstation.uikitml', 'AVMT Workstation Panel'),
 });

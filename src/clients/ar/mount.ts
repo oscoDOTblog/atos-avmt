@@ -3,20 +3,28 @@
 
 import { VisibilityState, World } from '@iwsdk/core';
 import projectOptions from 'virtual:iwsdk-project';
+import type { ArClientContext } from '../../app/ar-context.js';
 import type {
   ArClientCallbacks,
   ArClientHandle,
 } from '../../app/ar-session.js';
-import { ProbeSystem } from './systems/probe-system.js';
+import { PanelSystem } from './systems/panel-system.js';
+import { WorkstationSystem } from './systems/workstation-system.js';
 
 const ENTER_POLL_MS = 50;
 
 export async function mountArClient(
   container: HTMLElement,
   callbacks: ArClientCallbacks,
+  context: ArClientContext,
 ): Promise<ArClientHandle> {
   const world = await World.create(container, projectOptions);
-  world.registerSystem(ProbeSystem);
+  world.registerSystem(WorkstationSystem).registerSystem(PanelSystem);
+  const workstation = world.getSystem(WorkstationSystem);
+  const panel = world.getSystem(PanelSystem);
+  if (!workstation || !panel) throw new Error('AR systems failed to register');
+  workstation.configure(context);
+  panel.configure(context, workstation);
 
   let presenting = false;
   const unsubscribeVisibility = world.visibilityState.subscribe((state) => {

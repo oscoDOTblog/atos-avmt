@@ -1,28 +1,74 @@
 // Composition root. Boots the 2D (Vue) client only; the IWSDK AR client is a
-// separate chunk loaded on demand when the user prepares spatial mode.
+// separate chunk loaded on demand when the user prepares spatial mode. Both
+// clients share the local data service and audio service created here.
 
+import type { ArClientContext } from './app/ar-context.js';
 import {
   ArSessionController,
   isImmersiveArSupported,
 } from './app/ar-session.js';
+import { LocalData } from './app/local-data.js';
 import { mountWebClient } from './clients/web/mount.js';
+import { NO_UPDATES, registerServiceWorker } from './pwa/register.js';
+import { AudioService } from './shared/audio.js';
 import { openLocalStore } from './shared/storage/local-store.js';
+
+const params = new URLSearchParams(window.location.search);
+const debug = import.meta.env.DEV || params.get('debug') === '1';
+const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+
+const data = new LocalData({
+  openStore: () => openLocalStore(),
+  now: () => new Date(),
+  uuid: () => crypto.randomUUID(),
+});
+const audio = new AudioService();
+data.subscribe((state) => audio.setVolumes(state.settings.shared));
+
+const arContext: ArClientContext = {
+  settings: () => data.snapshot.settings,
+  updateArSettings: (patch) => data.updateSettings('ar', patch),
+  tutorial: () => data.snapshot.onboarding.ar,
+  setTutorial: (record) => void data.setOnboarding('ar', record),
+  play: (url, channel) =>
+    void audio.play(url, channel).catch((error) => console.error('[AVMT] audio failed', error)),
+  assetUrl,
+  debug,
+};
 
 const ar = new ArSessionController({
   isSupported: isImmersiveArSupported,
   load: async (container, callbacks) => {
     const { mountArClient } = await import('./clients/ar/mount.js');
-    return mountArClient(container, callbacks);
+    return mountArClient(container, callbacks, arContext);
   },
 });
 
-const params = new URLSearchParams(window.location.search);
+// Interruption handling: hidden page or closing tab stops audio and writes
+// pending settings. Activity-level cancellation lives in each client.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    // Some browsers hide the page while an immersive session presents; AR
+    // handles its own interruptions through the XR visibility state.
+    if (ar.snapshot.phase !== 'active' && ar.snapshot.phase !== 'entering') audio.suspend();
+    void data.flush();
+  }
+});
+window.addEventListener('pagehide', () => void data.flush());
+
+const updates = import.meta.env.PROD
+  ? registerServiceWorker(assetUrl('sw.js'))
+  : NO_UPDATES;
 
 mountWebClient(document.getElementById('app') as HTMLElement, {
   ar,
-  openStore: () => openLocalStore(),
-  chimeUrl: `${import.meta.env.BASE_URL}audio/chime.mp3`,
+  data,
+  audio,
+  updates,
+  assetUrl,
+  debug,
   // Explicit opt-in for development/automation (managed emulator, MCP tools):
   // prepares the AR world without requesting a session.
   autoPreloadAr: params.get('ar') === 'preload',
 });
+void data.init();

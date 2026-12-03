@@ -1,6 +1,6 @@
 // A12 (partial, automated): the bundled font subset contains every Chinese
 // character the app currently displays, and the AR MSDF charset covers every
-// Hanzi used by the spatial probe. Visual rendering on devices stays manual.
+// Hanzi used by the spatial UI. Visual rendering on devices stays manual.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -49,10 +49,10 @@ describe('Chinese glyph coverage', () => {
     expect(missing, 'run `npm run font:subset`').toEqual([]);
   });
 
-  it('AR MSDF charset covers every Hanzi shown by the spatial probe', () => {
+  it('AR MSDF charset covers every Hanzi shown by the spatial UI', () => {
     const used = hanzi([
-      join(root, 'public/ui/avmt-probe.uikitml'),
-      join(root, 'src/clients/ar/systems/probe-system.ts'),
+      join(root, 'public/ui/avmt-workstation.uikitml'),
+      ...filesUnder(join(root, 'src/clients/ar'), ['.ts']),
     ]);
     const missing = [...used].filter((ch) => !AR_CHARSET.includes(ch));
     expect(missing).toEqual([]);

@@ -44,98 +44,130 @@
       },
       "children": [
         {
-          "id": "probe-panel",
-          "name": "M0 Probe Panel",
-          "content": {
-            "type": "asset",
-            "asset": "avmt-probe-panel"
-          },
+          "id": "nav-mount",
+          "name": "Navigation Mount",
           "transform": {
             "position": [
               0,
-              0.32,
-              -0.35
-            ],
-            "rotationDeg": [
-              -8,
-              0,
-              0
-            ],
-            "scale": 0.18
-          },
-          "components": {
-            "RayInteractable": {}
-          }
-        },
-        {
-          "id": "grab-near",
-          "name": "Near Grab Probe",
-          "content": {
-            "type": "asset",
-            "asset": "graphite-cube"
-          },
-          "transform": {
-            "position": [
-              -0.18,
-              0,
-              0
-            ],
-            "rotationDeg": [
-              0,
-              20,
-              0
-            ],
-            "scale": 0.8
-          },
-          "components": {
-            "OneHandGrabbable": {}
-          }
-        },
-        {
-          "id": "grab-distance",
-          "name": "Distance Grab Probe",
-          "content": {
-            "type": "asset",
-            "asset": "graphite-gem"
-          },
-          "transform": {
-            "position": [
-              0.18,
-              0,
-              0
-            ],
-            "rotationDeg": [
-              15,
-              0,
-              10
-            ],
-            "scale": 0.8
-          },
-          "components": {
-            "RayInteractable": {},
-            "DistanceGrabbable": {
-              "movementMode": "MoveFromTarget",
-              "returnToOrigin": true
-            }
-          }
-        },
-        {
-          "id": "probe-audio",
-          "name": "Probe Audio",
-          "transform": {
-            "position": [
-              0,
-              0.1,
-              -0.2
+              0.45,
+              -1.05
             ]
           },
-          "components": {
-            "AudioSource": {
-              "src": "./audio/chime.mp3",
-              "maxInstances": 1,
-              "playbackMode": "fade-restart",
-              "positional": false
+          "children": [
+            {
+              "id": "nav-panel",
+              "name": "Workstation Panel",
+              "content": {
+                "type": "asset",
+                "asset": "avmt-workstation-panel"
+              },
+              "transform": {
+                "scale": 0.25
+              },
+              "components": {
+                "RayInteractable": {}
+              }
             }
+          ]
+        },
+        {
+          "id": "activity-mount",
+          "name": "Activity Mount",
+          "children": [
+            {
+              "id": "spawn-left",
+              "name": "Left Spawn Point",
+              "transform": {
+                "position": [
+                  -0.2,
+                  0,
+                  0
+                ]
+              },
+              "children": [
+                {
+                  "id": "grab-near",
+                  "name": "Tutorial Cube (near grab)",
+                  "content": {
+                    "type": "asset",
+                    "asset": "graphite-cube"
+                  },
+                  "transform": {
+                    "rotationDeg": [
+                      0,
+                      20,
+                      0
+                    ],
+                    "scale": 0.8
+                  },
+                  "components": {
+                    "OneHandGrabbable": {}
+                  }
+                }
+              ]
+            },
+            {
+              "id": "spawn-center",
+              "name": "Center Spawn Point"
+            },
+            {
+              "id": "spawn-right",
+              "name": "Right Spawn Point",
+              "transform": {
+                "position": [
+                  0.2,
+                  0,
+                  0
+                ]
+              },
+              "children": [
+                {
+                  "id": "grab-distance",
+                  "name": "Tutorial Gem (distance grab)",
+                  "content": {
+                    "type": "asset",
+                    "asset": "graphite-gem"
+                  },
+                  "transform": {
+                    "rotationDeg": [
+                      15,
+                      0,
+                      10
+                    ],
+                    "scale": 0.8
+                  },
+                  "components": {
+                    "RayInteractable": {},
+                    "DistanceGrabbable": {
+                      "movementMode": "MoveFromTarget",
+                      "returnToOrigin": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "writing-mount",
+          "name": "Writing Surface Mount",
+          "transform": {
+            "position": [
+              0,
+              -0.02,
+              -0.1
+            ]
+          }
+        },
+        {
+          "id": "feedback-mount",
+          "name": "Feedback Mount",
+          "transform": {
+            "position": [
+              0,
+              0.18,
+              -0.1
+            ]
           }
         }
       ]
@@ -196,5 +228,25 @@
         }
       }
     }
-  ]
+  ],
+  "authoring": {
+    "views": [
+      {
+        "id": "hero",
+        "role": "hero",
+        "projection": "perspective",
+        "position": [
+          0,
+          1.6,
+          0.4
+        ],
+        "target": [
+          0,
+          1.3,
+          -1.2
+        ],
+        "fov": 60
+      }
+    ]
+  }
 }

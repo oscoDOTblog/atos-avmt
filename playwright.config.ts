@@ -1,17 +1,18 @@
-// Production-build smoke tests for the 2D client (A01, A05, A17, A21 probes).
-// Uses the pre-built `dist/` served by `vite preview`; run `npm run build` first.
+// Production-build E2E for the 2D client. Uses the pre-built `dist/` (run
+// `npm run build` first) served by scripts/serve-static.mjs over plain HTTP on
+// 127.0.0.1: a secure context, so the service worker registers (it refuses the
+// self-signed certificate `vite preview` uses), and the server behaves like the
+// static production host (route fallback, content types).
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4179;
+const PORT = 4180;
 
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: false,
   reporter: 'list',
   use: {
-    baseURL: `https://127.0.0.1:${PORT}`,
-    // vite preview reuses the IWSDK local development certificate.
-    ignoreHTTPSErrors: true,
+    baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'off',
   },
   projects: [
@@ -19,9 +20,8 @@ export default defineConfig({
     { name: 'tablet-touch', use: { ...devices['Galaxy Tab S9'] } },
   ],
   webServer: {
-    command: `npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
-    url: `https://127.0.0.1:${PORT}`,
-    ignoreHTTPSErrors: true,
+    command: `node scripts/serve-static.mjs dist ${PORT} 127.0.0.1`,
+    url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 60_000,
   },

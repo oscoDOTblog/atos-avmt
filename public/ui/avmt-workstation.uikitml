@@ -1,0 +1,261 @@
+<!--
+  AVMT AR workstation navigation panel (M1). Sizes are UIKit units (cm); the
+  scene places it at scale 0.25, so 440 units = 1.1 m wide and buttons are at
+  least 44 units (11 cm) tall. Chinese glyphs need the bundled CJK MSDF font,
+  which PanelSystem generates at runtime and applies to #ws-root; the editor
+  preview therefore shows Latin text only. Three views share the panel:
+  #menu-view, #tutorial-view and the dev-only #debug-view. Runtime copy uses
+  plain ASCII punctuation (the subset covers those glyphs).
+-->
+<style>
+  .root {
+    flex-direction: column;
+    width: 440px;
+  }
+
+  .header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    padding-left: 22px;
+    padding-right: 22px;
+    background-color: #54795e;
+    border-radius: 16px;
+  }
+
+  .title {
+    color: #f5f1e6;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .chip {
+    color: #f5f1e6;
+    font-size: 14px;
+  }
+
+  .view {
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 16px;
+    padding-bottom: 20px;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .row {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grow {
+    flex-grow: 1;
+    height: 48px;
+    justify-content: center;
+  }
+
+  .label {
+    font-size: 15px;
+  }
+
+  .stepper {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    flex-grow: 1;
+  }
+
+  .stepper-name {
+    color: #223a30;
+    font-size: 15px;
+    width: 64px;
+  }
+
+  .stepper-name:dark {
+    color: #f5f1e6;
+  }
+
+  .stepper-value {
+    color: #223a30;
+    font-size: 15px;
+    width: 64px;
+    text-align: center;
+  }
+
+  .stepper-value:dark {
+    color: #f5f1e6;
+  }
+
+  .square {
+    width: 48px;
+    height: 48px;
+    justify-content: center;
+  }
+
+  .note {
+    color: #4a5f54;
+    font-size: 13px;
+  }
+
+  .note:dark {
+    color: #d7d1c2;
+  }
+
+  .steps {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .step {
+    flex-grow: 1;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    justify-content: center;
+    color: #f5f1e6;
+    font-size: 14px;
+    text-align: center;
+    border-radius: 10px;
+    background-color: #4a5f54;
+  }
+
+  .tut-zh {
+    color: #223a30;
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  .tut-zh:dark {
+    color: #f5f1e6;
+  }
+
+  .tut-en {
+    color: #4a5f54;
+    font-size: 16px;
+  }
+
+  .tut-en:dark {
+    color: #d7d1c2;
+  }
+
+  .body {
+    color: #223a30;
+    font-size: 17px;
+  }
+
+  .body:dark {
+    color: #f5f1e6;
+  }
+
+  .debug {
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 16px;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .debug-line {
+    color: #4a5f54;
+    font-size: 12px;
+  }
+
+  .debug-line:dark {
+    color: #d7d1c2;
+  }
+</style>
+<Panel id="ws-root" class="root">
+  <div id="ws-header" class="header">
+    <div id="ws-title" class="title">空间学习 Spatial Training</div>
+    <div id="ws-status" class="chip">漂浮 Floating</div>
+  </div>
+
+  <div id="menu-view" class="view">
+    <div class="row">
+      <Button id="btn-tutorial" class="grow">
+        <ButtonLabel class="label">教程 Tutorial</ButtonLabel>
+      </Button>
+      <Button id="btn-recenter" class="grow">
+        <ButtonLabel class="label">居中 Recenter</ButtonLabel>
+      </Button>
+      <Button id="btn-surface" class="grow">
+        <ButtonLabel id="btn-surface-label" class="label">放到桌面 Desk</ButtonLabel>
+      </Button>
+    </div>
+    <div class="row">
+      <div class="stepper">
+        <div class="stepper-name">大小 Size</div>
+        <Button id="btn-smaller" class="square">
+          <ButtonIcon>
+            <Minus></Minus>
+          </ButtonIcon>
+        </Button>
+        <div id="scale-value" class="stepper-value">100%</div>
+        <Button id="btn-larger" class="square">
+          <ButtonIcon>
+            <Plus></Plus>
+          </ButtonIcon>
+        </Button>
+      </div>
+      <div class="stepper">
+        <div class="stepper-name">高度 Height</div>
+        <Button id="btn-lower" class="square">
+          <ButtonIcon>
+            <Minus></Minus>
+          </ButtonIcon>
+        </Button>
+        <div id="height-value" class="stepper-value">0 cm</div>
+        <Button id="btn-higher" class="square">
+          <ButtonIcon>
+            <Plus></Plus>
+          </ButtonIcon>
+        </Button>
+      </div>
+    </div>
+    <div class="row">
+      <Button id="btn-sound" class="grow">
+        <ButtonLabel class="label">声音 Sound</ButtonLabel>
+      </Button>
+      <Button id="btn-exit" class="grow">
+        <ButtonLabel class="label">退出 Exit AR</ButtonLabel>
+      </Button>
+    </div>
+    <div id="menu-note" class="note">扳机或捏合选择 Trigger or pinch to select</div>
+  </div>
+
+  <div id="tutorial-view" class="view" style="display: none">
+    <div class="steps">
+      <div id="step-0" class="step">1 选择</div>
+      <div id="step-1" class="step">2 抓取</div>
+      <div id="step-2" class="step">3 定位</div>
+      <div id="step-3" class="step">4 菜单</div>
+    </div>
+    <div id="tut-zh" class="tut-zh">选择</div>
+    <div id="tut-en" class="tut-en">Select</div>
+    <div id="tut-body" class="body">-</div>
+    <div class="row">
+      <Button id="btn-tut-ok" class="grow">
+        <ButtonLabel class="label">好的 OK</ButtonLabel>
+      </Button>
+      <Button id="btn-tut-recenter" class="grow" style="display: none">
+        <ButtonLabel class="label">居中 Recenter</ButtonLabel>
+      </Button>
+      <Button id="btn-tut-menu" class="grow" style="display: none">
+        <ButtonLabel class="label">菜单 Menu</ButtonLabel>
+      </Button>
+      <Button id="btn-tut-skip" class="grow">
+        <ButtonLabel class="label">跳过 Skip</ButtonLabel>
+      </Button>
+    </div>
+  </div>
+
+  <div id="debug-view" class="debug" style="display: none">
+    <div id="dbg-input" class="debug-line">input -</div>
+    <div id="dbg-owner" class="debug-line">owner -</div>
+    <div id="dbg-placement" class="debug-line">placement -</div>
+    <div id="dbg-fps" class="debug-line">fps -</div>
+  </div>
+</Panel>

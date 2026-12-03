@@ -16,33 +16,42 @@ an IWSDK Quest 3 AR client. Scope/milestones: docs/V1_IMPLEMENTATION.md.
 
 ## Current architecture
 
-IWSDK 1.1.0, Vite 7, Vue 3.5. `src/index.ts` = composition root (Vue only);
-`src/clients/ar/mount.ts` lazy chunk creates/destroys the World;
-`src/app/ar-session.ts` owns the prepare → enter → exit lifecycle;
-`ProbeSystem` is the only app system. Pure rules in `src/core/`, browser
-adapters (IndexedDB `avmt-local` v1, Web Audio) in `src/shared/`.
+IWSDK 1.1.0, Vite 7, Vue 3.5. `src/index.ts` = composition root: creates
+`LocalData` (profile/settings/onboarding, `src/app/local-data.ts`), the shared
+`AudioService` and the AR session controller, mounts the Vue client and passes an
+`ArClientContext` to the lazy AR chunk (`src/clients/ar/mount.ts`). AR systems:
+`WorkstationSystem` (placement, resize, grab ownership) and `PanelSystem`
+(navigation/tutorial panel). Pure rules in `src/core/` and `src/app/`, browser
+adapters (IndexedDB `avmt-local` v2, Web Audio) in `src/shared/`, service
+worker in `src/pwa/`.
 
 ## Decisions and constraints
 
-See docs/adr/0001–0003: `xr.offer` is `none` (explicit Enter AR); the world is
+See docs/adr/0001–0004: `xr.offer` is `none` (explicit Enter AR); the world is
 destroyed on every AR exit; Chinese text uses the bundled Noto Sans CJK SC
 subset (face 2 of the .ttc, never face 0); web and AR clients never import
-each other (enforced by tests/unit/boundaries.test.ts).
+each other (lint + tests/unit/boundaries.test.ts); routes assume origin-root
+hosting; the service worker precaches only the 2D shell and runs only in
+production builds; the 2D default theme is SAO with a Jade preset (ADR 0005,
+design skill `sao-ux-web`).
 
 ## Current milestone and status
 
-M0 implemented; gate BLOCKED pending Quest 3 and pen-tablet checks
-(docs/test-results/2026-12-01-m0.md).
+M0 closed by owner decision (2026-12-02). M1 implemented; gate OPEN pending
+Quest, tablet/stylus and phone-offline checks and the first CI run
+(docs/test-results/2026-12-02-m1.md).
 
 ## Verification
 
-2026-12-01: `npm run check` and `npm run test:e2e` pass; IWER emulator probes
-pass. No physical-device testing yet.
+2026-12-02: `npm run check` (61 unit tests) and `npm run test:e2e` (51 passed,
+1 skipped) pass; IWER emulator AR tutorial, menu controls and 5 enter/exit
+cycles pass. No physical-device testing in this run.
 
 ## Next actions
 
-1. Run the Quest 3 and tablet checks listed in the M0 test report.
-2. Then M1 (pre-generated MSDF atlas, lint/CI, PWA shell).
+1. Run the Quest 3, tablet and phone checks listed in the M1 test report.
+2. Push and confirm the CI workflow (needs `iwsdk-agent-kit` fetchable by `npm ci`).
+3. Then M2 (content contracts and first activities).
 
 ## Handoff protocol
 

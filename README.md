@@ -15,8 +15,8 @@ the running experience and its authored scene.
 ## A Very Mandarin Time (AVMT)
 
 Product scope, milestones and status live in
-[docs/V1_IMPLEMENTATION.md](docs/V1_IMPLEMENTATION.md) (current milestone: M0,
-blocked on physical-device checks). `src/index.ts` mounts the Vue 2D client;
+[docs/V1_IMPLEMENTATION.md](docs/V1_IMPLEMENTATION.md) (current milestone: M1,
+implemented; gate open pending physical-device checks and the first CI run). `src/index.ts` mounts the Vue 2D client;
 the IWSDK AR client in `src/clients/ar/` is loaded only after the user selects
 准备空间模式 / Prepare spatial mode, then entered with a second click.
 
@@ -24,16 +24,24 @@ the IWSDK AR client in `src/clients/ar/` is loaded only after the user selects
 npm run typecheck   # vue-tsc
 npm test            # Vitest unit tests
 npm run build       # production build (dist/)
-npm run check       # typecheck + unit tests + build
-npm run test:e2e    # Playwright against dist/ (run npm run build first)
+npm run lint        # ESLint (includes client/core import boundaries)
+npm run check       # typecheck + lint + unit tests + build
+npm run test:e2e    # Playwright against dist/ served on http://127.0.0.1:4180 (build first)
+npm run serve:dist  # serve dist/ the same way, to try the PWA/offline shell
+npm run icons       # regenerate public/icons/ PNGs
 npm run font:subset # rebuild public/fonts/avmt-sc-subset.otf after adding Chinese text
 ```
 
 In the managed browser the app starts in 2D. Open `/?ar=preload` (or press
 Prepare spatial mode) so the IWSDK world exists before using runtime, ECS or XR
-CLI/MCP tools. The scene `public/scenes/main.iwsdk.scene.json` holds the M0
-workstation probe (panel `public/ui/avmt-probe.uikitml`, two grab probes and an
-audio node). Decisions: [docs/adr/](docs/adr/); test evidence:
+CLI/MCP tools. The scene `public/scenes/main.iwsdk.scene.json` holds the AR
+workstation (navigation panel `public/ui/avmt-workstation.uikitml`, activity
+mount with a tutorial target ring and two grab objects, writing and feedback
+mounts). Routes: `/`, `/settings`, `/progress`, `/tutorial`, `/writing` and the
+locked learning routes. Add `?debug=1` to show the diagnostics panel in a
+production build. The 2D default theme follows the `sao-ux-web` design skill
+(Settings → Color scheme switches to Jade; ADR 0005). The service worker is registered only in production builds and
+must be served from the origin root. Decisions: [docs/adr/](docs/adr/); test evidence:
 [docs/test-results/](docs/test-results/).
 
 ## IWSDK references

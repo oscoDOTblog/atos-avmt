@@ -23,7 +23,7 @@ Ownership is by topic, not file precedence. If requirements conflict, document t
 
 ## Current milestone
 
-Start at **M0** unless repository inspection demonstrates it is already complete. No checkboxes are pre-completed. Update this document's backlog only with evidence; if physical-device validation is unavailable, mark the milestone blocked/unverified and record what was actually tested. Do not start a later milestone merely because a code scaffold exists.
+**Active: M1** (M0 closed by owner decision on 2026-12-02; see [M0 closure](test-results/2026-12-02-m0-closure.md)). Start at **M0** unless repository inspection demonstrates it is already complete. No checkboxes are pre-completed. Update this document's backlog only with evidence; if physical-device validation is unavailable, mark the milestone blocked/unverified and record what was actually tested. Do not start a later milestone merely because a code scaffold exists.
 
 ## 1. Product and scope
 
@@ -84,7 +84,7 @@ Activity screen is a route/substate with pause, replay audio, visual hint, undo 
 
 ### 2.3 Visual and accessibility baseline
 
-Shared palette: background `#F5F1E6` or dark `#223A30`, surface `#304B3E`, accent jade `#54795E`, gold `#BC8A4C`, text `#F5F1E6` on dark. Use high-contrast variants when necessary; verify contrast, rather than treating palette as proof of accessibility. Chinese labels larger than English. Use local Simplified Chinese font with Latin and tone-mark coverage; validate font licenses and glyphs in both DOM and spatial UI. No reliance on color alone except explicit color-learning tasks (offer non-color alternatives for review). Avoid flashing, mandatory reach overhead, fixed left/right-handed assumptions or forced time pressure. 2D targets at least 44 CSS px as a product default; keyboard focus and screen-reader labels for navigational controls. Support responsive portrait/landscape (320 CSS px minimum) and tablet-sized canvas; no global scroll lock. AR panels remain world-stable until explicit reposition, not head-locked.
+2D default theme is SAO (amber on charcoal) with Jade selectable in Settings ([ADR 0005](adr/0005-sao-color-schemes.md)); the jade palette below remains for Jade and the AR panel. Shared palette: background `#F5F1E6` or dark `#223A30`, surface `#304B3E`, accent jade `#54795E`, gold `#BC8A4C`, text `#F5F1E6` on dark. Use high-contrast variants when necessary; verify contrast, rather than treating palette as proof of accessibility. Chinese labels larger than English. Use local Simplified Chinese font with Latin and tone-mark coverage; validate font licenses and glyphs in both DOM and spatial UI. No reliance on color alone except explicit color-learning tasks (offer non-color alternatives for review). Avoid flashing, mandatory reach overhead, fixed left/right-handed assumptions or forced time pressure. 2D targets at least 44 CSS px as a product default; keyboard focus and screen-reader labels for navigational controls. Support responsive portrait/landscape (320 CSS px minimum) and tablet-sized canvas; no global scroll lock. AR panels remain world-stable until explicit reposition, not head-locked.
 
 ## 3. Implementation milestones and dependency gates
 
@@ -93,25 +93,27 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 ### M0 — Starter integration and technical spikes (Phase 1A/B)
 
 - [x] Inspect generated repo and exact manifest/dependencies; preserve working starter in a baseline commit. *(baseline `d7dd236`; versions in [ADR 0001](adr/0001-m0-starter-integration.md))*
-- [ ] Verify existing AR entry on Quest; disable immersive VR, locomotion, physics, scene understanding and unnecessary permissions. *(config done: AR-only, optional hand tracking/hit test, `offer: none`; Quest entry **unverified**)*
+- [x] Verify existing AR entry on Quest; disable immersive VR, locomotion, physics, scene understanding and unnecessary permissions. *(config done: AR-only, optional hand tracking/hit test, `offer: none`; Quest AR entry owner-reported 2026-12-02, device/OS/browser versions not recorded)*
 - [x] Add Vue/Vite support, retain SDK managed tooling/editor; validate build and asset catalogs. *(build, managed runtime and `scene render-file` validated; editor preview lacks CJK glyphs, ADR 0003)*
 - [ ] Test default 2D route, lazy AR load, explicit session request after preload, AR exit and return. *(production E2E + IWER emulator pass; Quest **unverified**)*
 - [ ] Validate Chinese/pinyin glyphs on Quest spatial UI and 2D browsers. *(cmap tests, desktop Chromium and emulator pass; physical devices **unverified**)*
 - [ ] Test both controllers, optional hand tracking, hit-test capability/floating fallback, simple Canvas pen/touch capture and IndexedDB/audio. *(emulator/Playwright probes pass; Quest and tablet **unverified**)*
 - [x] Record SDK/Node/browser versions, hardware results and any manifest/editor integration limitations in ADRs. *(ADRs 0001–0003; hardware recorded as not run)*
 
-**M0 status (2026-12-01): BLOCKED on physical-device verification.** Evidence: [docs/test-results/2026-12-01-m0.md](test-results/2026-12-01-m0.md).
+**M0 status (2026-12-02): CLOSED by owner decision.** AR entry on Quest is owner-reported (smoke level); case-level Quest results and the physical tablet/stylus check carry forward to M1 verification. Evidence: [2026-12-01-m0.md](test-results/2026-12-01-m0.md), [2026-12-02-m0-closure.md](test-results/2026-12-02-m0-closure.md).
 
 **Gate:** AR starter works on hardware or has an explicit unverified blocker; 2D starts without XR engine; no incompatible toolchain workaround accepted silently. If hardware unavailable, continue pure core work only while manual gates remain open. Surface mode may remain experimental; floating mode cannot depend on it.
 
 ### M1 — Application foundation (Phase 1C–J)
 
-- [ ] Shared bootstrap, capabilities, route/overlay lifecycle and bilingual navigation.
-- [ ] Responsive 2D home, settings, progress placeholders, tutorial, simple drawing surface.
-- [ ] AR workstation mounts, floating placement, optional hit-test preview/confirmation, resize/recenter, safe interaction ownership.
-- [ ] Shared audio service, validated profile/settings repositories, transactional saving and temporary fallback.
-- [ ] Separate input tutorials, interruption handling, debug panel, 2D/AR mode switching.
-- [ ] PWA manifest and basic offline shell, CI and automated tests; preserve SDK workflows.
+- [x] Shared bootstrap, capabilities, route/overlay lifecycle and bilingual navigation. *(ADR 0004; E2E A01/A02/routing/A24 pass)*
+- [x] Responsive 2D home, settings, progress placeholders, tutorial, simple drawing surface. *(E2E desktop + tablet emulation, 320 px check; physical tablet/stylus A05 still open)*
+- [ ] AR workstation mounts, floating placement, optional hit-test preview/confirmation, resize/recenter, safe interaction ownership. *(implemented; IWER emulator pass; Quest A08/A10/A11 **unverified**)*
+- [x] Shared audio service, validated profile/settings repositories, transactional saving and temporary fallback. *(unit + E2E; storage v2 migration; audible output unverified, A21)*
+- [ ] Separate input tutorials, interruption handling, debug panel, 2D/AR mode switching. *(2D E2E pass; AR tutorial and 5 enter/exit cycles pass in emulator; Quest **unverified**)*
+- [ ] PWA manifest and basic offline shell, CI and automated tests; preserve SDK workflows. *(manifest, offline shell, lint and tests pass locally; CI workflow **not yet run** on GitHub)*
+
+**M1 status (2026-12-02): implemented; gate OPEN.** Automated checks and the IWER emulator run pass; Quest, tablet/stylus and phone-offline checks and the first CI run are pending. Evidence: [2026-12-02-m1.md](test-results/2026-12-02-m1.md), decisions: [ADR 0004](adr/0004-m1-application-foundation.md).
 
 **Gate:** User enters both modes, completes interaction tutorials, manipulates objects/draws test strokes, changes settings, exits/resumes and retains profile. No real Mandarin curriculum required yet. Both modes meet shell acceptance. Placeholder buttons disabled/explained.
 
@@ -177,7 +179,7 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 | Performance budgets / score thresholds | Proposed defaults, measured and tuned | M3/M6 |
 | Cloud sync | Deferred; manual backup/import in V1 | Future scope review |
 | Offline AR | Best-effort, advertise only if tested | M5/M6 |
-| Final visual identity and distribution | Calm jade/ivory; static HTTPS launch first | M1/M6 |
+| Final visual identity and distribution | 2D: SAO default, Jade preset (owner decision 2026-12-02, ADR 0005); AR panel jade; static HTTPS launch first | M1/M6 |
 
 No project repository inspection, implementation, hardware testing, native-speaker review or license audit has been performed in preparing this document. References in ARCHITECTURE.md and CONTENT_GUIDE.md establish candidate platform capabilities, not proof that a particular generated project integrates successfully. The design is a proposed baseline ready for implementation; the first engineering action is M0 verification, not building the entire V1 in a single agent run.
 

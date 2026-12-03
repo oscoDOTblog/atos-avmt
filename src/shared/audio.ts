@@ -1,41 +1,75 @@
-// Local audio playback for the 2D client (Web Audio API). One voice at a time:
-// starting a clip stops the previous one so prompts never overlap. The context
-// is created and resumed lazily from a user gesture (no autoplay).
+// Shared local audio service for both clients (Web Audio API). Two channels,
+// `effect` and `voice`, each playing one clip at a time so prompts never
+// overlap. Gains follow the settings: master × channel volume. The context is
+// created and resumed lazily from a user gesture (no autoplay); `suspend()`
+// stops everything on interruption (page hidden, session end).
 
 export type AudioState = 'idle' | 'loading' | 'playing' | 'error';
+export type AudioChannel = 'effect' | 'voice';
+
+export interface AudioVolumes {
+  masterVolume: number;
+  effectsVolume: number;
+  voiceVolume: number;
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** Effective linear gain for a channel. */
+export function channelGain(volumes: AudioVolumes, channel: AudioChannel): number {
+  const part = channel === 'voice' ? volumes.voiceVolume : volumes.effectsVolume;
+  return clamp01(volumes.masterVolume) * clamp01(part);
+}
 
 export class AudioService {
   private context: AudioContext | null = null;
-  private gain: GainNode | null = null;
-  private current: AudioBufferSourceNode | null = null;
+  private readonly gains = new Map<AudioChannel, GainNode>();
+  private readonly current = new Map<AudioChannel, AudioBufferSourceNode>();
   private readonly buffers = new Map<string, Promise<AudioBuffer>>();
-  private volume = 1;
+  private volumes: AudioVolumes = { masterVolume: 1, effectsVolume: 1, voiceVolume: 1 };
+  private stateValue: AudioState = 'idle';
+  private readonly listeners = new Set<(state: AudioState) => void>();
 
-  constructor(private readonly onState: (state: AudioState) => void = () => {}) {}
+  get state(): AudioState {
+    return this.stateValue;
+  }
 
-  setVolume(volume: number): void {
-    this.volume = Math.min(1, Math.max(0, volume));
-    if (this.gain) this.gain.gain.value = this.volume;
+  subscribe(listener: (state: AudioState) => void): () => void {
+    this.listeners.add(listener);
+    listener(this.stateValue);
+    return () => this.listeners.delete(listener);
+  }
+
+  private onState(state: AudioState): void {
+    this.stateValue = state;
+    for (const listener of this.listeners) listener(state);
+  }
+
+  setVolumes(volumes: AudioVolumes): void {
+    this.volumes = { ...volumes };
+    for (const [channel, gain] of this.gains) {
+      gain.gain.value = channelGain(this.volumes, channel);
+    }
   }
 
   /** Call from a user gesture. Resolves when playback has started. */
-  async play(url: string): Promise<void> {
+  async play(url: string, channel: AudioChannel = 'effect'): Promise<void> {
     const context = this.ensureContext();
-    this.stop();
+    this.stopChannel(channel);
     this.onState('loading');
     try {
       if (context.state === 'suspended') await context.resume();
       const buffer = await this.load(context, url);
       const source = context.createBufferSource();
       source.buffer = buffer;
-      source.connect(this.gain!);
+      source.connect(this.gain(context, channel));
       source.onended = () => {
-        if (this.current === source) {
-          this.current = null;
-          this.onState('idle');
+        if (this.current.get(channel) === source) {
+          this.current.delete(channel);
+          if (this.current.size === 0) this.onState('idle');
         }
       };
-      this.current = source;
+      this.current.set(channel, source);
       source.start();
       this.onState('playing');
     } catch (error) {
@@ -46,18 +80,15 @@ export class AudioService {
   }
 
   stop(): void {
-    const source = this.current;
-    this.current = null;
-    if (source) {
-      source.onended = null;
-      try {
-        source.stop();
-      } catch {
-        // Already stopped.
-      }
-      source.disconnect();
-      this.onState('idle');
-    }
+    const playing = this.current.size > 0;
+    for (const channel of [...this.current.keys()]) this.stopChannel(channel);
+    if (playing) this.onState('idle');
+  }
+
+  /** Interruption: stop playback and suspend the context until the next play. */
+  suspend(): void {
+    this.stop();
+    if (this.context?.state === 'running') void this.context.suspend().catch(() => undefined);
   }
 
   async dispose(): Promise<void> {
@@ -65,18 +96,37 @@ export class AudioService {
     this.buffers.clear();
     const context = this.context;
     this.context = null;
-    this.gain = null;
+    this.gains.clear();
     await context?.close();
   }
 
-  private ensureContext(): AudioContext {
-    if (!this.context) {
-      this.context = new AudioContext();
-      this.gain = this.context.createGain();
-      this.gain.gain.value = this.volume;
-      this.gain.connect(this.context.destination);
+  private stopChannel(channel: AudioChannel): void {
+    const source = this.current.get(channel);
+    this.current.delete(channel);
+    if (!source) return;
+    source.onended = null;
+    try {
+      source.stop();
+    } catch {
+      // Already stopped.
     }
+    source.disconnect();
+  }
+
+  private ensureContext(): AudioContext {
+    if (!this.context) this.context = new AudioContext();
     return this.context;
+  }
+
+  private gain(context: AudioContext, channel: AudioChannel): GainNode {
+    let gain = this.gains.get(channel);
+    if (!gain) {
+      gain = context.createGain();
+      gain.gain.value = channelGain(this.volumes, channel);
+      gain.connect(context.destination);
+      this.gains.set(channel, gain);
+    }
+    return gain;
   }
 
   private load(context: AudioContext, url: string): Promise<AudioBuffer> {

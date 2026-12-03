@@ -1,24 +1,37 @@
 // Local persistence adapter (docs/ARCHITECTURE.md §4.1).
-// Database `avmt-local`. M0 schema version 1 holds only `profile` and
-// `settings`; later milestones add stores through versioned migrations in
-// `upgrade()` rather than by redefining version 1.
+// Database `avmt-local`. Each schema version only ever adds stores through the
+// migration ladder in `upgrade()`; existing data is never dropped.
+//   v1 (M0): profile, settings
+//   v2 (M1): onboarding
 
 export const DB_NAME = 'avmt-local';
-export const DB_VERSION = 1;
-export const STORE_NAMES = ['profile', 'settings'] as const;
+export const DB_VERSION = 2;
+export const STORE_NAMES = ['profile', 'settings', 'onboarding'] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
+
+export interface StoreWrite {
+  store: StoreName;
+  key: string;
+  value: unknown;
+}
 
 export interface LocalStore {
   /** False when running on the in-memory fallback: nothing survives reload. */
   readonly persistent: boolean;
   get<T>(store: StoreName, key: string): Promise<T | undefined>;
   put<T>(store: StoreName, key: string, value: T): Promise<void>;
+  /** Writes every record in one transaction: all succeed or none do. */
+  putMany(writes: readonly StoreWrite[]): Promise<void>;
   close(): void;
 }
 
 function upgrade(db: IDBDatabase, oldVersion: number): void {
   if (oldVersion < 1) {
-    for (const name of STORE_NAMES) db.createObjectStore(name);
+    db.createObjectStore('profile');
+    db.createObjectStore('settings');
+  }
+  if (oldVersion < 2) {
+    db.createObjectStore('onboarding');
   }
 }
 
@@ -26,6 +39,14 @@ function promisify<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
+  });
+}
+
+function commit(tx: IDBTransaction): Promise<void> {
+  return new Promise<void>((done, fail) => {
+    tx.oncomplete = () => done();
+    tx.onerror = () => fail(tx.error);
+    tx.onabort = () => fail(tx.error ?? new Error('Transaction aborted'));
   });
 }
 
@@ -40,20 +61,34 @@ export function openIndexedDbStore(
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result;
+      // Another tab upgrading the schema: release our connection so it can.
+      db.onversionchange = () => db.close();
+      const putMany = (writes: readonly StoreWrite[]) => {
+        const names = [...new Set(writes.map((w) => w.store))];
+        if (names.length === 0) return Promise.resolve();
+        const tx = db.transaction(names, 'readwrite');
+        const done = commit(tx);
+        try {
+          for (const { store, key, value } of writes) {
+            tx.objectStore(store).put(value, key);
+          }
+        } catch (error) {
+          // put() throws synchronously (e.g. uncloneable value): abort so the
+          // writes already queued in this transaction are discarded too.
+          done.catch(() => undefined);
+          tx.abort();
+          return Promise.reject(error);
+        }
+        return done;
+      };
       resolve({
         persistent: true,
         get: <T>(store: StoreName, key: string) =>
           promisify<T | undefined>(
             db.transaction(store, 'readonly').objectStore(store).get(key),
           ),
-        put: <T>(store: StoreName, key: string, value: T) =>
-          new Promise<void>((done, fail) => {
-            const tx = db.transaction(store, 'readwrite');
-            tx.objectStore(store).put(value, key);
-            tx.oncomplete = () => done();
-            tx.onerror = () => fail(tx.error);
-            tx.onabort = () => fail(tx.error ?? new Error('Transaction aborted'));
-          }),
+        put: (store, key, value) => putMany([{ store, key, value }]),
+        putMany,
         close: () => db.close(),
       });
     };
@@ -62,13 +97,17 @@ export function openIndexedDbStore(
 
 export function createMemoryStore(): LocalStore {
   const data = new Map<string, unknown>();
+  const putMany = async (writes: readonly StoreWrite[]) => {
+    // structuredClone every value first so a failure leaves nothing written.
+    const cloned = writes.map((w) => [`${w.store}/${w.key}`, structuredClone(w.value)] as const);
+    for (const [key, value] of cloned) data.set(key, value);
+  };
   return {
     persistent: false,
     get: async <T>(store: StoreName, key: string) =>
       structuredClone(data.get(`${store}/${key}`)) as T | undefined,
-    put: async <T>(store: StoreName, key: string, value: T) => {
-      data.set(`${store}/${key}`, structuredClone(value));
-    },
+    put: (store, key, value) => putMany([{ store, key, value }]),
+    putMany,
     close: () => data.clear(),
   };
 }

@@ -36,7 +36,7 @@ const BASE_CHARSET =
 
 const SCAN_DIRS = ['docs', 'src', 'public/ui'];
 const SCAN_EXT = new Set(['.md', '.ts', '.vue', '.uikitml', '.json']);
-const HANZI = /[㐀-䶿一-鿿　-〿＀-￯]/gu;
+const HANZI = /[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/gu;
 
 async function collectText(dir) {
   let text = '';

@@ -1,11 +1,13 @@
-// M0 profile/settings persistence probe. Validates stored records and never
-// overwrites a record it cannot read (docs/ARCHITECTURE.md §4.1).
+// Local player profile (docs/ARCHITECTURE.md §4.1). Validates the stored record
+// and never overwrites one it cannot read.
 
 import type { LocalStore } from './local-store.js';
+import { InvalidRecordError, isIsoDate, isRecord } from './records.js';
+
+export { InvalidRecordError } from './records.js';
 
 export const PROFILE_SCHEMA_VERSION = 1;
 const PROFILE_KEY = 'local-player';
-const SHARED_SETTINGS_KEY = 'shared';
 
 export interface Profile {
   id: string;
@@ -14,47 +16,14 @@ export interface Profile {
   schemaVersion: number;
 }
 
-export interface SharedSettings {
-  masterVolume: number;
-  pinyin: boolean;
-}
-
-export const DEFAULT_SETTINGS: Readonly<SharedSettings> = {
-  masterVolume: 0.8,
-  pinyin: true,
-};
-
-export class InvalidRecordError extends Error {
-  constructor(readonly store: string) {
-    super(`Stored ${store} record is invalid; it was left untouched`);
-  }
-}
-
-const isIsoDate = (value: unknown): value is string =>
-  typeof value === 'string' && !Number.isNaN(Date.parse(value));
-
 export function isProfile(value: unknown): value is Profile {
-  const v = value as Partial<Profile> | null;
   return (
-    typeof v === 'object' &&
-    v !== null &&
-    typeof v.id === 'string' &&
-    v.id.length > 0 &&
-    isIsoDate(v.createdAt) &&
-    isIsoDate(v.updatedAt) &&
-    v.schemaVersion === PROFILE_SCHEMA_VERSION
-  );
-}
-
-export function isSharedSettings(value: unknown): value is SharedSettings {
-  const v = value as Partial<SharedSettings> | null;
-  return (
-    typeof v === 'object' &&
-    v !== null &&
-    typeof v.masterVolume === 'number' &&
-    v.masterVolume >= 0 &&
-    v.masterVolume <= 1 &&
-    typeof v.pinyin === 'boolean'
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    value.id.length > 0 &&
+    isIsoDate(value.createdAt) &&
+    isIsoDate(value.updatedAt) &&
+    value.schemaVersion === PROFILE_SCHEMA_VERSION
   );
 }
 
@@ -84,19 +53,4 @@ export async function loadOrCreateProfile(
   const profile = { ...stored, updatedAt: now };
   await store.put('profile', PROFILE_KEY, profile);
   return profile;
-}
-
-export async function loadSettings(store: LocalStore): Promise<SharedSettings> {
-  const stored = await store.get<unknown>('settings', SHARED_SETTINGS_KEY);
-  if (stored === undefined) return { ...DEFAULT_SETTINGS };
-  if (!isSharedSettings(stored)) throw new InvalidRecordError('settings');
-  return { masterVolume: stored.masterVolume, pinyin: stored.pinyin };
-}
-
-export async function saveSettings(
-  store: LocalStore,
-  settings: SharedSettings,
-): Promise<void> {
-  if (!isSharedSettings(settings)) throw new RangeError('Invalid settings');
-  await store.put('settings', SHARED_SETTINGS_KEY, { ...settings });
 }

@@ -8,9 +8,10 @@
 import { iwsdkDev } from '@iwsdk/vite-plugin-dev';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
+import { appShellServiceWorker } from './src/pwa/build-plugin';
 
 export default defineConfig({
-  plugins: [vue(), iwsdkDev()],
+  plugins: [vue(), iwsdkDev(), appShellServiceWorker('src/pwa/service-worker.js')],
   // Prefer 8083; if it is taken, Vite tries 8084, 8085, … The IWSDK plugin
   // defaults strictPort to true for a configured port, so opt out explicitly.
   server: { host: '0.0.0.0', port: 8083, strictPort: false, open: false },

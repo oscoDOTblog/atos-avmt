@@ -46,5 +46,6 @@ pids/
 .iwsdk-agent-kit-backups/
 
 # Playwright output
-test-results/
-playwright-report/
+/test-results/
+/playwright-report/
+artifacts/

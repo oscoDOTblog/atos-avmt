@@ -1,6 +1,7 @@
 // Chooses the single active drawing pointer (docs/ARCHITECTURE.md §3.1):
 // one active pointer at a time, pen preferred once seen, pen hover is not ink.
 // No universal palm rejection is promised; this only ignores extra contacts.
+// `penOnly` (2D setting) additionally ignores every touch contact.
 
 export type PointerKind = 'mouse' | 'touch' | 'pen';
 
@@ -20,6 +21,7 @@ export function pointerKind(pointerType: string): PointerKind {
 export class PointerArbiter {
   private activeId: number | null = null;
   private penSeen = false;
+  penOnly = false;
 
   get activePointerId(): number | null {
     return this.activeId;
@@ -31,7 +33,7 @@ export class PointerArbiter {
     if (kind === 'pen') this.penSeen = true;
     if (this.activeId !== null) return false;
     if (sample.buttons === 0) return false;
-    if (this.penSeen && kind === 'touch') return false;
+    if ((this.penSeen || this.penOnly) && kind === 'touch') return false;
     this.activeId = sample.pointerId;
     return true;
   }

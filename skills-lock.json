@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "sao-ux-web": {
+      "source": "oscoDOTblog/skills",
+      "sourceType": "github",
+      "skillPath": "skills/sao-ux-web/SKILL.md",
+      "computedHash": "ceff02d2eca2cb6dd0ed8a019045be21e5dbf3d25f8cfabc630daa276e6559f6"
+    }
+  }
+}

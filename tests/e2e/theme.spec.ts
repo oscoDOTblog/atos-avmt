@@ -1,0 +1,116 @@
+// Colour schemes (docs/adr/0005-sao-color-schemes.md): SAO is the default,
+// Jade is selectable in Settings, the choice persists, and every visible text
+// element meets WCAG AA contrast (4.5:1) against its rendered background in
+// both schemes. Simulated browser only; real-display review is still manual.
+import { expect, test, type Page } from '@playwright/test';
+import { navigate, SAVE_DEBOUNCE_MS, skipWelcome } from './helpers';
+
+interface ContrastFailure {
+  text: string;
+  ratio: number;
+  fg: string;
+  bg: string;
+}
+
+/** Measures the contrast of each visible, enabled element with its own text. */
+function lowContrast(page: Page): Promise<ContrastFailure[]> {
+  return page.evaluate(() => {
+    const parse = (value: string): number[] => {
+      const m = value.match(/rgba?\(([^)]+)\)/);
+      if (!m) return [0, 0, 0, 0];
+      const parts = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+      return [parts[0], parts[1], parts[2], parts[3] ?? 1];
+    };
+    const lum = ([r, g, b]: number[]) => {
+      const c = [r, g, b].map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const failures: ContrastFailure[] = [];
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+      const own = Array.from(el.childNodes)
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .map((n) => n.textContent?.trim() ?? '')
+        .join('');
+      if (!own || el.closest('[aria-hidden="true"], .visually-hidden, :disabled, .scene')) continue;
+      // Labels of disabled inputs are inactive components (WCAG 1.4.3 exception).
+      if (el.closest('label')?.querySelector(':disabled')) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      const style = getComputedStyle(el);
+      if (style.visibility === 'hidden') continue;
+      let fg = parse(style.color);
+      let opacity = 1;
+      let bg: number[] | null = null;
+      for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+        const s = getComputedStyle(node);
+        opacity *= Number(s.opacity);
+        const color = parse(s.backgroundColor);
+        if (color[3] > 0.5) {
+          bg = color;
+          break;
+        }
+      }
+      bg ??= parse(getComputedStyle(document.documentElement).backgroundColor);
+      const alpha = fg[3] * opacity;
+      fg = fg.slice(0, 3).map((v, i) => v * alpha + bg![i] * (1 - alpha));
+      const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+      const ratio = (hi + 0.05) / (lo + 0.05);
+      if (ratio < 4.5) {
+        failures.push({ text: own.slice(0, 40), ratio: Math.round(ratio * 100) / 100, fg: fg.map(Math.round).join(','), bg: bg.slice(0, 3).join(',') });
+      }
+    }
+    return failures;
+  });
+}
+
+async function chooseScheme(page: Page, scheme: 'sao' | 'jade'): Promise<void> {
+  await navigate(page, 'settings');
+  await page.getByTestId(`color-scheme-${scheme}`).check();
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', scheme);
+}
+
+test('SAO is the default scheme on first launch', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('welcome-skip')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'sao');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#2f2f33');
+  expect(await lowContrast(page)).toEqual([]);
+});
+
+test('the scheme preset persists across reload', async ({ page }) => {
+  await skipWelcome(page);
+  await chooseScheme(page, 'jade');
+  await expect(page.getByTestId('color-scheme-detail')).toContainText('Jade');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#223a30');
+  await page.waitForTimeout(SAVE_DEBOUNCE_MS);
+  await page.reload();
+  await expect(page.getByTestId('settings-screen')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'jade');
+  await expect(page.getByTestId('color-scheme-jade')).toBeChecked();
+});
+
+const RUNS = [
+  { scheme: 'sao', os: 'light' },
+  { scheme: 'jade', os: 'light' },
+  { scheme: 'jade', os: 'dark' },
+] as const;
+
+for (const { scheme, os } of RUNS) {
+  test(`A24: text contrast meets 4.5:1 on every screen (${scheme}, OS ${os})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: os });
+    await skipWelcome(page);
+    await chooseScheme(page, scheme);
+    const results: Record<string, ContrastFailure[]> = {};
+    for (const route of ['home', 'settings', 'progress', 'writing', 'foundations', 'tutorial']) {
+      await navigate(page, route);
+      await expect(page.locator('main h1')).toBeVisible();
+      if (route === 'tutorial') await page.getByTestId('tutorial-begin').click();
+      results[route] = await lowContrast(page);
+    }
+    const failures = Object.entries(results).filter(([, list]) => list.length > 0);
+    expect(failures).toEqual([]);
+  });
+}

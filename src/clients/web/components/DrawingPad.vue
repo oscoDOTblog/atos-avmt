@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// M0 pen/touch/mouse capture probe (docs/ARCHITECTURE.md §3.1). Points are
+// Pen/touch/mouse drawing surface (docs/ARCHITECTURE.md §3.1). Points are
 // drawn imperatively; only per-stroke summaries are reactive, so Vue never
-// re-renders per pointer sample.
-import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+// re-renders per pointer sample. An incomplete stroke is cancelled (not
+// counted) when the page is hidden or the pointer is lost.
+import { onBeforeUnmount, onMounted, reactive, ref, watchEffect } from 'vue';
 import {
   normalizePoint,
   StrokeRecorder,
@@ -11,9 +12,13 @@ import {
 } from '../../../core/writing/stroke.js';
 import { PointerArbiter, pointerKind, type PointerKind } from '../input/pointer-arbiter.js';
 
+const props = defineProps<{ penOnly?: boolean; showStats?: boolean }>();
+const emit = defineEmits<{ stroke: [count: number] }>();
+
 const canvas = ref<HTMLCanvasElement | null>(null);
 const recorder = new StrokeRecorder();
 const arbiter = new PointerArbiter();
+watchEffect(() => (arbiter.penOnly = props.penOnly ?? false));
 const stats = reactive({
   strokes: 0,
   lastKind: null as PointerKind | null,
@@ -133,14 +138,26 @@ function onPointerUp(event: PointerEvent): void {
   if (!stroke) return;
   stats.strokes = recorder.strokes.length;
   if (strokeLeavesBounds(stroke)) stats.outOfBounds += 1;
+  emit('stroke', stats.strokes);
 }
 
 function onPointerCancel(event: PointerEvent): void {
   if (!arbiter.release(event.pointerId)) return;
+  cancelStroke();
+}
+
+function cancelStroke(): void {
   if (recorder.isDrawing) stats.cancelled += 1;
   recorder.cancel();
   lastPoint = null;
   redraw();
+}
+
+function onVisibilityChange(): void {
+  if (document.visibilityState === 'hidden' && arbiter.activePointerId !== null) {
+    arbiter.reset();
+    cancelStroke();
+  }
 }
 
 function undo(): void {
@@ -163,9 +180,11 @@ onMounted(() => {
   resizeObserver = new ResizeObserver(sizeCanvas);
   if (canvas.value) resizeObserver.observe(canvas.value);
   sizeCanvas();
+  document.addEventListener('visibilitychange', onVisibilityChange);
 });
 
 onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', onVisibilityChange);
   resizeObserver?.disconnect();
   recorder.cancel();
 });
@@ -194,7 +213,7 @@ defineExpose({ stats });
         清除 / Clear
       </button>
     </div>
-    <dl class="facts" data-testid="drawing-stats">
+    <dl v-if="showStats" class="facts" data-testid="drawing-stats">
       <dt>笔画 / Strokes</dt>
       <dd data-testid="stroke-count">{{ stats.strokes }}</dd>
       <dt>输入 / Input</dt>

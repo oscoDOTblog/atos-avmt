@@ -1,7 +1,7 @@
-// Spatial-UI Chinese font probe (docs/adr/0003-chinese-font.md).
+// Spatial-UI Chinese font (docs/adr/0003-chinese-font.md).
 // UIKit's default MSDF font (Inter) has no CJK glyphs, so the AR client
 // generates an MSDF atlas at runtime from the bundled Noto Sans SC subset.
-// Production should pre-generate the atlas; this is an M0 technical probe.
+// Pre-generating the atlas at build time remains a follow-up (ADR 0003).
 
 import { UIKit } from '@iwsdk/core';
 import { AR_CHARSET } from './ar-charset.js';
