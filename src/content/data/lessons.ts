@@ -1,5 +1,6 @@
-// Foundations Week 1, Days 1–7 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7
-// introduce all dtp-manny V1 cards, ten a day in two chunks of five, ADR 0008):
+// Foundations Week 1, Days 1–8 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7
+// introduce all dtp-manny V1 cards, ten a day in two chunks of five, and Day 8
+// reviews the whole week with no new items, ADR 0008):
 // introduce →
 // demonstrate → guided → independent practice, in chunks of 3–5 new items.
 // Writing steps use Stroke Master (M3); the validator checks the order of
@@ -23,6 +24,8 @@ const DAY6_A = ['door', 'knife', 'bow', 'dagger-axe', 'clothing'];
 const DAY6_B = ['shell', 'gold', 'silk', 'eat', 'short-tailed-bird'];
 const DAY7_A = ['walk', 'speech', 'work', 'right-hand', 'show'];
 const DAY7_B = ['big', 'small', 'tiny', 'inch', 'enclosure'];
+const NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const WRITABLE = ['one', 'two', 'three', 'ten', 'person', 'mouth', 'sun', 'moon', 'tree', 'big', 'small'];
 
 export const LESSONS: readonly Lesson[] = [
   {
@@ -140,6 +143,28 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'd7-hunt-b', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY7_B), durationTargetSeconds: 120, variant: 'untimed, chunk A as distractors', difficulty: 1, questionCount: 8 },
       { id: 'd7-character-smash', activityId: 'character-smash', purpose: 'learn', introduces: [], practices: refs('reading', ...DAY7_A, ...DAY7_B), durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10 },
       { id: 'd7-write', activityId: 'stroke-master', purpose: 'learn', introduces: refs('writing', 'big', 'small'), practices: [], durationTargetSeconds: 180, variant: 'guided 大、小; writing checkpoint 一二三十人口日月木' },
+    ],
+  },
+  {
+    // Week 1 review: no new items. Every Week 1 concept is asked exactly once.
+    // The generator asks each target once before repeating, so each step's
+    // question count equals its target count. Days 4-7 chunks alternate
+    // between hearing (Sound Hunt) and reading (Character Smash), so both
+    // skills are reviewed across every day; options come from all of Week 1.
+    id: 'lesson.foundations-08',
+    version: 1,
+    day: 8,
+    titleZh: '第一周复习',
+    prerequisiteLessonIds: ['lesson.foundations-07'],
+    review: DRAFT,
+    steps: [
+      { id: 'd8-objects', activityId: 'sound-hunt', purpose: 'review', introduces: [], practices: refs('listening', ...DAY1_OBJECTS, ...DAY2_OBJECTS), durationTargetSeconds: 90, variant: 'review days 1-2 objects', difficulty: 1, questionCount: 8 },
+      { id: 'd8-numbers', activityId: 'number-rush', purpose: 'review', introduces: [], practices: refs('reading', ...NUMBERS), durationTargetSeconds: 120, variant: 'review 1-10', difficulty: 2, questionCount: 10 },
+      { id: 'd8-hunt-a', activityId: 'sound-hunt', purpose: 'review', introduces: [], practices: refs('listening', ...DAY4_A, ...DAY5_B), durationTargetSeconds: 120, variant: 'review day 4 chunk A, day 5 chunk B', difficulty: 1, questionCount: 10 },
+      { id: 'd8-smash-a', activityId: 'character-smash', purpose: 'review', introduces: [], practices: refs('reading', 'hello', ...DAY4_B, ...DAY5_A), durationTargetSeconds: 150, variant: 'review 你好, day 4 chunk B, day 5 chunk A', difficulty: 1, questionCount: 11 },
+      { id: 'd8-hunt-b', activityId: 'sound-hunt', purpose: 'review', introduces: [], practices: refs('listening', ...DAY6_A, ...DAY7_B), durationTargetSeconds: 120, variant: 'review day 6 chunk A, day 7 chunk B', difficulty: 1, questionCount: 10 },
+      { id: 'd8-smash-b', activityId: 'character-smash', purpose: 'review', introduces: [], practices: refs('reading', ...DAY6_B, ...DAY7_A), durationTargetSeconds: 120, variant: 'review day 6 chunk B, day 7 chunk A', difficulty: 1, questionCount: 10 },
+      { id: 'd8-write', activityId: 'stroke-master', purpose: 'review', introduces: [], practices: refs('writing', ...WRITABLE), durationTargetSeconds: 180, variant: 'writing review 一二三十人口日月木大小' },
     ],
   },
 ];

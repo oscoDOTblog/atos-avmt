@@ -56,7 +56,12 @@ contracts, validator, activity engine and draft Days 1–3 catalog done
 placeholder emoji and browser voice) done 2026-12-03; AR activities (placeholder
 cards below the panel, same reducers/seeds) done 2026-12-03 in IWER only. Week 1
 (Days 1–7) draft with dtp-manny audio, pictures and variants done 2026-12-03;
-42 clips and 43 pictures reused, 17 clips await Polly.
+42 clips and 43 pictures reused, 17 clips await Polly. Day 8 Week 1 review day
+(no new items, every Week 1 concept asked once; food pack moved to Day 12 in
+the plan) added 2026-12-03 at the owner's request (ADR 0008 decision 11).
+Spatial mode follows the 2D layout and flow (exercise centred, panel underneath,
+exit confirmation, play again); the MSDF atlas is prebuilt (`npm run font:msdf`) and Chinese
+text stays hidden until it is ready (ADR 0009), IWER only.
 
 ## Verification
 

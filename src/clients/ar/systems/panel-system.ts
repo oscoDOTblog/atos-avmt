@@ -22,7 +22,8 @@ import {
   startTutorial,
 } from '../../../app/tutorial.js';
 import type { OnboardingRecord } from '../../../shared/storage/onboarding.js';
-import { loadArFont } from '../ui/spatial-font.js';
+import { activityLayout } from '../activities/card-layout.js';
+import { AR_FONT_FAMILY, loadArFont } from '../ui/spatial-font.js';
 import type { ActivitySystem, ActivityView } from './activity-system.js';
 import type { WorkstationEvent, WorkstationSystem } from './workstation-system.js';
 
@@ -35,6 +36,8 @@ const COLOR_PAUSED = '#4a5f54';
 const COLOR_WRONG = '#a4493a';
 const COLOR_DEMO = '#8a6232';
 const STEP_SLOTS = 6;
+/** Panel parts with Chinese text, hidden until the font atlas is ready. */
+const FONT_GATED = new Set(['ws-header', 'menu-view', 'tutorial-view', 'lessons-view', 'activity-view']);
 const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 /** Foundations steps that can run in M2, per lesson. */
 const PLAYABLE = LESSONS.map((lesson) => ({
@@ -103,6 +106,14 @@ export class PanelSystem extends createSystem({}) {
   private noticeText = '';
   private fpsFrames = 0;
   private fpsTime = 0;
+  /** Chinese text stays hidden until the font atlas is ready, so no glyph-less boxes show. */
+  private fontReady = false;
+  private readonly visibility = new Map<string, boolean>();
+  /** The step on show, for Play again; steps completed in this page session (as 2D marks them). */
+  private activeStep: { lessonId: string; stepId: string } | null = null;
+  private readonly completed = new Set<string>();
+  /** The exit confirmation is showing (the run is paused meanwhile, as in 2D). */
+  private confirming = false;
 
   init(): void {
     this.panel = this.world.getSceneObject<UIKitMLAsset>('nav-panel');
@@ -115,12 +126,14 @@ export class PanelSystem extends createSystem({}) {
       'lessons-view', 'activity-view', 'day-title', 'act-progress', 'act-status',
       'btn-act-replay', 'btn-act-pinyin', 'btn-act-hint', 'btn-act-skip', 'btn-act-prev', 'btn-act-next',
       'btn-act-pause', 'btn-act-resume', 'btn-act-start', 'btn-act-continue', 'btn-act-back', 'btn-act-exit',
+      'btn-act-again', 'act-confirm', 'act-tools',
     ];
-    for (let i = 0; i < STEP_SLOTS; i++) ids.push(`btn-step-${i}`, `step-label-${i}`);
-    for (const id of ids) {
+    for (let i = 0; i < STEP_SLOTS; i++) ids.push(`btn-step-${i}`, `step-label-${i}`, `step-done-${i}`);
+    for (const id of [...ids, 'ws-loading']) {
       const element = this.panel?.getElementById<UIKit.Text>(id);
       if (element) this.elements.set(id, element);
     }
+    for (const id of FONT_GATED) this.show(id, id === 'ws-header' || id === 'menu-view');
     this.bind('btn-tutorial', () => this.startTutorialRun());
     this.bind('btn-recenter', () => this.workstation?.recenter());
     this.bind('btn-surface', () => this.toggleSurface());
@@ -149,7 +162,10 @@ export class PanelSystem extends createSystem({}) {
     this.bind('btn-act-resume', () => this.activities?.command('resume'));
     this.bind('btn-act-start', () => this.activities?.command('start'));
     this.bind('btn-act-continue', () => this.activities?.command('continue'));
-    this.bind('btn-act-exit', () => this.activities?.command('exit'));
+    this.bind('btn-act-exit', () => this.askExit());
+    this.bind('btn-exit-stay', () => this.stayInActivity());
+    this.bind('btn-exit-leave', () => this.confirmExit());
+    this.bind('btn-act-again', () => this.playAgain());
     this.bind('btn-act-back', () => this.leaveActivity());
 
     this.cleanupFuncs.push(
@@ -258,6 +274,7 @@ export class PanelSystem extends createSystem({}) {
 
   private setView(view: View): void {
     this.view = view;
+    this.placePanel();
     this.show('menu-view', view === 'menu');
     this.show('tutorial-view', view === 'tutorial');
     this.show('lessons-view', view === 'lessons');
@@ -277,6 +294,31 @@ export class PanelSystem extends createSystem({}) {
     } else {
       this.setHeader('空间学习 Spatial Training', COLOR_MENU);
     }
+  }
+
+  /**
+   * As in 2D, an activity's exercise is in the centre of view and its
+   * controls are underneath: the panel moves below the cards while an
+   * activity shows, and back to the mount centre otherwise (card-layout.ts).
+   */
+  private placePanel(): void {
+    const panel = this.panel;
+    const context = this.context;
+    if (!panel || !context) return;
+    if (this.view !== 'activity') {
+      panel.position.y = 0;
+      this.activities?.setLift(0);
+      return;
+    }
+    const ws = this.workstation;
+    const { panelY, lift } = activityLayout(
+      context.settings().shared.textScale,
+      context.debug,
+      ws?.mountY ?? 0,
+      ws?.placement === 'placed' ? 0 : undefined,
+    );
+    panel.position.y = panelY + lift;
+    this.activities?.setLift(lift);
   }
 
   private setHeader(title: string, color: string): void {
@@ -300,10 +342,14 @@ export class PanelSystem extends createSystem({}) {
     for (let i = 0; i < STEP_SLOTS; i++) {
       const step = entry.steps[i];
       this.show(`btn-step-${i}`, Boolean(step));
-      if (!step) continue;
+      if (!step) {
+        this.show(`step-done-${i}`, false);
+        continue;
+      }
       const label = ACTIVITY_LABELS[step.activityId];
       const preview = stepConcepts(step).map((id) => contentRegistry.exercise(id).hanzi).join(' ');
       this.setText(`step-label-${i}`, `${label.zh} ${label.en}  ${preview}`);
+      this.show(`step-done-${i}`, this.completed.has(`${entry.lesson.id}/${step.id}`));
     }
     this.show('btn-day-prev', this.day > 0);
     this.show('btn-day-next', this.day < PLAYABLE.length - 1);
@@ -313,11 +359,48 @@ export class PanelSystem extends createSystem({}) {
     const entry = PLAYABLE[this.day];
     const step = entry?.steps[slot];
     if (!entry || !step || this.view !== 'lessons') return;
-    if (this.activities?.startStep(entry.lesson.id, step.id)) this.setView('activity');
-    else this.notice('这个练习暂时不可用 Not available');
+    this.launch(entry.lesson.id, step.id);
+  }
+
+  private launch(lessonId: string, stepId: string): void {
+    this.confirming = false;
+    if (this.activities?.startStep(lessonId, stepId)) {
+      this.activeStep = { lessonId, stepId };
+      this.setView('activity');
+    } else {
+      this.notice('这个练习暂时不可用 Not available');
+    }
+  }
+
+  private playAgain(): void {
+    const step = this.activeStep;
+    if (step && this.view === 'activity' && this.activities?.view()?.result) this.launch(step.lessonId, step.stepId);
+  }
+
+  /** As in 2D: Exit pauses and asks first; answers so far are kept either way. */
+  private askExit(): void {
+    const view = this.activities?.view();
+    if (!view || view.result || this.confirming) return;
+    this.confirming = true;
+    if (!view.paused) this.activities?.command('pause');
+    this.renderActivity();
+  }
+
+  private stayInActivity(): void {
+    if (!this.confirming) return;
+    this.confirming = false;
+    this.activities?.command('resume');
+    this.renderActivity();
+  }
+
+  private confirmExit(): void {
+    if (!this.confirming) return;
+    this.confirming = false;
+    this.activities?.command('exit');
   }
 
   private leaveActivity(): void {
+    this.confirming = false;
     this.activities?.dismiss();
     this.setView('lessons');
   }
@@ -345,7 +428,9 @@ export class PanelSystem extends createSystem({}) {
     this.setHeader(label.zh, color);
 
     let status: string;
-    if (result) status = STATUS.complete;
+    if (result?.score) status = STATUS.complete;
+    else if (result) status = [...new Set(result.introduced.map((r) => contentRegistry.exercise(r.conceptId).hanzi))].join(' ');
+    else if (this.confirming) status = '退出这个练习? Leave?';
     else if (view.paused) status = '暂停';
     else if (view.phase === 'discovery') status = view.inspected ? '' : '请听';
     else if (view.phase === 'presenting' || view.phase === 'answering') status = view.promptMissing || view.phase === 'answering' ? STATUS.answering : STATUS.presenting;
@@ -358,6 +443,10 @@ export class PanelSystem extends createSystem({}) {
     this.setText('act-progress', progress);
 
     const running = !result;
+    if (result?.status === 'completed' && this.activeStep) this.completed.add(`${this.activeStep.lessonId}/${this.activeStep.stepId}`);
+    this.show('act-confirm', running && this.confirming);
+    this.show('act-tools', !(running && this.confirming));
+    this.show('btn-act-again', !running && Boolean(this.activeStep));
     this.show('btn-act-replay', running && view.canReplay);
     this.show('btn-act-pinyin', running && view.canPinyin);
     this.show('btn-act-hint', running && view.canHint);
@@ -392,6 +481,7 @@ export class PanelSystem extends createSystem({}) {
       default:
         break;
     }
+    if (event.type === 'changed' || event.type === 'repositioned') this.placePanel();
     this.refreshStatus();
   }
 
@@ -454,7 +544,15 @@ export class PanelSystem extends createSystem({}) {
   }
 
   private show(id: string, visible: boolean): void {
-    this.elements.get(id)?.setProperties({ display: visible ? 'flex' : 'none' });
+    this.visibility.set(id, visible);
+    const shown = visible && (this.fontReady || !FONT_GATED.has(id));
+    this.elements.get(id)?.setProperties({ display: shown ? 'flex' : 'none' });
+  }
+
+  private revealText(): void {
+    this.fontReady = true;
+    this.elements.get('ws-loading')?.setProperties({ display: 'none' });
+    for (const id of FONT_GATED) this.show(id, this.visibility.get(id) ?? false);
   }
 
   private setText(id: string, text: string): void {
@@ -464,13 +562,13 @@ export class PanelSystem extends createSystem({}) {
   private async applyFont(): Promise<void> {
     try {
       const families = await loadArFont();
-      const family = Object.keys(families)[0];
       const root = this.elements.get('ws-root');
-      if (!family || !root) throw new Error('No font family or panel root');
-      root.setProperties({ fontFamilies: families, fontFamily: family });
+      if (!root) throw new Error('No panel root');
+      root.setProperties({ fontFamilies: families as UIKit.FontFamilies, fontFamily: AR_FONT_FAMILY });
     } catch (error) {
       console.error('[AVMT] spatial font failed', error);
       this.notice('Chinese font failed to load');
     }
+    this.revealText();
   }
 }

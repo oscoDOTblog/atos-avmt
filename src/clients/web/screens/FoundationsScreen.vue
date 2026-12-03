@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 入门学习 / Foundations (docs/V1_IMPLEMENTATION.md §2.2). M2: the draft
-// Week 1 (Days 1–7) lessons as a step list; each M2 activity step can be played on its
+// Week 1 (Days 1–8) lessons as a step list; each M2 activity step can be played on its
 // own. Lesson sequencing, checkpoints and resume are M3; results stay in
 // this page session until progress storage (M4).
 import { computed, nextTick, ref, shallowRef } from 'vue';

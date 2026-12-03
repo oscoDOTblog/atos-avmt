@@ -1,4 +1,4 @@
-// Week 1 vocabulary, Days 1–7 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7 use
+// Week 1 vocabulary, Days 1–8 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7 use
 // characters from the owner's dtp-manny V1 set, ADR 0008). Draft until the
 // owner's language review. `devGloss` is developer-only and stripped from
 // every exercise view.

@@ -151,7 +151,7 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 ### M5 — Full beginner content and activity library (Phase 7)
 
 - [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market on both clients.
-- [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; unreviewed)*
+- [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; Day 8 Week 1 review day added the same day; unreviewed)*
 - [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
 - [ ] Build mode-specific offline packs and install/remove/recovery flow.
 

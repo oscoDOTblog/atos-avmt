@@ -56,11 +56,13 @@ async function playSelection(page: Page, questions: number, wrong = 0): Promise<
   await expect(page.getByTestId('activity-result')).toBeVisible();
 }
 
-test('Foundations lists Week 1 (Days 1–7); later-milestone steps are disabled and explained', async ({ page }) => {
+test('Foundations lists Week 1 (Days 1–8); later-milestone steps are disabled and explained', async ({ page }) => {
   await expect(page.getByTestId('draft-notice')).toBeVisible();
   for (const day of [1, 2, 3, 4, 5, 6, 7]) await expect(page.getByTestId(`lesson-${day}`)).toBeVisible();
   await expect(page.getByTestId('step-d4-learn-a')).toBeEnabled();
   await expect(page.getByTestId('step-d7-write')).toBeDisabled();
+  await expect(page.getByTestId('step-d8-smash-b')).toBeEnabled();
+  await expect(page.getByTestId('step-d8-write')).toBeDisabled();
   await expect(page.getByTestId('step-d1-objects')).toBeEnabled();
   await expect(page.getByTestId('step-d1-write')).toBeDisabled();
   await expect(page.getByTestId('step-d2-memory')).toBeDisabled();

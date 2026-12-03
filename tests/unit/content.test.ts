@@ -34,7 +34,7 @@ describe('authored catalog (Week 1 draft)', () => {
   it('covers the Week 1 plan', () => {
     const hanzi = CONTENT.vocabulary.map((v) => v.hanzi);
     for (const word of ['你好', '苹果', '水', '书', '一', '二', '三', '猫', '狗', '茶', '香蕉', '椅子', '四', '五', '六', '七', '八', '九', '十']) expect(hanzi).toContain(word);
-    expect(CONTENT.lessons.map((l) => l.day).sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(CONTENT.lessons.map((l) => l.day).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(CONTENT.characters.filter((c) => c.writingEnabled).map((c) => c.hanzi)).toEqual(['一', '二', '三', '十', '人', '口', '日', '月', '木', '大', '小']);
   });
 
@@ -55,6 +55,21 @@ describe('authored catalog (Week 1 draft)', () => {
       const chunks = lesson.steps.filter((s) => s.activityId === 'object-discovery').map((s) => new Set(s.introduces.map((r) => r.conceptId)).size);
       expect(chunks, `day ${day}`).toEqual([5, 5]);
     }
+  });
+
+  it('reviews every Week 1 concept on Day 8, once each, and introduces nothing', () => {
+    const review = CONTENT.lessons.find((l) => l.day === 8) as Lesson;
+    expect(review.steps.every((s) => s.introduces.length === 0 && s.purpose === 'review')).toBe(true);
+    const scored = review.steps.filter((s) => (SELECTION_ACTIVITIES as readonly string[]).includes(s.activityId));
+    for (const step of scored) expect(step.questionCount, step.id).toBe(step.practices.length);
+    const asked = scored.flatMap((s) => s.practices.map((r) => r.conceptId));
+    expect(new Set(asked).size).toBe(asked.length);
+    const week1 = CONTENT.lessons.filter((l) => l.day <= 7).flatMap((l) => l.steps.flatMap((s) => s.introduces.map((r) => r.conceptId)));
+    expect(new Set(asked)).toEqual(new Set(week1));
+    const writing = review.steps.find((s) => s.activityId === 'stroke-master');
+    expect(writing?.practices.map((r) => r.conceptId).sort()).toEqual(
+      CONTENT.vocabulary.filter((v) => v.skills.includes('writing')).map((v) => v.id).sort(),
+    );
   });
 
   it('never offers confusable concepts as each other\'s options', () => {

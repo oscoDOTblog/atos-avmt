@@ -1,4 +1,4 @@
-// Characters used by Week 1, Days 1–7 (docs/CONTENT_GUIDE.md §1.1, ADR 0008). Draft: readings
+// Characters used by Week 1, Days 1–8 (docs/CONTENT_GUIDE.md §1.1, ADR 0008). Draft: readings
 // and stroke counts await the owner's language review; stroke data (M3) will
 // come from a pinned, licence-checked dataset and must match these counts.
 import type { CharacterItem } from '../schema.js';

@@ -65,6 +65,7 @@ export function cardImageReady(url: string): boolean {
 export const artKey = (art: CardArt): string => JSON.stringify(art);
 
 let fontReady: Promise<void> | null = null;
+let fontLoaded = false;
 
 /** Registers the bundled CJK subset for canvas text once per page. */
 export function loadCardFont(url: string): Promise<void> {
@@ -72,11 +73,27 @@ export function loadCardFont(url: string): Promise<void> {
     const face = new FontFace(FONT_FAMILY, `url(${url})`);
     await face.load();
     document.fonts.add(face);
+    fontLoaded = true;
   })().catch((error: unknown) => {
     fontReady = null;
     throw error;
   });
   return fontReady;
+}
+
+/** The bundled font failed: draw text in the system font rather than not at all. */
+export function useFallbackCardFont(): void {
+  fontLoaded = true;
+}
+
+/**
+ * True when the card can be drawn now. Text waits for the bundled font, so
+ * a card never shows the fallback font's boxes; pictures wait for loading.
+ */
+export function cardArtReady(art: CardArt): boolean {
+  if (art.kind === 'image') return cardImageReady(art.url);
+  if (art.kind === 'hanzi' || (art.kind === 'sound' && art.pinyin)) return fontLoaded;
+  return true;
 }
 
 function drawDots(ctx: CanvasRenderingContext2D, count: number): void {
@@ -137,6 +154,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
       ctx.fillText(art.text, CARD_PX / 2, CARD_PX / 2 + 8);
       break;
     case 'hanzi': {
+      if (!fontLoaded) break;
       const size = art.text.length <= 1 ? 160 : art.text.length === 2 ? 104 : 72;
       ctx.fillStyle = INK;
       ctx.font = `${size}px "${FONT_FAMILY}", sans-serif`;
@@ -155,7 +173,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
     }
     case 'sound':
       drawSpeaker(ctx, art.pinyin ? CARD_PX / 2 - 26 : CARD_PX / 2);
-      if (art.pinyin) {
+      if (art.pinyin && fontLoaded) {
         ctx.fillStyle = INK;
         ctx.font = `40px "${FONT_FAMILY}", sans-serif`;
         ctx.fillText(art.pinyin, CARD_PX / 2, CARD_PX - 40);

@@ -238,6 +238,11 @@ export class WorkstationSystem extends createSystem({
     }
   }
 
+  /** Local Y of the panel mount inside the workstation root (0 is the desk plane when placed). */
+  get mountY(): number {
+    return this.navMount?.position.y ?? 0;
+  }
+
   /** Hides the tutorial objects while an activity uses the activity mount. */
   setTutorialObjectsVisible(visible: boolean): void {
     if (!visible) this.resetObjects();

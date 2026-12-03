@@ -24,15 +24,15 @@ The following is a seed authoring plan, not a production-complete, language-revi
 | 05 | 日月火木雨 / 土田夕马鸟 | 横折; write 日、月、木 | Match nature items and animals; 雨 distinct from 水 |
 | 06 | 门刀弓戈衣 / 贝钅糸饣隹 | Review writing 人口日月木 | Match objects; variant forms seen in discovery |
 | 07 | 走言工又示 / 大小幺寸囗 | Write 大、小; writing checkpoint | Match actions and size contrasts on introduced items |
-| 08 | Week 1 review, then 米饭、面包、牛奶、鸡蛋、橙子 | Food discovery; one-item market orders | Identify food/drink without translation |
+| 08 | Week 1 review only: every Week 1 concept asked once | Sound Hunt, Character Smash and Number Rush over Days 1–7; writing review 一二三十人口日月木大小 | Recognize Week 1 items by sound and Hanzi; weak items queued for review |
 | 09 | 上、下、左、右、桌子、山 | Write 上、下; visual location contrasts | Match spatial meanings; no unseen sentence test |
 | 10 | 吃、喝、拿、放、开、关 | Short action animations; select matching action | Identify actions in multiple contexts |
 | 11 | 红色、蓝色、绿色、黄色、黑色、白色; tone contrasts | Color matching; introduce abbreviated color forms before conflict; Tone Master contrasts, neutral tone | Match colors with unambiguous swatches; distinguish reviewed sounds, no speaking grade |
-| 12 | 个、杯、瓶、本; 两 in quantity context | Orders with quantities/measure words | Fulfill reviewed one- and two-item orders |
+| 12 | 米饭、面包、牛奶、鸡蛋、橙子 / 个、杯、瓶、本; 两 in quantity context | Food discovery; one-item market orders, then orders with quantities/measure words | Identify food/drink without translation; fulfill reviewed one- and two-item orders |
 | 13 | 我、你、要、喜欢、谢谢、再见 | Scene/audio matching; simple patterns such as 我要水 | Understand introduced phrases in context |
 | 14 | Review only | Mixed daily workout and benchmark | Completion summary, targeted review plan |
 
-Days 4–7 introduce every card of the owner's dtp-manny V1 set (39 radicals and 鸟; the numbers, 猫, 狗, 水 and 子 come earlier), ten a day in two chunks of five, with Manny's pictures and the radical variant forms shown in discovery ([ADR 0008](adr/0008-week-1-and-audio-script.md)). Many are taught as characters rather than everyday words (e.g. 目 rather than 眼睛); confusable pictures and homophones (手/又, 木/目, 大/小/幺/寸) are never each other's options. Week 1 has no review-only day; its review opens Day 8.
+Days 4–7 introduce every card of the owner's dtp-manny V1 set (39 radicals and 鸟; the numbers, 猫, 狗, 水 and 子 come earlier), ten a day in two chunks of five, with Manny's pictures and the radical variant forms shown in discovery ([ADR 0008](adr/0008-week-1-and-audio-script.md)). Many are taught as characters rather than everyday words (e.g. 目 rather than 眼睛); confusable pictures and homophones (手/又, 木/目, 大/小/幺/寸) are never each other's options. Day 8 is a review-only day for Week 1 (the first of the two review checkpoints, with Day 14); the food pack moves to Day 12, where the market orders use it with measure words.
 
 Additional guided packs complete the catalog: objects, animals, food, colors, actions, positions and descriptors/social expressions. The 50-character writing bank must have guided introductions accessible in writing practice; do not unlock independent recall for unintroduced writing skills. Sentence Builder and other full productive grammar activities are deferred; phrase comprehension is supported by existing selection/market activities. Example phrase patterns (author review required): 这是什么？、这是…、我要…、我喜欢…、…在桌子上、请给我…、一个…、两杯…、这里有…、…在哪里？. Do not generate arbitrary combinations that are grammatically invalid or unintroduced.
 

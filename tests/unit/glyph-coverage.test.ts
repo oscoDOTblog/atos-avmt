@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AR_CHARSET } from '../../src/clients/ar/ui/ar-charset';
+import { ATLAS_JSON, ATLAS_PAGE } from '../../src/clients/ar/ui/spatial-font-options';
 import { readCmap } from './helpers/cmap';
 
 const root = join(__dirname, '../..');
@@ -56,5 +57,14 @@ describe('Chinese glyph coverage', () => {
     ]);
     const missing = [...used].filter((ch) => !AR_CHARSET.includes(ch));
     expect(missing).toEqual([]);
+  });
+
+  it('the prebuilt AR atlas has every glyph of the AR charset', () => {
+    const atlas = JSON.parse(readFileSync(join(root, 'public', ATLAS_JSON), 'utf8')) as { pages: string[]; chars: { char: string }[] };
+    const glyphs = new Set(atlas.chars.map((c) => c.char));
+    const missing = [...new Set(AR_CHARSET)].filter((ch) => !glyphs.has(ch));
+    expect(missing, 'run `npm run font:msdf`').toEqual([]);
+    expect(atlas.pages).toEqual([ATLAS_PAGE]);
+    expect(statSync(join(root, 'public/fonts', ATLAS_PAGE)).size).toBeGreaterThan(0);
   });
 });

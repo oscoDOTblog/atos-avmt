@@ -84,7 +84,7 @@ The owner asked for three things:
    | 7 大和小 | 走 言 工 又 示 | 大 小 幺 寸 囗 | 大 小 |
 
    - **Step order.** Each day opens with a review of the previous day and ends with Character Smash over all ten. That makes six M2 steps per lesson, which fits the AR step list.
-   - **No review day.** Week 1 now has no review-only day, and the Week 1 review moves to the start of Day 8.
+   - **Review day (amended 2026-12-03, owner request).** Day 8 (第一周复习) is a review-only day for the whole week; see decision 11. The earlier draft of this decision had no review-only day and opened Day 8 with a short review before the food pack.
    - **Earlier plan.** The previous draft of this ADR chose a 13-character subset. The owner replaced it with the full set.
 9. **Confusable concepts.** Several Manny pictures or sounds could be taken for each other. They are authored as `confusableWith`, and the shared generator never offers them as each other's options, in either direction. The option count shrinks instead. This is a core rule, so 2D and AR stay identical for the same seed.
 
@@ -104,6 +104,25 @@ The owner asked for three things:
     - 小's picture is dominated by a large flowerpot.
     - 大 needs its pebble-and-boulder contrast to read.
     - Check how Polly reads 囗 (wéi) and 糸 (mì).
+
+### Week 1 review day (amendment, 2026-12-03)
+
+11. **Day 8 reviews the whole week and introduces nothing.** The owner asked for a review day covering everything learned in Week 1. Every Week 1 concept is asked exactly once. The shared generator asks each target once before repeating, so each step's question count equals its target count.
+
+    | Step | Activity | Asks |
+    |---|---|---|
+    | d8-objects | Sound Hunt | the 8 Days 1–2 objects |
+    | d8-numbers | Number Rush | 一–十 |
+    | d8-hunt-a | Sound Hunt | Day 4 chunk A, Day 5 chunk B |
+    | d8-smash-a | Character Smash | 你好, Day 4 chunk B, Day 5 chunk A |
+    | d8-hunt-b | Sound Hunt | Day 6 chunk A, Day 7 chunk B |
+    | d8-smash-b | Character Smash | Day 6 chunk B, Day 7 chunk A |
+    | d8-write | Stroke Master (M3) | the 11 writable characters |
+
+    - **Skills.** Days 4–7 chunks alternate between hearing and reading, so both skills are reviewed across every day while each concept is asked once.
+    - **Options.** Options come from everything introduced so far, with the confusable rule still applied.
+    - **Size.** 59 questions, about 12 minutes without writing. The six scored steps fit the AR step list. Each step can be played on its own.
+    - **Later plan.** This makes Day 8 the first of V1's two review checkpoints (with Day 14), keeping 14 Foundations lessons. The food pack (米饭、面包、牛奶、鸡蛋、橙子) moves from Day 8 to Day 12, where the market orders use it with the measure words. Days 9–14 are not authored yet.
 
 ## Consequences
 

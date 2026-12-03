@@ -39,9 +39,11 @@ only), so it cannot supply Chinese glyphs.
 ## Consequences / follow-up
 
 - Runtime MSDF generation downloads a ~456 kB worker + WASM and costs startup time on Quest
-  (not measured). For M1+ pre-generate the MSDF atlas at build time, or revisit if a later
-  IWSDK/UIKitML release supports a custom charset in `@font-face`.
+  (not measured). **Resolved 2026-12-03 ([ADR 0009](0009-spatial-layout-and-font-loading.md)):**
+  `npm run font:msdf` pre-generates the atlas (`public/fonts/avmt-sc-msdf.json` + `.png`).
 - First panel layout happens before the atlas exists (editor preview never gets it), which
-  logs "Missing glyph info" warnings.
+  logs "Missing glyph info" warnings. **Resolved at runtime (ADR 0009):** Chinese text stays
+  hidden until the atlas is ready. The editor preview still lacks the glyphs, and the build's
+  UIKitML font-coverage warning remains.
 - Glyph presence is proven by `cmap` checks and emulator rendering only; legibility on Quest
   spatial UI and real 2D devices is a manual gate (A12).

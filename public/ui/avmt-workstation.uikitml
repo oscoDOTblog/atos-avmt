@@ -234,6 +234,9 @@
     <div id="ws-status" class="chip">漂浮 Floating</div>
   </div>
 
+  <div id="ws-loading" class="view">
+    <div class="note">Loading...</div>
+  </div>
   <div id="menu-view" class="view">
     <div class="row">
       <Button id="btn-learn" class="primary">
@@ -334,21 +337,39 @@
     </div>
     <Button id="btn-step-0" class="step-button">
       <ButtonLabel id="step-label-0" class="label">-</ButtonLabel>
+      <ButtonIcon id="step-done-0" style="display: none">
+        <Check></Check>
+      </ButtonIcon>
     </Button>
     <Button id="btn-step-1" class="step-button">
       <ButtonLabel id="step-label-1" class="label">-</ButtonLabel>
+      <ButtonIcon id="step-done-1" style="display: none">
+        <Check></Check>
+      </ButtonIcon>
     </Button>
     <Button id="btn-step-2" class="step-button">
       <ButtonLabel id="step-label-2" class="label">-</ButtonLabel>
+      <ButtonIcon id="step-done-2" style="display: none">
+        <Check></Check>
+      </ButtonIcon>
     </Button>
     <Button id="btn-step-3" class="step-button">
       <ButtonLabel id="step-label-3" class="label">-</ButtonLabel>
+      <ButtonIcon id="step-done-3" style="display: none">
+        <Check></Check>
+      </ButtonIcon>
     </Button>
     <Button id="btn-step-4" class="step-button">
       <ButtonLabel id="step-label-4" class="label">-</ButtonLabel>
+      <ButtonIcon id="step-done-4" style="display: none">
+        <Check></Check>
+      </ButtonIcon>
     </Button>
     <Button id="btn-step-5" class="step-button">
       <ButtonLabel id="step-label-5" class="label">-</ButtonLabel>
+      <ButtonIcon id="step-done-5" style="display: none">
+        <Check></Check>
+      </ButtonIcon>
     </Button>
     <div class="row">
       <Button id="btn-lessons-back" class="grow">
@@ -362,7 +383,15 @@
       <div id="act-progress" class="act-progress">1 / 5</div>
       <div id="act-status" class="act-status">请选择</div>
     </div>
-    <div class="row">
+    <div id="act-confirm" class="row" style="display: none">
+      <Button id="btn-exit-stay" class="primary">
+        <ButtonLabel class="label">继续练习 Keep going</ButtonLabel>
+      </Button>
+      <Button id="btn-exit-leave" class="grow">
+        <ButtonLabel class="label">退出 Leave</ButtonLabel>
+      </Button>
+    </div>
+    <div id="act-tools" class="row">
       <Button id="btn-act-replay" class="act-button">
         <ButtonIcon>
           <Volume2></Volume2>
@@ -416,8 +445,14 @@
           <X></X>
         </ButtonIcon>
       </Button>
-      <Button id="btn-act-back" class="primary">
-        <ButtonLabel class="label">返回 Back</ButtonLabel>
+      <Button id="btn-act-again" class="primary">
+        <ButtonIcon>
+          <RotateCcw></RotateCcw>
+        </ButtonIcon>
+        <ButtonLabel class="label">再来一次 Again</ButtonLabel>
+      </Button>
+      <Button id="btn-act-back" class="grow">
+        <ButtonLabel class="label">返回课程 Lessons</ButtonLabel>
       </Button>
     </div>
   </div>

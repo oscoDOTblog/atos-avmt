@@ -49,6 +49,18 @@ const ar = new ArSessionController({
   },
 });
 
+// Once AR is known to be available, fetch its fonts in the background so the
+// spatial panel and cards show Chinese text as soon as the session starts.
+let fontPreloadStarted = false;
+const stopFontPreload = ar.subscribe((state) => {
+  if (state.phase !== 'available' || fontPreloadStarted) return;
+  fontPreloadStarted = true;
+  queueMicrotask(() => stopFontPreload());
+  const start = () => void import('./clients/ar/preload.js').then((m) => m.preloadArFonts(assetUrl));
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 3000 });
+  else setTimeout(start, 1000);
+});
+
 // Interruption handling: hidden page or closing tab stops audio and writes
 // pending settings. Activity-level cancellation lives in each client.
 document.addEventListener('visibilitychange', () => {

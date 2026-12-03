@@ -4,9 +4,10 @@
 // client; this system only presents state on 3D cards, plays prompts and
 // turns ray selections (either controller or hand) into semantic actions.
 //
-// Cards are thin planes with canvas art (temporary placeholders, ADR 0006)
-// hanging in the navigation panel's plane, below its activity view
-// (card-layout.ts), so rays aimed at the panel never cross a card. Selection uses
+// Cards are thin planes with canvas art (pictures, Hanzi, dots) in the
+// navigation panel's plane. As in 2D, the exercise sits in the centre of view
+// (prompt above, options below) and the panel's controls hang underneath
+// (card-layout.ts); cards and panel never overlap. Selection uses
 // RayInteractable/Pressed; only hidden cards lose RayInteractable. Blur pauses,
 // session end abandons the run, and prompts stop on every exit path.
 
@@ -55,15 +56,15 @@ import {
   type CardArt,
   CARD_PX,
   artKey,
-  cardImageReady,
+  cardArtReady,
   drawCard,
   loadCardFont,
+  useFallbackCardFont,
   loadCardImage,
   pictureArt,
   writtenArt,
 } from '../activities/card-art.js';
 import {
-  bandTop,
   discoverySlots,
   MAX_OPTIONS,
   OPTION_SIZE_M,
@@ -200,8 +201,11 @@ export class ActivitySystem extends createSystem({
   configure(context: ArClientContext): void {
     this.context = context;
     loadCardFont(context.assetUrl('fonts/avmt-sc-subset.otf'))
-      .then(() => this.redrawAll())
-      .catch((error: unknown) => console.error('[AVMT] card font failed', error));
+      .catch((error: unknown) => {
+        console.error('[AVMT] card font failed', error);
+        useFallbackCardFont();
+      })
+      .then(() => this.redrawAll());
   }
 
   subscribe(listener: () => void): () => void {
@@ -299,6 +303,11 @@ export class ActivitySystem extends createSystem({
       default:
         return;
     }
+  }
+
+  /** Raises the cards with the panel when the activity must clear a desk (card-layout.ts). */
+  setLift(lift: number): void {
+    this.stage.position.y = lift;
   }
 
   /** Clears a finished run (the panel's Back). */
@@ -538,13 +547,16 @@ export class ActivitySystem extends createSystem({
     if (key === card.art) return;
     drawCard(card.ctx, art);
     card.texture.needsUpdate = true;
-    if (art.kind === 'image' && !cardImageReady(art.url)) {
-      // Drawn blank for now; repaint once the picture has loaded.
+    if (!cardArtReady(art)) {
+      // Drawn without the picture or text for now; repaint once it has loaded
+      // (text: `configure` redraws every card when the font is ready).
       card.art = '';
-      loadCardImage(art.url).then(
-        () => this.render(),
-        (error: unknown) => console.warn('[AVMT]', error),
-      );
+      if (art.kind === 'image') {
+        loadCardImage(art.url).then(
+          () => this.render(),
+          (error: unknown) => console.warn('[AVMT]', error),
+        );
+      }
       return;
     }
     card.art = key;
@@ -582,14 +594,12 @@ export class ActivitySystem extends createSystem({
   private render(): void {
     const run = this.run;
     if (!run || this.result || !this.context) return;
-    const { textScale } = this.context.settings().shared;
-    const top = bandTop(textScale, this.context.debug);
     const [prompt, ...options] = this.cards;
     if (run.kind === 'discovery') {
       const s = run.state;
       const concept = contentRegistry.exercise(s.config.conceptIds[s.index]);
       const inspected = s.inspected.includes(concept.id);
-      const slots = discoverySlots(top);
+      const slots = discoverySlots();
       this.place(prompt, slots.referent);
       this.paint(prompt, this.picture(concept));
       prompt.frameMaterial.color.setHex(inspected ? FRAME_OK : FRAME_IDLE);
@@ -609,7 +619,7 @@ export class ActivitySystem extends createSystem({
     const pinyin = s.pinyinShown;
     const resolved = s.phase === 'feedback' || s.phase === 'correction';
     const target = contentRegistry.exercise(q.targetConceptId);
-    this.place(prompt, promptSlot(q.options.length, top));
+    this.place(prompt, promptSlot());
     let promptArt: CardArt;
     if (s.phase === 'feedback') promptArt = writtenArt(target, pinyin);
     else if (q.prompt.kind === 'audio') promptArt = this.promptMissing || pinyin ? { kind: 'sound', pinyin: target.pinyin } : { kind: 'sound' };
@@ -617,7 +627,7 @@ export class ActivitySystem extends createSystem({
     this.paint(prompt, promptArt);
     prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? FRAME_OK : FRAME_IDLE);
     this.show(prompt, true, !s.clock.paused);
-    const slots = optionSlots(q.options.length, top);
+    const slots = optionSlots(q.options.length);
     const live = !s.clock.paused && (s.phase === 'answering' || s.phase === 'correction');
     for (let i = 0; i < options.length; i++) {
       const card = options[i];
