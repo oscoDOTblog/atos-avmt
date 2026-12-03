@@ -40,7 +40,11 @@ design skill `sao-ux-web`). M2 content sources (ADR 0006): Amazon Polly audio
 generated off-client, Poly Pizza models (CC0/CC-BY, attribution recorded), the
 owner reviews language; all content is draft until reviewed. Pinyin (ADR 0007):
 hidden by default, revealed per question by a pinyin hint, scored answers after
-it are assisted; no English hint; the Show pinyin setting is retired.
+it are assisted; no English hint; the Show pinyin setting is retired. Week 1
+(ADR 0008): Days 4–7 introduce all dtp-manny V1 cards (ten a day) with Manny's
+pictures (`npm run content:images`) and Polly clips (`npm run content:audio`,
+dev machine only); confusable concepts are never each other's options (core
+generator); present draft clips and pictures show in both clients.
 
 ## Current milestone and status
 
@@ -50,7 +54,9 @@ Quest, tablet/stylus and phone-offline checks and the first CI run
 contracts, validator, activity engine and draft Days 1–3 catalog done
 (docs/test-results/2026-12-02-m2.md). 2D activity screens (Foundations route,
 placeholder emoji and browser voice) done 2026-12-03; AR activities (placeholder
-cards below the panel, same reducers/seeds) done 2026-12-03 in IWER only.
+cards below the panel, same reducers/seeds) done 2026-12-03 in IWER only. Week 1
+(Days 1–7) draft with dtp-manny audio, pictures and variants done 2026-12-03;
+42 clips and 43 pictures reused, 17 clips await Polly.
 
 ## Verification
 
@@ -62,12 +68,15 @@ cycles pass. No physical-device testing in this run. M2 slice: `npm run check`
 pass; no physical-device testing. AR activities: `npm run check` (109 unit
 tests), E2E 117 passed/1 skipped, IWER run of all four activities with both
 controllers and hands; no Quest testing. Pinyin hint (ADR 0007): 111 unit
-tests, E2E 121 passed/1 skipped, AR button checked in IWER.
+tests, E2E 121 passed/1 skipped, AR button checked in IWER. Week 1 (ADR
+0008): 125 unit tests, E2E 123 passed/1 skipped; no Polly call; AR picture
+cards checked in IWER on Day 4 only.
 
 ## Next actions
 
 1. Quest check of the AR activities (reach, card legibility, emoji, voice).
-2. Owner review of the Days 1–3 catalog; Polly generation script; Poly Pizza models.
+2. Owner runs `npm run content:audio` for the 17 missing clips; owner review of
+   Week 1 (words, readings, clips, pictures); Poly Pizza models for Days 1–3.
 3. Later: M1 hardware checks and first CI run (push needs approval).
 
 ## Handoff protocol

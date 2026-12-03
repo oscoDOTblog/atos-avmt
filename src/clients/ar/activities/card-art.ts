@@ -1,13 +1,14 @@
-// Canvas art for AR activity cards: temporary placeholders until the Poly
-// Pizza models and reviewed pictures are present (ADR 0006). Mirrors the 2D
-// ConceptVisual rules: a picture card is never text (emoji stand-in or a
-// counted set of dots); a written card shows Hanzi and optional pinyin.
+// Canvas art for AR activity cards. Mirrors the 2D ConceptVisual rules: a
+// picture card is never text (the concept's picture, an emoji stand-in or a
+// counted set of dots, ADR 0006/0008); a written card shows Hanzi, optional
+// pinyin and, in Object Discovery, the radical variant forms.
 import type { ExerciseConcept } from '../../../content/registry.js';
 
 export type CardArt =
+  | { kind: 'image'; url: string }
   | { kind: 'emoji'; text: string }
   | { kind: 'dots'; count: number }
-  | { kind: 'hanzi'; text: string; pinyin?: string }
+  | { kind: 'hanzi'; text: string; pinyin?: string; variants?: string }
   | { kind: 'sound'; pinyin?: string }
   | { kind: 'blank' };
 
@@ -17,16 +18,49 @@ const PAPER = '#f5f1e6';
 const DOT = '#bc8a4c';
 const FONT_FAMILY = 'AVMT SC AR';
 
-/** The referent of a concept, as a picture card. */
-export function pictureArt(concept: ExerciseConcept, quantity?: number): CardArt {
+/** The referent of a concept, as a picture card. `resolve` maps a site path to a URL. */
+export function pictureArt(concept: ExerciseConcept, resolve: (path: string) => string, quantity?: number): CardArt {
   const count = quantity ?? (concept.placeholder || concept.image ? undefined : concept.quantity);
   if (count !== undefined) return { kind: 'dots', count };
+  if (concept.image) return { kind: 'image', url: resolve(concept.image) };
   if (concept.placeholder) return { kind: 'emoji', text: concept.placeholder };
   return { kind: 'blank' };
 }
 
-export const writtenArt = (concept: ExerciseConcept, pinyin: boolean): CardArt =>
-  pinyin ? { kind: 'hanzi', text: concept.hanzi, pinyin: concept.pinyin } : { kind: 'hanzi', text: concept.hanzi };
+export function writtenArt(concept: ExerciseConcept, pinyin: boolean, variants = false): CardArt {
+  const art: CardArt = { kind: 'hanzi', text: concept.hanzi };
+  if (pinyin) art.pinyin = concept.pinyin;
+  if (variants && concept.variants?.length) art.variants = concept.variants.join(' ');
+  return art;
+}
+
+const images = new Map<string, { image: HTMLImageElement; ready: Promise<void> }>();
+
+/** Loads a card picture once per page; resolves when it can be drawn. */
+export function loadCardImage(url: string): Promise<void> {
+  let entry = images.get(url);
+  if (!entry) {
+    const image = new Image();
+    image.decoding = 'async';
+    const ready = new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => {
+        images.delete(url);
+        reject(new Error(`card image failed: ${url}`));
+      };
+    });
+    image.src = url;
+    entry = { image, ready };
+    images.set(url, entry);
+  }
+  return entry.ready;
+}
+
+/** True once the picture is loaded; until then its card is drawn blank. */
+export function cardImageReady(url: string): boolean {
+  const image = images.get(url)?.image;
+  return Boolean(image?.complete && image.naturalWidth > 0);
+}
 
 export const artKey = (art: CardArt): string => JSON.stringify(art);
 
@@ -93,6 +127,11 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
     case 'dots':
       drawDots(ctx, art.count);
       break;
+    case 'image': {
+      const image = images.get(art.url)?.image;
+      if (image && cardImageReady(art.url)) ctx.drawImage(image, 8, 8, CARD_PX - 16, CARD_PX - 16);
+      break;
+    }
     case 'emoji':
       ctx.font = '150px sans-serif';
       ctx.fillText(art.text, CARD_PX / 2, CARD_PX / 2 + 8);
@@ -102,6 +141,12 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
       ctx.fillStyle = INK;
       ctx.font = `${size}px "${FONT_FAMILY}", sans-serif`;
       ctx.fillText(art.text, CARD_PX / 2, art.pinyin ? CARD_PX / 2 - 22 : CARD_PX / 2 + 6);
+      if (art.variants) {
+        ctx.font = `44px "${FONT_FAMILY}", sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.fillText(art.variants, CARD_PX - 14, 34);
+        ctx.textAlign = 'center';
+      }
       if (art.pinyin) {
         ctx.font = `38px "${FONT_FAMILY}", sans-serif`;
         ctx.fillText(art.pinyin, CARD_PX / 2, CARD_PX - 40);

@@ -96,6 +96,9 @@ function candidates(config: SelectionConfig, concepts: readonly ConceptFacts[]):
   return concepts.filter((c) => eligible.has(c.id) && rules.candidate(c, config.difficulty));
 }
 
+const confusable = (a: ConceptFacts, b: ConceptFacts): boolean =>
+  Boolean(a.confusable?.includes(b.id) || b.confusable?.includes(a.id));
+
 /** Option-position deck: correct answers are spread evenly over positions. */
 function positionDeck(count: number, rng: Rng): () => number {
   let deck: number[] = [];
@@ -117,7 +120,7 @@ function buildQuestion(
 ): SelectionQuestion {
   const rules = SELECTION_RULES[config.activityId];
   const distractors = shuffle(
-    pool.filter((c) => c.id !== target.id),
+    pool.filter((c) => c.id !== target.id && !confusable(target, c)),
     rng,
   ).slice(0, optionCount - 1).map((c) => c.id);
   const options = [...distractors];
@@ -166,7 +169,11 @@ export function generateSelectionQuestions(
     }
     const target = deck.shift() as ConceptFacts;
     previous = target.id;
-    questions.push(buildQuestion(config, index, target, pool, optionCount, nextPosition(), rng));
+    const usable = pool.filter((c) => c.id === target.id || !confusable(target, c)).length;
+    if (usable < 2) return { ok: false, reason: 'too-few-concepts' };
+    // Confusable concepts can shrink the options; the position stays in range.
+    const count = Math.min(optionCount, usable);
+    questions.push(buildQuestion(config, index, target, pool, count, nextPosition() % count, rng));
   }
 
   if (!config.demo) return { ok: true, questions };

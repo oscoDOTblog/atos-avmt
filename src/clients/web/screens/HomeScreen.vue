@@ -30,8 +30,8 @@ const tutorialAction = computed(() => {
     <section class="card card--primary" aria-labelledby="foundations-title">
       <h2 id="foundations-title"><span class="zh">入门学习</span> / Foundations</h2>
       <p data-testid="foundations-draft">
-        <span lang="zh-Hans">第一到三天（草稿，临时图片和语音）。</span>
-        <span lang="en"> Days 1–3 (draft, placeholder pictures and voice).</span>
+        <span lang="zh-Hans">第一周，第一到七天（草稿，临时图片，部分临时语音）。</span>
+        <span lang="en"> Week 1, Days 1–7 (draft, placeholder pictures, some placeholder voice).</span>
       </p>
       <div class="row">
         <button type="button" class="primary" data-testid="home-foundations" @click="router.navigate('foundations')">

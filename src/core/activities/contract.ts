@@ -18,6 +18,11 @@ export interface ConceptFacts {
   visual: boolean;
   /** Prompt audio is authored for the concept. */
   audio: boolean;
+  /**
+   * Concepts whose picture or sound could be taken for this one (e.g. 手 and
+   * 又). They are never offered as each other's distractors.
+   */
+  confusable?: readonly string[];
 }
 
 /**

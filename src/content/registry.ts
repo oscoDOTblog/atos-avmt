@@ -18,6 +18,10 @@ export interface ExerciseConcept {
   demonstration?: string;
   /** Temporary emoji stand-in while no picture, model or demonstration is present. */
   placeholder?: string;
+  /** Radical forms of a one-character word, shown in Object Discovery. */
+  variants?: string[];
+  /** Text the placeholder voice speaks when it differs from `hanzi`. */
+  spokenText?: string;
 }
 
 export interface ContentRegistry {
@@ -34,6 +38,7 @@ const byId = <T extends { id: string }>(items: readonly T[]) => new Map(items.ma
 
 export function createRegistry(source: ContentSource): ContentRegistry {
   const vocabulary = byId(source.vocabulary);
+  const characters = byId(source.characters);
   const assets = byId(source.assets);
   const present = (id?: string) => {
     const asset = id ? assets.get(id) : undefined;
@@ -41,7 +46,7 @@ export function createRegistry(source: ContentSource): ContentRegistry {
   };
   return {
     vocabulary,
-    characters: byId(source.characters),
+    characters,
     assets,
     lessons: byId(source.lessons),
     conceptFacts: () =>
@@ -51,12 +56,16 @@ export function createRegistry(source: ContentSource): ContentRegistry {
         ...(v.quantity !== undefined ? { quantity: v.quantity } : {}),
         visual: Boolean(v.imageId || v.modelId),
         audio: assets.get(v.audioId)?.kind === 'audio',
+        ...(v.confusableWith?.length ? { confusable: [...v.confusableWith] } : {}),
       })),
     exercise(conceptId) {
       const v = vocabulary.get(conceptId);
       if (!v) throw new RangeError(`Unknown concept ${conceptId}`);
       const view: ExerciseConcept = { id: v.id, hanzi: v.hanzi, pinyin: v.pinyin };
       if (v.quantity !== undefined) view.quantity = v.quantity;
+      const variants = v.characterIds.length === 1 ? characters.get(v.characterIds[0])?.variants : undefined;
+      if (variants?.length) view.variants = [...variants];
+      if (v.spokenText) view.spokenText = v.spokenText;
       const media = {
         audio: present(v.audioId),
         image: present(v.imageId),

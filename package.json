@@ -19,6 +19,8 @@
     "serve:dist": "node scripts/serve-static.mjs dist 4180 127.0.0.1",
     "content:validate": "vite-node scripts/content.ts validate",
     "content:report": "vite-node scripts/content.ts report",
+    "content:audio": "vite-node scripts/content-audio.ts",
+    "content:images": "vite-node scripts/content-images.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run content:validate && npm run build",
     "build": "vite build",
     "preview": "vite preview",
@@ -62,6 +64,7 @@
     "vue": "^3.5.46"
   },
   "devDependencies": {
+    "@aws-sdk/client-polly": "3.1169.0",
     "@eslint/js": "^9.39.5",
     "@iwsdk/cli": "1.1.0",
     "@iwsdk/reference": "1.1.0",

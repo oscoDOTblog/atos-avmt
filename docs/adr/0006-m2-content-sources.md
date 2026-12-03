@@ -32,7 +32,7 @@ M1 is implemented but its gate is open: Quest, tablet/stylus and phone-offline c
 - **Entry point.** Foundations is unlocked and lists the draft Days 1–3 lessons. Each Object Discovery, Sound Hunt, Character Smash and Number Rush step can be played. Writing and memory steps are shown as later. This is a step list, not lesson sequencing, checkpoints or resume (M3).
 - **Eligibility.** Before persisted progress exists (M4), options come from what the lesson plan introduces before the step: the step's earlier steps plus its transitive prerequisite lessons (`src/core/curriculum/introductions.ts`, shared with the validator). Seeds derive from profile, step, local date and attempt (`src/app/lesson-runs.ts`).
 - **Results.** Results are kept for the page session only and shown on the step list and result screen. Nothing is written to IndexedDB yet; attempt storage is M4.
-- **Placeholder pictures.** System emoji stand in for missing pictures and models. Quantities are drawn as counted dots. No image files are shipped, and a placeholder disappears once the concept's real visual is present.
+- **Placeholder pictures.** System emoji stand in for missing pictures and models (concepts with an imported dtp-manny picture no longer need one, ADR 0008). Quantities are drawn as counted dots. No image files are shipped, and a placeholder disappears once the concept's real visual is present.
 - **Placeholder voice — deviation, flagged.** While a reviewed clip is missing, prompts use the browser's own Mandarin speech voice (`src/shared/prompt-audio.ts`). V1 lists "live TTS" as a non-goal. This is a temporary development stand-in, not a product feature: release validation rejects content whose clips are missing, so it cannot ship as the voice of approved content. It will be removed or left unreachable once the Polly clips exist.
 - **No voice at all.** When the browser has no Mandarin voice, the prompt shows its pinyin, and the core marks that answer as assisted (`prompt-ready` with `degraded`). Such answers never count as independent evidence.
 - **No English in exercises.** Controls inside activities are icons with bilingual accessible names. Picture options are announced as "选项 n / Option n", not by emoji names, which would be English. The pause and exit dialogs are bilingual, as allowed for controls and safety.
@@ -48,4 +48,4 @@ M1 is implemented but its gate is open: Quest, tablet/stylus and phone-offline c
 
 ## Not done yet
 
-Audio generation; model download and attribution notices; `content:build`; stroke import (M3); language review; persisting evidence (M4).
+Polly synthesis of the remaining clips (the script exists, ADR 0008); model download and attribution notices; `content:build`; stroke import (M3); language review; persisting evidence (M4).

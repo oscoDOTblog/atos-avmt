@@ -1,12 +1,12 @@
 // M2 activities in 2D (A02, A04 partial, A14 partial): Object Discovery,
-// Sound Hunt, Character Smash and Number Rush on the draft Days 1–3 content.
+// Sound Hunt, Character Smash and Number Rush on the draft Week 1 content.
 // The browser is forced to report no speech voices, so audio prompts take
 // the deterministic "audio unavailable" path (pinyin fallback, answers
 // counted as assisted). Simulated input only.
 import { expect, test, type Page } from '@playwright/test';
 import { navigate, skipWelcome } from './helpers';
 
-const GLOSSES = ['hello', 'apple', 'water', 'book', 'cat', 'dog', 'tea', 'banana', 'chair', 'three'];
+const GLOSSES = ['hello', 'apple', 'water', 'book', 'cat', 'dog', 'tea', 'banana', 'chair', 'three', 'person', 'mouth', 'radical'];
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -56,9 +56,11 @@ async function playSelection(page: Page, questions: number, wrong = 0): Promise<
   await expect(page.getByTestId('activity-result')).toBeVisible();
 }
 
-test('Foundations lists Days 1–3; later-milestone steps are disabled and explained', async ({ page }) => {
+test('Foundations lists Week 1 (Days 1–7); later-milestone steps are disabled and explained', async ({ page }) => {
   await expect(page.getByTestId('draft-notice')).toBeVisible();
-  for (const day of [1, 2, 3]) await expect(page.getByTestId(`lesson-${day}`)).toBeVisible();
+  for (const day of [1, 2, 3, 4, 5, 6, 7]) await expect(page.getByTestId(`lesson-${day}`)).toBeVisible();
+  await expect(page.getByTestId('step-d4-learn-a')).toBeEnabled();
+  await expect(page.getByTestId('step-d7-write')).toBeDisabled();
   await expect(page.getByTestId('step-d1-objects')).toBeEnabled();
   await expect(page.getByTestId('step-d1-write')).toBeDisabled();
   await expect(page.getByTestId('step-d2-memory')).toBeDisabled();
@@ -70,13 +72,27 @@ test('Object Discovery shows each item before moving on and lists what was intro
   for (const hanzi of ['苹果', '水', '书']) {
     await expect(page.getByTestId('discovery-hanzi')).toHaveText(hanzi);
     await expect(discovery).toHaveAttribute('data-inspected', 'true');
-    await expect(discovery.locator('[data-placeholder]')).toBeVisible();
+    // 水 has its dtp-manny picture; 苹果 and 书 still use emoji stand-ins.
+    await expect(discovery.locator(hanzi === '水' ? '.visual__image' : '[data-placeholder]')).toBeVisible();
     await expectNoEnglish(page, 'discovery-activity');
     await page.getByTestId('discovery-next').click();
   }
   await expect(page.getByTestId('result-learned')).toHaveText('苹果 水 书');
   await page.getByTestId('result-back').click();
   await expect(page.getByTestId('step-d1-objects')).toContainText('已完成');
+});
+
+test('Day 4 discovery shows the dtp-manny picture and the radical variant form', async ({ page }) => {
+  await page.getByTestId('step-d4-learn-a').click();
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('人');
+  await expect(page.getByTestId('discovery-variants')).toHaveText('亻');
+  const picture = page.getByTestId('discovery-activity').locator('.visual__image');
+  await expect(picture).toHaveAttribute('src', /assets\/images\/person\.webp$/);
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
+  await expectNoEnglish(page, 'discovery-activity');
+  await page.getByTestId('discovery-next').click();
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('口');
+  await expect(page.getByTestId('discovery-variants')).toHaveCount(0);
 });
 
 test('Sound Hunt: demo, correction after a miss, independent score excludes assisted answers', async ({ page }) => {

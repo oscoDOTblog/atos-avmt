@@ -120,8 +120,8 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 
 ### M2 — Shared content and first activities (Phases 2–3)
 
-- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; audio generation, model import and `content:build` not started)*
-- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; owner review, Polly audio and Poly Pizza models pending)*
+- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, no Polly request made yet, ADR 0008; Poly Pizza model import and `content:build` not started)*
+- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips need Polly; owner review and Poly Pizza models pending)*
 - [x] Core activity state/action/result contract and deterministic question generator. *(selection activities and Object Discovery; unit tests, [2026-12-02-m2.md](test-results/2026-12-02-m2.md))*
 - [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D done with placeholder pictures/voice, E2E + contrast pass; AR done 2026-12-03 with placeholder cards, IWER emulator only, no Quest evidence)*
 - [ ] Pinyin hint on both clients: hidden by default, revealed per question, answers after it assisted, hint kinds in evidence; retire the Show pinyin setting ([ADR 0007](adr/0007-pinyin-hint.md)). *(done 2026-12-03 in 2D, unit + E2E; AR in IWER only, no Quest evidence)*
@@ -151,7 +151,7 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 ### M5 — Full beginner content and activity library (Phase 7)
 
 - [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market on both clients.
-- [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory.
+- [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; unreviewed)*
 - [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
 - [ ] Build mode-specific offline packs and install/remove/recovery flow.
 

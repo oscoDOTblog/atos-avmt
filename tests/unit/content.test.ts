@@ -1,8 +1,13 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../src/content/catalog';
 import { createRegistry } from '../../src/content/registry';
 import type { AssetRecord, ContentSource, Lesson, VocabularyItem } from '../../src/content/schema';
 import { validateContent } from '../../src/content/validate';
+import { generateSelectionQuestions, SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId } from '../../src/core/activities/selection';
+import { knownBeforeSteps, stepKey } from '../../src/core/curriculum/introductions';
+import { conceptSkillKey } from '../../src/core/learning';
 
 const clone = (): ContentSource => structuredClone(CONTENT) as ContentSource;
 const errors = (source: ContentSource, opts = {}) => validateContent(source, opts).filter((i) => i.level === 'error');
@@ -11,9 +16,11 @@ const vocab = (s: ContentSource, id: string) => s.vocabulary.find((v) => v.id ==
 const asset = (s: ContentSource, id: string) => s.assets.find((a) => a.id === id) as AssetRecord;
 const lesson = (s: ContentSource, day: number) => s.lessons.find((l) => l.day === day) as Lesson;
 
-describe('authored catalog (Days 1–3 draft)', () => {
+const inPublic = (path: string) => existsSync(join(process.cwd(), 'public', path));
+
+describe('authored catalog (Week 1 draft)', () => {
   it('has no errors; draft items and planned assets are pending', () => {
-    const issues = validateContent(CONTENT, { fileExists: () => false });
+    const issues = validateContent(CONTENT, { fileExists: inPublic });
     expect(issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(new Set(issues.filter((i) => i.level === 'pending').map((i) => i.code))).toEqual(
       new Set(['ASSET_PLANNED', 'NOT_APPROVED', 'STROKES_MISSING']),
@@ -24,12 +31,65 @@ describe('authored catalog (Days 1–3 draft)', () => {
     expect(codes(CONTENT, { release: true })).toContain('NOT_APPROVED');
   });
 
-  it('covers the Day 1–3 plan', () => {
+  it('covers the Week 1 plan', () => {
     const hanzi = CONTENT.vocabulary.map((v) => v.hanzi);
-    for (const word of ['你好', '苹果', '水', '书', '一', '二', '三', '猫', '狗', '茶', '香蕉', '椅子', '四', '五', '六', '七', '八', '九', '十']) {
-      expect(hanzi).toContain(word);
+    for (const word of ['你好', '苹果', '水', '书', '一', '二', '三', '猫', '狗', '茶', '香蕉', '椅子', '四', '五', '六', '七', '八', '九', '十']) expect(hanzi).toContain(word);
+    expect(CONTENT.lessons.map((l) => l.day).sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(CONTENT.characters.filter((c) => c.writingEnabled).map((c) => c.hanzi)).toEqual(['一', '二', '三', '十', '人', '口', '日', '月', '木', '大', '小']);
+  });
+
+  it('includes every dtp-manny V1 card with its picture and variant forms', () => {
+    const manny = [...'人刀力又口囗土夕大女子寸小工幺弓心戈手日月木水火田目示糸耳衣言贝走足钅门隹雨饣马', '狗', '猫', '鸟'];
+    for (const hanzi of manny) {
+      const v = CONTENT.vocabulary.find((w) => w.hanzi === hanzi);
+      expect(v?.imageId, hanzi).toBeDefined();
+      expect(CONTENT.assets.find((a) => a.id === v?.imageId)?.status, hanzi).toBe('present');
     }
-    expect(CONTENT.characters.filter((c) => c.writingEnabled).map((c) => c.hanzi)).toEqual(['一', '二', '三', '十']);
+    const variants = Object.fromEntries(CONTENT.characters.filter((c) => c.variants).map((c) => [c.hanzi, c.variants?.join('')]));
+    expect(variants).toEqual({ 水: '氵', 人: '亻', 手: '扌', 心: '忄', 火: '灬', 刀: '刂', 衣: '衤', 糸: '纟', 饣: '食', 示: '礻' });
+  });
+
+  it('introduces ten concepts a day on Days 4–7, in chunks of five', () => {
+    for (const day of [4, 5, 6, 7]) {
+      const lesson = CONTENT.lessons.find((l) => l.day === day) as Lesson;
+      const chunks = lesson.steps.filter((s) => s.activityId === 'object-discovery').map((s) => new Set(s.introduces.map((r) => r.conceptId)).size);
+      expect(chunks, `day ${day}`).toEqual([5, 5]);
+    }
+  });
+
+  it('never offers confusable concepts as each other\'s options', () => {
+    const facts = createRegistry(CONTENT).conceptFacts();
+    const byId = new Map(facts.map((f) => [f.id, f]));
+    const known = knownBeforeSteps(CONTENT.lessons);
+    let checked = 0;
+    for (const lesson of CONTENT.lessons) {
+      for (const step of lesson.steps) {
+        if (!(SELECTION_ACTIVITIES as readonly string[]).includes(step.activityId)) continue;
+        const activityId = step.activityId as SelectionActivityId;
+        const skill = SELECTION_RULES[activityId].skill;
+        const eligible = facts.filter((f) => known.get(stepKey(lesson.id, step.id))?.has(conceptSkillKey({ conceptId: f.id, skill }))).map((f) => f.id);
+        for (const seed of [1, 2, 3, 4, 5]) {
+          const run = generateSelectionQuestions(
+            { runId: 't', seed, activityId, purpose: step.purpose, mode: '2d', eligibleConceptIds: eligible, targetConceptIds: step.practices.map((r) => r.conceptId), difficulty: step.difficulty ?? 0, questionCount: step.questionCount ?? 5, demo: true },
+            facts,
+          );
+          expect(run.ok, step.id).toBe(true);
+          if (!run.ok) continue;
+          for (const q of [...run.questions, ...(run.demo ? [run.demo] : [])]) {
+            const confusable = byId.get(q.targetConceptId)?.confusable ?? [];
+            for (const option of q.options) expect(confusable, `${step.id} ${q.id}`).not.toContain(option);
+            checked++;
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(500);
+  });
+
+  it('marks an audio asset present only while its recorded clip exists for the current text', () => {
+    const present = CONTENT.assets.filter((a) => a.kind === 'audio' && a.status === 'present');
+    for (const a of present) expect(inPublic(a.path), a.path).toBe(true);
+    expect(present.every((a) => a.review.status === 'draft')).toBe(true);
   });
 });
 
@@ -51,6 +111,7 @@ describe('validator rules', () => {
   it('requires a visual, demonstration or quantity for every concept', () => {
     const s = clone();
     delete vocab(s, 'vocab.cat').modelId;
+    delete vocab(s, 'vocab.cat').imageId;
     expect(codes(s)).toContain('NO_VISUAL');
   });
 
@@ -109,7 +170,11 @@ describe('content registry views', () => {
   it('exercise views carry only Mandarin, pinyin, quantity and present media', () => {
     for (const v of CONTENT.vocabulary) {
       const view = registry.exercise(v.id);
-      const extra = v.quantity ? ['quantity'] : ['placeholder'];
+      const present = (id?: string) => CONTENT.assets.find((a) => a.id === id)?.status === 'present';
+      const extra = v.quantity ? ['quantity'] : present(v.imageId) ? ['image'] : ['placeholder'];
+      if (present(v.audioId)) extra.push('audio');
+      if (v.characterIds.length === 1 && CONTENT.characters.find((c) => c.id === v.characterIds[0])?.variants) extra.push('variants');
+      if (v.spokenText) extra.push('spokenText');
       expect(Object.keys(view).sort()).toEqual(['hanzi', 'id', 'pinyin', ...extra].sort());
       expect(view).not.toHaveProperty('devGloss');
       expect(view.hanzi).toMatch(/^\p{Script=Han}+$/u);

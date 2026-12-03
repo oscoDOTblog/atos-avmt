@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 入门学习 / Foundations (docs/V1_IMPLEMENTATION.md §2.2). M2: the draft
-// Days 1–3 lessons as a step list; each M2 activity step can be played on its
+// Week 1 (Days 1–7) lessons as a step list; each M2 activity step can be played on its
 // own. Lesson sequencing, checkpoints and resume are M3; results stay in
 // this page session until progress storage (M4).
 import { computed, nextTick, ref, shallowRef } from 'vue';
@@ -91,8 +91,8 @@ const independent = computed(() => result.value?.score);
       </h1>
       <p class="banner banner--warn" data-testid="draft-notice">
         <span>
-          <span lang="zh-Hans">草稿内容：尚未审核，图片和语音都是临时的。</span>
-          <span lang="en"> Draft content: not yet reviewed; pictures and voice are temporary placeholders.</span>
+          <span lang="zh-Hans">草稿内容：尚未审核。图片是临时的；没有录音的词用临时语音。</span>
+          <span lang="en"> Draft content: not yet reviewed. Pictures are placeholders; words without a clip use a placeholder voice.</span>
         </span>
       </p>
 

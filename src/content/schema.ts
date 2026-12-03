@@ -16,7 +16,7 @@ export interface Review {
   notes?: string;
 }
 
-export type LicenseId = 'CC0-1.0' | 'CC-BY-3.0' | 'CC-BY-4.0' | 'AWS-Polly-output' | 'AVMT-original';
+export type LicenseId = 'CC0-1.0' | 'CC-BY-3.0' | 'CC-BY-4.0' | 'AWS-Polly-output' | 'AVMT-original' | 'Owner-generated';
 
 export interface License {
   id: LicenseId;
@@ -27,7 +27,7 @@ export interface License {
 }
 
 export type AssetKind = 'audio' | 'image' | 'model' | 'demonstration';
-export type AssetProvider = 'amazon-polly' | 'poly-pizza' | 'avmt';
+export type AssetProvider = 'amazon-polly' | 'poly-pizza' | 'avmt' | 'dtp-manny';
 
 export interface AssetRecord {
   id: string;
@@ -49,7 +49,62 @@ export interface AssetRecord {
   review: Review;
 }
 
-export type Category = 'greeting' | 'food' | 'drink' | 'object' | 'animal' | 'furniture' | 'number';
+/**
+ * Provenance of one generated speech clip, written by `npm run content:audio`
+ * to `data/audio-manifest.json`. An audio asset is present only while its
+ * entry speaks the asset's current text.
+ */
+export interface AudioClipRecord {
+  text: string;
+  /** Path under `public/`. */
+  file: string;
+  provider: 'amazon-polly';
+  voice: string;
+  engine: string;
+  language: string;
+  format: 'mp3';
+  sampleRate: string;
+  /** SHA-256 of the synthesis request (text and voice settings). */
+  requestHash: string;
+  /** SHA-256 and size of the clip file. */
+  sha256: string;
+  bytes: number;
+  /** Set when the clip was reused from another project's Polly output. */
+  origin?: string;
+}
+
+/**
+ * A picture imported from the owner's dtp-manny flashcards by
+ * `npm run content:images`, recorded in `data/image-manifest.json`.
+ */
+export interface ImportedImageRecord {
+  /** Path under `public/`. */
+  file: string;
+  /** `dtp-manny@<commit>:<card id>`. */
+  origin: string;
+  /** Source file inside the dtp-manny repository, and its SHA-256. */
+  sourcePath: string;
+  sourceSha256: string;
+  sha256: string;
+  bytes: number;
+  width: number;
+  height: number;
+}
+
+export type Category =
+  | 'greeting'
+  | 'person'
+  | 'body'
+  | 'nature'
+  | 'place'
+  | 'action'
+  | 'descriptor'
+  | 'food'
+  | 'drink'
+  | 'object'
+  | 'animal'
+  | 'furniture'
+  | 'number';
 
 export interface VocabularyItem {
   id: string;
@@ -64,6 +119,10 @@ export interface VocabularyItem {
   demonstrationId?: string;
   /** Numeric value of a number word. */
   quantity?: number;
+  /** What the prompt audio says when it differs from `hanzi` (食 for the radical 饣). */
+  spokenText?: string;
+  /** Concepts whose picture or sound could be taken for this one; never each other's distractors. */
+  confusableWith?: string[];
   skills: Skill[];
   tags: string[];
   /** Developer-only English gloss. Never rendered in learning views. */
@@ -78,6 +137,8 @@ export interface CharacterItem {
   strokeCount?: number;
   strokeAssetId?: string;
   writingEnabled: boolean;
+  /** Radical forms of this character, e.g. 亻 for 人 (dtp-manny cards). */
+  variants?: string[];
   review: Review;
 }
 

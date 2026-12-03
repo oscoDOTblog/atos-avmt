@@ -1,0 +1,432 @@
+{
+  "image.big": {
+    "file": "assets/images/big.webp",
+    "origin": "dtp-manny@824ed93:radicals-09",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_09_retro.png",
+    "sourceSha256": "8f49f7a6fb013c6c8a6aef4bf75c1ac5a3a34076dbb7d48553201857f2d983a8",
+    "sha256": "25a55b1da415de4d8cfb4ff440f71c27665241fd0035e001d279818895265888",
+    "bytes": 5768,
+    "width": 320,
+    "height": 320
+  },
+  "image.bird": {
+    "file": "assets/images/bird.webp",
+    "origin": "dtp-manny@824ed93:animals-03",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_animals_03_retro.png",
+    "sourceSha256": "665e5cf3122cbede4c6e644ae50c982a55ae29011c669794ea98c5ae8c97960e",
+    "sha256": "10d256e49a174a6e5eb29681f3e0e79cf71f1b1f5b9d8816cbc08df18846f19e",
+    "bytes": 10672,
+    "width": 320,
+    "height": 320
+  },
+  "image.bow": {
+    "file": "assets/images/bow.webp",
+    "origin": "dtp-manny@824ed93:radicals-16",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_16_retro.png",
+    "sourceSha256": "b236e1caf049554bcd4100f113064d9f5b815da6bd3e7bf49c37cf5fd13040b5",
+    "sha256": "f4c071b7af446f06d5d21a5fd3211da255c9a60f79eabe2b4a809a25d51859d5",
+    "bytes": 5352,
+    "width": 320,
+    "height": 320
+  },
+  "image.cat": {
+    "file": "assets/images/cat.webp",
+    "origin": "dtp-manny@824ed93:animals-02",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_animals_02_retro.png",
+    "sourceSha256": "b7342c7e1e0249ace1fecac711683c5a6e09acf848ec9a81d180f6b442afdb22",
+    "sha256": "11796842db6826599834e94fe1d860f3cddc9df8955520b77e37481171a6f525",
+    "bytes": 10124,
+    "width": 320,
+    "height": 320
+  },
+  "image.child": {
+    "file": "assets/images/child.webp",
+    "origin": "dtp-manny@824ed93:radicals-11",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_11_retro.png",
+    "sourceSha256": "5eb84ec79747bb342b8d8ccea3825598f9956d51a77ebd403b92eb23e6f35c81",
+    "sha256": "4868fea6e05eaa9028d47fd292450175ed7fd6d07a61dbe88ca56c10996059b1",
+    "bytes": 7706,
+    "width": 320,
+    "height": 320
+  },
+  "image.clothing": {
+    "file": "assets/images/clothing.webp",
+    "origin": "dtp-manny@824ed93:radicals-30",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_30_retro.png",
+    "sourceSha256": "78000f6ba138ba0c79714c63796d6c2650a9c1a5e2a16c247d30a0f07f0dd459",
+    "sha256": "a50c98537f92f9fd285c44452e0ad297338fb5018764dccfeda37fe874e30f5b",
+    "bytes": 14428,
+    "width": 320,
+    "height": 320
+  },
+  "image.dagger-axe": {
+    "file": "assets/images/dagger-axe.webp",
+    "origin": "dtp-manny@824ed93:radicals-18",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_18_retro.png",
+    "sourceSha256": "7883ab5a608f0c03f08ba8346a77e2ce792053faf3705271852e384ec244cb07",
+    "sha256": "8859d9a20c38579d116040b3dd86648434305f3525bc1b1d486511107a95a10d",
+    "bytes": 7520,
+    "width": 320,
+    "height": 320
+  },
+  "image.dog": {
+    "file": "assets/images/dog.webp",
+    "origin": "dtp-manny@824ed93:animals-01",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_animals_01_retro.png",
+    "sourceSha256": "f8683b3cc4f1ae68ceaac4d19efe9793515d2d51c476aeb1c8093748b22fe950",
+    "sha256": "5514a44dd578a72ab44dfbdc9afb3d7ecccc27adacf4052ce95d9b505aaf0d16",
+    "bytes": 9886,
+    "width": 320,
+    "height": 320
+  },
+  "image.door": {
+    "file": "assets/images/door.webp",
+    "origin": "dtp-manny@824ed93:radicals-36",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_36_retro.png",
+    "sourceSha256": "deac88a99179914e567cfd181693ba31818f73b2d55469cc7045a278da7383a7",
+    "sha256": "ae17b0f11335eadf757a0e98f0844389d601e6dffebbdf6b0b1440f3be6a4635",
+    "bytes": 5828,
+    "width": 320,
+    "height": 320
+  },
+  "image.ear": {
+    "file": "assets/images/ear.webp",
+    "origin": "dtp-manny@824ed93:radicals-29",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_29_retro.png",
+    "sourceSha256": "82542fb9ce1aca833bed1c8f86c80cb8095ad00c032664e2a841fe62d92a589b",
+    "sha256": "8f3621228616cf0f27a8cf50ba4fafa71691b69448518d7210c2f65fdb51a7ce",
+    "bytes": 5248,
+    "width": 320,
+    "height": 320
+  },
+  "image.earth": {
+    "file": "assets/images/earth.webp",
+    "origin": "dtp-manny@824ed93:radicals-07",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_07_retro.png",
+    "sourceSha256": "b03114787a7075902ba970eb3f03afc1e331c6918269657280ceff69ecc04fc7",
+    "sha256": "5a252705c35cbc56acb2030b863a88e7d2a479ddfce8099fd8f6de8c50fca83f",
+    "bytes": 4024,
+    "width": 320,
+    "height": 320
+  },
+  "image.eat": {
+    "file": "assets/images/eat.webp",
+    "origin": "dtp-manny@824ed93:radicals-39",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_39_retro.png",
+    "sourceSha256": "d9716718d420d18d66c63e9f81ba690ed9394dfd034ab85b258b11c85885ba63",
+    "sha256": "dd0be14d5339e68609c9f67aa095adeac6798433c7140723617a8ed1889f2fb1",
+    "bytes": 9818,
+    "width": 320,
+    "height": 320
+  },
+  "image.enclosure": {
+    "file": "assets/images/enclosure.webp",
+    "origin": "dtp-manny@824ed93:radicals-06",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_06_retro.png",
+    "sourceSha256": "b80c4f4eb563cd0b68cc2dc0f5578107e478aa2e597bed4406b7115edaf7be81",
+    "sha256": "75e65d9af2e581baa4a78736c0560ae8f774044a5c64b0c4c9db5a20d61b3442",
+    "bytes": 15154,
+    "width": 320,
+    "height": 320
+  },
+  "image.eye": {
+    "file": "assets/images/eye.webp",
+    "origin": "dtp-manny@824ed93:radicals-26",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_26_retro.png",
+    "sourceSha256": "b0d31cefc930250379fbfe905c76bb1c5c0603999ebc8eb0a1734a7ddeaa7932",
+    "sha256": "78e8e26fc2f2535a62de232c9b980e651fbe458852857a4906a24bf6b59d1913",
+    "bytes": 7916,
+    "width": 320,
+    "height": 320
+  },
+  "image.field": {
+    "file": "assets/images/field.webp",
+    "origin": "dtp-manny@824ed93:radicals-25",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_25_retro.png",
+    "sourceSha256": "d5de6cb2e168918ac9c8a825ef72d53482c97f00d7710a71f96451d1dee0d3f9",
+    "sha256": "218fc8cc24ad2daacdcac696f9d22d5e9af3b7ea7f998740e1cbb587afb146e3",
+    "bytes": 22212,
+    "width": 320,
+    "height": 320
+  },
+  "image.fire": {
+    "file": "assets/images/fire.webp",
+    "origin": "dtp-manny@824ed93:radicals-24",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_24_retro.png",
+    "sourceSha256": "27a7db6d4c7393de2d182d562fd5d4afbcf04a2d621edaebf6a5170aecd4a1af",
+    "sha256": "ae003efd15c598139b9f57aa2998d723dcc8612d2bacfb6cc220c0733c8a750b",
+    "bytes": 7934,
+    "width": 320,
+    "height": 320
+  },
+  "image.foot": {
+    "file": "assets/images/foot.webp",
+    "origin": "dtp-manny@824ed93:radicals-34",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_34_retro.png",
+    "sourceSha256": "1d5389582d521d186465cfe801b6c9492aceecb4bb5947f271348157b33c502b",
+    "sha256": "dd8e1b0f6c12c2376e9ab505a37dcbaf0c0bf582288c118cf84db7e45978f22e",
+    "bytes": 4770,
+    "width": 320,
+    "height": 320
+  },
+  "image.gold": {
+    "file": "assets/images/gold.webp",
+    "origin": "dtp-manny@824ed93:radicals-35",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_35_retro.png",
+    "sourceSha256": "15e706d3debac49181e0061bd828204a0b7d9e528e4541a3acfedae1a8d1a3a9",
+    "sha256": "9c254822f60c21c72e433bb0079b9e2e1dbd04873d077ec37e208e061904a32c",
+    "bytes": 7996,
+    "width": 320,
+    "height": 320
+  },
+  "image.hand": {
+    "file": "assets/images/hand.webp",
+    "origin": "dtp-manny@824ed93:radicals-19",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_19_retro.png",
+    "sourceSha256": "772061b314c463630b6ef558cb43710bff9fd42c06b43b555aca56fbac6602f2",
+    "sha256": "2bc067f403ab691cf79ffd76583bf3cce5a35e41d6568359b8c9ce781e0fde03",
+    "bytes": 8142,
+    "width": 320,
+    "height": 320
+  },
+  "image.heart": {
+    "file": "assets/images/heart.webp",
+    "origin": "dtp-manny@824ed93:radicals-17",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_17_retro.png",
+    "sourceSha256": "130afca8552fb5abde5182445ac4b5a4b609cd27fa76581f92db41d5a4797c4b",
+    "sha256": "6e31e305314129071a552b11ab22dc329c263a3a38a9d343802ff12cc4449b79",
+    "bytes": 10358,
+    "width": 320,
+    "height": 320
+  },
+  "image.horse": {
+    "file": "assets/images/horse.webp",
+    "origin": "dtp-manny@824ed93:radicals-40",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_40_retro.png",
+    "sourceSha256": "5904009ae38e7de2b0bce02388caf6db8c68e057805908fefcb0e5c834427ca9",
+    "sha256": "ab2220d94469ed43b07276093f3b318848299ac26f950454933b617a237090a9",
+    "bytes": 9714,
+    "width": 320,
+    "height": 320
+  },
+  "image.inch": {
+    "file": "assets/images/inch.webp",
+    "origin": "dtp-manny@824ed93:radicals-12",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_12_retro.png",
+    "sourceSha256": "f9deb24b8561074f5e1942d4c9e16f7de85d95e274cae3c020be808f188e72e7",
+    "sha256": "8fc2b02b21c0d71b19b3724367dff4fb73dabbba679e769688662175f92c6158",
+    "bytes": 3266,
+    "width": 320,
+    "height": 320
+  },
+  "image.knife": {
+    "file": "assets/images/knife.webp",
+    "origin": "dtp-manny@824ed93:radicals-02",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_02_retro.png",
+    "sourceSha256": "6ddf0db634948eab8336e26ef21617f1f77ebd8c014e18698d633f6b8bc9fba5",
+    "sha256": "29ddcdc5034954acf5b8acf331c7b0099164b57af98c49e423c178ca8b3d9f23",
+    "bytes": 7934,
+    "width": 320,
+    "height": 320
+  },
+  "image.moon": {
+    "file": "assets/images/moon.webp",
+    "origin": "dtp-manny@824ed93:radicals-21",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_21_retro.png",
+    "sourceSha256": "1366a45460de117252d6f15c39bd6f33667167d9d7ff7d0c7a8be2c23cab92d4",
+    "sha256": "7e329fc954ef510254446ed9c43f7efcdf7c3ed6fbb8d4b3aa21f7a84e87abbf",
+    "bytes": 4270,
+    "width": 320,
+    "height": 320
+  },
+  "image.mouth": {
+    "file": "assets/images/mouth.webp",
+    "origin": "dtp-manny@824ed93:radicals-05",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_05_retro.png",
+    "sourceSha256": "6529b11bf78318936fa7680ab73328f03291288f97c85b34c7f888cd788f64e7",
+    "sha256": "73eca9c8f05dcb265e0fce419ca058521b3c85e817507efb04529c4ae3485d80",
+    "bytes": 5944,
+    "width": 320,
+    "height": 320
+  },
+  "image.person": {
+    "file": "assets/images/person.webp",
+    "origin": "dtp-manny@824ed93:radicals-01",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_person_retro.png",
+    "sourceSha256": "2de605fabc4cd8fbbacc29deb75dfc4f511146000096174e5d74c668691b9a51",
+    "sha256": "d4420ecc9d7f3439ac5b094ddd0402c7e3a7b281aa2910573555263296a6301a",
+    "bytes": 6614,
+    "width": 320,
+    "height": 320
+  },
+  "image.power": {
+    "file": "assets/images/power.webp",
+    "origin": "dtp-manny@824ed93:radicals-03",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_03_retro.png",
+    "sourceSha256": "13ce58cf532982a84079b55bca283be527695d49d06069cf7f0faa67b59b4ef0",
+    "sha256": "5c664da143aa282189d117b9340ddd1a2b06aaf943c82d532d3132603d088773",
+    "bytes": 9950,
+    "width": 320,
+    "height": 320
+  },
+  "image.rain": {
+    "file": "assets/images/rain.webp",
+    "origin": "dtp-manny@824ed93:radicals-38",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_38_retro.png",
+    "sourceSha256": "dc6d786393db5e7faeef82d22923fbcb4eb078f5031a9085033f81a5fbfc1521",
+    "sha256": "fcf440056d89fa12c5fbfa423ad0cb099cfa927122d5eba11916dcd6dc7705f4",
+    "bytes": 5604,
+    "width": 320,
+    "height": 320
+  },
+  "image.right-hand": {
+    "file": "assets/images/right-hand.webp",
+    "origin": "dtp-manny@824ed93:radicals-04",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_04_retro.png",
+    "sourceSha256": "53a1ce1472dc5fd28b993a2de2ee0f47aea12cffc2dcca4875ece5a4d143fc4d",
+    "sha256": "e1e8da93efffa15a556eeb96e8e4e9500f7c6011a137376b0318f797ec3dbbfe",
+    "bytes": 6608,
+    "width": 320,
+    "height": 320
+  },
+  "image.shell": {
+    "file": "assets/images/shell.webp",
+    "origin": "dtp-manny@824ed93:radicals-32",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_32_retro.png",
+    "sourceSha256": "16227a241b2f0df8dafc7ad9d817f8625a6cd4d40ac88a2266a3c25187d131d5",
+    "sha256": "7b5e4bd215d61b0ea33d85a1d8e567b3404b5e8aff190e9c8b74fd8b339ee095",
+    "bytes": 7918,
+    "width": 320,
+    "height": 320
+  },
+  "image.short-tailed-bird": {
+    "file": "assets/images/short-tailed-bird.webp",
+    "origin": "dtp-manny@824ed93:radicals-37",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_37_retro.png",
+    "sourceSha256": "4aea60b179bd8a3785e266387bfa706edb984142fa824e9c2f6a5322801a1381",
+    "sha256": "93b96d18017be73cb6862fb083dcc484987954b1c111b4190a0ee6661bad4a8d",
+    "bytes": 8314,
+    "width": 320,
+    "height": 320
+  },
+  "image.show": {
+    "file": "assets/images/show.webp",
+    "origin": "dtp-manny@824ed93:radicals-27",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_27_retro.png",
+    "sourceSha256": "39e3e028ad266137a732dda3e9852c3e9174166d3363855840886694b0db205b",
+    "sha256": "81cb90e5944063767918594531b00521e74d319aab8724c50712dd7b27a299cd",
+    "bytes": 6456,
+    "width": 320,
+    "height": 320
+  },
+  "image.silk": {
+    "file": "assets/images/silk.webp",
+    "origin": "dtp-manny@824ed93:radicals-28",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_28_retro.png",
+    "sourceSha256": "bd7b00f941a3f27d1faa546b0b5834d047936e1064567b55b26b3413eca91c4e",
+    "sha256": "dcc4e1747b6234855366e9fd16b85476dfcacaaa77f1a979c2e230a4b3ea68a7",
+    "bytes": 9596,
+    "width": 320,
+    "height": 320
+  },
+  "image.small": {
+    "file": "assets/images/small.webp",
+    "origin": "dtp-manny@824ed93:radicals-13",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_13_retro.png",
+    "sourceSha256": "6260da7201d6f6bff6c06bb178631f98cffd367f210dc1d87b748c34224b5ad1",
+    "sha256": "c1b923536dfa19f517aa82313af8254e70986ad87baf2da5b495bf4af531879f",
+    "bytes": 5076,
+    "width": 320,
+    "height": 320
+  },
+  "image.speech": {
+    "file": "assets/images/speech.webp",
+    "origin": "dtp-manny@824ed93:radicals-31",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_31_retro.png",
+    "sourceSha256": "c83873838248cfd103ad3970527dddcfacbc65d98c3a555a389f258c0c6bd438",
+    "sha256": "35170d88a9abccec05522750a38a78ff1cb3bc02b402af2dabb219c3ac98025e",
+    "bytes": 13272,
+    "width": 320,
+    "height": 320
+  },
+  "image.sun": {
+    "file": "assets/images/sun.webp",
+    "origin": "dtp-manny@824ed93:radicals-20",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_20_retro.png",
+    "sourceSha256": "97fb7dacf5e71a1ae69114bda8ddd19124d0519122e84c0b777baf7dd991a51a",
+    "sha256": "0c6d0fffde536e5af41083e56986433e8adbc46445bb66749fa1085f5550de7e",
+    "bytes": 5386,
+    "width": 320,
+    "height": 320
+  },
+  "image.sunset": {
+    "file": "assets/images/sunset.webp",
+    "origin": "dtp-manny@824ed93:radicals-08",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_08_retro.png",
+    "sourceSha256": "bf885aea57f13f9d5bc9f4e1b036ad5ae77b7ced960f33e040282a008c3c1451",
+    "sha256": "d9c34a18c6252932895347097b073f31c1d1ec58d023cc43bd2063f1ef36b06b",
+    "bytes": 4754,
+    "width": 320,
+    "height": 320
+  },
+  "image.tiny": {
+    "file": "assets/images/tiny.webp",
+    "origin": "dtp-manny@824ed93:radicals-15",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_15_retro.png",
+    "sourceSha256": "d1fc2344e017a6288d39402ab6d97b387980521c155406ac063b134e7790233a",
+    "sha256": "6e522b8ae607193b4cce5f79bfcae5dac5cc59eec5024f09cca82b2bd26c5bbf",
+    "bytes": 5846,
+    "width": 320,
+    "height": 320
+  },
+  "image.tree": {
+    "file": "assets/images/tree.webp",
+    "origin": "dtp-manny@824ed93:radicals-22",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_22_retro.png",
+    "sourceSha256": "b3d90bd920cb07f22c503a159d89fcdee4a0f2d22b614b5925a31502bda600dc",
+    "sha256": "828eed8d94e727be48c55947a67ee70e853daa63e966a0e7500d572b73c9e3ba",
+    "bytes": 11886,
+    "width": 320,
+    "height": 320
+  },
+  "image.walk": {
+    "file": "assets/images/walk.webp",
+    "origin": "dtp-manny@824ed93:radicals-33",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_33_retro.png",
+    "sourceSha256": "effa5c2f926c962c255a3f4b432a018003a30f1dedee6d00c5c6bfbea81d80e0",
+    "sha256": "953785a3a0f8599e645261411a8a9fdb99c2284426897bacad680db8d771086a",
+    "bytes": 5300,
+    "width": 320,
+    "height": 320
+  },
+  "image.water": {
+    "file": "assets/images/water.webp",
+    "origin": "dtp-manny@824ed93:radicals-23",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_23_retro.png",
+    "sourceSha256": "616ad2813683ced8ec86cf66e464eaa2047609f9dca103bc5efddd1a043c40d4",
+    "sha256": "7683127166a585de298154921a41795ed9ad0dadd545122437275b36c9d49aa7",
+    "bytes": 9154,
+    "width": 320,
+    "height": 320
+  },
+  "image.woman": {
+    "file": "assets/images/woman.webp",
+    "origin": "dtp-manny@824ed93:radicals-10",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_10_retro.png",
+    "sourceSha256": "ec9c114ef5318ceabfc492ec53bd5619322bfc3be9ac81cdf9e6a06d3fd4d257",
+    "sha256": "21215cdbf61cc525f701ed1ef6cbe643f1a77d43766661f718aed6679dd70c57",
+    "bytes": 6748,
+    "width": 320,
+    "height": 320
+  },
+  "image.work": {
+    "file": "assets/images/work.webp",
+    "origin": "dtp-manny@824ed93:radicals-14",
+    "sourcePath": "app/src/main/res/drawable-nodpi/flashcard_radicals_14_retro.png",
+    "sourceSha256": "79af41f6584023679a831c681f8d172c008852e79ade3768c55658b8ba7879e3",
+    "sha256": "e57bf63476ab59be2413e594f252f2d51a35ff4cfcd3fc6832432b5291c1954f",
+    "bytes": 14310,
+    "width": 320,
+    "height": 320
+  }
+}

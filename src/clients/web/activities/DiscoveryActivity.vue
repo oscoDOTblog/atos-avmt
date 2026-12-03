@@ -48,7 +48,7 @@ async function present(): Promise<void> {
   const mine = ++token;
   const c = concept.value;
   speaking.value = true;
-  const outcome = await prompts.say({ url: c.audio ? assetUrl(c.audio) : undefined, text: c.hanzi });
+  const outcome = await prompts.say({ url: c.audio ? assetUrl(c.audio) : undefined, text: c.spokenText ?? c.hanzi });
   if (mine !== token) return;
   speaking.value = false;
   audioMissing.value = outcome === 'unavailable';
@@ -104,6 +104,7 @@ onBeforeUnmount(() => {
       >
         <ConceptVisual size="stage" :concept="concept" />
         <span class="discovery__hanzi hanzi" lang="zh-Hans" data-testid="discovery-hanzi">{{ concept.hanzi }}</span>
+        <span v-if="concept.variants" class="discovery__variants hanzi" lang="zh-Hans" data-testid="discovery-variants">{{ concept.variants.join(' ') }}</span>
         <span v-if="showPinyin || audioMissing" class="pinyin" lang="zh-Latn-pinyin" data-testid="discovery-pinyin">{{ concept.pinyin }}</span>
         <span class="discovery__sound"><ActIcon :name="audioMissing ? 'mute' : 'sound'" :size="28" /></span>
       </button>

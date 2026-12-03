@@ -1473,6 +1473,12 @@ button.option.option--wrong {
   font-size: 3.4rem;
 }
 
+/* Radical variant forms (亻 for 人), smaller and secondary to the character. */
+.discovery__variants {
+  font-size: 1.6rem;
+  color: var(--muted);
+}
+
 .discovery__nav {
   display: flex;
   gap: 12px;

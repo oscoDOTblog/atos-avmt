@@ -1,6 +1,6 @@
-// Spoken prompts for activities, shared by both clients. Plays the reviewed
-// clip when it is present. While a clip is still missing (draft content,
-// ADR 0006) it falls back to the browser's own Mandarin voice as a clearly
+// Spoken prompts for activities, shared by both clients. Plays the generated
+// clip when it is present (draft until the owner reviews it, ADR 0008).
+// While a clip is still missing (ADR 0006) it falls back to the browser's own Mandarin voice as a clearly
 // temporary placeholder; release validation rejects content without clips,
 // so the placeholder can never ship as the real voice. When neither is
 // available the caller is told, so the answer is not counted as independent.

@@ -1,4 +1,5 @@
-// Days 1–3 vocabulary (docs/CONTENT_GUIDE.md §1.1–1.2). Draft until the
+// Week 1 vocabulary, Days 1–7 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7 use
+// characters from the owner's dtp-manny V1 set, ADR 0008). Draft until the
 // owner's language review. `devGloss` is developer-only and stripped from
 // every exercise view.
 import type { Skill } from '../../core/learning.js';
@@ -21,6 +22,44 @@ interface Entry {
   tags?: string[];
   /** Review note for the language/asset reviewer. */
   note?: string;
+  /** Also has a dtp-manny picture (shown until the model exists). */
+  image?: boolean;
+  confusable?: string[];
+}
+
+interface MannyEntry {
+  key: string;
+  hanzi: string;
+  pinyin: string;
+  category: Category;
+  gloss: string;
+  writable?: boolean;
+  /** Keys of confusable concepts. */
+  confusable?: string[];
+  /** Text the clip speaks when it differs from the radical. */
+  spoken?: string;
+  note?: string;
+}
+
+/** A dtp-manny card: its picture is the visual (no model is planned). */
+function manny(e: MannyEntry): VocabularyItem {
+  const skills: Skill[] = [...OBJECT_SKILLS];
+  if (e.writable) skills.push('writing');
+  return {
+    id: `vocab.${e.key}`,
+    hanzi: e.hanzi,
+    pinyin: e.pinyin,
+    category: e.category,
+    characterIds: [`char.${e.hanzi}`],
+    audioId: `audio.${e.key}`,
+    imageId: `image.${e.key}`,
+    ...(e.spoken ? { spokenText: e.spoken } : {}),
+    ...(e.confusable ? { confusableWith: e.confusable.map((k) => `vocab.${k}`) } : {}),
+    skills,
+    tags: ['dtp-manny'],
+    devGloss: e.gloss,
+    review: e.note ? { ...DRAFT, notes: e.note } : DRAFT,
+  };
 }
 
 function vocab(e: Entry): VocabularyItem {
@@ -34,6 +73,8 @@ function vocab(e: Entry): VocabularyItem {
     characterIds: [...e.hanzi].map((c) => `char.${c}`),
     audioId: `audio.${e.key}`,
     ...(e.visual ? { modelId: `model.${e.key}` } : {}),
+    ...(e.image ? { imageId: `image.${e.key}` } : {}),
+    ...(e.confusable ? { confusableWith: e.confusable.map((k) => `vocab.${k}`) } : {}),
     ...(e.category === 'greeting' ? { demonstrationId: `demo.${e.key}` } : {}),
     ...(e.quantity !== undefined ? { quantity: e.quantity } : {}),
     skills,
@@ -61,14 +102,62 @@ export const VOCABULARY: readonly VocabularyItem[] = [
   // Day 1. 你好 is read nǐ hǎo; spoken with third-tone sandhi (ní hǎo).
   vocab({ key: 'hello', hanzi: '你好', pinyin: 'nǐ hǎo', category: 'greeting', gloss: 'hello', tags: ['social'] }),
   vocab({ key: 'apple', hanzi: '苹果', pinyin: 'píngguǒ', category: 'food', gloss: 'apple', visual: true, tags: ['countable', 'physical-object'] }),
-  vocab({ key: 'water', hanzi: '水', pinyin: 'shuǐ', category: 'drink', gloss: 'water', visual: true, tags: ['mass', 'physical-object'], note: 'Ambiguous referent: the visual must read as water, not as a cup or glass.' }),
+  vocab({ key: 'water', hanzi: '水', pinyin: 'shuǐ', category: 'drink', gloss: 'water', visual: true, tags: ['mass', 'physical-object'], note: 'Ambiguous referent: the visual must read as water, not as a cup or glass.', image: true, confusable: ['rain'] }),
   vocab({ key: 'book', hanzi: '书', pinyin: 'shū', category: 'object', gloss: 'book', visual: true, tags: ['countable', 'physical-object'] }),
   // Day 2
-  vocab({ key: 'cat', hanzi: '猫', pinyin: 'māo', category: 'animal', gloss: 'cat', visual: true, tags: ['countable'] }),
-  vocab({ key: 'dog', hanzi: '狗', pinyin: 'gǒu', category: 'animal', gloss: 'dog', visual: true, tags: ['countable'] }),
+  vocab({ key: 'cat', hanzi: '猫', pinyin: 'māo', category: 'animal', gloss: 'cat', visual: true, tags: ['countable'], image: true }),
+  vocab({ key: 'dog', hanzi: '狗', pinyin: 'gǒu', category: 'animal', gloss: 'dog', visual: true, tags: ['countable'], image: true }),
   vocab({ key: 'tea', hanzi: '茶', pinyin: 'chá', category: 'drink', gloss: 'tea', visual: true, tags: ['mass', 'physical-object'], note: 'Must be distinguishable from 水 in both modes.' }),
   vocab({ key: 'banana', hanzi: '香蕉', pinyin: 'xiāngjiāo', category: 'food', gloss: 'banana', visual: true, tags: ['countable', 'physical-object'] }),
   vocab({ key: 'chair', hanzi: '椅子', pinyin: 'yǐzi', category: 'furniture', gloss: 'chair', visual: true, tags: ['countable', 'physical-object'] }),
+  // Days 4–7: the dtp-manny V1 radicals and 鸟 (ADR 0008), with Manny's
+  // pictures. Several are taught as characters rather than everyday words;
+  // the review notes say which. Confusable pictures or sounds are never each
+  // other's distractors.
+  // Day 4: people and the body
+  manny({ key: 'person', hanzi: '人', pinyin: 'rén', category: 'person', gloss: 'person', writable: true, confusable: ['woman', 'child', 'work', 'speech'] }),
+  manny({ key: 'mouth', hanzi: '口', pinyin: 'kǒu', category: 'body', gloss: 'mouth', writable: true, confusable: ['speech', 'enclosure'], note: 'Everyday word for mouth is 嘴; 口 is taught as the character.' }),
+  manny({ key: 'hand', hanzi: '手', pinyin: 'shǒu', category: 'body', gloss: 'hand', confusable: ['right-hand', 'power'] }),
+  manny({ key: 'eye', hanzi: '目', pinyin: 'mù', category: 'body', gloss: 'eye', confusable: ['tree'], note: 'Everyday word is 眼睛. Homophone of 木 (mù); they are never offered together.' }),
+  manny({ key: 'ear', hanzi: '耳', pinyin: 'ěr', category: 'body', gloss: 'ear', note: 'Everyday word is 耳朵.' }),
+  manny({ key: 'woman', hanzi: '女', pinyin: 'nǚ', category: 'person', gloss: 'woman', confusable: ['person', 'child'], note: 'Bound form; the everyday word is 女人.' }),
+  manny({ key: 'child', hanzi: '子', pinyin: 'zǐ', category: 'person', gloss: 'child, son', confusable: ['person', 'woman'], note: 'Picture is a young boy; 子 alone is literary (孩子, 儿子). Also the neutral-tone suffix in 椅子.' }),
+  manny({ key: 'heart', hanzi: '心', pinyin: 'xīn', category: 'body', gloss: 'heart', note: 'The picture is an anatomical heart.' }),
+  manny({ key: 'foot', hanzi: '足', pinyin: 'zú', category: 'body', gloss: 'foot', confusable: ['walk'], note: 'Everyday word is 脚.' }),
+  manny({ key: 'power', hanzi: '力', pinyin: 'lì', category: 'descriptor', gloss: 'power, strength', confusable: ['hand'] }),
+  // Day 5: nature and animals
+  manny({ key: 'sun', hanzi: '日', pinyin: 'rì', category: 'nature', gloss: 'sun', writable: true, confusable: ['sunset'], note: 'Everyday word for the sun is 太阳; 日 is taught as the character.' }),
+  manny({ key: 'moon', hanzi: '月', pinyin: 'yuè', category: 'nature', gloss: 'moon', writable: true, note: 'Everyday word for the moon is 月亮; 月 is taught as the character.' }),
+  manny({ key: 'fire', hanzi: '火', pinyin: 'huǒ', category: 'nature', gloss: 'fire' }),
+  manny({ key: 'tree', hanzi: '木', pinyin: 'mù', category: 'nature', gloss: 'wood', writable: true, confusable: ['eye'], note: 'Picture is cut logs (wood); the everyday word for a tree is 树.' }),
+  manny({ key: 'rain', hanzi: '雨', pinyin: 'yǔ', category: 'nature', gloss: 'rain', confusable: ['water'] }),
+  manny({ key: 'earth', hanzi: '土', pinyin: 'tǔ', category: 'nature', gloss: 'earth, soil', confusable: ['field'] }),
+  manny({ key: 'field', hanzi: '田', pinyin: 'tián', category: 'nature', gloss: 'field', confusable: ['earth'] }),
+  manny({ key: 'sunset', hanzi: '夕', pinyin: 'xī', category: 'nature', gloss: 'sunset, evening', confusable: ['sun'], note: 'Literary; picture is the sun at the horizon.' }),
+  manny({ key: 'horse', hanzi: '马', pinyin: 'mǎ', category: 'animal', gloss: 'horse' }),
+  manny({ key: 'bird', hanzi: '鸟', pinyin: 'niǎo', category: 'animal', gloss: 'bird', confusable: ['short-tailed-bird'] }),
+  // Day 6: things
+  manny({ key: 'door', hanzi: '门', pinyin: 'mén', category: 'object', gloss: 'door' }),
+  manny({ key: 'knife', hanzi: '刀', pinyin: 'dāo', category: 'object', gloss: 'knife', confusable: ['dagger-axe'] }),
+  manny({ key: 'bow', hanzi: '弓', pinyin: 'gōng', category: 'object', gloss: 'bow', confusable: ['work'], note: 'Homophone of 工 (gōng); they are never offered together.' }),
+  manny({ key: 'dagger-axe', hanzi: '戈', pinyin: 'gē', category: 'object', gloss: 'dagger-axe', confusable: ['knife'], note: 'Historical weapon; radical only.' }),
+  manny({ key: 'clothing', hanzi: '衣', pinyin: 'yī', category: 'object', gloss: 'clothing', confusable: ['silk'], note: 'Everyday word is 衣服. Homophone of 一 (numbers never share a question with it).' }),
+  manny({ key: 'shell', hanzi: '贝', pinyin: 'bèi', category: 'object', gloss: 'cowrie shell', confusable: ['gold', 'show'], note: 'Everyday word is 贝壳.' }),
+  manny({ key: 'gold', hanzi: '钅', pinyin: 'jīn', category: 'object', gloss: 'gold, metal', spoken: '金', confusable: ['shell', 'show'], note: 'Radical form only; the clip speaks 金.' }),
+  manny({ key: 'silk', hanzi: '糸', pinyin: 'mì', category: 'object', gloss: 'fine silk', confusable: ['clothing'], note: 'Radical; mì is the dictionary reading, often called 绞丝旁. Check the clip.' }),
+  manny({ key: 'eat', hanzi: '饣', pinyin: 'shí', category: 'food', gloss: 'eat, food', spoken: '食', note: 'Radical form of 食; the clip speaks 食.' }),
+  manny({ key: 'short-tailed-bird', hanzi: '隹', pinyin: 'zhuī', category: 'animal', gloss: 'short-tailed bird', confusable: ['bird'], note: 'Radical only.' }),
+  // Day 7: actions and sizes
+  manny({ key: 'walk', hanzi: '走', pinyin: 'zǒu', category: 'action', gloss: 'walk', confusable: ['foot'] }),
+  manny({ key: 'speech', hanzi: '言', pinyin: 'yán', category: 'action', gloss: 'speech', confusable: ['mouth', 'person'], note: 'Literary; picture is two people with speech bubbles.' }),
+  manny({ key: 'work', hanzi: '工', pinyin: 'gōng', category: 'action', gloss: 'work', confusable: ['bow', 'person'], note: 'Picture is a carpenter at a workbench. Homophone of 弓.' }),
+  manny({ key: 'right-hand', hanzi: '又', pinyin: 'yòu', category: 'action', gloss: 'right hand; again', confusable: ['hand'], note: 'Means "again" in modern use; the picture shows a repeating hand gesture.' }),
+  manny({ key: 'show', hanzi: '示', pinyin: 'shì', category: 'action', gloss: 'show', confusable: ['gold', 'shell'], note: 'Abstract; picture is a gem on a pedestal.' }),
+  manny({ key: 'big', hanzi: '大', pinyin: 'dà', category: 'descriptor', gloss: 'big', writable: true, confusable: ['small', 'tiny', 'inch'], note: 'Picture contrasts a large boulder with a pebble; needs the contrast to read.' }),
+  manny({ key: 'small', hanzi: '小', pinyin: 'xiǎo', category: 'descriptor', gloss: 'small', writable: true, confusable: ['big', 'tiny', 'inch'], note: 'Picture: a seedling beside a large flowerpot; the pot dominates and may read as big.' }),
+  manny({ key: 'tiny', hanzi: '幺', pinyin: 'yāo', category: 'descriptor', gloss: 'tiny', confusable: ['big', 'small', 'inch'], note: 'Radical only.' }),
+  manny({ key: 'inch', hanzi: '寸', pinyin: 'cùn', category: 'descriptor', gloss: 'inch', confusable: ['big', 'small', 'tiny'], note: 'Picture is a ruler showing a short span.' }),
+  manny({ key: 'enclosure', hanzi: '囗', pinyin: 'wéi', category: 'place', gloss: 'enclosure', confusable: ['mouth'], note: 'Radical only; looks like 口. Check how the clip reads 囗.' }),
   // Numbers: 一二三 on Day 1, 四–十 on Day 3.
   ...NUMBERS.map(([key, hanzi, pinyin, quantity]) =>
     vocab({ key, hanzi, pinyin, category: 'number', gloss: key, quantity, writable: WRITABLE_NUMBERS.has(hanzi), tags: ['number'] }),

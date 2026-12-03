@@ -20,17 +20,19 @@ The following is a seed authoring plan, not a production-complete, language-revi
 | 01 | 你好、苹果、水、书、一、二、三 | Observe/trace 横; write 一二三; object discovery/sound hunt | Match three objects by audio; quantities 1–3; guided writing |
 | 02 | 猫、狗、茶、香蕉、椅子 | Review 一二三; memory grid and object/word association | Independent matching on introduced items |
 | 03 | 四、五、六、七、八、九、十 | 竖; write 十; count and Number Rush (untimed until eligible) | Recognize counts 1–10 in small chunks; trace 十 |
-| 04 | 人、大、小、口、山 | 撇、捺、点 and turns as needed; write 人、大、口 | Match sizes/people; guided writing |
-| 05 | 红色、蓝色、绿色、黄色、黑色、白色 | Color matching; introduce abbreviated color forms before conflict | Match spoken/written colors with unambiguous swatches |
-| 06 | Formal tone contrasts, neutral tone intro | Listen then choose contour/contrast; visual/audio replay | Distinguish reviewed sounds, no speaking grade |
-| 07 | Review only | Mixed listening, reading and writing checkpoint | Review weak concepts; benchmark only on familiar items |
-| 08 | 米饭、面包、牛奶、鸡蛋、橙子 | Food discovery; one-item market orders | Identify food/drink without translation |
-| 09 | 上、下、左、右、桌子 | Write 上、下; visual location contrasts | Match spatial meanings; no unseen sentence test |
+| 04 | 人口手目耳 / 女子心足力 | 撇、捺; write 人、口 | Match people and body parts by audio and Hanzi |
+| 05 | 日月火木雨 / 土田夕马鸟 | 横折; write 日、月、木 | Match nature items and animals; 雨 distinct from 水 |
+| 06 | 门刀弓戈衣 / 贝钅糸饣隹 | Review writing 人口日月木 | Match objects; variant forms seen in discovery |
+| 07 | 走言工又示 / 大小幺寸囗 | Write 大、小; writing checkpoint | Match actions and size contrasts on introduced items |
+| 08 | Week 1 review, then 米饭、面包、牛奶、鸡蛋、橙子 | Food discovery; one-item market orders | Identify food/drink without translation |
+| 09 | 上、下、左、右、桌子、山 | Write 上、下; visual location contrasts | Match spatial meanings; no unseen sentence test |
 | 10 | 吃、喝、拿、放、开、关 | Short action animations; select matching action | Identify actions in multiple contexts |
-| 11 | 木、日、月、火、土 | Write 木、日、月; introduce character components, not false etymologies | Recognize shapes and guided order |
+| 11 | 红色、蓝色、绿色、黄色、黑色、白色; tone contrasts | Color matching; introduce abbreviated color forms before conflict; Tone Master contrasts, neutral tone | Match colors with unambiguous swatches; distinguish reviewed sounds, no speaking grade |
 | 12 | 个、杯、瓶、本; 两 in quantity context | Orders with quantities/measure words | Fulfill reviewed one- and two-item orders |
 | 13 | 我、你、要、喜欢、谢谢、再见 | Scene/audio matching; simple patterns such as 我要水 | Understand introduced phrases in context |
 | 14 | Review only | Mixed daily workout and benchmark | Completion summary, targeted review plan |
+
+Days 4–7 introduce every card of the owner's dtp-manny V1 set (39 radicals and 鸟; the numbers, 猫, 狗, 水 and 子 come earlier), ten a day in two chunks of five, with Manny's pictures and the radical variant forms shown in discovery ([ADR 0008](adr/0008-week-1-and-audio-script.md)). Many are taught as characters rather than everyday words (e.g. 目 rather than 眼睛); confusable pictures and homophones (手/又, 木/目, 大/小/幺/寸) are never each other's options. Week 1 has no review-only day; its review opens Day 8.
 
 Additional guided packs complete the catalog: objects, animals, food, colors, actions, positions and descriptors/social expressions. The 50-character writing bank must have guided introductions accessible in writing practice; do not unlock independent recall for unintroduced writing skills. Sentence Builder and other full productive grammar activities are deferred; phrase comprehension is supported by existing selection/market activities. Example phrase patterns (author review required): 这是什么？、这是…、我要…、我喜欢…、…在桌子上、请给我…、一个…、两杯…、这里有…、…在哪里？. Do not generate arbitrary combinations that are grammatically invalid or unintroduced.
 
@@ -149,7 +151,8 @@ Example vocabulary record (illustrative IDs; validator must require actual catal
 | Command (proposed) | Behavior |
 |---|---|
 | `npm run content:validate` | Validate schemas, IDs, references, prerequisites, lesson ordering, allowed modes and asset availability; fail build on missing required data |
-| `npm run content:audio -- --pack foundations` | Generate missing/changed speech assets with a local credential chain, deterministic request hash and bounded concurrency |
+| `npm run content:audio` | Implemented ([ADR 0008](adr/0008-week-1-and-audio-script.md)): generate missing/changed speech clips with Polly from the local AWS credential chain, request hash, bounded concurrency; `--dry-run`, `--day N`, `--id`, `--force`, `--reuse` (dtp-manny clips with identical text and voice) |
+| `npm run content:images -- --from <dtp-manny>` | Implemented ([ADR 0008](adr/0008-week-1-and-audio-script.md)): import the owner's dtp-manny card pictures for concepts with an `imageId`, as 320 px WebP with provenance in `image-manifest.json`; numbers excluded |
 | `npm run content:strokes` | Import pinned licensed stroke dataset, normalize coordinates, validate stroke counts, output manifest and license notices |
 | `npm run content:build` | Build versioned manifest, hashes, byte sizes, shared and mode-specific asset packs |
 | `npm run content:report` | Report item/character/pattern counts, coverage by skill/mode, missing review and license status |

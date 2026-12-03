@@ -1,20 +1,24 @@
-// Characters used by Days 1–3 (docs/CONTENT_GUIDE.md §1.1). Draft: readings
+// Characters used by Week 1, Days 1–7 (docs/CONTENT_GUIDE.md §1.1, ADR 0008). Draft: readings
 // and stroke counts await the owner's language review; stroke data (M3) will
 // come from a pinned, licence-checked dataset and must match these counts.
 import type { CharacterItem } from '../schema.js';
 
 const DRAFT = { status: 'draft' } as const;
 
-function char(hanzi: string, pinyin: string[], writable?: { strokes: number }): CharacterItem {
+function char(hanzi: string, pinyin: string[], writable?: { strokes: number }, variants?: string[]): CharacterItem {
   return {
     id: `char.${hanzi}`,
     hanzi,
     pinyin,
     writingEnabled: writable !== undefined,
     ...(writable ? { strokeCount: writable.strokes } : {}),
+    ...(variants ? { variants } : {}),
     review: DRAFT,
   };
 }
+
+/** A dtp-manny radical card, with the variant forms the card shows. */
+const radical = (hanzi: string, pinyin: string, variants?: string[], writable?: { strokes: number }) => char(hanzi, [pinyin], writable, variants);
 
 export const CHARACTERS: readonly CharacterItem[] = [
   // Day 1
@@ -22,7 +26,7 @@ export const CHARACTERS: readonly CharacterItem[] = [
   char('好', ['hǎo', 'hào']),
   char('苹', ['píng']),
   char('果', ['guǒ']),
-  char('水', ['shuǐ']),
+  char('水', ['shuǐ'], undefined, ['氵']),
   char('书', ['shū']),
   char('一', ['yī'], { strokes: 1 }),
   char('二', ['èr'], { strokes: 2 }),
@@ -43,4 +47,44 @@ export const CHARACTERS: readonly CharacterItem[] = [
   char('八', ['bā']),
   char('九', ['jiǔ']),
   char('十', ['shí'], { strokes: 2 }),
+  // Days 4–7: dtp-manny V1 radicals (子 and 水 are above).
+  radical('人', 'rén', ['亻'], { strokes: 2 }),
+  radical('口', 'kǒu', undefined, { strokes: 3 }),
+  radical('手', 'shǒu', ['扌']),
+  radical('目', 'mù'),
+  radical('耳', 'ěr'),
+  radical('女', 'nǚ'),
+  radical('心', 'xīn', ['忄']),
+  radical('足', 'zú'),
+  radical('力', 'lì'),
+  radical('日', 'rì', undefined, { strokes: 4 }),
+  radical('月', 'yuè', undefined, { strokes: 4 }),
+  radical('火', 'huǒ', ['灬']),
+  radical('木', 'mù', undefined, { strokes: 4 }),
+  radical('雨', 'yǔ'),
+  radical('土', 'tǔ'),
+  radical('田', 'tián'),
+  radical('夕', 'xī'),
+  radical('马', 'mǎ'),
+  radical('鸟', 'niǎo'),
+  radical('门', 'mén'),
+  radical('刀', 'dāo', ['刂']),
+  radical('弓', 'gōng'),
+  radical('戈', 'gē'),
+  radical('衣', 'yī', ['衤']),
+  radical('贝', 'bèi'),
+  radical('钅', 'jīn'),
+  radical('糸', 'mì', ['纟']),
+  radical('饣', 'shí', ['食']),
+  radical('隹', 'zhuī'),
+  radical('走', 'zǒu'),
+  radical('言', 'yán'),
+  radical('工', 'gōng'),
+  radical('又', 'yòu'),
+  radical('示', 'shì', ['礻']),
+  radical('大', 'dà', undefined, { strokes: 3 }),
+  radical('小', 'xiǎo', undefined, { strokes: 3 }),
+  radical('幺', 'yāo'),
+  radical('寸', 'cùn'),
+  radical('囗', 'wéi'),
 ];

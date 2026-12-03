@@ -54,7 +54,7 @@ async function speak(conceptId: string): Promise<boolean | null> {
   const token = ++promptToken;
   const c = concept(conceptId);
   speaking.value = true;
-  const outcome = await prompts.say({ url: c.audio ? assetUrl(c.audio) : undefined, text: c.hanzi });
+  const outcome = await prompts.say({ url: c.audio ? assetUrl(c.audio) : undefined, text: c.spokenText ?? c.hanzi });
   if (token !== promptToken) return null;
   speaking.value = false;
   return outcome === 'unavailable';

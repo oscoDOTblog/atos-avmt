@@ -10,6 +10,7 @@
 // RayInteractable/Pressed; only hidden cards lose RayInteractable. Blur pauses,
 // session end abandons the run, and prompts stop on every exit path.
 
+import type { ExerciseConcept } from '../../../content/registry.js';
 import {
   CanvasTexture,
   createSystem,
@@ -54,8 +55,10 @@ import {
   type CardArt,
   CARD_PX,
   artKey,
+  cardImageReady,
   drawCard,
   loadCardFont,
+  loadCardImage,
   pictureArt,
   writtenArt,
 } from '../activities/card-art.js';
@@ -452,7 +455,7 @@ export class ActivitySystem extends createSystem({
     if (!context) return null;
     const token = ++this.promptToken;
     const concept = contentRegistry.exercise(conceptId);
-    const outcome = await context.say({ url: concept.audio ? context.assetUrl(concept.audio) : undefined, text: concept.hanzi });
+    const outcome = await context.say({ url: concept.audio ? context.assetUrl(concept.audio) : undefined, text: concept.spokenText ?? concept.hanzi });
     if (token !== this.promptToken) return null;
     return outcome === 'unavailable';
   }
@@ -533,9 +536,23 @@ export class ActivitySystem extends createSystem({
   private paint(card: Card, art: CardArt): void {
     const key = artKey(art);
     if (key === card.art) return;
-    card.art = key;
     drawCard(card.ctx, art);
     card.texture.needsUpdate = true;
+    if (art.kind === 'image' && !cardImageReady(art.url)) {
+      // Drawn blank for now; repaint once the picture has loaded.
+      card.art = '';
+      loadCardImage(art.url).then(
+        () => this.render(),
+        (error: unknown) => console.warn('[AVMT]', error),
+      );
+      return;
+    }
+    card.art = key;
+  }
+
+  private picture(concept: ExerciseConcept, quantity?: number): CardArt {
+    const context = this.context;
+    return pictureArt(concept, (path) => (context ? context.assetUrl(path) : path), quantity);
   }
 
   private redrawAll(): void {
@@ -574,12 +591,12 @@ export class ActivitySystem extends createSystem({
       const inspected = s.inspected.includes(concept.id);
       const slots = discoverySlots(top);
       this.place(prompt, slots.referent);
-      this.paint(prompt, pictureArt(concept));
+      this.paint(prompt, this.picture(concept));
       prompt.frameMaterial.color.setHex(inspected ? FRAME_OK : FRAME_IDLE);
       this.show(prompt, true, !s.clock.paused);
       const written = options[0];
       this.place(written, slots.written);
-      this.paint(written, writtenArt(concept, this.discoveryPinyin || this.promptMissing));
+      this.paint(written, writtenArt(concept, this.discoveryPinyin || this.promptMissing, true));
       written.frameMaterial.color.setHex(FRAME_IDLE);
       written.faceMaterial.color.setHex(FACE_LIVE);
       this.show(written, true, !s.clock.paused);
@@ -596,7 +613,7 @@ export class ActivitySystem extends createSystem({
     let promptArt: CardArt;
     if (s.phase === 'feedback') promptArt = writtenArt(target, pinyin);
     else if (q.prompt.kind === 'audio') promptArt = this.promptMissing || pinyin ? { kind: 'sound', pinyin: target.pinyin } : { kind: 'sound' };
-    else promptArt = pictureArt(contentRegistry.exercise(q.prompt.conceptId), q.prompt.quantity);
+    else promptArt = this.picture(contentRegistry.exercise(q.prompt.conceptId), q.prompt.quantity);
     this.paint(prompt, promptArt);
     prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? FRAME_OK : FRAME_IDLE);
     this.show(prompt, true, !s.clock.paused);
@@ -611,7 +628,7 @@ export class ActivitySystem extends createSystem({
       }
       const concept = contentRegistry.exercise(id);
       this.place(card, slots[i]);
-      this.paint(card, q.optionKind === 'picture' ? pictureArt(concept) : writtenArt(concept, pinyin));
+      this.paint(card, q.optionKind === 'picture' ? this.picture(concept) : writtenArt(concept, pinyin));
       const isTarget = id === q.targetConceptId;
       const wrong = s.wrongOptions.includes(id);
       let frame = FRAME_IDLE;

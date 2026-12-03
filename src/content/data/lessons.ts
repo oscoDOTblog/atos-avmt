@@ -1,4 +1,6 @@
-// Foundations Days 1–3 (docs/CONTENT_GUIDE.md §1.1–1.2): introduce →
+// Foundations Week 1, Days 1–7 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7
+// introduce all dtp-manny V1 cards, ten a day in two chunks of five, ADR 0008):
+// introduce →
 // demonstrate → guided → independent practice, in chunks of 3–5 new items.
 // Writing steps use Stroke Master (M3); the validator checks the order of
 // introduction and that every scored step can generate questions.
@@ -13,6 +15,14 @@ const OBJECT = ['listening', 'reading', 'visual-recall'] as Skill[];
 const NUMBER = ['listening', 'reading'] as Skill[];
 const DAY1_OBJECTS = ['apple', 'water', 'book'];
 const DAY2_OBJECTS = ['cat', 'dog', 'tea', 'banana', 'chair'];
+const DAY4_A = ['person', 'mouth', 'hand', 'eye', 'ear'];
+const DAY4_B = ['woman', 'child', 'heart', 'foot', 'power'];
+const DAY5_A = ['sun', 'moon', 'fire', 'tree', 'rain'];
+const DAY5_B = ['earth', 'field', 'sunset', 'horse', 'bird'];
+const DAY6_A = ['door', 'knife', 'bow', 'dagger-axe', 'clothing'];
+const DAY6_B = ['shell', 'gold', 'silk', 'eat', 'short-tailed-bird'];
+const DAY7_A = ['walk', 'speech', 'work', 'right-hand', 'show'];
+const DAY7_B = ['big', 'small', 'tiny', 'inch', 'enclosure'];
 
 export const LESSONS: readonly Lesson[] = [
   {
@@ -62,6 +72,74 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'd3-numbers-b', activityId: 'object-discovery', purpose: 'learn', introduces: each(NUMBER, 'six', 'seven', 'eight', 'nine', 'ten'), practices: [], durationTargetSeconds: 90, variant: 'chunk 6-10' },
       { id: 'd3-number-rush-b', activityId: 'number-rush', purpose: 'learn', introduces: [], practices: refs('reading', 'six', 'seven', 'eight', 'nine', 'ten'), durationTargetSeconds: 120, variant: 'untimed 1-10, all 1-10 as distractors', difficulty: 2, questionCount: 8 },
       { id: 'd3-write', activityId: 'stroke-master', purpose: 'learn', introduces: refs('writing', 'ten'), practices: [], durationTargetSeconds: 120, variant: 'observe/trace 竖, guided 十' },
+    ],
+  },
+  {
+    id: 'lesson.foundations-04',
+    version: 1,
+    day: 4,
+    titleZh: '人和手',
+    prerequisiteLessonIds: ['lesson.foundations-03'],
+    review: DRAFT,
+    steps: [
+      { id: 'd4-review', activityId: 'sound-hunt', purpose: 'review', introduces: [], practices: refs('listening', 'water', 'cat', 'dog', 'tea', 'chair'), durationTargetSeconds: 60, variant: 'review days 1-2', difficulty: 1, questionCount: 4 },
+      { id: 'd4-learn-a', activityId: 'object-discovery', purpose: 'learn', introduces: each(OBJECT, ...DAY4_A), practices: [], durationTargetSeconds: 120, variant: 'person, mouth, hand, eye, ear' },
+      { id: 'd4-hunt-a', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY4_A), durationTargetSeconds: 120, variant: 'untimed', difficulty: 1, questionCount: 8 },
+      { id: 'd4-learn-b', activityId: 'object-discovery', purpose: 'learn', introduces: each(OBJECT, ...DAY4_B), practices: [], durationTargetSeconds: 120, variant: 'woman, child, heart, foot, power' },
+      { id: 'd4-hunt-b', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY4_B), durationTargetSeconds: 120, variant: 'untimed, chunk A as distractors', difficulty: 1, questionCount: 8 },
+      { id: 'd4-character-smash', activityId: 'character-smash', purpose: 'learn', introduces: [], practices: refs('reading', ...DAY4_A, ...DAY4_B), durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10 },
+      { id: 'd4-write', activityId: 'stroke-master', purpose: 'learn', introduces: refs('writing', 'person', 'mouth'), practices: [], durationTargetSeconds: 180, variant: 'observe/trace 撇、捺, guided 人、口' },
+    ],
+  },
+  {
+    id: 'lesson.foundations-05',
+    version: 1,
+    day: 5,
+    titleZh: '日月',
+    prerequisiteLessonIds: ['lesson.foundations-04'],
+    review: DRAFT,
+    steps: [
+      { id: 'd5-review', activityId: 'character-smash', purpose: 'review', introduces: [], practices: refs('reading', ...DAY4_A, ...DAY4_B), durationTargetSeconds: 90, variant: 'review day 4', difficulty: 1, questionCount: 6 },
+      { id: 'd5-learn-a', activityId: 'object-discovery', purpose: 'learn', introduces: each(OBJECT, ...DAY5_A), practices: [], durationTargetSeconds: 120, variant: 'sun, moon, fire, wood, rain' },
+      { id: 'd5-hunt-a', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY5_A), durationTargetSeconds: 120, variant: 'untimed', difficulty: 1, questionCount: 8 },
+      { id: 'd5-learn-b', activityId: 'object-discovery', purpose: 'learn', introduces: each(OBJECT, ...DAY5_B), practices: [], durationTargetSeconds: 120, variant: 'earth, field, sunset, horse, bird' },
+      { id: 'd5-hunt-b', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY5_B), durationTargetSeconds: 120, variant: 'untimed, chunk A as distractors', difficulty: 1, questionCount: 8 },
+      { id: 'd5-character-smash', activityId: 'character-smash', purpose: 'learn', introduces: [], practices: refs('reading', ...DAY5_A, ...DAY5_B), durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10 },
+      { id: 'd5-write', activityId: 'stroke-master', purpose: 'learn', introduces: refs('writing', 'sun', 'moon', 'tree'), practices: [], durationTargetSeconds: 180, variant: 'observe/trace 横折, guided 日、月、木' },
+    ],
+  },
+  {
+    id: 'lesson.foundations-06',
+    version: 1,
+    day: 6,
+    titleZh: '门和刀',
+    prerequisiteLessonIds: ['lesson.foundations-05'],
+    review: DRAFT,
+    steps: [
+      { id: 'd6-review', activityId: 'character-smash', purpose: 'review', introduces: [], practices: refs('reading', ...DAY5_A, ...DAY5_B), durationTargetSeconds: 90, variant: 'review day 5', difficulty: 1, questionCount: 6 },
+      { id: 'd6-learn-a', activityId: 'object-discovery', purpose: 'learn', introduces: each(OBJECT, ...DAY6_A), practices: [], durationTargetSeconds: 120, variant: 'door, knife, bow, dagger-axe, clothing' },
+      { id: 'd6-hunt-a', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY6_A), durationTargetSeconds: 120, variant: 'untimed', difficulty: 1, questionCount: 8 },
+      { id: 'd6-learn-b', activityId: 'object-discovery', purpose: 'learn', introduces: each(OBJECT, ...DAY6_B), practices: [], durationTargetSeconds: 120, variant: 'shell, gold, silk, eat, short-tailed bird' },
+      { id: 'd6-hunt-b', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY6_B), durationTargetSeconds: 120, variant: 'untimed, chunk A as distractors', difficulty: 1, questionCount: 8 },
+      { id: 'd6-character-smash', activityId: 'character-smash', purpose: 'learn', introduces: [], practices: refs('reading', ...DAY6_A, ...DAY6_B), durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10 },
+      { id: 'd6-write', activityId: 'stroke-master', purpose: 'review', introduces: [], practices: refs('writing', 'person', 'mouth', 'sun', 'moon', 'tree'), durationTargetSeconds: 180, variant: 'review 人、口、日、月、木' },
+    ],
+  },
+  {
+    id: 'lesson.foundations-07',
+    version: 1,
+    day: 7,
+    titleZh: '大和小',
+    prerequisiteLessonIds: ['lesson.foundations-06'],
+    review: DRAFT,
+    steps: [
+      { id: 'd7-review', activityId: 'sound-hunt', purpose: 'review', introduces: [], practices: refs('listening', ...DAY6_A, ...DAY6_B), durationTargetSeconds: 90, variant: 'review day 6', difficulty: 2, questionCount: 6 },
+      { id: 'd7-learn-a', activityId: 'object-discovery', purpose: 'learn', introduces: each(OBJECT, ...DAY7_A), practices: [], durationTargetSeconds: 120, variant: 'walk, speech, work, right hand, show' },
+      { id: 'd7-hunt-a', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY7_A), durationTargetSeconds: 120, variant: 'untimed', difficulty: 1, questionCount: 8 },
+      { id: 'd7-learn-b', activityId: 'object-discovery', purpose: 'learn', introduces: each(OBJECT, ...DAY7_B), practices: [], durationTargetSeconds: 120, variant: 'big, small, tiny, inch, enclosure' },
+      { id: 'd7-hunt-b', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY7_B), durationTargetSeconds: 120, variant: 'untimed, chunk A as distractors', difficulty: 1, questionCount: 8 },
+      { id: 'd7-character-smash', activityId: 'character-smash', purpose: 'learn', introduces: [], practices: refs('reading', ...DAY7_A, ...DAY7_B), durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10 },
+      { id: 'd7-write', activityId: 'stroke-master', purpose: 'learn', introduces: refs('writing', 'big', 'small'), practices: [], durationTargetSeconds: 180, variant: 'guided 大、小; writing checkpoint 一二三十人口日月木' },
     ],
   },
 ];

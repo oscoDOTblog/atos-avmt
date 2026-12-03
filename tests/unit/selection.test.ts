@@ -216,3 +216,33 @@ describe('selection run', () => {
     expect(s.result).toMatchObject({ status: 'abandoned', evidence: [expect.objectContaining({ inputKind: 'controller' })] });
   });
 });
+
+describe('confusable concepts (ADR 0008)', () => {
+  const pic = (id: string, confusable?: string[]): ConceptFacts => ({ id, category: 'body', visual: true, audio: true, ...(confusable ? { confusable } : {}) });
+  // 手 and 又 look alike; the rule holds whichever side declares it.
+  const facts = [pic('hand', ['right-hand']), pic('right-hand'), pic('ear'), pic('eye'), pic('foot')];
+  const config = (seed: number) => ({
+    runId: 'c', seed, activityId: 'sound-hunt' as const, purpose: 'learn' as const, mode: '2d' as const,
+    eligibleConceptIds: facts.map((f) => f.id), difficulty: 2 as const, questionCount: 10, demo: true,
+  });
+
+  it('never offers a confusable concept as a distractor, in either direction', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const run = generateSelectionQuestions(config(seed), facts);
+      if (!run.ok) throw new Error(run.reason);
+      for (const q of [...run.questions, run.demo!]) {
+        if (q.targetConceptId === 'hand') expect(q.options).not.toContain('right-hand');
+        if (q.targetConceptId === 'right-hand') expect(q.options).not.toContain('hand');
+        expect(q.options).toContain(q.targetConceptId);
+        expect(new Set(q.options).size).toBe(q.options.length);
+      }
+    }
+  });
+
+  it('shrinks the options instead, and is unavailable when nothing else is left', () => {
+    const run = generateSelectionQuestions(config(7), facts);
+    expect(run.ok && run.questions.filter((q) => q.targetConceptId === 'hand').every((q) => q.options.length === 4)).toBe(true);
+    const pair = [pic('hand', ['right-hand']), pic('right-hand')];
+    expect(generateSelectionQuestions({ ...config(1), eligibleConceptIds: ['hand', 'right-hand'] }, pair)).toEqual({ ok: false, reason: 'too-few-concepts' });
+  });
+});

@@ -41,6 +41,7 @@ const PROVIDER_LICENSES: Record<AssetRecord['source']['provider'], readonly stri
   'amazon-polly': ['AWS-Polly-output'],
   'poly-pizza': ['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0'],
   avmt: ['AVMT-original'],
+  'dtp-manny': ['Owner-generated'],
 };
 const isSelection = (id: ActivityId): id is SelectionActivityId => (SELECTION_ACTIVITIES as readonly string[]).includes(id);
 
@@ -108,6 +109,9 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
     if (c.pinyin.length === 0 || c.pinyin.some((p) => !PINYIN_SYLLABLES.test(p))) add('error', 'PINYIN', c.id, 'invalid pinyin');
     if (c.writingEnabled && !(c.strokeCount && c.strokeCount > 0)) add('error', 'STROKE_COUNT', c.id, 'writable characters need a stroke count');
     if (c.writingEnabled && !c.strokeAssetId) add('pending', 'STROKES_MISSING', c.id, 'stroke data not imported yet (M3)');
+    for (const variant of c.variants ?? []) {
+      if (!HAN.test(variant) || [...variant].length !== 1 || variant === c.hanzi) add('error', 'VARIANT', c.id, `invalid variant form ${variant}`);
+    }
     checkReview(c.id, c.review);
   }
 
@@ -133,6 +137,9 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
       add('error', 'NO_VISUAL', v.id, 'every concept needs a picture, model, demonstration or quantity');
     }
     if (HAN.test(v.devGloss) || /\p{Script=Han}/u.test(v.devGloss)) add('warning', 'GLOSS', v.id, 'devGloss should be developer English');
+    for (const other of v.confusableWith ?? []) {
+      if (other === v.id || !registry.vocabulary.has(other)) add('error', 'CONFUSABLE', v.id, `confusable concept ${other} does not exist`);
+    }
     assetOfKind(v.id, v.audioId, 'audio', approved);
     assetOfKind(v.id, v.imageId, 'image', approved);
     assetOfKind(v.id, v.modelId, 'model', approved);
