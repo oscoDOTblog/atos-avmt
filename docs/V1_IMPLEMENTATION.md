@@ -128,15 +128,15 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 
 ### M2 — Shared content and first activities (Phases 2–3)
 
-- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, no Polly request made yet, ADR 0008; Poly Pizza model import and `content:build` not started)*
-- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips need Polly; owner review and Poly Pizza models pending)*
+- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, 17 clips generated 2026-12-04, ADR 0008; Poly Pizza model import and `content:build` not started)*
+- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips generated with Polly 2026-12-04; owner review and Poly Pizza models pending)*
 - [x] Core activity state/action/result contract and deterministic question generator. *(selection activities and Object Discovery; unit tests, [2026-12-02-m2.md](test-results/2026-12-02-m2.md))*
 - [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D done with placeholder pictures/voice, E2E + contrast pass; AR done 2026-12-03 with placeholder cards, IWER emulator only, no Quest evidence)*
 - [ ] Pinyin hint on both clients: hidden by default, revealed per question, answers after it assisted, hint kinds in evidence; retire the Show pinyin setting ([ADR 0007](adr/0007-pinyin-hint.md)). *(done 2026-12-03 in 2D, unit + E2E; AR in IWER only, no Quest evidence)*
 - [ ] Demo/correction states, replay, eligibility and skill-specific evidence. *(core, 2D and AR on the same reducers and seeds; evidence in memory only until M4; Quest not tested)*
 
 **M2 status (2026-12-03): implemented in both clients; gate OPEN, paused by owner decision while M3 proceeds.** Deferred to revisit before the gate ([ADR 0011](adr/0011-m3-start-and-stroke-data.md) decision 1):
-- **Missing assets:** 17 Polly clips, 8 Poly Pizza models, the 你好 demonstration.
+- **Missing assets:** 8 Poly Pizza models, the 你好 demonstration. (The 17 Polly clips were generated 2026-12-04.)
 - **Not started:** owner review of all content; `content:build`.
 - **Open questions:** the AR Sound Hunt audio report.
 - **Gate evidence still needed:** a Quest run and a novice check.
@@ -149,7 +149,7 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 
 - [ ] Import reviewed strokes, normalized input contract and deterministic evaluator fixtures. *(2026-12-03: `content:strokes` imports pinned hanzi-writer-data 2.0.1 (Arphic PL, approved by the owner 2026-12-03; glyph review pending) for all 11 writable characters; evaluator and synthetic fixtures in unit tests; real-handwriting validation pending, [ADR 0011](adr/0011-m3-start-and-stroke-data.md))*
 - [ ] 2D stylus/finger/mouse Canvas with guide, animation, undo, clear and independent recall. *(2026-12-03: Stroke Master on the shared reducer, observe → trace → recall, per-stroke feedback, hints, undo/clear; Week 1 writing steps playable in 2D; E2E with simulated mouse strokes; physical tablet/pen not tested, [ADR 0011](adr/0011-m3-start-and-stroke-data.md))*
-- [ ] AR floating brush, optional physical surface evaluation, mode-specific tolerance tests.
+- [ ] AR floating brush, optional physical surface evaluation, mode-specific tolerance tests. *(2026-12-04: Stroke Master in AR on a floating board written with the controller or hand ray, floating tolerance, unit tests for the board mapping, IWER run with controller and hand; board size departs from ARCHITECTURE §2 pending owner confirmation; physical surface not offered; Quest not tested, [ADR 0011](adr/0011-m3-start-and-stroke-data.md) decision 14)*
 - [ ] Memory Chamber as a reusable memory-grid engine, and Number Order on it ([ADR 0010](adr/0010-brain-training-activities.md)); lesson sequencing, checkpoint/resume, Days 1–3 fully authored in both modes.
 - [ ] Conduct novice playtests, tune prompt clarity, stroke tolerances and reach; record evidence and changes.
 

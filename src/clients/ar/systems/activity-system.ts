@@ -10,6 +10,11 @@
 // (card-layout.ts); cards and panel never overlap. Selection uses
 // RayInteractable/Pressed; only hidden cards lose RayInteractable. Blur pauses,
 // session end abandons the run, and prompts stop on every exit path.
+//
+// Stroke Master (M3, ADR 0011 decision 14) writes on a floating board in the
+// same exercise area: the trigger or pinch starts and ends a stroke, and each
+// point is where that input's target ray meets the board. Strokes are checked
+// by the shared reducer with the floating-AR tolerance.
 
 import type { ExerciseConcept } from '../../../content/registry.js';
 import {
@@ -18,12 +23,14 @@ import {
   type Entity,
   Group,
   Hovered,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   Pressed,
   RayInteractable,
   SRGBColorSpace,
+  Vector3,
   VisibilityState,
 } from '@iwsdk/core';
 import type { ArClientContext } from '../../../app/ar-context.js';
@@ -33,6 +40,7 @@ import {
   findStep,
   localDate,
   planRun,
+  type WritingPlan,
 } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import type { ActivityId } from '../../../core/activities/definitions.js';
@@ -50,7 +58,18 @@ import {
   type SelectionState,
   startSelection,
 } from '../../../core/activities/selection.js';
+import {
+  currentItem,
+  reduceStrokeMaster,
+  startStrokeMaster,
+  strokeGuideShown,
+  type StrokeMasterAction,
+  type StrokeMasterState,
+  type WritingPhase,
+} from '../../../core/activities/stroke-master.js';
 import type { InputKind } from '../../../core/learning.js';
+import { isCharacterStrokes, type CharacterStrokes } from '../../../core/writing/evaluate.js';
+import type { StrokePoint } from '../../../core/writing/stroke.js';
 import { stepKey } from '../../../core/curriculum/introductions.js';
 import {
   type CardArt,
@@ -73,6 +92,15 @@ import {
   promptSlot,
   type Slot,
 } from '../activities/card-layout.js';
+import {
+  animationSeconds,
+  BOARD_PX,
+  drawBoard,
+  drawLiveSegment,
+  prepareCharacter,
+  type PreparedCharacter,
+} from '../activities/writing-art.js';
+import { BOARD_SIZE_M, boardSlot, onBoard, rayToBoard, writingPromptSlot, type BoardPoint } from '../activities/writing-board.js';
 
 export type ActivityCommand =
   | 'start'
@@ -85,9 +113,11 @@ export type ActivityCommand =
   | 'resume'
   | 'exit'
   | 'previous'
-  | 'next';
+  | 'next'
+  | 'undo'
+  | 'clear';
 
-export type ActivityPhase = SelectionPhase | 'discovery';
+export type ActivityPhase = SelectionPhase | 'discovery' | WritingPhase | 'loading';
 
 /** What the panel shows for the running (or just finished) activity. */
 export interface ActivityView {
@@ -106,6 +136,9 @@ export interface ActivityView {
   canSkip: boolean;
   canPrevious: boolean;
   canNext: boolean;
+  /** Writing: remove the last accepted stroke, or all of them. */
+  canUndo: boolean;
+  canClear: boolean;
   /** Audio prompt could not be played; pinyin is shown instead. */
   promptMissing: boolean;
   result?: ActivityResult;
@@ -121,6 +154,13 @@ const FRAME_BORDER = 1.12;
 const HOVER_SCALE = 1.08;
 const FACE_OFFSET_M = 0.002;
 const PROMPT_SLOT_INDEX = -1;
+/** Longest stroke kept, in samples (about 14 s at 72 Hz); later samples are dropped. */
+const MAX_STROKE_POINTS = 1024;
+/** Samples closer than this (surface units) to the previous one are skipped. */
+const MIN_SAMPLE_STEP = 0.004;
+const REJECT_SHOW_MS = 1500;
+/** The finished character stays on screen briefly after the animation. */
+const ANIMATION_HOLD_SECONDS = 0.4;
 
 /** Starts per step in this page session (seeds; progress storage is M4). */
 const attempts = new Map<string, number>();
@@ -140,9 +180,33 @@ interface Card {
   interactive: boolean;
 }
 
+interface WritingRun {
+  kind: 'writing';
+  plan: WritingPlan;
+  /** Null while the stroke data loads. */
+  state: StrokeMasterState | null;
+  /** Prepared board art, aligned with the config's items. */
+  prepared: PreparedCharacter[];
+}
+
 type Run =
   | { kind: 'selection'; state: SelectionState }
-  | { kind: 'discovery'; state: DiscoveryState };
+  | { kind: 'discovery'; state: DiscoveryState }
+  | WritingRun;
+
+interface Board {
+  entity: Entity;
+  frame: Mesh;
+  face: Mesh;
+  frameMaterial: MeshBasicMaterial;
+  faceMaterial: MeshBasicMaterial;
+  ctx: CanvasRenderingContext2D;
+  texture: CanvasTexture;
+  interactive: boolean;
+}
+
+/** Stroke data per file, kept for the page session. */
+const templates = new Map<string, CharacterStrokes>();
 
 export class ActivitySystem extends createSystem({
   pressed: { required: [RayInteractable, Pressed] },
@@ -165,6 +229,24 @@ export class ActivitySystem extends createSystem({
   private lastInput: InputKind = 'controller';
   private session: XRSession | null = null;
   private readonly listeners = new Set<() => void>();
+  // Writing board and the stroke being drawn (preallocated: sampled every frame).
+  private board!: Board;
+  private boardGeometry!: PlaneGeometry;
+  private boardDirty = false;
+  /** Seconds into the stroke-order animation, or null. */
+  private animation: number | null = null;
+  private drawing: XRHandedness | null = null;
+  private drawingInput: InputKind = 'controller';
+  private strokeStartMs = 0;
+  private readonly live = new Float32Array(MAX_STROKE_POINTS * 3);
+  private liveCount = 0;
+  private readonly rejected = new Float32Array(MAX_STROKE_POINTS * 2);
+  private rejectedCount = 0;
+  private rejectedMs = 0;
+  private readonly rayOrigin = new Vector3();
+  private readonly rayDirection = new Vector3();
+  private readonly boardInverse = new Matrix4();
+  private readonly boardPoint: BoardPoint = { x: 0, y: 0 };
 
   init(): void {
     this.optionGeometry = new PlaneGeometry(OPTION_SIZE_M, OPTION_SIZE_M);
@@ -176,6 +258,8 @@ export class ActivitySystem extends createSystem({
     const stageEntity = this.world.createTransformEntity(this.stage, mount ? { parent: mount } : undefined);
     this.cards.push(this.createCard(stageEntity, PROMPT_SLOT_INDEX, this.promptGeometry));
     for (let i = 0; i < MAX_OPTIONS; i++) this.cards.push(this.createCard(stageEntity, i, this.optionGeometry));
+    this.boardGeometry = new PlaneGeometry(BOARD_SIZE_M, BOARD_SIZE_M);
+    this.board = this.createBoard(stageEntity);
 
     this.cleanupFuncs.push(
       this.queries.pressed.subscribe('qualify', (entity) => this.onPressed(entity)),
@@ -192,6 +276,10 @@ export class ActivitySystem extends createSystem({
         }
         this.optionGeometry.dispose();
         this.promptGeometry.dispose();
+        this.board.texture.dispose();
+        this.board.faceMaterial.dispose();
+        this.board.frameMaterial.dispose();
+        this.boardGeometry.dispose();
         this.listeners.clear();
       },
     );
@@ -238,6 +326,8 @@ export class ActivitySystem extends createSystem({
       run = { kind: 'selection', state: started.state };
     } else if (planned.kind === 'discovery') {
       run = { kind: 'discovery', state: startDiscovery(planned.config, now) };
+    } else if (planned.kind === 'writing') {
+      run = { kind: 'writing', plan: planned, state: null, prepared: [] };
     } else {
       return false;
     }
@@ -250,6 +340,7 @@ export class ActivitySystem extends createSystem({
     this.promptMissing = false;
     this.discoveryPinyin = false;
     this.stage.visible = true;
+    if (run.kind === 'writing') void this.loadWriting(run);
     this.afterChange();
     return true;
   }
@@ -258,6 +349,7 @@ export class ActivitySystem extends createSystem({
     const run = this.run;
     if (!run || this.result) return;
     const atMs = performance.now();
+    if (run.kind === 'writing') return this.writingCommand(command, atMs);
     if (run.kind === 'discovery') {
       switch (command) {
         case 'replay':
@@ -319,6 +411,7 @@ export class ActivitySystem extends createSystem({
   view(): ActivityView | null {
     const run = this.run;
     if (!run || !this.activityId) return null;
+    if (run.kind === 'writing') return this.writingView(run, this.activityId);
     if (run.kind === 'discovery') {
       const s = run.state;
       const current = s.config.conceptIds[s.index];
@@ -339,6 +432,8 @@ export class ActivitySystem extends createSystem({
         canSkip: false,
         canPrevious: live && s.index > 0,
         canNext: live && inspected,
+        canUndo: false,
+        canClear: false,
         promptMissing: this.promptMissing,
         result: s.result,
       };
@@ -361,6 +456,8 @@ export class ActivitySystem extends createSystem({
       canSkip: live && s.phase !== 'demo' && s.phase !== 'feedback',
       canPrevious: false,
       canNext: false,
+      canUndo: false,
+      canClear: false,
       promptMissing: this.promptMissing,
       result: s.result,
     };
@@ -456,6 +553,272 @@ export class ActivitySystem extends createSystem({
     this.dispatchDiscovery({ type: 'inspect', atMs: performance.now() });
   }
 
+  // ---- writing ----------------------------------------------------------------------
+
+  private async loadWriting(run: WritingRun): Promise<void> {
+    const context = this.context;
+    if (!context) return;
+    try {
+      const items = await Promise.all(
+        run.plan.characters.map(async ({ conceptId, strokes }) => {
+          let template = templates.get(strokes);
+          if (!template) {
+            const response = await fetch(context.assetUrl(strokes));
+            if (!response.ok) throw new Error(`${strokes}: HTTP ${response.status}`);
+            const data: unknown = await response.json();
+            if (!isCharacterStrokes(data)) throw new Error(`${strokes}: not stroke data`);
+            template = data;
+            templates.set(strokes, template);
+          }
+          return { conceptId, template };
+        }),
+      );
+      if (this.run !== run) return;
+      run.prepared = items.map((item) => prepareCharacter(item.template));
+      run.state = startStrokeMaster({ ...run.plan.config, surface: 'floating', items }, performance.now());
+      this.afterChange();
+    } catch (error) {
+      console.error('[AVMT] stroke data', error);
+      if (this.run === run) {
+        this.endRun();
+        this.emit();
+      }
+    }
+  }
+
+  private writingView(run: WritingRun, activityId: ActivityId): ActivityView {
+    const s = run.state;
+    const live = Boolean(s && s.phase !== 'complete' && !s.clock.paused);
+    const writing = live && (s?.phase === 'trace' || s?.phase === 'recall');
+    return {
+      activityId,
+      phase: s ? s.phase : 'loading',
+      current: s ? s.index + 1 : 0,
+      total: s ? s.order.length : run.plan.characters.length,
+      paused: Boolean(s?.clock.paused),
+      inspected: false,
+      canStart: live && s?.phase === 'observe',
+      canContinue: live && s?.phase === 'feedback',
+      canReplay: live,
+      canHint: live && s?.phase === 'recall' && s.hints.length < 2,
+      canPinyin: false,
+      canSkip: live && s?.phase !== 'feedback',
+      canPrevious: false,
+      canNext: false,
+      canUndo: writing && (s?.accepted ?? 0) > 0,
+      canClear: writing && (s?.accepted ?? 0) > 0,
+      promptMissing: this.promptMissing,
+      result: s?.result,
+    };
+  }
+
+  private writingCommand(command: ActivityCommand, atMs: number): void {
+    const run = this.run;
+    if (run?.kind !== 'writing' || !run.state) return;
+    switch (command) {
+      case 'start':
+        return this.dispatchWriting({ type: 'watched', atMs });
+      case 'continue':
+      case 'undo':
+      case 'clear':
+      case 'resume':
+        return this.dispatchWriting({ type: command, atMs });
+      case 'pause':
+        this.cancelStroke();
+        return this.dispatchWriting({ type: 'pause', atMs });
+      case 'hint':
+        return this.dispatchWriting({ type: 'hint', kind: run.state.hints.includes('stroke') ? 'outline' : 'stroke', atMs });
+      case 'replay': {
+        if (run.state.clock.paused) return;
+        this.dispatchWriting({ type: 'replay', atMs });
+        if (run.state.phase === 'observe') this.animation = 0;
+        void this.speak(currentItem(run.state).conceptId);
+        return;
+      }
+      case 'skip':
+        this.stopPrompt();
+        this.cancelStroke();
+        return this.dispatchWriting({ type: 'skip', atMs });
+      case 'exit':
+        this.stopPrompt();
+        this.cancelStroke();
+        return this.dispatchWriting({ type: 'cancel', atMs });
+      default:
+        return;
+    }
+  }
+
+  private dispatchWriting(action: StrokeMasterAction): void {
+    const run = this.run;
+    if (run?.kind !== 'writing' || !run.state) return;
+    const next = reduceStrokeMaster(run.state, action);
+    if (next === run.state) return;
+    run.state = next;
+    if (next.phase === 'complete') this.finish(next.result);
+    this.afterChange();
+  }
+
+  /** Speaks each new character (and the recall of a traced one) once; restarts the animation. */
+  private afterWritingChange(run: WritingRun): void {
+    const s = run.state;
+    if (!s) return;
+    if (s.clock.paused) {
+      this.cancelStroke();
+      this.stopPrompt();
+    }
+    const key = `${s.index}:${s.stage}`;
+    if (key !== this.lastKey) {
+      this.lastKey = key;
+      this.cancelStroke();
+      this.rejectedCount = 0;
+      this.animation = s.phase === 'observe' ? 0 : null;
+      if (!s.clock.paused) void this.speak(currentItem(s).conceptId);
+    }
+    if (s.phase !== 'observe') this.animation = null;
+    this.boardDirty = true;
+  }
+
+  private writingLive(): StrokeMasterState | null {
+    const run = this.run;
+    const s = run?.kind === 'writing' ? run.state : null;
+    if (!s || this.result || s.clock.paused || (s.phase !== 'trace' && s.phase !== 'recall')) return null;
+    return s;
+  }
+
+  /** Where `handedness`'s target ray meets the board (into `boardPoint`). */
+  private aim(handedness: XRHandedness): boolean {
+    const space = handedness === 'left' ? this.player.raySpaces.left : this.player.raySpaces.right;
+    this.rayOrigin.setFromMatrixPosition(space.matrixWorld);
+    this.rayDirection.set(0, 0, -1).transformDirection(space.matrixWorld);
+    this.boardInverse.copy(this.board.face.matrixWorld).invert();
+    this.rayOrigin.applyMatrix4(this.boardInverse);
+    this.rayDirection.transformDirection(this.boardInverse);
+    const o = this.rayOrigin;
+    const d = this.rayDirection;
+    return rayToBoard(o.x, o.y, o.z, d.x, d.y, d.z, BOARD_SIZE_M, this.boardPoint);
+  }
+
+  /** The trigger or pinch starts a stroke only on the board, one input at a time. */
+  private beginStroke(source: XRInputSource): void {
+    if (this.drawing || !this.writingLive()) return;
+    const handedness = source.handedness;
+    if (handedness === 'none' || !this.aim(handedness) || !onBoard(this.boardPoint)) return;
+    this.drawing = handedness;
+    this.drawingInput = source.hand ? 'hand' : 'controller';
+    this.strokeStartMs = performance.now();
+    this.live[0] = this.boardPoint.x;
+    this.live[1] = this.boardPoint.y;
+    this.live[2] = 0;
+    this.liveCount = 1;
+    if (this.rejectedCount > 0) {
+      this.rejectedCount = 0;
+      this.boardDirty = true;
+    }
+  }
+
+  /** Adds the ray's current point; points off the board are kept so the stroke is rejected. */
+  private sampleStroke(): void {
+    const handedness = this.drawing;
+    if (!handedness || this.liveCount >= MAX_STROKE_POINTS || !this.aim(handedness)) return;
+    const i = (this.liveCount - 1) * 3;
+    const x0 = this.live[i];
+    const y0 = this.live[i + 1];
+    const { x, y } = this.boardPoint;
+    if (Math.hypot(x - x0, y - y0) < MIN_SAMPLE_STEP) return;
+    const j = this.liveCount * 3;
+    this.live[j] = x;
+    this.live[j + 1] = y;
+    this.live[j + 2] = performance.now() - this.strokeStartMs;
+    this.liveCount++;
+    drawLiveSegment(this.board.ctx, x0, y0, x, y);
+    this.board.texture.needsUpdate = true;
+  }
+
+  private endStroke(source: XRInputSource): void {
+    if (!this.drawing || source.handedness !== this.drawing) return;
+    const count = this.liveCount;
+    const points: StrokePoint[] = [];
+    for (let i = 0; i < count; i++) points.push({ x: this.live[i * 3], y: this.live[i * 3 + 1], tMs: this.live[i * 3 + 2] });
+    const inputKind = this.drawingInput;
+    this.drawing = null;
+    this.liveCount = 0;
+    this.boardDirty = true;
+    const run = this.run;
+    const before = run?.kind === 'writing' ? run.state : null;
+    if (!before || !this.writingLive()) return;
+    this.dispatchWriting({ type: 'stroke', stroke: { points }, inputKind, atMs: performance.now() });
+    const after = run?.kind === 'writing' ? run.state : null;
+    if (!after || after === before) return;
+    if (after.lastAttempt && !after.lastAttempt.check.ok) {
+      for (let i = 0; i < count; i++) {
+        this.rejected[i * 2] = points[i].x;
+        this.rejected[i * 2 + 1] = points[i].y;
+      }
+      this.rejectedCount = count;
+      this.rejectedMs = REJECT_SHOW_MS;
+      this.boardDirty = true;
+      this.render();
+    }
+    if (after.phase === 'feedback') {
+      this.context?.play(this.context.assetUrl('audio/chime.mp3'), 'effect');
+      void this.speak(currentItem(after).conceptId);
+    }
+  }
+
+  /** Drops an unfinished stroke (pause, skip, tracking or input loss): it is not an answer. */
+  private cancelStroke(): void {
+    if (!this.drawing && this.liveCount === 0) return;
+    this.drawing = null;
+    this.liveCount = 0;
+    this.boardDirty = true;
+  }
+
+  update(delta: number): void {
+    const run = this.run;
+    const s = run?.kind === 'writing' ? run.state : null;
+    if (!s || this.result || s.clock.paused) return;
+    if (this.animation !== null && run?.kind === 'writing') {
+      const end = animationSeconds(run.prepared[s.order[s.index]]) + ANIMATION_HOLD_SECONDS;
+      if (this.animation < end) {
+        this.animation = Math.min(end, this.animation + delta);
+        this.boardDirty = true;
+      }
+    }
+    if (this.rejectedCount > 0) {
+      this.rejectedMs -= delta * 1000;
+      if (this.rejectedMs <= 0) {
+        this.rejectedCount = 0;
+        this.boardDirty = true;
+        this.render();
+      }
+    }
+    if (this.drawing) this.sampleStroke();
+    if (this.boardDirty) this.paintBoard();
+  }
+
+  private paintBoard(): void {
+    const run = this.run;
+    const s = run?.kind === 'writing' ? run.state : null;
+    if (!s || run?.kind !== 'writing') return;
+    this.boardDirty = false;
+    const character = run.prepared[s.order[s.index]];
+    const strokes = character.strokes.length;
+    const accepted = s.phase === 'feedback' ? strokes : s.accepted;
+    const ghost = s.phase === 'trace' || (s.phase === 'recall' && s.hints.includes('outline'));
+    drawBoard(this.board.ctx, {
+      character,
+      animation: s.phase === 'observe' ? (this.animation ?? 0) : null,
+      accepted,
+      ghost,
+      guide: strokeGuideShown(s) && s.accepted < strokes ? s.accepted : -1,
+      rejected: this.rejected,
+      rejectedCount: this.rejectedCount,
+      live: this.live,
+      liveCount: this.liveCount,
+    });
+    this.board.texture.needsUpdate = true;
+  }
+
   // ---- shared -----------------------------------------------------------------------
 
   /** Speaks a concept; resolves with whether audio was unavailable, or null if superseded. */
@@ -477,7 +840,9 @@ export class ActivitySystem extends createSystem({
   /** Presents a new question or item once, and again after a resume. */
   private afterChange(): void {
     const run = this.run;
-    if (run && !this.result) {
+    if (run?.kind === 'writing') {
+      if (!this.result) this.afterWritingChange(run);
+    } else if (run && !this.result) {
       const paused = run.state.clock.paused;
       const phase = run.kind === 'selection' ? run.state.phase : 'discovery';
       const key = `${phase}:${run.state.index}:${paused}`;
@@ -494,22 +859,30 @@ export class ActivitySystem extends createSystem({
 
   private finish(result: ActivityResult | undefined): void {
     this.stopPrompt();
+    this.cancelStroke();
     this.result = result ?? null;
     this.stage.visible = false;
     for (const card of this.cards) this.show(card, false, false);
+    this.showBoard(false);
   }
 
   private endRun(): void {
     if (this.running) {
       this.stopPrompt();
-      if (this.run?.kind === 'selection') this.run.state = reduceSelection(this.run.state, { type: 'cancel', atMs: performance.now() });
-      else if (this.run) this.run.state = reduceDiscovery(this.run.state, { type: 'cancel', atMs: performance.now() });
+      const atMs = performance.now();
+      if (this.run?.kind === 'selection') this.run.state = reduceSelection(this.run.state, { type: 'cancel', atMs });
+      else if (this.run?.kind === 'discovery') this.run.state = reduceDiscovery(this.run.state, { type: 'cancel', atMs });
+      else if (this.run?.kind === 'writing' && this.run.state) this.run.state = reduceStrokeMaster(this.run.state, { type: 'cancel', atMs });
     }
+    this.cancelStroke();
+    this.rejectedCount = 0;
+    this.animation = null;
     this.run = null;
     this.result = null;
     this.activityId = null;
     if (this.stage) this.stage.visible = false;
     for (const card of this.cards) this.show(card, false, false);
+    if (this.board) this.showBoard(false);
   }
 
   // ---- cards -----------------------------------------------------------------------
@@ -536,6 +909,41 @@ export class ActivitySystem extends createSystem({
     const card: Card = { entity, frame, frameMaterial, faceMaterial, ctx, texture, art: '', slot, live: false, interactive: false };
     this.byEntity.set(entity, card);
     return card;
+  }
+
+  private createBoard(parent: Entity): Board {
+    const canvas = document.createElement('canvas');
+    canvas.width = BOARD_PX;
+    canvas.height = BOARD_PX;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('2D canvas unavailable');
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    const frameMaterial = new MeshBasicMaterial({ color: FRAME_IDLE });
+    const faceMaterial = new MeshBasicMaterial({ map: texture });
+    const frame = new Mesh(this.boardGeometry, frameMaterial);
+    frame.name = 'activity-writing-board';
+    frame.scale.setScalar(FRAME_BORDER * 0.94);
+    const face = new Mesh(this.boardGeometry, faceMaterial);
+    face.name = 'activity-writing-surface';
+    face.scale.setScalar(1 / (FRAME_BORDER * 0.94));
+    face.position.z = FACE_OFFSET_M;
+    frame.add(face);
+    frame.visible = false;
+    const slot = boardSlot();
+    frame.position.set(slot.x, slot.y, slot.z);
+    const entity = this.world.createTransformEntity(frame, { parent });
+    return { entity, frame, face, frameMaterial, faceMaterial, ctx, texture, interactive: false };
+  }
+
+  /** The board is RayInteractable while shown, so the ray shows where it will write. */
+  private showBoard(visible: boolean): void {
+    const board = this.board;
+    board.frame.visible = visible;
+    if (visible === board.interactive) return;
+    board.interactive = visible;
+    if (visible) board.entity.addComponent(RayInteractable);
+    else board.entity.removeComponent(RayInteractable);
   }
 
   private place(card: Card, slot: Slot): void {
@@ -595,6 +1003,29 @@ export class ActivitySystem extends createSystem({
     const run = this.run;
     if (!run || this.result || !this.context) return;
     const [prompt, ...options] = this.cards;
+    if (run.kind === 'writing') {
+      for (const card of options) this.show(card, false, false);
+      const s = run.state;
+      if (!s) {
+        this.show(prompt, false, false);
+        this.showBoard(false);
+        return;
+      }
+      const concept = contentRegistry.exercise(currentItem(s).conceptId);
+      this.place(prompt, writingPromptSlot());
+      this.paint(prompt, this.picture(concept));
+      prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? FRAME_OK : FRAME_IDLE);
+      prompt.faceMaterial.color.setHex(FACE_LIVE);
+      this.show(prompt, true, !s.clock.paused);
+      let frame = FRAME_IDLE;
+      if (this.rejectedCount > 0) frame = FRAME_WRONG;
+      else if (s.phase === 'observe') frame = FRAME_DEMO;
+      else if (s.phase === 'feedback') frame = FRAME_OK;
+      this.board.frameMaterial.color.setHex(frame);
+      this.showBoard(true);
+      if (this.boardDirty) this.paintBoard();
+      return;
+    }
     if (run.kind === 'discovery') {
       const s = run.state;
       const concept = contentRegistry.exercise(s.config.conceptIds[s.index]);
@@ -655,7 +1086,7 @@ export class ActivitySystem extends createSystem({
     const card = this.byEntity.get(entity);
     const run = this.run;
     if (!card?.live || !run || this.result) return;
-    if (card.slot === PROMPT_SLOT_INDEX || run.kind === 'discovery') {
+    if (card.slot === PROMPT_SLOT_INDEX || run.kind !== 'selection') {
       this.command('replay');
       return;
     }
@@ -688,16 +1119,38 @@ export class ActivitySystem extends createSystem({
     if (!session || session === this.session) return;
     this.session = session;
     session.addEventListener('selectstart', this.onSelectStart);
+    session.addEventListener('selectend', this.onSelectEnd);
+    session.addEventListener('inputsourceschange', this.onInputSourcesChange);
   }
 
   private detachSession(): void {
     this.session?.removeEventListener('selectstart', this.onSelectStart);
+    this.session?.removeEventListener('selectend', this.onSelectEnd);
+    this.session?.removeEventListener('inputsourceschange', this.onInputSourcesChange);
     this.session = null;
+    this.cancelStroke();
   }
 
-  /** Records which input made the selection, for evidence. */
+  /** Records which input made the selection, for evidence; on the board it starts a stroke. */
   private readonly onSelectStart = (event: XRInputSourceEvent): void => {
     this.lastInput = event.inputSource.hand ? 'hand' : 'controller';
+    this.beginStroke(event.inputSource);
+  };
+
+  private readonly onSelectEnd = (event: XRInputSourceEvent): void => {
+    this.endStroke(event.inputSource);
+  };
+
+  /** A drawing input that disappears (tracking lost, controller switched to hands) cancels its stroke. */
+  private readonly onInputSourcesChange = (event: XRInputSourcesChangeEvent): void => {
+    if (!this.drawing) return;
+    for (const source of event.removed) {
+      if (source.handedness === this.drawing) {
+        this.cancelStroke();
+        this.render();
+        return;
+      }
+    }
   };
 
   private emit(): void {

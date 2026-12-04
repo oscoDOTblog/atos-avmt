@@ -17,7 +17,7 @@ The first M3 item is "Import reviewed strokes, normalized input contract and det
 
    | Item | What is missing |
    |---|---|
-   | Speech clips | 17 of 59 need Polly (`POLLY_REGION=us-east-1 npm run content:audio`, owner's machine): 你好 苹果 水 书 茶 香蕉 椅子 人 手 心 火 刀 衣 金 糸 食 示 |
+   | Speech clips | **Done 2026-12-04:** the 17 missing clips were generated with Polly (Zhiyu neural) at the owner's request: 你好 苹果 水 书 茶 香蕉 椅子 人 手 心 火 刀 衣 金 糸 食 示. All 59 still need owner review |
    | Object models | 8 planned Poly Pizza models (Days 1–3: apple, water, book, cat, dog, tea, banana, chair); 2D and AR use pictures or emoji meanwhile |
    | Demonstration | `demo.hello` (你好) is planned; the greeting has no demonstration asset yet |
    | Owner review | Every clip, picture, character and word is draft; ADR 0008 §10 lists the review notes |
@@ -87,6 +87,33 @@ The first M3 item is "Import reviewed strokes, normalized input contract and det
     - **Wording:** no English inside the activity.
     - **Not playable yet:** in AR the panel still lists M2 steps only (AR writing is slice 3).
 
+### Writing in AR (slice 3, 2026-12-04)
+
+14. **Floating writing board, written with the target ray** (`ActivitySystem`, `writing-board.ts`, `writing-art.ts`).
+    - **Input.** The trigger, or a hand pinch, starts and ends a stroke. Each point is where that input's target ray meets the board.
+      - Only one input draws at a time; a stroke must start on the board.
+      - Points off the board are kept, so the evaluator rejects the stroke (ARCHITECTURE §3.1).
+      - Pause, skip, exit, session end, or the drawing input disappearing cancels an unfinished stroke. A cancelled stroke is not an answer.
+      - Nothing touches a real surface; desk writing (the "physical" surface) is not offered.
+    - **Tolerance.** The shared reducer checks strokes with the floating-AR tolerance (0.18 / 0.28).
+    - **Placement: a 0.56 m board in the exercise area,** right of the prompt card and above the panel, in the panel's plane at about 1.55 m. **This departs from ARCHITECTURE §2** (a 0.30 m square within reach, 0.20–0.50 m), for two reasons:
+      - With ray input, precision depends on the board's angular size, not its distance. 0.56 m at 1.55 m is about the angle of 0.30 m at 0.8 m.
+      - A board within reach and below the eyes covered the panel's controls. In the default floating pose, the panel sits below and behind the near zone.
+      - The value is provisional until Quest testing. Owner confirmation needed.
+    - **Presentation** follows 2D:
+      - the 田字格 grid;
+      - the stroke-order animation (each outline revealed along its median);
+      - the faint whole character while tracing, or after the outline hint;
+      - the dashed next-stroke guide with its start dot;
+      - live ink;
+      - a rejected stroke in red, with the board's frame turning red, for 1.5 s.
+      - The board is a 512 px canvas texture. Drawing adds segments without a full redraw; the texture uploads only on frames that change.
+    - **Panel.**
+      - Undo (Lucide `Undo2`) and Clear (`Eraser`) buttons.
+      - Statuses 示范, 描一描 and 写一写; 描 and 写 were added to the AR font atlas.
+      - Day steps now come from the shared `isPlayable` rule, with 8 step slots (Days 1 and 3–8 have 7 steps).
+    - **Not done:** writing with a virtual brush tip close to the board, and a resizable board. Both wait for Quest testing.
+
 ## Consequences
 
 - **Fixtures (A06, synthetic only).** Every stroke of the 11 characters is drawn with simulated hand wobble and digitizer noise. These are accepted on both surfaces. The bad variants are rejected: reversed, shifted, partial, swapped, missing and extra strokes.
@@ -95,8 +122,7 @@ The first M3 item is "Import reviewed strokes, normalized input contract and det
   - The tolerances still need validating with real handwriting on a tablet and on Quest.
   - The glyphs need review against standard simplified forms.
 - **Next M3 slices:**
-  1. AR floating writing (slice 3);
-  2. the Memory Chamber grid and Number Order;
-  3. lesson sequencing and checkpoint/resume.
+  1. the Memory Chamber grid and Number Order;
+  2. lesson sequencing and checkpoint/resume.
 - **Stroke forms are not taught as separate drills.** Steps such as "observe/trace 横" use the character itself: 一 is the 横. Separate stroke-form demonstrations remain an option if playtests show the need.
 - **Day 7's "writing checkpoint 一二三十人口日月木"** is only an authoring note. That step introduces 大 and 小; the full checkpoint is Day 8's review.

@@ -9,13 +9,13 @@ import {
   ACTIVITY_LABELS,
   LESSONS,
   contentRegistry,
+  isPlayable,
   localDate,
   planRun,
   stepConcepts,
   type PlannedRun,
 } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
-import { ACTIVITY_DEFINITIONS } from '../../../core/activities/definitions.js';
 import { stepKey } from '../../../core/curriculum/introductions.js';
 import type { Lesson, LessonStep } from '../../../content/schema.js';
 import ActIcon from '../activities/ActIcon.vue';
@@ -41,7 +41,7 @@ const heading = ref<HTMLElement | null>(null);
 const runNumber = ref(0);
 
 /** M2 activities and Stroke Master (M3) are built; other M3 and M5 activities are not yet. */
-const playable = (step: LessonStep) => ACTIVITY_DEFINITIONS[step.activityId].milestone === 'M2' || step.activityId === 'stroke-master';
+const playable = isPlayable;
 const preview = (step: LessonStep) => stepConcepts(step).map((id) => contentRegistry.exercise(id).hanzi).join(' ');
 
 async function focusHeading(): Promise<void> {

@@ -13,8 +13,7 @@ import {
   VisibilityState,
 } from '@iwsdk/core';
 import type { ArClientContext } from '../../../app/ar-context.js';
-import { ACTIVITY_LABELS, contentRegistry, LESSONS, stepConcepts } from '../../../app/lesson-runs.js';
-import { ACTIVITY_DEFINITIONS } from '../../../core/activities/definitions.js';
+import { ACTIVITY_LABELS, contentRegistry, isPlayable, LESSONS, stepConcepts } from '../../../app/lesson-runs.js';
 import {
   AR_TUTORIAL_STEPS,
   completeStep,
@@ -22,7 +21,7 @@ import {
   startTutorial,
 } from '../../../app/tutorial.js';
 import type { OnboardingRecord } from '../../../shared/storage/onboarding.js';
-import { activityLayout } from '../activities/card-layout.js';
+import { activityLayout, LESSON_STEP_SLOTS } from '../activities/card-layout.js';
 import { AR_FONT_FAMILY, loadArFont } from '../ui/spatial-font.js';
 import type { ActivitySystem, ActivityView } from './activity-system.js';
 import type { WorkstationEvent, WorkstationSystem } from './workstation-system.js';
@@ -35,14 +34,14 @@ const COLOR_ACTIVITY = '#3e5f6e';
 const COLOR_PAUSED = '#4a5f54';
 const COLOR_WRONG = '#a4493a';
 const COLOR_DEMO = '#8a6232';
-const STEP_SLOTS = 6;
+const STEP_SLOTS = LESSON_STEP_SLOTS;
 /** Panel parts with Chinese text, hidden until the font atlas is ready. */
 const FONT_GATED = new Set(['ws-header', 'menu-view', 'tutorial-view', 'lessons-view', 'activity-view']);
 const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 /** Foundations steps that can run in M2, per lesson. */
 const PLAYABLE = LESSONS.map((lesson) => ({
   lesson,
-  steps: lesson.steps.filter((step) => ACTIVITY_DEFINITIONS[step.activityId].milestone === 'M2').slice(0, STEP_SLOTS),
+  steps: lesson.steps.filter(isPlayable).slice(0, STEP_SLOTS),
 }));
 /** Mandarin-only status inside an activity (no English in learning activities). */
 const STATUS: Record<string, string> = {
@@ -52,6 +51,11 @@ const STATUS: Record<string, string> = {
   correction: '再看看',
   feedback: '对了',
   complete: '完成',
+  loading: '',
+  // Stroke Master (ADR 0011): watch the stroke order, trace, then write from memory.
+  observe: '示范',
+  trace: '描一描',
+  recall: '写一写',
 };
 const STEP_DONE = '#54795e';
 const STEP_CURRENT = '#bc8a4c';
@@ -126,7 +130,7 @@ export class PanelSystem extends createSystem({}) {
       'lessons-view', 'activity-view', 'day-title', 'act-progress', 'act-status',
       'btn-act-replay', 'btn-act-pinyin', 'btn-act-hint', 'btn-act-skip', 'btn-act-prev', 'btn-act-next',
       'btn-act-pause', 'btn-act-resume', 'btn-act-start', 'btn-act-continue', 'btn-act-back', 'btn-act-exit',
-      'btn-act-again', 'act-confirm', 'act-tools',
+      'btn-act-again', 'act-confirm', 'act-tools', 'btn-act-undo', 'btn-act-clear',
     ];
     for (let i = 0; i < STEP_SLOTS; i++) ids.push(`btn-step-${i}`, `step-label-${i}`, `step-done-${i}`);
     for (const id of [...ids, 'ws-loading']) {
@@ -162,6 +166,8 @@ export class PanelSystem extends createSystem({}) {
     this.bind('btn-act-resume', () => this.activities?.command('resume'));
     this.bind('btn-act-start', () => this.activities?.command('start'));
     this.bind('btn-act-continue', () => this.activities?.command('continue'));
+    this.bind('btn-act-undo', () => this.activities?.command('undo'));
+    this.bind('btn-act-clear', () => this.activities?.command('clear'));
     this.bind('btn-act-exit', () => this.askExit());
     this.bind('btn-exit-stay', () => this.stayInActivity());
     this.bind('btn-exit-leave', () => this.confirmExit());
@@ -451,6 +457,8 @@ export class PanelSystem extends createSystem({}) {
     this.show('btn-act-pinyin', running && view.canPinyin);
     this.show('btn-act-hint', running && view.canHint);
     this.show('btn-act-skip', running && view.canSkip);
+    this.show('btn-act-undo', running && view.canUndo);
+    this.show('btn-act-clear', running && view.canClear);
     this.show('btn-act-prev', running && view.canPrevious);
     this.show('btn-act-next', running && view.canNext);
     this.show('btn-act-pause', running && !view.paused);

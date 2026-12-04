@@ -57,7 +57,7 @@ contracts, validator, activity engine and draft Days 1–3 catalog done
 placeholder emoji and browser voice) done 2026-12-03; AR activities (placeholder
 cards below the panel, same reducers/seeds) done 2026-12-03 in IWER only. Week 1
 (Days 1–7) draft with dtp-manny audio, pictures and variants done 2026-12-03;
-42 clips and 43 pictures reused, 17 clips await Polly. Day 8 Week 1 review day
+42 clips and 43 pictures reused, 17 clips generated with Polly 2026-12-04. Day 8 Week 1 review day
 (no new items, every Week 1 concept asked once; food pack moved to Day 12 in
 the plan) added 2026-12-03 at the owner's request (ADR 0008 decision 11).
 Spatial mode follows the 2D layout and flow (exercise centred, panel underneath,
@@ -67,13 +67,14 @@ Roadmap (ADR 0010, owner decision 2026-12-03): V1 adds Number Order (M3), Radica
 and a Head Count mode of Number Rush (M5), and a daily routine (stamps, unlocks, records) in M4.
 Speech stays out of V1. Weekly skill check in M6: three fixed activities, separate results, no combined score.
 M3 active from 2026-12-03 (owner decision, ADR 0011); M2 paused with its gate open; its deferred items
-(17 Polly clips, 8 Poly Pizza models, the 你好 demonstration, owner review, `content:build`, Quest and novice
+(8 Poly Pizza models, the 你好 demonstration, owner review, `content:build`, Quest and novice
 evidence) are listed in ADR 0011 decision 1. M3 slice 1: `npm run content:strokes` imports pinned
 hanzi-writer-data 2.0.1 (Arphic PL, owner-approved 2026-12-03) for the 11 writable characters;
 `src/core/writing/evaluate.ts` checks strokes in writing-surface coordinates (glyph inset 6%), synthetic fixtures only.
 M3 slice 2: Stroke Master (`src/core/activities/stroke-master.ts`, 2D `WritingActivity.vue`): observe → trace →
 recall for learn steps, recall only for review; per-stroke feedback; trace is assisted evidence; Week 1 writing
-steps playable in 2D (AR still lists M2 steps only).
+steps playable in 2D. M3 slice 3: the same steps in AR on a floating board written with the controller/hand
+ray (ADR 0011 decision 14; board size provisional, owner to confirm); IWER only.
 
 ## Verification
 
@@ -93,8 +94,7 @@ tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing.
 
 ## Next actions
 
-1. M3 slice 3: AR floating writing on the same reducer; then Memory Chamber /
-   Number Order and lesson sequencing.
+1. M3: Memory Chamber / Number Order, then lesson sequencing and checkpoint/resume.
 2. Owner: review stroke glyphs against standard simplified forms.
 3. Deferred M2 items (ADR 0011 decision 1); M1 hardware checks.
 

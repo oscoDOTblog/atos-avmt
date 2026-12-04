@@ -139,7 +139,7 @@ These mounts are ordinary virtual transforms, not WebXR spatial anchors. Meters;
 |---|---|
 | Navigation panel | 1.1 m wide, about 1.5–1.8 m forward, center near eye level |
 | Near interaction zone | approximately 0.4–0.65 m forward, adjustable to seated reach |
-| Floating writing square | 0.30 m side, adjustable within 0.20–0.50 m |
+| Floating writing square | 0.30 m side, adjustable within 0.20–0.50 m. *Implemented provisionally as a 0.56 m board in the exercise area, written with the ray (about the same visual angle); pending owner confirmation and Quest testing, [ADR 0011](adr/0011-m3-start-and-stroke-data.md) decision 14* |
 | Workstation scale | 0.75–1.25 of default; discrete steps |
 | Height offset | ±0.20 m, 0.025 m steps |
 | Menu target | 0.09 m minimum at default panel distance, with accessible enlargement |

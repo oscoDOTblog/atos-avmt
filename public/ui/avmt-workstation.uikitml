@@ -371,6 +371,18 @@
         <Check></Check>
       </ButtonIcon>
     </Button>
+    <Button id="btn-step-6" class="step-button">
+      <ButtonLabel id="step-label-6" class="label">-</ButtonLabel>
+      <ButtonIcon id="step-done-6" style="display: none">
+        <Check></Check>
+      </ButtonIcon>
+    </Button>
+    <Button id="btn-step-7" class="step-button">
+      <ButtonLabel id="step-label-7" class="label">-</ButtonLabel>
+      <ButtonIcon id="step-done-7" style="display: none">
+        <Check></Check>
+      </ButtonIcon>
+    </Button>
     <div class="row">
       <Button id="btn-lessons-back" class="grow">
         <ButtonLabel class="label">菜单 Menu</ButtonLabel>
@@ -408,6 +420,16 @@
       <Button id="btn-act-skip" class="act-button">
         <ButtonIcon>
           <SkipForward></SkipForward>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-undo" class="act-button">
+        <ButtonIcon>
+          <Undo2></Undo2>
+        </ButtonIcon>
+      </Button>
+      <Button id="btn-act-clear" class="act-button">
+        <ButtonIcon>
+          <Eraser></Eraser>
         </ButtonIcon>
       </Button>
       <Button id="btn-act-prev" class="act-button">

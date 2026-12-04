@@ -17,6 +17,8 @@ export const ACTIVITY_PANEL_UNITS = 190;
 export const DEBUG_ROWS_UNITS = 80;
 /** World metres per UIKit unit at text scale 1 (the panel's scene scale is 0.25). */
 export const PANEL_UNIT_M = 0.0025;
+/** Step buttons in the panel's lessons view: enough for the longest day (tested). */
+export const LESSON_STEP_SLOTS = 8;
 
 /** The exercise area: the prompt, then up to two option rows, centred on the mount. */
 export const CONTENT_HEIGHT_M = PROMPT_SIZE_M + OPTION_ROWS * (GAP_M + OPTION_SIZE_M);

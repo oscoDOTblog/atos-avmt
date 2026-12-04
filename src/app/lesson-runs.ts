@@ -56,6 +56,10 @@ export type PlannedRun =
   | ({ kind: 'writing' } & WritingPlan)
   | { kind: 'later'; milestone: string };
 
+/** Activities both clients can run; other steps show as coming in a later update. */
+export const isPlayable = (step: LessonStep): boolean =>
+  ACTIVITY_DEFINITIONS[step.activityId].milestone === 'M2' || step.activityId === 'stroke-master';
+
 const isSelection = (id: ActivityId): id is SelectionActivityId => (SELECTION_ACTIVITIES as readonly string[]).includes(id);
 
 /** Concept IDs a step works with, in authored order, without repeats. */

@@ -1,14 +1,18 @@
 // M2 activities in 2D (A02, A04 partial, A14 partial): Object Discovery,
 // Sound Hunt, Character Smash and Number Rush on the draft Week 1 content.
-// The browser is forced to report no speech voices, so audio prompts take
-// the deterministic "audio unavailable" path (pinyin fallback, answers
-// counted as assisted). Simulated input only.
+// Speech clips are blocked and the browser reports no speech voices, so
+// audio prompts take the deterministic "audio unavailable" path (pinyin
+// fallback, answers counted as assisted). Simulated input only.
 import { expect, test, type Page } from '@playwright/test';
 import { navigate, skipWelcome } from './helpers';
 
 const GLOSSES = ['hello', 'apple', 'water', 'book', 'cat', 'dog', 'tea', 'banana', 'chair', 'three', 'person', 'mouth', 'radical'];
 
+// The offline service worker would answer clip requests before routing sees them.
+test.use({ serviceWorkers: 'block' });
+
 test.beforeEach(async ({ page }) => {
+  await page.route('**/assets/audio/zh/**', (route) => route.abort());
   await page.addInitScript(() => {
     if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
   });
