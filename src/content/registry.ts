@@ -32,6 +32,8 @@ export interface ContentRegistry {
   /** Facts for the core rules. Depends on authored references, not on file presence, so seeds stay stable while assets are produced. */
   conceptFacts(): ConceptFacts[];
   exercise(conceptId: string): ExerciseConcept;
+  /** Path of the stroke data of a one-character, writable concept, once present. */
+  strokes(conceptId: string): string | undefined;
 }
 
 const byId = <T extends { id: string }>(items: readonly T[]) => new Map(items.map((item) => [item.id, item]));
@@ -76,6 +78,11 @@ export function createRegistry(source: ContentSource): ContentRegistry {
       const placeholder = PLACEHOLDER_EMOJI[v.id];
       if (placeholder && !view.image && !view.model && !view.demonstration) view.placeholder = placeholder;
       return view;
+    },
+    strokes(conceptId) {
+      const v = vocabulary.get(conceptId);
+      const character = v?.characterIds.length === 1 ? characters.get(v.characterIds[0]) : undefined;
+      return character?.writingEnabled ? present(character.strokeAssetId) : undefined;
     },
   };
 }

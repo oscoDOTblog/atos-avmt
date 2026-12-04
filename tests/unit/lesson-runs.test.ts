@@ -49,8 +49,8 @@ describe('lesson run planning', () => {
     expect(questions({ localDate: '2026-12-04' })).not.toEqual(questions({}));
   });
 
-  it('leaves later-milestone activities unplayable', () => {
-    expect(plan('d1-write')).toEqual({ kind: 'later', milestone: 'M3' });
+  it('plans writing steps (M3) and leaves unbuilt activities unplayable', () => {
+    expect(plan('d1-write').kind).toBe('writing');
     expect(plan('d2-memory')).toEqual({ kind: 'later', milestone: 'M3' });
   });
 });

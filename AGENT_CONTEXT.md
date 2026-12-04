@@ -23,7 +23,8 @@ IWSDK 1.1.0, Vite 7, Vue 3.5. `src/index.ts` = composition root: creates
 `WorkstationSystem` (placement, resize, grab ownership), `ActivitySystem`
 (M2 activity cards below the panel) and `PanelSystem` (navigation, tutorial,
 Foundations step list and activity controls). Pure rules in `src/core/` (activities: seeded
-selection generator/reducer, Object Discovery) and `src/app/`; content catalog,
+selection generator/reducer, Object Discovery; writing: input contract and
+stroke evaluator) and `src/app/`; content catalog,
 registry and validator in `src/content/` (core contracts only); browser
 adapters (IndexedDB `avmt-local` v2, Web Audio) in `src/shared/`, service
 worker in `src/pwa/`.
@@ -65,6 +66,14 @@ text stays hidden until it is ready (ADR 0009), IWER only.
 Roadmap (ADR 0010, owner decision 2026-12-03): V1 adds Number Order (M3), Radical Finder
 and a Head Count mode of Number Rush (M5), and a daily routine (stamps, unlocks, records) in M4.
 Speech stays out of V1. Weekly skill check in M6: three fixed activities, separate results, no combined score.
+M3 active from 2026-12-03 (owner decision, ADR 0011); M2 paused with its gate open; its deferred items
+(17 Polly clips, 8 Poly Pizza models, the 你好 demonstration, owner review, `content:build`, Quest and novice
+evidence) are listed in ADR 0011 decision 1. M3 slice 1: `npm run content:strokes` imports pinned
+hanzi-writer-data 2.0.1 (Arphic PL, owner-approved 2026-12-03) for the 11 writable characters;
+`src/core/writing/evaluate.ts` checks strokes in writing-surface coordinates (glyph inset 6%), synthetic fixtures only.
+M3 slice 2: Stroke Master (`src/core/activities/stroke-master.ts`, 2D `WritingActivity.vue`): observe → trace →
+recall for learn steps, recall only for review; per-stroke feedback; trace is assisted evidence; Week 1 writing
+steps playable in 2D (AR still lists M2 steps only).
 
 ## Verification
 
@@ -78,14 +87,16 @@ tests), E2E 117 passed/1 skipped, IWER run of all four activities with both
 controllers and hands; no Quest testing. Pinyin hint (ADR 0007): 111 unit
 tests, E2E 121 passed/1 skipped, AR button checked in IWER. Week 1 (ADR
 0008): 125 unit tests, E2E 123 passed/1 skipped; no Polly call; AR picture
-cards checked in IWER on Day 4 only.
+cards checked in IWER on Day 4 only. M3 slice 1: 208 unit tests (synthetic
+writing fixtures, A06 synthetic only), E2E 123 passed/1 skipped. Slice 2: 218 unit
+tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing.
 
 ## Next actions
 
-1. Quest check of the AR activities (reach, card legibility, emoji, voice).
-2. Owner runs `npm run content:audio` for the 17 missing clips; owner review of
-   Week 1 (words, readings, clips, pictures); Poly Pizza models for Days 1–3.
-3. Later: M1 hardware checks and first CI run (push needs approval).
+1. M3 slice 3: AR floating writing on the same reducer; then Memory Chamber /
+   Number Order and lesson sequencing.
+2. Owner: review stroke glyphs against standard simplified forms.
+3. Deferred M2 items (ADR 0011 decision 1); M1 hardware checks.
 
 ## Handoff protocol
 

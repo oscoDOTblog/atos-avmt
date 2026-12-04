@@ -13,6 +13,8 @@ export const SELECTION_ACTIVITIES = ['sound-hunt', 'character-smash', 'number-ru
 export type SelectionActivityId = (typeof SELECTION_ACTIVITIES)[number];
 
 export type PromptKind = 'audio' | 'picture' | 'quantity';
+/** The hints a choose-one activity offers (ADR 0007). */
+export type SelectionHintKind = Extract<HintKind, 'visual' | 'pinyin'>;
 export type OptionKind = 'picture' | 'hanzi';
 export type Difficulty = 0 | 1 | 2;
 
@@ -224,7 +226,7 @@ export type SelectionAction =
   | { type: 'start'; atMs: number }
   | { type: 'prompt-ready'; atMs: number; degraded?: boolean }
   | { type: 'select'; conceptId: string; inputKind: InputKind; atMs: number }
-  | { type: 'hint'; kind: HintKind; atMs: number }
+  | { type: 'hint'; kind: SelectionHintKind; atMs: number }
   | { type: 'replay'; atMs: number }
   | { type: 'skip'; atMs: number }
   | { type: 'continue'; atMs: number };

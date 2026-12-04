@@ -23,7 +23,7 @@ describe('authored catalog (Week 1 draft)', () => {
     const issues = validateContent(CONTENT, { fileExists: inPublic });
     expect(issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(new Set(issues.filter((i) => i.level === 'pending').map((i) => i.code))).toEqual(
-      new Set(['ASSET_PLANNED', 'NOT_APPROVED', 'STROKES_MISSING']),
+      new Set(['ASSET_PLANNED', 'NOT_APPROVED']),
     );
   });
 
@@ -168,6 +168,19 @@ describe('validator rules', () => {
     Object.assign(asset(s, 'model.cat'), { source: { provider: 'poly-pizza', url: 'https://poly.pizza/m/example', author: 'Someone' } });
     Object.assign(asset(s, 'audio.cat'), { licenseId: 'AWS-Polly-output' });
     expect(errors(s, { fileExists: () => true }).filter((i) => i.id.endsWith('.cat'))).toEqual([]);
+  });
+
+  it('requires stroke data that matches each writable character (ADR 0011)', () => {
+    const s = clone();
+    const ten = s.characters.find((c) => c.hanzi === '十')!;
+    Object.assign(asset(s, ten.strokeAssetId!), { strokeCount: 3 });
+    expect(codes(s)).toContain('STROKE_COUNT_MISMATCH');
+    Object.assign(asset(s, ten.strokeAssetId!), { kind: 'image' });
+    expect(codes(s)).toContain('ASSET_KIND');
+    delete ten.strokeAssetId;
+    expect(codes(s)).toContain('STROKES_MISSING');
+    Object.assign(asset(s, 'strokes.4e00'), { licenseId: 'CC0-1.0' });
+    expect(codes(s)).toContain('LICENSE_MISMATCH');
   });
 
   it('does not let approved items depend on planned or unreviewed assets', () => {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// 入门学习 / Foundations (docs/V1_IMPLEMENTATION.md §2.2). M2: the draft
-// Week 1 (Days 1–8) lessons as a step list; each M2 activity step can be played on its
-// own. Lesson sequencing, checkpoints and resume are M3; results stay in
-// this page session until progress storage (M4).
+// 入门学习 / Foundations (docs/V1_IMPLEMENTATION.md §2.2). The draft Week 1
+// (Days 1–8) lessons as a step list; each M2 activity step and each Stroke
+// Master step (M3) can be played on its own. Lesson sequencing, checkpoints
+// and resume are later in M3; results stay in this page session until
+// progress storage (M4).
 import { computed, nextTick, ref, shallowRef } from 'vue';
 import {
   ACTIVITY_LABELS,
@@ -20,6 +21,7 @@ import type { Lesson, LessonStep } from '../../../content/schema.js';
 import ActIcon from '../activities/ActIcon.vue';
 import DiscoveryActivity from '../activities/DiscoveryActivity.vue';
 import SelectionActivity from '../activities/SelectionActivity.vue';
+import WritingActivity from '../activities/WritingActivity.vue';
 import { recordResult, recordStart, sessionLog } from '../activities/session-log.js';
 import Bi from '../components/Bi.vue';
 import { useWeb } from '../context.js';
@@ -38,7 +40,8 @@ const result = shallowRef<ActivityResult | null>(null);
 const heading = ref<HTMLElement | null>(null);
 const runNumber = ref(0);
 
-const playable = (step: LessonStep) => ACTIVITY_DEFINITIONS[step.activityId].milestone === 'M2';
+/** M2 activities and Stroke Master (M3) are built; other M3 and M5 activities are not yet. */
+const playable = (step: LessonStep) => ACTIVITY_DEFINITIONS[step.activityId].milestone === 'M2' || step.activityId === 'stroke-master';
 const preview = (step: LessonStep) => stepConcepts(step).map((id) => contentRegistry.exercise(id).hanzi).join(' ');
 
 async function focusHeading(): Promise<void> {
@@ -150,6 +153,7 @@ const independent = computed(() => result.value?.score);
       <template v-else>
         <SelectionActivity v-if="active.run.kind === 'selection'" :key="`s${runNumber}`" :config="active.run.config" @finished="finished" />
         <DiscoveryActivity v-else-if="active.run.kind === 'discovery'" :key="`d${runNumber}`" :config="active.run.config" @finished="finished" />
+        <WritingActivity v-else-if="active.run.kind === 'writing'" :key="`w${runNumber}`" :plan="active.run" @finished="finished" />
       </template>
     </template>
   </section>

@@ -1,0 +1,11 @@
+{
+  "notice": "Derived from hanzi-writer-data 2.0.1 (data from Make Me a Hanzi, from Arphic Technology's AR PL fonts), licensed under the Arphic Public License: see ARPHICPL.TXT in this folder. Modified by AVMT (npm run content:strokes) on 2026-12-03: stroke medians rescaled from the 1024-unit, y-up source box to the unit square with y down, rounded to 4 decimals; outlines unchanged; fields renamed and this notice added. The modified files are freely available under the same licence at https://github.com/oscodotblog/atos-avmt.",
+  "origin": "hanzi-writer-data@2.0.1",
+  "character": "月",
+  "strokes": [
+    {"median":[[0.3311,0.124],[0.3701,0.1543],[0.3779,0.21],[0.376,0.3867],[0.3574,0.5449],[0.333,0.626],[0.2891,0.7139],[0.2305,0.7881],[0.1797,0.8369],[0.1416,0.8623]],"outline":"M 398 390 Q 410 502 412 535 L 414 566 Q 417 717 420 735 C 422 758 422 758 405 766 Q 405 767 404 767 Q 353 791 337 787 Q 316 783 334 760 Q 373 697 357 455 Q 353 356 304 239 Q 271 154 155 37 Q 140 24 137 16 Q 136 9 148 10 Q 164 11 186 26 Q 246 69 281 112 Q 333 173 363 244 Q 382 296 394 361 L 398 390 Z"},
+    {"median":[[0.4053,0.1328],[0.4189,0.1445],[0.4912,0.1348],[0.6191,0.1016],[0.6504,0.1172],[0.665,0.1387],[0.6709,0.5947],[0.667,0.7881],[0.6484,0.8242],[0.6172,0.8174],[0.5254,0.7773]],"outline":"M 420 735 Q 429 735 609 769 Q 631 773 637 762 Q 656 713 657 390 Q 657 128 640 101 Q 634 94 612 99 Q 581 105 549 111 Q 527 117 528 107 Q 595 55 633 16 Q 649 -3 665 -9 Q 675 -13 685 -2 Q 730 53 725 113 Q 712 321 709 657 Q 708 721 723 750 Q 736 772 723 783 Q 698 804 658 820 Q 639 827 621 820 Q 569 793 536 785 Q 493 773 405 766 C 375 763 390 730 420 735 Z"},
+    {"median":[[0.4072,0.3496],[0.4199,0.3418],[0.5225,0.3262],[0.5742,0.3281]],"outline":"M 412 535 Q 442 529 533 542 Q 587 551 594 554 Q 603 561 599 569 Q 592 579 566 587 Q 538 594 511 583 Q 487 576 462 572 Q 440 568 414 566 C 384 564 382 540 412 535 Z"},
+    {"median":[[0.3896,0.5195],[0.4033,0.5127],[0.5225,0.4941],[0.5742,0.4961]],"outline":"M 394 361 Q 428 351 561 374 Q 564 375 568 375 Q 590 379 594 382 Q 603 389 599 397 Q 592 407 566 415 Q 538 421 511 411 Q 484 404 456 397 Q 428 393 398 390 C 368 387 365 368 394 361 Z"}
+  ]
+}

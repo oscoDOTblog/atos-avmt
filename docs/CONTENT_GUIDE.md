@@ -157,7 +157,7 @@ Example vocabulary record (illustrative IDs; validator must require actual catal
 | `npm run content:validate` | Validate schemas, IDs, references, prerequisites, lesson ordering, allowed modes and asset availability; fail build on missing required data |
 | `npm run content:audio` | Implemented ([ADR 0008](adr/0008-week-1-and-audio-script.md)): generate missing/changed speech clips with Polly from the local AWS credential chain, request hash, bounded concurrency; `--dry-run`, `--day N`, `--id`, `--force`, `--reuse` (dtp-manny clips with identical text and voice) |
 | `npm run content:images -- --from <dtp-manny>` | Implemented ([ADR 0008](adr/0008-week-1-and-audio-script.md)): import the owner's dtp-manny card pictures for concepts with an `imageId`, as 320 px WebP with provenance in `image-manifest.json`; numbers excluded |
-| `npm run content:strokes` | Import pinned licensed stroke dataset, normalize coordinates, validate stroke counts, output manifest and license notices |
+| `npm run content:strokes` | Implemented ([ADR 0011](adr/0011-m3-start-and-stroke-data.md)): fetch the pinned hanzi-writer-data 2.0.1 tarball (`npm pack`, integrity checked) or `--from <dir>`, convert medians to the unit square (y down), keep outlines, check stroke counts against the catalog, write `public/assets/strokes/<code point>.json` with the Arphic PL modification notice, the unaltered `ARPHICPL.TXT` and `stroke-manifest.json`; `--dry-run` |
 | `npm run content:build` | Build versioned manifest, hashes, byte sizes, shared and mode-specific asset packs |
 | `npm run content:report` | Report item/character/pattern counts, coverage by skill/mode, missing review and license status |
 

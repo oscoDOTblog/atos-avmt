@@ -16,7 +16,14 @@ export interface Review {
   notes?: string;
 }
 
-export type LicenseId = 'CC0-1.0' | 'CC-BY-3.0' | 'CC-BY-4.0' | 'AWS-Polly-output' | 'AVMT-original' | 'Owner-generated';
+export type LicenseId =
+  | 'CC0-1.0'
+  | 'CC-BY-3.0'
+  | 'CC-BY-4.0'
+  | 'AWS-Polly-output'
+  | 'AVMT-original'
+  | 'Owner-generated'
+  | 'Arphic-PL';
 
 export interface License {
   id: LicenseId;
@@ -26,8 +33,8 @@ export interface License {
   attribution: boolean;
 }
 
-export type AssetKind = 'audio' | 'image' | 'model' | 'demonstration';
-export type AssetProvider = 'amazon-polly' | 'poly-pizza' | 'avmt' | 'dtp-manny';
+export type AssetKind = 'audio' | 'image' | 'model' | 'demonstration' | 'strokes';
+export type AssetProvider = 'amazon-polly' | 'poly-pizza' | 'avmt' | 'dtp-manny' | 'hanzi-writer-data';
 
 export interface AssetRecord {
   id: string;
@@ -46,6 +53,8 @@ export interface AssetRecord {
   };
   /** Audio: the Mandarin text to synthesize or record. */
   text?: string;
+  /** Strokes: the number of strokes in the imported data. */
+  strokeCount?: number;
   review: Review;
 }
 
@@ -89,6 +98,24 @@ export interface ImportedImageRecord {
   bytes: number;
   width: number;
   height: number;
+}
+
+/**
+ * Stroke data for one writable character, imported by `npm run content:strokes`
+ * from the pinned hanzi-writer-data package and recorded in
+ * `data/stroke-manifest.json` (ADR 0011).
+ */
+export interface StrokeDataRecord {
+  /** Path under `public/`. */
+  file: string;
+  character: string;
+  /** `hanzi-writer-data@<version>`. */
+  origin: string;
+  /** SHA-256 of the source `<character>.json` inside the package. */
+  sourceSha256: string;
+  sha256: string;
+  bytes: number;
+  strokeCount: number;
 }
 
 export type Category =

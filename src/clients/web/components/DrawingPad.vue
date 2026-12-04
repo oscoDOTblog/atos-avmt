@@ -3,17 +3,22 @@
 // drawn imperatively; only per-stroke summaries are reactive, so Vue never
 // re-renders per pointer sample. An incomplete stroke is cancelled (not
 // counted) when the page is hidden or the pointer is lost.
+//
+// `bare` is for activities: no buttons or grid, a transparent sheet over the
+// default slot (the activity's own grid and guides), and each finished
+// stroke is emitted so the activity can check it and clear the ink.
 import { onBeforeUnmount, onMounted, reactive, ref, watchEffect } from 'vue';
 import {
   normalizePoint,
   StrokeRecorder,
   strokeLeavesBounds,
+  type Stroke,
   type StrokePoint,
 } from '../../../core/writing/stroke.js';
 import { PointerArbiter, pointerKind, type PointerKind } from '../input/pointer-arbiter.js';
 
-const props = defineProps<{ penOnly?: boolean; showStats?: boolean }>();
-const emit = defineEmits<{ stroke: [count: number] }>();
+const props = defineProps<{ penOnly?: boolean; showStats?: boolean; bare?: boolean; disabled?: boolean }>();
+const emit = defineEmits<{ stroke: [count: number]; strokeEnd: [stroke: Stroke, kind: PointerKind] }>();
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 const recorder = new StrokeRecorder();
@@ -67,6 +72,7 @@ function drawGuide(): void {
   if (!ctx) return;
   const { width: w, height: h } = ctx.canvas;
   ctx.clearRect(0, 0, w, h);
+  if (props.bare) return;
   ctx.strokeStyle = GUIDE;
   ctx.lineWidth = Math.max(1, w * 0.003);
   ctx.setLineDash([w * 0.02, w * 0.02]);
@@ -106,7 +112,7 @@ function toPoint(event: PointerEvent): StrokePoint {
 }
 
 function onPointerDown(event: PointerEvent): void {
-  if (!arbiter.claim(event)) return;
+  if (props.disabled || !arbiter.claim(event)) return;
   event.preventDefault();
   canvas.value?.setPointerCapture(event.pointerId);
   const point = toPoint(event);
@@ -139,6 +145,7 @@ function onPointerUp(event: PointerEvent): void {
   stats.strokes = recorder.strokes.length;
   if (strokeLeavesBounds(stroke)) stats.outOfBounds += 1;
   emit('stroke', stats.strokes);
+  if (stats.lastKind) emit('strokeEnd', stroke, stats.lastKind);
 }
 
 function onPointerCancel(event: PointerEvent): void {
@@ -189,23 +196,32 @@ onBeforeUnmount(() => {
   recorder.cancel();
 });
 
-defineExpose({ stats });
+/** Cancels an unfinished stroke (pause, leaving the activity); finished strokes stay. */
+function cancel(): void {
+  if (arbiter.activePointerId !== null) arbiter.reset();
+  cancelStroke();
+}
+
+defineExpose({ stats, clear, cancel });
 </script>
 
 <template>
-  <div class="pad">
-    <canvas
-      ref="canvas"
-      class="pad__canvas"
-      data-testid="drawing-canvas"
-      aria-label="书写区 / Drawing area"
-      @pointerdown="onPointerDown"
-      @pointermove="onPointerMove"
-      @pointerup="onPointerUp"
-      @pointercancel="onPointerCancel"
-      @lostpointercapture="onPointerCancel"
-    />
-    <div class="pad__actions">
+  <div class="pad" :class="{ 'pad--bare': bare }">
+    <div class="pad__sheet">
+      <slot />
+      <canvas
+        ref="canvas"
+        class="pad__canvas"
+        data-testid="drawing-canvas"
+        aria-label="书写区 / Drawing area"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerCancel"
+        @lostpointercapture="onPointerCancel"
+      />
+    </div>
+    <div v-if="!bare" class="pad__actions">
       <button type="button" :disabled="stats.strokes === 0" @click="undo">
         撤销 / Undo
       </button>
@@ -234,13 +250,30 @@ defineExpose({ stats });
   gap: 12px;
 }
 
-.pad__canvas {
+.pad__sheet {
+  position: relative;
   width: min(100%, 420px);
   aspect-ratio: 1;
   /* The writing sheet stays light in every theme (ink is dark). */
   background: var(--sheet, var(--paper));
   border: 2px solid var(--accent);
   border-radius: 8px;
+}
+
+.pad__sheet > :deep(svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pad__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;

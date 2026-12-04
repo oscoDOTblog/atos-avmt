@@ -1,7 +1,11 @@
 // Characters used by Week 1, Days 1–8 (docs/CONTENT_GUIDE.md §1.1, ADR 0008). Draft: readings
-// and stroke counts await the owner's language review; stroke data (M3) will
-// come from a pinned, licence-checked dataset and must match these counts.
+// and stroke counts await the owner's language review. Stroke data comes from
+// `npm run content:strokes` (pinned hanzi-writer-data, ADR 0011) and must match
+// these counts.
 import type { CharacterItem } from '../schema.js';
+
+/** Stroke asset of a writable character, keyed by code point: 一 → strokes.4e00. */
+export const strokeAssetId = (hanzi: string): string => `strokes.${(hanzi.codePointAt(0) as number).toString(16)}`;
 
 const DRAFT = { status: 'draft' } as const;
 
@@ -11,7 +15,7 @@ function char(hanzi: string, pinyin: string[], writable?: { strokes: number }, v
     hanzi,
     pinyin,
     writingEnabled: writable !== undefined,
-    ...(writable ? { strokeCount: writable.strokes } : {}),
+    ...(writable ? { strokeCount: writable.strokes, strokeAssetId: strokeAssetId(hanzi) } : {}),
     ...(variants ? { variants } : {}),
     review: DRAFT,
   };

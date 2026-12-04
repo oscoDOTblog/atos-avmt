@@ -11,6 +11,7 @@ import { knownBeforeSteps, stepKey } from '../core/curriculum/introductions.js';
 import { ACTIVITY_DEFINITIONS, type ActivityId } from '../core/activities/definitions.js';
 import type { DiscoveryConfig } from '../core/activities/discovery.js';
 import { SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId, type SelectionConfig } from '../core/activities/selection.js';
+import type { StrokeMasterConfig } from '../core/activities/stroke-master.js';
 import { conceptSkillKey, type Mode } from '../core/learning.js';
 import { hashSeed } from '../core/random.js';
 
@@ -42,9 +43,17 @@ export interface RunContext {
   mode: Mode;
 }
 
+/** A writing run before its stroke data is loaded: the client adds items and its surface. */
+export interface WritingPlan {
+  config: Omit<StrokeMasterConfig, 'items' | 'surface'>;
+  /** Concepts in authored order with the path of their stroke data. */
+  characters: { conceptId: string; strokes: string }[];
+}
+
 export type PlannedRun =
   | { kind: 'selection'; config: SelectionConfig }
   | { kind: 'discovery'; config: DiscoveryConfig }
+  | ({ kind: 'writing' } & WritingPlan)
   | { kind: 'later'; milestone: string };
 
 const isSelection = (id: ActivityId): id is SelectionActivityId => (SELECTION_ACTIVITIES as readonly string[]).includes(id);
@@ -71,6 +80,25 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
         mode: context.mode,
         conceptIds: stepConcepts(step),
         introduces: [...new Set(step.introduces.map((r) => r.skill))],
+      },
+    };
+  }
+  if (step.activityId === 'stroke-master') {
+    const characters = [...step.introduces, ...step.practices]
+      .filter((r) => r.skill === 'writing')
+      .map((r) => ({ conceptId: r.conceptId, strokes: contentRegistry.strokes(r.conceptId) }))
+      .filter((c, i, all): c is { conceptId: string; strokes: string } => Boolean(c.strokes) && all.findIndex((o) => o.conceptId === c.conceptId) === i);
+    if (characters.length === 0) return { kind: 'later', milestone: ACTIVITY_DEFINITIONS[step.activityId].milestone };
+    return {
+      kind: 'writing',
+      characters,
+      config: {
+        runId,
+        seed: hashSeed(context.profileId, step.id, context.localDate, context.attempt),
+        purpose: step.purpose,
+        mode: context.mode,
+        guided: step.purpose === 'learn',
+        introduces: [...new Set(step.introduces.filter((r) => r.skill === 'writing').map((r) => r.skill))],
       },
     };
   }

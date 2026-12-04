@@ -30,18 +30,20 @@ export interface ValidateOptions {
 
 const HAN = /^\p{Script=Han}+$/u;
 const PINYIN_SYLLABLES = /^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+(?:[ '][a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+)*$/;
-const ID_PREFIX: Record<AssetKind, string> = { audio: 'audio.', image: 'image.', model: 'model.', demonstration: 'demo.' };
+const ID_PREFIX: Record<AssetKind, string> = { audio: 'audio.', image: 'image.', model: 'model.', demonstration: 'demo.', strokes: 'strokes.' };
 const EXTENSIONS: Record<AssetKind, RegExp> = {
   audio: /\.(mp3|ogg|m4a)$/,
   image: /\.(png|webp|jpg|svg)$/,
   model: /\.glb$/,
   demonstration: /\.json$/,
+  strokes: /\.json$/,
 };
 const PROVIDER_LICENSES: Record<AssetRecord['source']['provider'], readonly string[]> = {
   'amazon-polly': ['AWS-Polly-output'],
   'poly-pizza': ['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0'],
   avmt: ['AVMT-original'],
   'dtp-manny': ['Owner-generated'],
+  'hanzi-writer-data': ['Arphic-PL'],
 };
 const isSelection = (id: ActivityId): id is SelectionActivityId => (SELECTION_ACTIVITIES as readonly string[]).includes(id);
 
@@ -108,7 +110,12 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
     if (c.id !== `char.${c.hanzi}`) add('error', 'ID_FORMAT', c.id, `expected char.${c.hanzi}`);
     if (c.pinyin.length === 0 || c.pinyin.some((p) => !PINYIN_SYLLABLES.test(p))) add('error', 'PINYIN', c.id, 'invalid pinyin');
     if (c.writingEnabled && !(c.strokeCount && c.strokeCount > 0)) add('error', 'STROKE_COUNT', c.id, 'writable characters need a stroke count');
-    if (c.writingEnabled && !c.strokeAssetId) add('pending', 'STROKES_MISSING', c.id, 'stroke data not imported yet (M3)');
+    if (c.writingEnabled && !c.strokeAssetId) add('error', 'STROKES_MISSING', c.id, 'writable characters need a stroke asset');
+    assetOfKind(c.id, c.strokeAssetId, 'strokes', c.review.status === 'approved');
+    const strokes = c.strokeAssetId ? registry.assets.get(c.strokeAssetId) : undefined;
+    if (strokes?.status === 'present' && strokes.strokeCount !== c.strokeCount) {
+      add('error', 'STROKE_COUNT_MISMATCH', c.id, `stroke data has ${strokes.strokeCount} strokes, the character ${c.strokeCount}`);
+    }
     for (const variant of c.variants ?? []) {
       if (!HAN.test(variant) || [...variant].length !== 1 || variant === c.hanzi) add('error', 'VARIANT', c.id, `invalid variant form ${variant}`);
     }

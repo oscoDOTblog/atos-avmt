@@ -2,7 +2,8 @@
 // Activity control icons. Inside activities, controls are shown as icons
 // (with bilingual accessible names on the buttons), never English text.
 export type IconName =
-  | 'sound' | 'pause' | 'play' | 'hint' | 'skip' | 'close' | 'next' | 'previous' | 'check' | 'cross' | 'again' | 'mute';
+  | 'sound' | 'pause' | 'play' | 'hint' | 'skip' | 'close' | 'next' | 'previous' | 'check' | 'cross' | 'again' | 'mute'
+  | 'undo' | 'clear';
 
 defineProps<{ name: IconName; size?: number }>();
 </script>
@@ -29,6 +30,10 @@ defineProps<{ name: IconName; size?: number }>();
     <path v-else-if="name === 'previous'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M19 12H6M11 6l-6 6 6 6" />
     <path v-else-if="name === 'check'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5 5L20 6.5" />
     <path v-else-if="name === 'cross'" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+    <path v-else-if="name === 'undo'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
+    <template v-else-if="name === 'clear'">
+      <path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+    </template>
     <path v-else-if="name === 'again'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
   </svg>
 </template>

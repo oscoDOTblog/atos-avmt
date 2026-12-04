@@ -4,13 +4,16 @@
 // asset's current text, and stays draft until the owner reviews it. Object
 // models will come from Poly Pizza (CC0 or CC-BY, author and source recorded
 // on download); demonstrations are original. See ADR 0006 and ADR 0008.
-import type { AssetRecord, AudioClipRecord, ImportedImageRecord } from '../schema.js';
+import type { AssetRecord, AudioClipRecord, ImportedImageRecord, StrokeDataRecord } from '../schema.js';
 import AUDIO_MANIFEST from './audio-manifest.json';
+import { CHARACTERS } from './characters.js';
 import IMAGE_MANIFEST from './image-manifest.json';
+import STROKE_MANIFEST from './stroke-manifest.json';
 import { VOCABULARY } from './vocabulary.js';
 
 const CLIPS = AUDIO_MANIFEST as Readonly<Record<string, AudioClipRecord>>;
 const IMAGES = IMAGE_MANIFEST as Readonly<Record<string, ImportedImageRecord>>;
+const STROKES = STROKE_MANIFEST as Readonly<Record<string, StrokeDataRecord>>;
 const MANNY_REPO = 'https://github.com/oscodotblog/dtp-manny/blob';
 
 const DRAFT = { status: 'draft' } as const;
@@ -70,4 +73,32 @@ const demonstrations = VOCABULARY.filter((v) => v.demonstrationId).map<AssetReco
   review: DRAFT,
 }));
 
-export const ASSETS: readonly AssetRecord[] = [...speech, ...images, ...models, ...demonstrations];
+// Stroke medians and outlines from the pinned hanzi-writer-data package
+// (`npm run content:strokes`, ADR 0011); draft until the owner reviews them.
+const strokes = CHARACTERS.filter((c) => c.strokeAssetId).map<AssetRecord>((c) => {
+  const id = c.strokeAssetId as string;
+  const path = `assets/strokes/${key(id)}.json`;
+  const data = STROKES[id];
+  const present = data?.file === path && data.character === c.hanzi;
+  return {
+    id,
+    kind: 'strokes',
+    path,
+    status: present ? 'present' : 'planned',
+    licenseId: 'Arphic-PL',
+    source: {
+      provider: 'hanzi-writer-data',
+      ...(present
+        ? {
+            url: `https://www.npmjs.com/package/${data.origin.replace('@', '/v/')}`,
+            author: 'Arphic Technology (AR PL fonts); Make Me a Hanzi; hanzi-writer-data by David Chanin',
+            title: data.origin,
+          }
+        : {}),
+    },
+    ...(present ? { strokeCount: data.strokeCount } : {}),
+    review: DRAFT,
+  };
+});
+
+export const ASSETS: readonly AssetRecord[] = [...speech, ...images, ...models, ...demonstrations, ...strokes];

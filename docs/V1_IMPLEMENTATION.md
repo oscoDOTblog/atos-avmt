@@ -23,7 +23,7 @@ Ownership is by topic, not file precedence. If requirements conflict, document t
 
 ## Current milestone
 
-**Active: M2** (owner decision 2026-12-02: M1 paused with its gate still open; see [ADR 0006](adr/0006-m2-content-sources.md)). M0 closed by owner decision on 2026-12-02; see [M0 closure](test-results/2026-12-02-m0-closure.md). Start at **M0** unless repository inspection demonstrates it is already complete. No checkboxes are pre-completed. Update this document's backlog only with evidence; if physical-device validation is unavailable, mark the milestone blocked/unverified and record what was actually tested. Do not start a later milestone merely because a code scaffold exists.
+**Active: M3** (owner decision 2026-12-03: M2 paused with its gate still open and its missing assets deferred; see [ADR 0011](adr/0011-m3-start-and-stroke-data.md)). M1 paused with its gate still open (owner decision 2026-12-02, [ADR 0006](adr/0006-m2-content-sources.md)). M0 closed by owner decision on 2026-12-02; see [M0 closure](test-results/2026-12-02-m0-closure.md). Start at **M0** unless repository inspection demonstrates it is already complete. No checkboxes are pre-completed. Update this document's backlog only with evidence; if physical-device validation is unavailable, mark the milestone blocked/unverified and record what was actually tested. Do not start a later milestone merely because a code scaffold exists.
 
 ## 1. Product and scope
 
@@ -135,12 +135,20 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 - [ ] Pinyin hint on both clients: hidden by default, revealed per question, answers after it assisted, hint kinds in evidence; retire the Show pinyin setting ([ADR 0007](adr/0007-pinyin-hint.md)). *(done 2026-12-03 in 2D, unit + E2E; AR in IWER only, no Quest evidence)*
 - [ ] Demo/correction states, replay, eligibility and skill-specific evidence. *(core, 2D and AR on the same reducers and seeds; evidence in memory only until M4; Quest not tested)*
 
+**M2 status (2026-12-03): implemented in both clients; gate OPEN, paused by owner decision while M3 proceeds.** Deferred to revisit before the gate ([ADR 0011](adr/0011-m3-start-and-stroke-data.md) decision 1):
+- **Missing assets:** 17 Polly clips, 8 Poly Pizza models, the 你好 demonstration.
+- **Not started:** owner review of all content; `content:build`.
+- **Open questions:** the AR Sound Hunt audio report.
+- **Gate evidence still needed:** a Quest run and a novice check.
+
+Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
+
 **Gate:** Same seeded questions/evidence across clients; an absolute beginner can learn the first three words through demonstration and identify them independently. Asset validation and content QA pass.
 
 ### M3 — Writing and three-day vertical slice (Phases 4–5)
 
-- [ ] Import reviewed strokes, normalized input contract and deterministic evaluator fixtures.
-- [ ] 2D stylus/finger/mouse Canvas with guide, animation, undo, clear and independent recall.
+- [ ] Import reviewed strokes, normalized input contract and deterministic evaluator fixtures. *(2026-12-03: `content:strokes` imports pinned hanzi-writer-data 2.0.1 (Arphic PL, approved by the owner 2026-12-03; glyph review pending) for all 11 writable characters; evaluator and synthetic fixtures in unit tests; real-handwriting validation pending, [ADR 0011](adr/0011-m3-start-and-stroke-data.md))*
+- [ ] 2D stylus/finger/mouse Canvas with guide, animation, undo, clear and independent recall. *(2026-12-03: Stroke Master on the shared reducer, observe → trace → recall, per-stroke feedback, hints, undo/clear; Week 1 writing steps playable in 2D; E2E with simulated mouse strokes; physical tablet/pen not tested, [ADR 0011](adr/0011-m3-start-and-stroke-data.md))*
 - [ ] AR floating brush, optional physical surface evaluation, mode-specific tolerance tests.
 - [ ] Memory Chamber as a reusable memory-grid engine, and Number Order on it ([ADR 0010](adr/0010-brain-training-activities.md)); lesson sequencing, checkpoint/resume, Days 1–3 fully authored in both modes.
 - [ ] Conduct novice playtests, tune prompt clarity, stroke tolerances and reach; record evidence and changes.

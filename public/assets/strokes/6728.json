@@ -1,0 +1,11 @@
+{
+  "notice": "Derived from hanzi-writer-data 2.0.1 (data from Make Me a Hanzi, from Arphic Technology's AR PL fonts), licensed under the Arphic Public License: see ARPHICPL.TXT in this folder. Modified by AVMT (npm run content:strokes) on 2026-12-03: stroke medians rescaled from the 1024-unit, y-up source box to the unit square with y down, rounded to 4 decimals; outlines unchanged; fields renamed and this notice added. The modified files are freely available under the same licence at https://github.com/oscodotblog/atos-avmt.",
+  "origin": "hanzi-writer-data@2.0.1",
+  "character": "木",
+  "strokes": [
+    {"median":[[0.2227,0.3574],[0.2734,0.3691],[0.6787,0.3086],[0.7109,0.3086],[0.748,0.3184]],"outline":"M 524 533 Q 537 536 755 560 Q 768 557 779 573 Q 780 586 754 600 Q 709 627 634 603 Q 526 582 524 580 L 479 572 Q 404 563 234 546 Q 200 542 226 521 Q 265 491 291 494 Q 309 503 446 521 L 524 533 Z"},
+    {"median":[[0.4424,0.0732],[0.4941,0.126],[0.4863,0.666],[0.4746,0.9072]],"outline":"M 524 580 Q 524 682 544 758 Q 559 783 532 802 Q 516 814 485 833 Q 460 851 439 834 Q 433 828 440 813 Q 474 762 476 711 Q 477 647 479 572 L 477 458 Q 474 208 466 155 Q 442 46 456 5 Q 460 -7 466 -21 Q 473 -40 481 -43 Q 488 -50 495 -41 Q 504 -37 514 -15 Q 524 10 523 44 Q 522 90 523 480 L 524 580 Z"},
+    {"median":[[0.4629,0.3721],[0.4482,0.3867],[0.4365,0.4297],[0.3945,0.499],[0.3242,0.5889],[0.2383,0.6777],[0.1748,0.7285],[0.127,0.7578]],"outline":"M 446 521 Q 368 337 127 132 Q 114 119 124 117 Q 134 113 146 119 Q 276 176 403 344 Q 472 450 477 458 C 528 538 464 563 446 521 Z"},
+    {"median":[[0.5156,0.3779],[0.5361,0.4199],[0.626,0.543],[0.7314,0.6641],[0.7705,0.6836],[0.9287,0.7236]],"outline":"M 523 480 Q 607 338 716 186 Q 737 159 774 157 Q 901 147 942 150 Q 954 151 957 157 Q 957 164 941 173 Q 773 251 721 302 Q 628 398 523 532 Q 523 533 524 533 L 524 533 C 506 558 508 506 523 480 Z"}
+  ]
+}

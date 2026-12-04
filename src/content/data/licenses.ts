@@ -10,4 +10,8 @@ export const LICENSES: readonly License[] = [
   { id: 'AVMT-original', name: 'Original AVMT project asset', url: 'https://github.com/oscodotblog/atos-avmt', attribution: false },
   // The owner's flashcard pictures, made with an AI image tool for dtp-manny (ADR 0008).
   { id: 'Owner-generated', name: "Owner's own artwork from dtp-manny (AI image tool)", url: 'https://github.com/oscodotblog/dtp-manny/blob/824ed93/artwork/flashcard-retro-prompts.md', attribution: false },
+  // Stroke outlines and medians derived from Arphic's AR PL fonts via Make Me
+  // a Hanzi and hanzi-writer-data (ADR 0011). Copies keep ARPHICPL.TXT and a
+  // notice in each modified file; modified data stays freely available.
+  { id: 'Arphic-PL', name: 'Arphic Public License', url: 'https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT', attribution: true },
 ];

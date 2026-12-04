@@ -26,10 +26,12 @@ export interface ConceptFacts {
 }
 
 /**
- * Help a learner can ask for while answering (ADR 0007): `visual` removes
- * wrong options, `pinyin` reveals pinyin. Either makes the answer assisted.
+ * Help a learner can ask for while answering; any of it makes the answer
+ * assisted. Selection (ADR 0007): `visual` removes wrong options, `pinyin`
+ * reveals pinyin. Writing (ADR 0011): `stroke` shows the next stroke's start
+ * and direction, `outline` shows the whole character.
  */
-export type HintKind = 'visual' | 'pinyin';
+export type HintKind = 'visual' | 'pinyin' | 'stroke' | 'outline';
 
 /** One committed answer. `eventId` is deterministic so a replayed save is a no-op. */
 export interface Evidence {

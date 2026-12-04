@@ -1,0 +1,101 @@
+{
+  "strokes.4e00": {
+    "file": "assets/strokes/4e00.json",
+    "character": "一",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "ed728673d86fb9aa559c5b150e59ffbee666b085d4a55597c524079a91ebc8ce",
+    "sha256": "fb4a280d5d05b92df9ad2c49a9cb56a4a1b952ff991c9e5e2df3690bda60e3e2",
+    "bytes": 1008,
+    "strokeCount": 1
+  },
+  "strokes.4e09": {
+    "file": "assets/strokes/4e09.json",
+    "character": "三",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "917763e15ac14a5ece5067913da4156f3060f33ae0e172d3533275a494cec99c",
+    "sha256": "43e61a034f0fd1d739d18b6891c72d55b7bf41ac0323fa2e2ede5c34d6828a18",
+    "bytes": 1442,
+    "strokeCount": 3
+  },
+  "strokes.4e8c": {
+    "file": "assets/strokes/4e8c.json",
+    "character": "二",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "24d4225b8514e5b169f44230ba38169f63e9d9875f31b478457841114dbe1faa",
+    "sha256": "3c09d28fde6c797e169ea5c19502e9a71b76d08820ba243341e86a5fdd214e97",
+    "bytes": 1254,
+    "strokeCount": 2
+  },
+  "strokes.4eba": {
+    "file": "assets/strokes/4eba.json",
+    "character": "人",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "18ffb9fb727576b0c3e7dc44914be7ffd43164de9ba121710824b83f27bd3bb1",
+    "sha256": "bcef9642794b6cbbb374943291a2f0858cfdf5adbf0e3d13f5ffa3869deb624c",
+    "bytes": 1367,
+    "strokeCount": 2
+  },
+  "strokes.5341": {
+    "file": "assets/strokes/5341.json",
+    "character": "十",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "257a0939af5742ca31a980adfa1421d0302d5e90491ab3215c1934bea9a59bef",
+    "sha256": "97c195475b0fabb4d7ec117392bceffe580a25489a5d12cbae47180146db9c7a",
+    "bytes": 1358,
+    "strokeCount": 2
+  },
+  "strokes.53e3": {
+    "file": "assets/strokes/53e3.json",
+    "character": "口",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "ac208865e3166fc35214cec326f00a4b6788a8cac9b4c5a6a37745077e32ddab",
+    "sha256": "3239945a0c62970b181d45bf85497c1f1eca4cc0b104f3c7aa2c32b9eebdd3b4",
+    "bytes": 1632,
+    "strokeCount": 3
+  },
+  "strokes.5927": {
+    "file": "assets/strokes/5927.json",
+    "character": "大",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "83c82950e903c915aa50d0d62b084a2d31c85fe68dce21e0acf39e2f9607e611",
+    "sha256": "7ef7a089a9f8272fb48eacba32849f3eb4fe177c0069cb5d2f4d162519c0d08f",
+    "bytes": 1790,
+    "strokeCount": 3
+  },
+  "strokes.5c0f": {
+    "file": "assets/strokes/5c0f.json",
+    "character": "小",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "72bf769c8c3426bffa578502eb8b1532fb1e622ddb6f40ded04e484290c0fe8c",
+    "sha256": "ff1b983c81a71d3f7a2a90a323f0d8115998ffa7a541e281ee8ed722b1fb0d37",
+    "bytes": 1560,
+    "strokeCount": 3
+  },
+  "strokes.65e5": {
+    "file": "assets/strokes/65e5.json",
+    "character": "日",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "5c6bad210149abac8bd645cb12b1394edea5681f224154c27f422134299520fb",
+    "sha256": "dac0b9c3795ce9e7ddd22500bc9de000689e4686da666198dc7e7cadab88458e",
+    "bytes": 2092,
+    "strokeCount": 4
+  },
+  "strokes.6708": {
+    "file": "assets/strokes/6708.json",
+    "character": "月",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "441949321eb706def6e8d0c1eeca6b461141703dcc07619939a32d681e08fc46",
+    "sha256": "02d8df0c1de6e46808b9012e9de2be1aec18407407850063789945c410557b4c",
+    "bytes": 2193,
+    "strokeCount": 4
+  },
+  "strokes.6728": {
+    "file": "assets/strokes/6728.json",
+    "character": "木",
+    "origin": "hanzi-writer-data@2.0.1",
+    "sourceSha256": "2b5bb221b4403a303a567756304545a104d915117cc0f1b3fdea71e7928dfc50",
+    "sha256": "3a69ad4ef36b0ac84b24b3bdb58af535b975a68ae629bc06442cd58796a462ad",
+    "bytes": 1906,
+    "strokeCount": 4
+  }
+}

@@ -22,6 +22,7 @@
     "content:report": "vite-node scripts/content.ts report",
     "content:audio": "vite-node scripts/content-audio.ts",
     "content:images": "vite-node scripts/content-images.ts",
+    "content:strokes": "vite-node scripts/content-strokes.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run content:validate && npm run build",
     "build": "vite build",
     "preview": "vite preview",
