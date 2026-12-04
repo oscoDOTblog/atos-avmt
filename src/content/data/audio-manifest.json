@@ -1,4 +1,30 @@
 {
+  "audio.apple": {
+    "text": "苹果",
+    "file": "assets/audio/zh/apple.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "663f55abc6d43d6f88c532a1bf9025ae5670fae526fac42bd8a9b17585763d28",
+    "sha256": "5ee31e16f3404211b440e9d88dde32b5e07342d0dfba0963a2e7e6ca44b66d14",
+    "bytes": 4652
+  },
+  "audio.banana": {
+    "text": "香蕉",
+    "file": "assets/audio/zh/banana.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "dab35325af25a931945884fe718b1a96074ef5cdff7bfcb21270596400cc8994",
+    "sha256": "18fded8d630558d21b8705925beda197a34d499f9dc8d1ffa148c1ac9b24c64c",
+    "bytes": 5228
+  },
   "audio.big": {
     "text": "大",
     "file": "assets/audio/zh/big.mp3",
@@ -26,6 +52,19 @@
     "sha256": "df3352c65287f0160618b6b2baed4e3857ab5925d6b169969c396e77bf5410c7",
     "bytes": 3932,
     "origin": "dtp-manny@824ed93:animals-03"
+  },
+  "audio.book": {
+    "text": "书",
+    "file": "assets/audio/zh/book.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "282b5aca4da4a64d1969c99fe0a25da19649d42cbf0500250bf6aa5781ac7ae1",
+    "sha256": "34e68243a6a67f82f52d5c04406f19fa2b01a6dc264a94557b88362c9a4e76fd",
+    "bytes": 3932
   },
   "audio.bow": {
     "text": "弓",
@@ -55,6 +94,19 @@
     "bytes": 3500,
     "origin": "dtp-manny@824ed93:animals-02"
   },
+  "audio.chair": {
+    "text": "椅子",
+    "file": "assets/audio/zh/chair.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "b61bfadfb525f04850357b620d5676a4d7b7eb5248fae9f2d503f08164c6fcfd",
+    "sha256": "08f38d685bdd8dba97b9f11976c098d29bee584cccf1bf009889bdcf649b871f",
+    "bytes": 4508
+  },
   "audio.child": {
     "text": "子",
     "file": "assets/audio/zh/child.mp3",
@@ -68,6 +120,19 @@
     "sha256": "e02d9f5f305f595bb0ff27321f91c6f6dabc201b37b12e5a4f62a658292366ba",
     "bytes": 3788,
     "origin": "dtp-manny@824ed93:radicals-11"
+  },
+  "audio.clothing": {
+    "text": "衣",
+    "file": "assets/audio/zh/clothing.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "0a25768c204e38d21577eb61e09a4d4cb84bb8b8555b727a05ab4efa1c1331cb",
+    "sha256": "07bf6ecc5d5f99b8f9d1000f9b77ab6acdffbec35f64c1b7fc65707544214af3",
+    "bytes": 3212
   },
   "audio.dagger-axe": {
     "text": "戈",
@@ -139,6 +204,19 @@
     "bytes": 4220,
     "origin": "dtp-manny@824ed93:radicals-07"
   },
+  "audio.eat": {
+    "text": "食",
+    "file": "assets/audio/zh/eat.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "ff733abe8db009fb6f75c9c1fbc9f8fbe11bd9e29f126fa615c39ae6a45d29e1",
+    "sha256": "3f44d23a8b1cfbf59f6f95f321e383dba5a538dfcc02f865158f1c76c0e7e9d5",
+    "bytes": 4364
+  },
   "audio.eight": {
     "text": "八",
     "file": "assets/audio/zh/eight.mp3",
@@ -195,6 +273,19 @@
     "bytes": 4076,
     "origin": "dtp-manny@824ed93:radicals-25"
   },
+  "audio.fire": {
+    "text": "火",
+    "file": "assets/audio/zh/fire.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "eb350c0f836f88534ee898f1dcd0eef79a407ebfaef2623fa1361e4535f23b7e",
+    "sha256": "930248e8ab0c13339182ca2e23a2f147f82dd64edcad09f39806b35f1b297a42",
+    "bytes": 4220
+  },
   "audio.five": {
     "text": "五",
     "file": "assets/audio/zh/five.mp3",
@@ -237,6 +328,58 @@
     "bytes": 3788,
     "origin": "dtp-manny@824ed93:numbers-04"
   },
+  "audio.gold": {
+    "text": "金",
+    "file": "assets/audio/zh/gold.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "2a604949b543e6558bf6f082bf5218504c71e5610d223d9a29feed62fc0b1a42",
+    "sha256": "d90f3941da4eb9b01d198eb8e8b3af316752ca5e8bcd7869116b8efafe0d1ac3",
+    "bytes": 3356
+  },
+  "audio.hand": {
+    "text": "手",
+    "file": "assets/audio/zh/hand.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "fb903dde64986a8814dabdbc213132c820d30eb383ee57f372259c2902da1848",
+    "sha256": "fdd93d6ffee4e066abe1f3ac15c22ed36cee5c38e95e2423a2e1bd6174a75ff8",
+    "bytes": 4652
+  },
+  "audio.heart": {
+    "text": "心",
+    "file": "assets/audio/zh/heart.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "fc18daa0e8bc3c2c997ce13135a2195ce371e89eb6d2389a226dbb863e7bcfb9",
+    "sha256": "fdf312ac55e9877ac1bad399e2f81078d89244ce3d294c9d137e392fe7e302a8",
+    "bytes": 3932
+  },
+  "audio.hello": {
+    "text": "你好",
+    "file": "assets/audio/zh/hello.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "cbea38dd68ebae80e901202c1b449632834402f6b9d546fa4fb934be2a70e776",
+    "sha256": "1f06e8403770df8db217d0992b4e541e216cb97dd34b55e6568a5718f0715f52",
+    "bytes": 4508
+  },
   "audio.horse": {
     "text": "马",
     "file": "assets/audio/zh/horse.mp3",
@@ -264,6 +407,19 @@
     "sha256": "e058b6de1c07f8f0a2b57fca1355b533550ce3fbfc0f8cc6a0aaf57b56bae1d4",
     "bytes": 3644,
     "origin": "dtp-manny@824ed93:radicals-12"
+  },
+  "audio.knife": {
+    "text": "刀",
+    "file": "assets/audio/zh/knife.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "00f4399c946f9e9823fa13b6701a29d50a613b7997992617f930657b27ac8f40",
+    "sha256": "6eb0ab502879d9c21206709f51419a3735e3f0ec95805ee265ee252452c8a11f",
+    "bytes": 3212
   },
   "audio.moon": {
     "text": "月",
@@ -320,6 +476,19 @@
     "sha256": "07bf6ecc5d5f99b8f9d1000f9b77ab6acdffbec35f64c1b7fc65707544214af3",
     "bytes": 3212,
     "origin": "dtp-manny@824ed93:numbers-01"
+  },
+  "audio.person": {
+    "text": "人",
+    "file": "assets/audio/zh/person.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "a96fdc6e8f44289dccf68e9960fcf17984251c146246db9ed8cd8c9c3241f282",
+    "sha256": "685747df443e84bba0d3ab3d09d0cca48eb919ae82053a31fa1a8d75af49fc4b",
+    "bytes": 3644
   },
   "audio.power": {
     "text": "力",
@@ -405,6 +574,32 @@
     "bytes": 3644,
     "origin": "dtp-manny@824ed93:radicals-37"
   },
+  "audio.show": {
+    "text": "示",
+    "file": "assets/audio/zh/show.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "d05d5883b7664f9df010222c1fc26d5861e1c6d82457acd74c7336a746cb55ed",
+    "sha256": "5ee2119e6a2b891fb2153d2c11573f9f8aeba18a7e8a9e86aad41968b94cc5ab",
+    "bytes": 3644
+  },
+  "audio.silk": {
+    "text": "糸",
+    "file": "assets/audio/zh/silk.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "4a8153c247870f16369af10e05a09d4e454a6d52ad76f4182b10bba9f8196c8b",
+    "sha256": "116964f93346bd1376d427944af924bbd4dcffeeb812d54bc56f712a88785010",
+    "bytes": 3068
+  },
   "audio.six": {
     "text": "六",
     "file": "assets/audio/zh/six.mp3",
@@ -474,6 +669,19 @@
     "sha256": "ac9f1bb1c5d259758c15a002fb79e01cc6e057474a6232e64551f1e38afc788e",
     "bytes": 3788,
     "origin": "dtp-manny@824ed93:radicals-08"
+  },
+  "audio.tea": {
+    "text": "茶",
+    "file": "assets/audio/zh/tea.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "9c15c10eb37d5b0dab14b8b5f5cd5b7c48a2d768640113666cab6dac12569d43",
+    "sha256": "60538b8c2690ed2be47e698e6150dedf1b71bb724b321daac580f80f619e212a",
+    "bytes": 3932
   },
   "audio.ten": {
     "text": "十",
@@ -558,6 +766,19 @@
     "sha256": "7f8e73c2caa574f0504d2e7164ae350a7f005775b28b8665316ad02e2043dd53",
     "bytes": 3932,
     "origin": "dtp-manny@824ed93:radicals-33"
+  },
+  "audio.water": {
+    "text": "水",
+    "file": "assets/audio/zh/water.mp3",
+    "provider": "amazon-polly",
+    "voice": "Zhiyu",
+    "engine": "neural",
+    "language": "cmn-CN",
+    "format": "mp3",
+    "sampleRate": "24000",
+    "requestHash": "749c3d3f3fec728a52e7534dfdb3249f9816fae177b6c4195517396e22e95b45",
+    "sha256": "6a4c27e825ea74503966d854efad365fddf7bb0dc68ee9bf2747a4d714022983",
+    "bytes": 4364
   },
   "audio.woman": {
     "text": "女",
