@@ -29,9 +29,10 @@ export interface ConceptFacts {
  * Help a learner can ask for while answering; any of it makes the answer
  * assisted. Selection (ADR 0007): `visual` removes wrong options, `pinyin`
  * reveals pinyin. Writing (ADR 0011): `stroke` shows the next stroke's start
- * and direction, `outline` shows the whole character.
+ * and direction, `outline` shows the whole character. Memory grid: `peek`
+ * shows the hidden layout again briefly.
  */
-export type HintKind = 'visual' | 'pinyin' | 'stroke' | 'outline';
+export type HintKind = 'visual' | 'pinyin' | 'stroke' | 'outline' | 'peek';
 
 /** One committed answer. `eventId` is deterministic so a replayed save is a no-op. */
 export interface Evidence {

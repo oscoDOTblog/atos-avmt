@@ -10,12 +10,18 @@ export type CardArt =
   | { kind: 'dots'; count: number }
   | { kind: 'hanzi'; text: string; pinyin?: string; variants?: string }
   | { kind: 'sound'; pinyin?: string }
+  /** Memory grid: a hidden place (the same for full and empty cells). */
+  | { kind: 'back' }
+  /** Number Order: the numbers found so far, then the place for the next one. */
+  | { kind: 'sequence'; items: string[]; next: number }
   | { kind: 'blank' };
 
 export const CARD_PX = 256;
 const INK = '#223a30';
 const PAPER = '#f5f1e6';
 const DOT = '#bc8a4c';
+const BACK = '#bc8a4c';
+const BACK_LINE = '#d9b98c';
 const FONT_FAMILY = 'AVMT SC AR';
 
 /** The referent of a concept, as a picture card. `resolve` maps a site path to a URL. */
@@ -92,7 +98,7 @@ export function useFallbackCardFont(): void {
  */
 export function cardArtReady(art: CardArt): boolean {
   if (art.kind === 'image') return cardImageReady(art.url);
-  if (art.kind === 'hanzi' || (art.kind === 'sound' && art.pinyin)) return fontLoaded;
+  if (art.kind === 'hanzi' || art.kind === 'sequence' || (art.kind === 'sound' && art.pinyin)) return fontLoaded;
   return true;
 }
 
@@ -133,6 +139,34 @@ function drawSpeaker(ctx: CanvasRenderingContext2D, cy: number): void {
     ctx.arc(cx - 4, cy, r, -Math.PI / 4, Math.PI / 4);
     ctx.stroke();
   }
+}
+
+function drawBack(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = BACK;
+  ctx.fillRect(0, 0, CARD_PX, CARD_PX);
+  ctx.strokeStyle = BACK_LINE;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(24, 24, CARD_PX - 48, CARD_PX - 48);
+}
+
+function drawSequence(ctx: CanvasRenderingContext2D, items: readonly string[], next: number): void {
+  const gap = 8;
+  const box = Math.min(72, (CARD_PX - 24 - gap * (items.length - 1)) / items.length);
+  const left = (CARD_PX - items.length * box - (items.length - 1) * gap) / 2;
+  const top = (CARD_PX - box) / 2;
+  ctx.lineWidth = 4;
+  ctx.font = `${Math.round(box * 0.72)}px "${FONT_FAMILY}", sans-serif`;
+  for (let i = 0; i < items.length; i++) {
+    const x = left + i * (box + gap);
+    ctx.strokeStyle = i === next ? DOT : INK;
+    ctx.setLineDash(i === next ? [8, 6] : []);
+    ctx.strokeRect(x, top, box, box);
+    if (items[i] && fontLoaded) {
+      ctx.fillStyle = INK;
+      ctx.fillText(items[i], x + box / 2, top + box / 2 + 3);
+    }
+  }
+  ctx.setLineDash([]);
 }
 
 export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
@@ -178,6 +212,12 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
         ctx.font = `40px "${FONT_FAMILY}", sans-serif`;
         ctx.fillText(art.pinyin, CARD_PX / 2, CARD_PX - 40);
       }
+      break;
+    case 'back':
+      drawBack(ctx);
+      break;
+    case 'sequence':
+      drawSequence(ctx, art.items, art.next);
       break;
     case 'blank':
       break;

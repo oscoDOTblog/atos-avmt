@@ -1,5 +1,6 @@
-// The ten V1 activity configurations (docs/CONTENT_GUIDE.md §2). Every
-// activity runs in both modes with shared rules; only presentation differs.
+// The V1 activity configurations (docs/CONTENT_GUIDE.md §2). Every activity
+// runs in both modes with shared rules; only presentation differs. ADR 0010
+// adds each new activity in the milestone that builds it (Number Order: M3).
 import type { Skill } from '../learning.js';
 
 export const ACTIVITY_IDS = [
@@ -13,6 +14,7 @@ export const ACTIVITY_IDS = [
   'color-conflict',
   'whats-missing',
   'mandarin-market',
+  'number-order',
 ] as const;
 export type ActivityId = (typeof ACTIVITY_IDS)[number];
 
@@ -38,4 +40,5 @@ export const ACTIVITY_DEFINITIONS: Readonly<Record<ActivityId, ActivityDefinitio
   'color-conflict': { id: 'color-conflict', version: 1, skills: ['reading', 'listening'], scored: true, milestone: 'M5' },
   'whats-missing': { id: 'whats-missing', version: 1, skills: ['visual-recall', 'listening'], scored: true, milestone: 'M5' },
   'mandarin-market': { id: 'mandarin-market', version: 1, skills: ['listening', 'context'], scored: true, milestone: 'M5' },
+  'number-order': { id: 'number-order', version: 1, skills: ['visual-recall'], scored: true, milestone: 'M3' },
 };

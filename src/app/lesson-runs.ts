@@ -10,6 +10,7 @@ import type { Lesson, LessonStep } from '../content/schema.js';
 import { knownBeforeSteps, stepKey } from '../core/curriculum/introductions.js';
 import { ACTIVITY_DEFINITIONS, type ActivityId } from '../core/activities/definitions.js';
 import type { DiscoveryConfig } from '../core/activities/discovery.js';
+import { isMemoryGrid, type MemoryDifficulty, type MemoryGridConfig } from '../core/activities/memory-grid.js';
 import { SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId, type SelectionConfig } from '../core/activities/selection.js';
 import type { StrokeMasterConfig } from '../core/activities/stroke-master.js';
 import { conceptSkillKey, type Mode } from '../core/learning.js';
@@ -32,6 +33,7 @@ export const ACTIVITY_LABELS: Readonly<Record<ActivityId, BilingualText>> = {
   'color-conflict': { zh: '颜色挑战', en: 'Color Conflict' },
   'whats-missing': { zh: '少了什么', en: "What's Missing" },
   'mandarin-market': { zh: '中文市场', en: 'Mandarin Market' },
+  'number-order': { zh: '数字排序', en: 'Number Order' },
 };
 
 export interface RunContext {
@@ -54,11 +56,18 @@ export type PlannedRun =
   | { kind: 'selection'; config: SelectionConfig }
   | { kind: 'discovery'; config: DiscoveryConfig }
   | ({ kind: 'writing' } & WritingPlan)
+  | { kind: 'memory'; config: MemoryGridConfig }
   | { kind: 'later'; milestone: string };
 
-/** Activities both clients can run; other steps show as coming in a later update. */
-export const isPlayable = (step: LessonStep): boolean =>
-  ACTIVITY_DEFINITIONS[step.activityId].milestone === 'M2' || step.activityId === 'stroke-master';
+/**
+ * Activities each client can run; other steps show as coming in a later
+ * update. The sets differ only while an activity is built one client at a time.
+ */
+const PLAYABLE: Readonly<Record<Mode, ReadonlySet<ActivityId>>> = {
+  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order']),
+  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order']),
+};
+export const isPlayable = (step: LessonStep, mode: Mode): boolean => PLAYABLE[mode].has(step.activityId);
 
 const isSelection = (id: ActivityId): id is SelectionActivityId => (SELECTION_ACTIVITIES as readonly string[]).includes(id);
 
@@ -103,6 +112,22 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
         mode: context.mode,
         guided: step.purpose === 'learn',
         introduces: [...new Set(step.introduces.filter((r) => r.skill === 'writing').map((r) => r.skill))],
+      },
+    };
+  }
+  if (isMemoryGrid(step.activityId)) {
+    return {
+      kind: 'memory',
+      config: {
+        runId,
+        seed: hashSeed(context.profileId, step.id, context.localDate, context.attempt),
+        activityId: step.activityId,
+        purpose: step.purpose,
+        mode: context.mode,
+        conceptIds: step.practices.filter((r) => r.skill === 'visual-recall').map((r) => r.conceptId),
+        difficulty: (step.difficulty ?? 0) as MemoryDifficulty,
+        // The first exposure to the game is demonstrated; reviews are not.
+        demo: step.purpose !== 'review',
       },
     };
   }

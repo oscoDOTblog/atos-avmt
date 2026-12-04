@@ -13,7 +13,7 @@ const refs = (skill: Skill, ...keys: string[]): ConceptSkillRef[] => keys.map((k
 const each = (skills: Skill[], ...keys: string[]): ConceptSkillRef[] => skills.flatMap((s) => refs(s, ...keys));
 
 const OBJECT = ['listening', 'reading', 'visual-recall'] as Skill[];
-const NUMBER = ['listening', 'reading'] as Skill[];
+const NUMBER = ['listening', 'reading', 'visual-recall'] as Skill[];
 const DAY1_OBJECTS = ['apple', 'water', 'book'];
 const DAY2_OBJECTS = ['cat', 'dog', 'tea', 'banana', 'chair'];
 const DAY4_A = ['person', 'mouth', 'hand', 'eye', 'ear'];
@@ -74,6 +74,7 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'd3-number-rush-a', activityId: 'number-rush', purpose: 'learn', introduces: [], practices: refs('reading', 'one', 'two', 'three', 'four', 'five'), durationTargetSeconds: 90, variant: 'untimed 1-5', difficulty: 1, questionCount: 6 },
       { id: 'd3-numbers-b', activityId: 'object-discovery', purpose: 'learn', introduces: each(NUMBER, 'six', 'seven', 'eight', 'nine', 'ten'), practices: [], durationTargetSeconds: 90, variant: 'chunk 6-10' },
       { id: 'd3-number-rush-b', activityId: 'number-rush', purpose: 'learn', introduces: [], practices: refs('reading', 'six', 'seven', 'eight', 'nine', 'ten'), durationTargetSeconds: 120, variant: 'untimed 1-10, all 1-10 as distractors', difficulty: 2, questionCount: 8 },
+      { id: 'd3-number-order', activityId: 'number-order', purpose: 'practice', introduces: [], practices: refs('visual-recall', 'one', 'two', 'three', 'four', 'five'), durationTargetSeconds: 90, variant: '3 numerals from 1-5, 3x2 grid, 5 s', difficulty: 0 },
       { id: 'd3-write', activityId: 'stroke-master', purpose: 'learn', introduces: refs('writing', 'ten'), practices: [], durationTargetSeconds: 120, variant: 'observe/trace 竖, guided 十' },
     ],
   },

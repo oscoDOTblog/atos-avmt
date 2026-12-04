@@ -67,6 +67,17 @@ import {
   type StrokeMasterState,
   type WritingPhase,
 } from '../../../core/activities/stroke-master.js';
+import {
+  cellOf,
+  currentRound,
+  currentTarget,
+  MEMORY_GRID_RULES,
+  PEEK_MS,
+  reduceMemoryGrid,
+  startMemoryGrid,
+  type MemoryGridAction,
+  type MemoryGridState,
+} from '../../../core/activities/memory-grid.js';
 import type { InputKind } from '../../../core/learning.js';
 import { isCharacterStrokes, type CharacterStrokes } from '../../../core/writing/evaluate.js';
 import type { StrokePoint } from '../../../core/writing/stroke.js';
@@ -85,6 +96,8 @@ import {
 } from '../activities/card-art.js';
 import {
   discoverySlots,
+  gridSlots,
+  MAX_GRID_CELLS,
   MAX_OPTIONS,
   OPTION_SIZE_M,
   optionSlots,
@@ -117,7 +130,8 @@ export type ActivityCommand =
   | 'undo'
   | 'clear';
 
-export type ActivityPhase = SelectionPhase | 'discovery' | WritingPhase | 'loading';
+/** Memory grid (ADR 0012): `study` while the layout shows, `find` while recalling places. */
+export type ActivityPhase = SelectionPhase | 'discovery' | WritingPhase | 'loading' | 'study' | 'find';
 
 /** What the panel shows for the running (or just finished) activity. */
 export interface ActivityView {
@@ -141,6 +155,8 @@ export interface ActivityView {
   canClear: boolean;
   /** Audio prompt could not be played; pinyin is shown instead. */
   promptMissing: boolean;
+  /** Memory grid: whole seconds of study left. */
+  countdown?: number;
   result?: ActivityResult;
 }
 
@@ -159,6 +175,8 @@ const MAX_STROKE_POINTS = 1024;
 /** Samples closer than this (surface units) to the previous one are skipped. */
 const MIN_SAMPLE_STEP = 0.004;
 const REJECT_SHOW_MS = 1500;
+/** Number Order's demonstration steps through the numbers in order (as in 2D). */
+const DEMO_STEP_SECONDS = 0.9;
 /** The finished character stays on screen briefly after the animation. */
 const ANIMATION_HOLD_SECONDS = 0.4;
 
@@ -175,6 +193,8 @@ interface Card {
   art: string;
   /** Option index, or -1 for the prompt card. */
   slot: number;
+  /** Size relative to an option card (memory grids shrink to fit). */
+  scale: number;
   /** Accepts a selection now. */
   live: boolean;
   interactive: boolean;
@@ -189,10 +209,16 @@ interface WritingRun {
   prepared: PreparedCharacter[];
 }
 
+interface MemoryRun {
+  kind: 'memory';
+  state: MemoryGridState;
+}
+
 type Run =
   | { kind: 'selection'; state: SelectionState }
   | { kind: 'discovery'; state: DiscoveryState }
-  | WritingRun;
+  | WritingRun
+  | MemoryRun;
 
 interface Board {
   entity: Entity;
@@ -247,6 +273,12 @@ export class ActivitySystem extends createSystem({
   private readonly rayDirection = new Vector3();
   private readonly boardInverse = new Matrix4();
   private readonly boardPoint: BoardPoint = { x: 0, y: 0 };
+  // Memory grid timers, advanced in update() while not paused.
+  private studyLeftMs = 0;
+  private countdown = 0;
+  private peekLeftMs = 0;
+  private demoSeconds = 0;
+  private demoIndex = 0;
 
   init(): void {
     this.optionGeometry = new PlaneGeometry(OPTION_SIZE_M, OPTION_SIZE_M);
@@ -257,7 +289,7 @@ export class ActivitySystem extends createSystem({
     const mount = this.world.getSceneEntity('nav-mount');
     const stageEntity = this.world.createTransformEntity(this.stage, mount ? { parent: mount } : undefined);
     this.cards.push(this.createCard(stageEntity, PROMPT_SLOT_INDEX, this.promptGeometry));
-    for (let i = 0; i < MAX_OPTIONS; i++) this.cards.push(this.createCard(stageEntity, i, this.optionGeometry));
+    for (let i = 0; i < Math.max(MAX_OPTIONS, MAX_GRID_CELLS); i++) this.cards.push(this.createCard(stageEntity, i, this.optionGeometry));
     this.boardGeometry = new PlaneGeometry(BOARD_SIZE_M, BOARD_SIZE_M);
     this.board = this.createBoard(stageEntity);
 
@@ -328,6 +360,10 @@ export class ActivitySystem extends createSystem({
       run = { kind: 'discovery', state: startDiscovery(planned.config, now) };
     } else if (planned.kind === 'writing') {
       run = { kind: 'writing', plan: planned, state: null, prepared: [] };
+    } else if (planned.kind === 'memory') {
+      const started = startMemoryGrid(planned.config, conceptFacts(), now);
+      if (!started.ok) return false;
+      run = { kind: 'memory', state: started.state };
     } else {
       return false;
     }
@@ -339,6 +375,7 @@ export class ActivitySystem extends createSystem({
     this.lastKey = '';
     this.promptMissing = false;
     this.discoveryPinyin = false;
+    this.resetMemoryTimers(run.kind === 'memory' ? run.state : null);
     this.stage.visible = true;
     if (run.kind === 'writing') void this.loadWriting(run);
     this.afterChange();
@@ -350,6 +387,7 @@ export class ActivitySystem extends createSystem({
     if (!run || this.result) return;
     const atMs = performance.now();
     if (run.kind === 'writing') return this.writingCommand(command, atMs);
+    if (run.kind === 'memory') return this.memoryCommand(run, command, atMs);
     if (run.kind === 'discovery') {
       switch (command) {
         case 'replay':
@@ -412,6 +450,7 @@ export class ActivitySystem extends createSystem({
     const run = this.run;
     if (!run || !this.activityId) return null;
     if (run.kind === 'writing') return this.writingView(run, this.activityId);
+    if (run.kind === 'memory') return this.memoryView(run, this.activityId);
     if (run.kind === 'discovery') {
       const s = run.state;
       const current = s.config.conceptIds[s.index];
@@ -551,6 +590,189 @@ export class ActivitySystem extends createSystem({
     if (missing === null || this.run !== run) return;
     this.promptMissing = missing;
     this.dispatchDiscovery({ type: 'inspect', atMs: performance.now() });
+  }
+
+  // ---- memory grid (ADR 0012) --------------------------------------------------------
+
+  private resetMemoryTimers(s: MemoryGridState | null): void {
+    this.studyLeftMs = s ? MEMORY_GRID_RULES[s.config.activityId].studyMs : 0;
+    this.countdown = Math.ceil(this.studyLeftMs / 1000);
+    this.peekLeftMs = 0;
+    this.demoSeconds = 0;
+    this.demoIndex = 0;
+  }
+
+  private memoryView(run: MemoryRun, activityId: ActivityId): ActivityView {
+    const s = run.state;
+    const perRound = currentRound(s).targets.length;
+    const live = s.phase !== 'complete' && !s.clock.paused;
+    const spoken = s.config.activityId === 'memory-chamber';
+    const phase: ActivityPhase = s.phase === 'study' ? 'study' : s.phase === 'recall' ? 'find' : s.phase;
+    return {
+      activityId,
+      phase,
+      current: s.phase === 'demo' ? 0 : s.round * perRound + Math.min(s.step + 1, perRound),
+      total: s.rounds.length * perRound,
+      paused: s.clock.paused,
+      inspected: false,
+      canStart: live && s.phase === 'demo',
+      // Continue hides the layout early while studying.
+      canContinue: live && (s.phase === 'study' || s.phase === 'feedback'),
+      canReplay: live && spoken && (s.phase === 'demo' || s.phase === 'recall' || s.phase === 'correction'),
+      canHint: live && s.phase === 'recall' && s.hints.length === 0 && this.peekLeftMs <= 0,
+      canPinyin: false,
+      canSkip: live && s.phase === 'recall',
+      canPrevious: false,
+      canNext: false,
+      canUndo: false,
+      canClear: false,
+      promptMissing: false,
+      countdown: s.phase === 'study' ? this.countdown : undefined,
+      result: s.result,
+    };
+  }
+
+  private memoryCommand(run: MemoryRun, command: ActivityCommand, atMs: number): void {
+    const s = run.state;
+    switch (command) {
+      case 'start':
+      case 'pause':
+      case 'resume':
+        return this.dispatchMemory({ type: command, atMs });
+      case 'continue':
+        return this.dispatchMemory({ type: s.phase === 'study' ? 'hide' : 'continue', atMs });
+      case 'hint':
+        if (this.peekLeftMs > 0) return;
+        this.peekLeftMs = PEEK_MS;
+        this.dispatchMemory({ type: 'hint', kind: 'peek', atMs });
+        if (run.state === s) this.peekLeftMs = 0;
+        return;
+      case 'replay': {
+        const target = currentTarget(s);
+        if (target && !s.clock.paused && s.config.activityId === 'memory-chamber') void this.speak(target);
+        return;
+      }
+      case 'skip':
+        this.stopPrompt();
+        return this.dispatchMemory({ type: 'skip', atMs });
+      case 'exit':
+        this.stopPrompt();
+        return this.dispatchMemory({ type: 'cancel', atMs });
+      default:
+        return;
+    }
+  }
+
+  private dispatchMemory(action: MemoryGridAction): void {
+    const run = this.run;
+    if (run?.kind !== 'memory') return;
+    const before = run.state;
+    const next = reduceMemoryGrid(before, action);
+    if (next === before) return;
+    run.state = next;
+    // An answer or a skip ends the peek; a new round studies for the full time.
+    if (action.type === 'select' || action.type === 'skip') this.peekLeftMs = 0;
+    if (next.phase === 'study' && (before.phase !== 'study' || before.round !== next.round)) this.resetMemoryTimers(next);
+    if (next.phase === 'feedback' && before.phase !== 'feedback') this.context?.play(this.context.assetUrl('audio/chime.mp3'), 'effect');
+    if (next.phase === 'complete') this.finish(next.result);
+    this.afterChange();
+  }
+
+  private selectCell(cell: number): void {
+    const run = this.run;
+    if (run?.kind !== 'memory') return;
+    const s = run.state;
+    const asked = currentTarget(s);
+    this.dispatchMemory({ type: 'select', cell, inputKind: this.lastInput, atMs: performance.now() });
+    // After a miss, name the item while its place is shown.
+    if (asked && run.state !== s && run.state.phase === 'correction') void this.speak(asked);
+  }
+
+  /** Study time, the peek and Number Order's demonstration; allocation-free unless something changes. */
+  private updateMemory(run: MemoryRun, delta: number): void {
+    const s = run.state;
+    if (s.clock.paused || this.result) return;
+    const ms = delta * 1000;
+    if (s.phase === 'study') {
+      this.studyLeftMs -= ms;
+      if (this.studyLeftMs <= 0) return this.dispatchMemory({ type: 'hide', atMs: performance.now() });
+      const seconds = Math.ceil(this.studyLeftMs / 1000);
+      if (seconds !== this.countdown) {
+        this.countdown = seconds;
+        this.emit();
+      }
+    }
+    if (this.peekLeftMs > 0) {
+      this.peekLeftMs -= ms;
+      if (this.peekLeftMs <= 0) {
+        this.peekLeftMs = 0;
+        this.render();
+        this.emit();
+      }
+    }
+    if (s.phase === 'demo' && s.config.activityId === 'number-order') {
+      this.demoSeconds += delta;
+      const index = Math.floor(this.demoSeconds / DEMO_STEP_SECONDS) % currentRound(s).targets.length;
+      if (index !== this.demoIndex) {
+        this.demoIndex = index;
+        this.render();
+      }
+    }
+  }
+
+  private renderMemory(run: MemoryRun, prompt: Card, cells: readonly Card[]): void {
+    const s = run.state;
+    const round = currentRound(s);
+    const ordering = s.config.activityId === 'number-order';
+    const paused = s.clock.paused;
+    const target = currentTarget(s);
+    const correcting = s.phase === 'correction' && target !== undefined ? cellOf(s, target) : -1;
+    const layoutUp = s.phase === 'study' || s.phase === 'demo' || s.phase === 'feedback' || this.peekLeftMs > 0;
+    const demoCell = s.phase === 'demo' ? cellOf(s, round.targets[ordering ? this.demoIndex % round.targets.length : 0]) : -1;
+
+    this.place(prompt, promptSlot());
+    prompt.faceMaterial.color.setHex(FACE_LIVE);
+    if (ordering) {
+      const items = round.targets.map((id, i) => {
+        const shown = s.phase === 'demo' ? i <= this.demoIndex : s.phase === 'feedback' || s.found.includes(cellOf(s, id));
+        return shown ? contentRegistry.exercise(id).hanzi : '';
+      });
+      this.paint(prompt, { kind: 'sequence', items, next: s.phase === 'recall' || s.phase === 'correction' ? s.step : -1 });
+      prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? FRAME_OK : FRAME_IDLE);
+      this.show(prompt, true, false);
+    } else if (target && s.phase !== 'study') {
+      this.paint(prompt, this.picture(contentRegistry.exercise(target)));
+      prompt.frameMaterial.color.setHex(s.phase === 'demo' ? FRAME_DEMO : FRAME_IDLE);
+      this.show(prompt, true, !paused);
+    } else {
+      this.show(prompt, false, false);
+    }
+
+    const { slots, scale } = gridSlots(round.columns, round.rows);
+    const live = !paused && (s.phase === 'recall' || s.phase === 'correction');
+    for (let i = 0; i < cells.length; i++) {
+      const card = cells[i];
+      const id = round.cells[i];
+      if (id === undefined) {
+        this.show(card, false, false);
+        continue;
+      }
+      const found = s.found.includes(i);
+      const wrong = s.phase === 'correction' && s.wrongCell === i;
+      const faceUp = layoutUp || found || i === correcting;
+      this.place(card, slots[i], scale);
+      let art: CardArt = { kind: 'back' };
+      if (faceUp && id !== null) art = ordering ? writtenArt(contentRegistry.exercise(id), false) : this.picture(contentRegistry.exercise(id));
+      else if (faceUp) art = { kind: 'blank' };
+      this.paint(card, art);
+      let frame = FRAME_IDLE;
+      if (i === correcting || (found && s.phase !== 'feedback')) frame = FRAME_OK;
+      else if (wrong) frame = FRAME_WRONG;
+      else if (i === demoCell) frame = FRAME_DEMO;
+      card.frameMaterial.color.setHex(frame);
+      card.faceMaterial.color.setHex(wrong || (faceUp && id === null) ? FACE_DIM : FACE_LIVE);
+      this.show(card, true, live && !found);
+    }
   }
 
   // ---- writing ----------------------------------------------------------------------
@@ -775,6 +997,7 @@ export class ActivitySystem extends createSystem({
 
   update(delta: number): void {
     const run = this.run;
+    if (run?.kind === 'memory') return this.updateMemory(run, delta);
     const s = run?.kind === 'writing' ? run.state : null;
     if (!s || this.result || s.clock.paused) return;
     if (this.animation !== null && run?.kind === 'writing') {
@@ -842,6 +1065,16 @@ export class ActivitySystem extends createSystem({
     const run = this.run;
     if (run?.kind === 'writing') {
       if (!this.result) this.afterWritingChange(run);
+    } else if (run?.kind === 'memory') {
+      const s = run.state;
+      const key = `${s.phase}:${s.round}:${s.step}:${s.clock.paused}`;
+      if (!this.result && key !== this.lastKey) {
+        this.lastKey = key;
+        const target = currentTarget(s);
+        // Memory Chamber names each item when it is asked for; Number Order asks by rule.
+        if (s.clock.paused) this.stopPrompt();
+        else if (target && (s.phase === 'recall' || s.phase === 'demo') && s.config.activityId === 'memory-chamber') void this.speak(target);
+      }
     } else if (run && !this.result) {
       const paused = run.state.clock.paused;
       const phase = run.kind === 'selection' ? run.state.phase : 'discovery';
@@ -873,6 +1106,7 @@ export class ActivitySystem extends createSystem({
       if (this.run?.kind === 'selection') this.run.state = reduceSelection(this.run.state, { type: 'cancel', atMs });
       else if (this.run?.kind === 'discovery') this.run.state = reduceDiscovery(this.run.state, { type: 'cancel', atMs });
       else if (this.run?.kind === 'writing' && this.run.state) this.run.state = reduceStrokeMaster(this.run.state, { type: 'cancel', atMs });
+      else if (this.run?.kind === 'memory') this.run.state = reduceMemoryGrid(this.run.state, { type: 'cancel', atMs });
     }
     this.cancelStroke();
     this.rejectedCount = 0;
@@ -906,7 +1140,7 @@ export class ActivitySystem extends createSystem({
     frame.add(face);
     frame.visible = false;
     const entity = this.world.createTransformEntity(frame, { parent });
-    const card: Card = { entity, frame, frameMaterial, faceMaterial, ctx, texture, art: '', slot, live: false, interactive: false };
+    const card: Card = { entity, frame, frameMaterial, faceMaterial, ctx, texture, art: '', slot, scale: 1, live: false, interactive: false };
     this.byEntity.set(entity, card);
     return card;
   }
@@ -946,8 +1180,11 @@ export class ActivitySystem extends createSystem({
     else board.entity.removeComponent(RayInteractable);
   }
 
-  private place(card: Card, slot: Slot): void {
+  private place(card: Card, slot: Slot, scale = 1): void {
     card.frame.position.set(slot.x, slot.y, slot.z);
+    if (scale === card.scale) return;
+    card.scale = scale;
+    card.frame.scale.setScalar(FRAME_BORDER * scale);
   }
 
   private paint(card: Card, art: CardArt): void {
@@ -995,7 +1232,7 @@ export class ActivitySystem extends createSystem({
   private show(card: Card, visible: boolean, live: boolean): void {
     card.frame.visible = visible;
     card.live = visible && live;
-    if (!card.live) card.frame.scale.setScalar(FRAME_BORDER);
+    if (!card.live) card.frame.scale.setScalar(FRAME_BORDER * card.scale);
     this.setInteractive(card, visible);
   }
 
@@ -1003,6 +1240,7 @@ export class ActivitySystem extends createSystem({
     const run = this.run;
     if (!run || this.result || !this.context) return;
     const [prompt, ...options] = this.cards;
+    if (run.kind === 'memory') return this.renderMemory(run, prompt, options);
     if (run.kind === 'writing') {
       for (const card of options) this.show(card, false, false);
       const s = run.state;
@@ -1086,6 +1324,11 @@ export class ActivitySystem extends createSystem({
     const card = this.byEntity.get(entity);
     const run = this.run;
     if (!card?.live || !run || this.result) return;
+    if (run.kind === 'memory') {
+      if (card.slot === PROMPT_SLOT_INDEX) this.command('replay');
+      else this.selectCell(card.slot);
+      return;
+    }
     if (card.slot === PROMPT_SLOT_INDEX || run.kind !== 'selection') {
       this.command('replay');
       return;
@@ -1096,7 +1339,7 @@ export class ActivitySystem extends createSystem({
   private setHover(entity: Entity, hovered: boolean): void {
     const card = this.byEntity.get(entity);
     if (!card) return;
-    card.frame.scale.setScalar(hovered && card.live ? FRAME_BORDER * HOVER_SCALE : FRAME_BORDER);
+    card.frame.scale.setScalar(FRAME_BORDER * card.scale * (hovered && card.live ? HOVER_SCALE : 1));
   }
 
   // ---- session lifecycle ---------------------------------------------------------

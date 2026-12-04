@@ -60,16 +60,15 @@ async function playSelection(page: Page, questions: number, wrong = 0): Promise<
   await expect(page.getByTestId('activity-result')).toBeVisible();
 }
 
-test('Foundations lists Week 1 (Days 1–8); later-milestone steps are disabled and explained', async ({ page }) => {
+test('Foundations lists Week 1 (Days 1–8) with every step playable in 2D', async ({ page }) => {
   await expect(page.getByTestId('draft-notice')).toBeVisible();
   for (const day of [1, 2, 3, 4, 5, 6, 7, 8]) await expect(page.getByTestId(`lesson-${day}`)).toBeVisible();
   await expect(page.getByTestId('step-d4-learn-a')).toBeEnabled();
   await expect(page.getByTestId('step-d8-smash-b')).toBeEnabled();
   await expect(page.getByTestId('step-d1-objects')).toBeEnabled();
-  // Stroke Master (M3) is playable; Memory Chamber is not built yet.
-  for (const step of ['d1-write', 'd7-write', 'd8-write']) await expect(page.getByTestId(`step-${step}`)).toBeEnabled();
-  await expect(page.getByTestId('step-d2-memory')).toBeDisabled();
-  await expect(page.locator('#d2-memory-later')).toBeVisible();
+  // M3: Stroke Master, Memory Chamber and Number Order are playable.
+  for (const step of ['d1-write', 'd7-write', 'd8-write', 'd2-memory', 'd3-number-order']) await expect(page.getByTestId(`step-${step}`)).toBeEnabled();
+  await expect(page.locator('.lesson__later')).toHaveCount(0);
 });
 
 test('Object Discovery shows each item before moving on and lists what was introduced', async ({ page }) => {

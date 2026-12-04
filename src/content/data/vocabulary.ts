@@ -7,7 +7,8 @@ import type { Category, VocabularyItem } from '../schema.js';
 
 const DRAFT = { status: 'draft' } as const;
 const OBJECT_SKILLS: Skill[] = ['listening', 'reading', 'visual-recall'];
-const NUMBER_SKILLS: Skill[] = ['listening', 'reading'];
+// Visual recall of a numeral's place is Number Order's evidence, kept apart from reading (ADR 0012).
+const NUMBER_SKILLS: Skill[] = ['listening', 'reading', 'visual-recall'];
 
 interface Entry {
   key: string;

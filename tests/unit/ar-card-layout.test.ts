@@ -9,6 +9,8 @@ import {
   CONTENT_HEIGHT_M,
   CONTENT_TOP_M,
   discoverySlots,
+  gridSlots,
+  MAX_GRID_CELLS,
   OPTION_SIZE_M,
   optionSlots,
   PROMPT_SIZE_M,
@@ -72,5 +74,33 @@ describe('AR activity layout', () => {
     expect(lift).toBeGreaterThan(0);
     expect(mountY + lift + panelY - activityPanelHalfHeight(1)).toBeCloseTo(0);
     expect(activityLayout(1, false, 2, 0).lift).toBe(0);
+  });
+
+  it.each([
+    [2, 2],
+    [3, 2],
+    [3, 3],
+    [4, 3],
+  ])('lays out a %ix%i memory grid row by row inside the option area, without overlap', (columns, rows) => {
+    const { slots, scale } = gridSlots(columns, rows);
+    const size = OPTION_SIZE_M * scale;
+    expect(slots).toHaveLength(columns * rows);
+    expect(scale).toBeLessThanOrEqual(1);
+    if (rows <= 2) expect(scale).toBe(1);
+    const prompt = promptSlot();
+    for (const [i, slot] of slots.entries()) {
+      expect(within(slot, size)).toBe(true);
+      expect(overlap(slot, size, prompt, PROMPT_SIZE_M)).toBe(false);
+      for (const other of slots.slice(i + 1)) expect(overlap(slot, size, other, size)).toBe(false);
+    }
+    // Row-major from the top left, centred.
+    expect(slots[0].x).toBeLessThan(slots[1].x);
+    expect(slots[0].y).toBeGreaterThan(slots[columns].y);
+    expect(slots[0].x).toBeCloseTo(-slots[columns - 1].x);
+  });
+
+  it('refuses a grid larger than the cards kept for it', () => {
+    expect(() => gridSlots(4, 4)).toThrow(RangeError);
+    expect(MAX_GRID_CELLS).toBe(12);
   });
 });

@@ -49,8 +49,11 @@ describe('lesson run planning', () => {
     expect(questions({ localDate: '2026-12-04' })).not.toEqual(questions({}));
   });
 
-  it('plans writing steps (M3) and leaves unbuilt activities unplayable', () => {
+  it('plans writing and memory steps (M3) and leaves unbuilt activities unplayable', () => {
     expect(plan('d1-write').kind).toBe('writing');
-    expect(plan('d2-memory')).toEqual({ kind: 'later', milestone: 'M3' });
+    expect(plan('d2-memory').kind).toBe('memory');
+    const found = findStep('lesson.foundations-02', 'd2-memory')!;
+    const unbuilt = { ...found.step, activityId: 'tone-master' as const };
+    expect(planRun(found.lesson, unbuilt, context())).toEqual({ kind: 'later', milestone: 'M5' });
   });
 });

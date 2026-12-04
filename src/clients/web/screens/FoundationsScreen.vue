@@ -20,6 +20,7 @@ import { stepKey } from '../../../core/curriculum/introductions.js';
 import type { Lesson, LessonStep } from '../../../content/schema.js';
 import ActIcon from '../activities/ActIcon.vue';
 import DiscoveryActivity from '../activities/DiscoveryActivity.vue';
+import MemoryActivity from '../activities/MemoryActivity.vue';
 import SelectionActivity from '../activities/SelectionActivity.vue';
 import WritingActivity from '../activities/WritingActivity.vue';
 import { recordResult, recordStart, sessionLog } from '../activities/session-log.js';
@@ -41,7 +42,7 @@ const heading = ref<HTMLElement | null>(null);
 const runNumber = ref(0);
 
 /** M2 activities and Stroke Master (M3) are built; other M3 and M5 activities are not yet. */
-const playable = isPlayable;
+const playable = (step: LessonStep) => isPlayable(step, '2d');
 const preview = (step: LessonStep) => stepConcepts(step).map((id) => contentRegistry.exercise(id).hanzi).join(' ');
 
 async function focusHeading(): Promise<void> {
@@ -154,6 +155,7 @@ const independent = computed(() => result.value?.score);
         <SelectionActivity v-if="active.run.kind === 'selection'" :key="`s${runNumber}`" :config="active.run.config" @finished="finished" />
         <DiscoveryActivity v-else-if="active.run.kind === 'discovery'" :key="`d${runNumber}`" :config="active.run.config" @finished="finished" />
         <WritingActivity v-else-if="active.run.kind === 'writing'" :key="`w${runNumber}`" :plan="active.run" @finished="finished" />
+        <MemoryActivity v-else-if="active.run.kind === 'memory'" :key="`m${runNumber}`" :config="active.run.config" @finished="finished" />
       </template>
     </template>
   </section>

@@ -6,6 +6,7 @@
 //           assets, missing stroke data); fails a release validation.
 // warning — worth a look, never fails.
 import { ACTIVITY_DEFINITIONS, ACTIVITY_IDS, type ActivityId } from '../core/activities/definitions.js';
+import { generateMemoryRounds, isMemoryGrid, type MemoryDifficulty } from '../core/activities/memory-grid.js';
 import { generateSelectionQuestions, SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId } from '../core/activities/selection.js';
 import { knownBeforeSteps, stepKey } from '../core/curriculum/introductions.js';
 import { conceptSkillKey, type ConceptSkillRef, type Skill } from '../core/learning.js';
@@ -220,6 +221,22 @@ function validateLessons(lessons: readonly Lesson[], registry: ReturnType<typeof
         }
       }
       if (isSelection(step.activityId)) checkPlayable(step.activityId, step, known, facts, where, add);
+      if (isMemoryGrid(step.activityId)) {
+        const generated = generateMemoryRounds(
+          {
+            runId: 'validate',
+            seed: 1,
+            activityId: step.activityId,
+            purpose: step.purpose,
+            mode: '2d',
+            conceptIds: step.practices.map((r) => r.conceptId),
+            difficulty: (step.difficulty ?? 0) as MemoryDifficulty,
+            demo: true,
+          },
+          facts,
+        );
+        if (!generated.ok) add('error', 'STEP_UNPLAYABLE', where, `cannot build memory rounds (${generated.reason})`);
+      }
     }
   }
 }

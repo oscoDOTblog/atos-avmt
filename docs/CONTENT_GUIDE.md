@@ -56,7 +56,7 @@ Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-t
 | `color-conflict` | Identify written meaning or ink color following demonstrated rule | Colored tiles | Spatial tiles | Basic color match first, then conflict and rule switches; both rule/answer accuracy |
 | `whats-missing` | Observe set; hide one; choose missing item/word | Image grid | Object set | 3→5→7 objects; recall accuracy |
 | `mandarin-market` | Fulfill spoken quantity/item order | Tap/drag into basket | Grab/place into tray | One item, then multiple; item/quantity correctness, not physics |
-| `number-order` | Numerals flash in a grid, then hide; tap their places from smallest to largest | Grid | Spatial grid in reach | 3 → 5 → 7 known numerals; order accuracy; memory performance separate from numeral reading ([ADR 0010](adr/0010-brain-training-activities.md)) |
+| `number-order` | Numerals flash in a grid, then hide; tap their places from smallest to largest | Grid | Spatial grid in reach | 3 → 5 → 7 known numerals; order accuracy; memory performance separate from numeral reading ([ADR 0010](adr/0010-brain-training-activities.md), [ADR 0012](adr/0012-memory-grid.md)) |
 | `radical-finder` | Choose the characters that contain an introduced radical (or its variant form) | Character tiles | Spatial tiles | 1 of 4 → 2 of 6; look-alike components only at higher levels; evidence on the radical only ([ADR 0010](adr/0010-brain-training-activities.md)) |
 
 `number-rush` also has a **Head Count** mode: people or things go in and out of a house, then the learner chooses how many are inside. It starts untimed with 1–5, and uses measure words (三个人) after Day 12.

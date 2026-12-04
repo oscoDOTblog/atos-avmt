@@ -45,8 +45,8 @@ describe('AR writing board', () => {
   });
 
   it('has a step button for every playable step of every day', () => {
-    const longest = Math.max(...LESSONS.map((lesson) => lesson.steps.filter(isPlayable).length));
+    const longest = Math.max(...LESSONS.map((lesson) => lesson.steps.filter((s) => isPlayable(s, 'ar')).length));
     expect(longest).toBeLessThanOrEqual(LESSON_STEP_SLOTS);
-    expect(LESSONS.find((l) => l.day === 1)!.steps.filter(isPlayable).map((s) => s.id)).toContain('d1-write');
+    expect(LESSONS.find((l) => l.day === 1)!.steps.filter((s) => isPlayable(s, 'ar')).map((s) => s.id)).toContain('d1-write');
   });
 });

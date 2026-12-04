@@ -83,3 +83,27 @@ export function discoverySlots(): { referent: Slot; written: Slot } {
   const referent = promptSlot();
   return { referent, written: { x: 0, y: referent.y - PROMPT_SIZE_M - GAP_M, z: 0 } };
 }
+
+/** Option cards kept for the memory grid's largest level (memory-grid.ts). */
+export const MAX_GRID_CELLS = 12;
+/** Full-size columns that fit under the prompt; wider or taller grids shrink. */
+const GRID_COLUMNS = 4;
+
+/**
+ * Memory-grid cells in the option area, row by row from the top left (the
+ * cell order of the shared engine). Grids taller than two rows or wider than
+ * four columns shrink to fit; `scale` multiplies the option card size.
+ */
+export function gridSlots(columns: number, rows: number): { slots: Slot[]; scale: number } {
+  if (columns < 1 || rows < 1 || columns * rows > MAX_GRID_CELLS) throw new RangeError(`Unsupported grid ${columns}x${rows}`);
+  const fit = (count: number, room: number) => (room * STEP_M - GAP_M) / (count * STEP_M - GAP_M);
+  const scale = Math.min(1, fit(rows, OPTION_ROWS), fit(columns, GRID_COLUMNS));
+  const step = STEP_M * scale;
+  const slots: Slot[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      slots.push({ x: (column - (columns - 1) / 2) * step, y: OPTIONS_TOP_M - (OPTION_SIZE_M * scale) / 2 - row * step, z: 0 });
+    }
+  }
+  return { slots, scale };
+}

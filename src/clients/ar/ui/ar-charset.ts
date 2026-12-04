@@ -8,7 +8,7 @@ const PINYIN = 'āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü';
 /** Every Hanzi shown by the workstation panel or the AR systems (tested). */
 export const AR_HANZI =
   '空间学习漂浮教程居中放到桌面大小高度声音退出扳机或捏合选择抓取定位菜单好的跳过用射线指向按起立方体握持键金色圆环上工作台会移你前回主完成已操确认寻找消置不可保重新' +
-  '零拼入门第天返开始示范请听对了再看暂停这个练习时用一二三四五六七八九十继续来次课描写';
+  '零拼入门第天返开始示范请听对了再看暂停这个练习时用一二三四五六七八九十继续来次课描写记';
 
 /**
  * Hanzi the panel takes from the app layer: activity names, lesson titles

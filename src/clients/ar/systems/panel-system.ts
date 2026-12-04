@@ -41,7 +41,7 @@ const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '
 /** Foundations steps that can run in M2, per lesson. */
 const PLAYABLE = LESSONS.map((lesson) => ({
   lesson,
-  steps: lesson.steps.filter(isPlayable).slice(0, STEP_SLOTS),
+  steps: lesson.steps.filter((step) => isPlayable(step, 'ar')).slice(0, STEP_SLOTS),
 }));
 /** Mandarin-only status inside an activity (no English in learning activities). */
 const STATUS: Record<string, string> = {
@@ -56,6 +56,9 @@ const STATUS: Record<string, string> = {
   observe: '示范',
   trace: '描一描',
   recall: '写一写',
+  // Memory grid (ADR 0012): remember the places, then find them.
+  study: '记一记',
+  find: '找一找',
 };
 const STEP_DONE = '#54795e';
 const STEP_CURRENT = '#bc8a4c';
@@ -440,6 +443,7 @@ export class PanelSystem extends createSystem({}) {
     else if (view.paused) status = '暂停';
     else if (view.phase === 'discovery') status = view.inspected ? '' : '请听';
     else if (view.phase === 'presenting' || view.phase === 'answering') status = view.promptMissing || view.phase === 'answering' ? STATUS.answering : STATUS.presenting;
+    else if (view.countdown !== undefined) status = `${STATUS.study} ${view.countdown}`;
     else status = STATUS[view.phase] ?? '';
     this.setText('act-status', status);
 

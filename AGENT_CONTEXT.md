@@ -75,6 +75,9 @@ M3 slice 2: Stroke Master (`src/core/activities/stroke-master.ts`, 2D `WritingAc
 recall for learn steps, recall only for review; per-stroke feedback; trace is assisted evidence; Week 1 writing
 steps playable in 2D. M3 slice 3: the same steps in AR on a floating board written with the controller/hand
 ray (ADR 0011 decision 14; board size provisional, owner to confirm); IWER only.
+M3 slice 4 (ADR 0012): memory-grid engine (`src/core/activities/memory-grid.ts`) with Memory Chamber (Day 2)
+and Number Order (new step `d3-number-order`; numbers gain `visual-recall`, owner review); 2D `MemoryActivity.vue`,
+AR on the option cards (`gridSlots`); every Week 1 step playable in both modes; IWER only.
 
 ## Verification
 
@@ -90,13 +93,15 @@ tests, E2E 121 passed/1 skipped, AR button checked in IWER. Week 1 (ADR
 0008): 125 unit tests, E2E 123 passed/1 skipped; no Polly call; AR picture
 cards checked in IWER on Day 4 only. M3 slice 1: 208 unit tests (synthetic
 writing fixtures, A06 synthetic only), E2E 123 passed/1 skipped. Slice 2: 218 unit
-tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing.
+tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
+(memory grid): see docs/test-results/2026-12-03-m3.md.
 
 ## Next actions
 
-1. M3: Memory Chamber / Number Order, then lesson sequencing and checkpoint/resume.
-2. Owner: review stroke glyphs against standard simplified forms.
-3. Deferred M2 items (ADR 0011 decision 1); M1 hardware checks.
+1. M3: lesson sequencing and checkpoint/resume; then novice playtests.
+2. Owner: review ADR 0012 decisions 6–7 (numbers gain visual-recall; the Day 3 Number Order step).
+3. Owner: review stroke glyphs against standard simplified forms.
+4. Deferred M2 items (ADR 0011 decision 1); M1 hardware checks.
 
 ## Handoff protocol
 
