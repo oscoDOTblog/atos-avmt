@@ -81,6 +81,11 @@ AR on the option cards (`gridSlots`); every Week 1 step playable in both modes; 
 M3 slice 5 (ADR 0013): lessons play their steps in order (Start / Resume / Replay, Next step); the checkpoint is
 the set of completed steps in the new `lessonProgress` store (DB v3), shared by 2D and AR; Home resumes the next
 lesson; resume inside an activity is M4; lessons are not locked yet (owner decision 2026-12-04).
+AR design parity (ADR 0014, owner decision 2026-12-04): the AR panel mirrors the 2D screens (Home, menu, Foundations,
+activity frame, Settings, Progress) from shared tokens (`src/shared/ui/theme-tokens.ts`, tested against theme.css) and shared
+copy (`src/app/screen-copy.ts`); colour scheme and appearance moved to `settings/shared` (migrated); panel 550 units at
+scale 0.2 (1.1 m), targets 45 units (9 cm); the panel generator is not in the repo, edit `public/ui/avmt-workstation.uikitml`
+directly. IWER only.
 
 ## Verification
 
@@ -97,7 +102,7 @@ tests, E2E 121 passed/1 skipped, AR button checked in IWER. Week 1 (ADR
 cards checked in IWER on Day 4 only. M3 slice 1: 208 unit tests (synthetic
 writing fixtures, A06 synthetic only), E2E 123 passed/1 skipped. Slice 2: 218 unit
 tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
-(memory grid): see docs/test-results/2026-12-03-m3.md.
+(memory grid): see docs/test-results/2026-12-03-m3.md. AR design parity: 258 unit tests, E2E 137 passed/1 skipped, IWER walkthrough; no Quest.
 
 ## Next actions
 
@@ -105,6 +110,7 @@ tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
 2. Owner: review ADR 0012 decisions 6–7 (numbers gain visual-recall; the Day 3 Number Order step).
 3. Owner: review stroke glyphs against standard simplified forms.
 4. Deferred M2 items (ADR 0011 decision 1); M1 hardware checks.
+5. Quest check of the ADR 0014 panel: legibility, reach to the lowest controls, comfort of the 1.1–1.3 m tall screens.
 
 ## Handoff protocol
 

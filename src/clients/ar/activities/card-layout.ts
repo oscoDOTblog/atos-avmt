@@ -11,14 +11,16 @@ const GAP_M = 0.03;
 /** Option rows reserved below the prompt, so the panel never jumps between questions. */
 const OPTION_ROWS = 2;
 const PANEL_MARGIN_M = 0.05;
-/** Panel height with the activity view showing, in UIKit units (measured in IWER). */
-export const ACTIVITY_PANEL_UNITS = 190;
-/** Extra height of the dev-only diagnostics rows (measured in IWER). */
-export const DEBUG_ROWS_UNITS = 80;
-/** World metres per UIKit unit at text scale 1 (the panel's scene scale is 0.25). */
-export const PANEL_UNIT_M = 0.0025;
+/** Scene scale of the panel at text scale 1: 550 UIKit units (cm) = 1.1 m wide, 45-unit targets = 9 cm (ADR 0014). */
+export const PANEL_SCALE = 0.2;
+/** World metres per UIKit unit at text scale 1. */
+export const PANEL_UNIT_M = PANEL_SCALE / 100;
 /** Step buttons in the panel's lessons view: enough for the longest day (tested). */
 export const LESSON_STEP_SLOTS = 8;
+/** A screen's top edge sits this far above the mount, so its top bar is near eye level. */
+export const SCREEN_TOP_M = 0.25;
+/** Clearance kept between a desk and the panel's bottom edge. */
+const DESK_CLEARANCE_M = 0.02;
 
 /** The exercise area: the prompt, then up to two option rows, centred on the mount. */
 export const CONTENT_HEIGHT_M = PROMPT_SIZE_M + OPTION_ROWS * (GAP_M + OPTION_SIZE_M);
@@ -30,29 +32,45 @@ export interface Slot {
   z: number;
 }
 
-/** Half the panel's height during an activity; it grows with text scale and debug rows. */
-export function activityPanelHalfHeight(textScale: number, debug = false): number {
-  return ((ACTIVITY_PANEL_UNITS + (debug ? DEBUG_ROWS_UNITS : 0)) / 2) * PANEL_UNIT_M * textScale;
+/** The panel's height in metres, from its measured UIKit height (units) and the text scale. */
+export function panelHeight(heightUnits: number, textScale: number): number {
+  return heightUnits * PANEL_UNIT_M * textScale;
 }
 
-export interface ActivityLayout {
-  /** Panel centre (mount-local Y) while an activity shows. */
+export interface PanelLayout {
+  /** Panel centre (mount-local Y). */
   panelY: number;
-  /** Raise of the whole activity (cards and panel), so the panel stays above a desk. */
+  /** Raise of the activity (cards and panel), so the panel stays above a desk. */
   lift: number;
 }
 
+/** Raise needed for a panel whose bottom edge is at `bottom` (mount-local) to clear the desk. */
+function deskLift(mountY: number, bottom: number, floorY?: number): number {
+  return floorY === undefined ? 0 : Math.max(0, floorY + DESK_CLEARANCE_M - (mountY + bottom));
+}
+
 /**
- * Where the panel goes during an activity: under the exercise area. On a
- * desk (`floorY`: the desk plane in mount-parent space, mount at `mountY`),
- * everything rises until the panel's bottom clears the desk.
+ * A screen (Home, Foundations, Settings...): the 2D page hangs from just
+ * above the mount, as a page read from its top. On a desk (`floorY`: the desk
+ * plane in mount-parent space, mount at `mountY`) it rises until its bottom
+ * clears the desk.
  */
-export function activityLayout(textScale: number, debug: boolean, mountY: number, floorY?: number): ActivityLayout {
-  const half = activityPanelHalfHeight(textScale, debug);
-  const panelY = -CONTENT_TOP_M - PANEL_MARGIN_M - half;
-  const bottom = mountY + panelY - half;
-  const lift = floorY === undefined ? 0 : Math.max(0, floorY - bottom);
-  return { panelY, lift };
+export function screenLayout(heightUnits: number, textScale: number, mountY: number, floorY?: number): PanelLayout {
+  const height = panelHeight(heightUnits, textScale);
+  const lift = deskLift(mountY, SCREEN_TOP_M - height, floorY);
+  return { panelY: SCREEN_TOP_M - height / 2 + lift, lift: 0 };
+}
+
+/**
+ * During an activity the exercise is in the centre of view and the panel
+ * (the 2D activity frame) hangs under it. On a desk everything rises until
+ * the panel's bottom clears the desk.
+ */
+export function activityLayout(heightUnits: number, textScale: number, mountY: number, floorY?: number): PanelLayout {
+  const height = panelHeight(heightUnits, textScale);
+  const top = -CONTENT_TOP_M - PANEL_MARGIN_M;
+  const lift = deskLift(mountY, top - height, floorY);
+  return { panelY: top - height / 2 + lift, lift };
 }
 
 const STEP_M = OPTION_SIZE_M + GAP_M;

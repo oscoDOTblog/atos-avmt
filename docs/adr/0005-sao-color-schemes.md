@@ -2,7 +2,7 @@
 
 - Status: Accepted (owner decision, 2026-12-02)
 - Date: 2026-12-02
-- Scope: 2D client only. The AR workstation panel keeps its M1 jade colours.
+- Scope: 2D client only. The AR workstation panel keeps its M1 jade colours. *Superseded 2026-12-04 by [ADR 0014](0014-ar-design-parity.md): both clients use these presets, and the scheme and appearance are shared settings.*
 
 ## Context
 

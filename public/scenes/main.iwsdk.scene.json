@@ -62,7 +62,7 @@
                 "asset": "avmt-workstation-panel"
               },
               "transform": {
-                "scale": 0.25
+                "scale": 0.2
               },
               "components": {
                 "RayInteractable": {}

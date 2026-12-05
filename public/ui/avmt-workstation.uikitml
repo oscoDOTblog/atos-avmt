@@ -1,494 +1,288 @@
 <!--
-  AVMT AR workstation navigation panel (M1). Sizes are UIKit units (cm); the
-  scene places it at scale 0.25, so 440 units = 1.1 m wide and buttons are at
-  least 44 units (11 cm) tall. Chinese glyphs need the bundled CJK MSDF font,
-  which PanelSystem generates at runtime and applies to #ws-root; the editor
-  preview therefore shows Latin text only. Five views share the panel:
-  #menu-view, #tutorial-view, #lessons-view (M2 Foundations steps),
-  #activity-view (one row of icon controls; Mandarin and icons only, no
-  English inside an activity; the 3D cards hang below it, see
-  src/clients/ar/activities/card-layout.ts) and the dev-only #debug-view. Runtime copy uses
-  plain ASCII punctuation (the subset covers those glyphs).
+  AVMT AR workstation panel (ADR 0014). The AR client mirrors the 2D app at
+  phone width: top bar, menu drop-down, screen title and cards, in the same
+  colour scheme. Sizes are UIKit units (cm); the scene places the panel at
+  scale 0.2, so 440 units = 0.88 m and buttons are at least 40 units (8 cm)
+  tall. Colours below are the SAO dark defaults for the editor preview; at
+  runtime PanelSystem restyles every element from the shared theme tokens
+  (src/shared/ui/theme-tokens.ts via src/clients/ar/ui/panel-theme.ts) and
+  writes the copy from src/app/screen-copy.ts. Chinese glyphs need the bundled
+  MSDF font, applied to #ws-root at runtime. Runtime copy uses plain ASCII
+  punctuation (the atlas covers those glyphs).
 -->
 <style>
-  .root {
-    flex-direction: column;
-    width: 440px;
-  }
-
-  .header {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding-top: 14px;
-    padding-bottom: 14px;
-    padding-left: 22px;
-    padding-right: 22px;
-    background-color: #54795e;
-    border-radius: 16px;
-  }
-
-  .title {
-    color: #f5f1e6;
-    font-size: 20px;
-    font-weight: 700;
-  }
-
-  .chip {
-    color: #f5f1e6;
-    font-size: 14px;
-  }
-
-  .view {
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 16px;
-    padding-bottom: 20px;
-    padding-left: 22px;
-    padding-right: 22px;
-  }
-
-  .row {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .grow {
-    flex-grow: 1;
-    height: 48px;
-    justify-content: center;
-  }
-
-  .label {
-    font-size: 15px;
-  }
-
-  .stepper {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    flex-grow: 1;
-  }
-
-  .stepper-name {
-    color: #223a30;
-    font-size: 15px;
-    width: 64px;
-  }
-
-  .stepper-name:dark {
-    color: #f5f1e6;
-  }
-
-  .stepper-value {
-    color: #223a30;
-    font-size: 15px;
-    width: 64px;
-    text-align: center;
-  }
-
-  .stepper-value:dark {
-    color: #f5f1e6;
-  }
-
-  .square {
-    width: 48px;
-    height: 48px;
-    justify-content: center;
-  }
-
-  .note {
-    color: #4a5f54;
-    font-size: 13px;
-  }
-
-  .note:dark {
-    color: #d7d1c2;
-  }
-
-  .steps {
-    flex-direction: row;
-    gap: 6px;
-  }
-
-  .step {
-    flex-grow: 1;
-    padding-top: 6px;
-    padding-bottom: 6px;
-    justify-content: center;
-    color: #f5f1e6;
-    font-size: 14px;
-    text-align: center;
-    border-radius: 10px;
-    background-color: #4a5f54;
-  }
-
-  .tut-zh {
-    color: #223a30;
-    font-size: 30px;
-    font-weight: 700;
-  }
-
-  .tut-zh:dark {
-    color: #f5f1e6;
-  }
-
-  .tut-en {
-    color: #4a5f54;
-    font-size: 16px;
-  }
-
-  .tut-en:dark {
-    color: #d7d1c2;
-  }
-
-  .body {
-    color: #223a30;
-    font-size: 17px;
-  }
-
-  .body:dark {
-    color: #f5f1e6;
-  }
-
-  .primary {
-    flex-grow: 1;
-    height: 52px;
-    justify-content: center;
-  }
-
-  .act-button {
-    width: 56px;
-    height: 56px;
-    justify-content: center;
-  }
-
-  .act-glyph {
-    font-size: 24px;
-    font-weight: 700;
-  }
-
-  .day-title {
-    flex-grow: 1;
-    color: #223a30;
-    font-size: 18px;
-    font-weight: 700;
-    text-align: center;
-  }
-
-  .day-title:dark {
-    color: #f5f1e6;
-  }
-
-  .step-button {
-    flex-grow: 1;
-    height: 46px;
-    justify-content: flex-start;
-    padding-left: 16px;
-  }
-
-  .act-progress {
-    color: #4a5f54;
-    font-size: 18px;
-    width: 90px;
-  }
-
-  .act-progress:dark {
-    color: #d7d1c2;
-  }
-
-  .act-status {
-    flex-grow: 1;
-    color: #223a30;
-    font-size: 30px;
-    font-weight: 700;
-    text-align: center;
-  }
-
-  .act-status:dark {
-    color: #f5f1e6;
-  }
-
-  .debug {
-    flex-direction: column;
-    gap: 2px;
-    padding-bottom: 16px;
-    padding-left: 22px;
-    padding-right: 22px;
-  }
-
-  .debug-line {
-    color: #4a5f54;
-    font-size: 12px;
-  }
-
-  .debug-line:dark {
-    color: #d7d1c2;
-  }
+  .root { flex-direction: column; width: 550px; gap: 10px; padding-top: 10px; padding-bottom: 14px; padding-left: 10px; padding-right: 10px; background-color: #1f1f22; }
+  .topbar { flex-direction: row; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; padding-bottom: 10px; padding-left: 14px; padding-right: 12px; border-top-width: 3px; background-color: #3e3e41; border-color: #f5a800; }
+  .brand { flex-direction: column; gap: 1px; flex-shrink: 1; }
+  .brand-row { flex-direction: row; align-items: center; gap: 7px; }
+  .brand-zh { font-size: 17px; color: #f4f4f5; }
+  .brand-en { font-size: 9px; color: #b4b9c2; }
+  .top-actions { flex-direction: row; align-items: center; gap: 8px; }
+  .diamond { width: 8px; height: 8px; transform-rotate-z: 45; background-color: #f5a800; }
+  .row { flex-direction: row; align-items: center; gap: 8px; }
+  .wrap { flex-direction: row; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .center { justify-content: center; }
+  .grow { flex-grow: 1; }
+  .screen { flex-direction: column; gap: 10px; }
+  .h1 { flex-direction: column; gap: 0px; padding-left: 4px; }
+  .h1-row { flex-direction: row; align-items: center; gap: 9px; }
+  .h1-zh { font-size: 24px; color: #f4f4f5; }
+  .h1-en { font-size: 10px; color: #a9afb9; }
+  .h1-sub { font-size: 13px; color: #a9afb9; }
+  .card { flex-direction: column; gap: 8px; padding-top: 12px; padding-bottom: 14px; padding-left: 14px; padding-right: 14px; border-top-width: 3px; background-color: #3e3e41; border-color: #f5a800; }
+  .card-head { flex-direction: row; align-items: center; gap: 8px; }
+  .card-title { font-size: 15px; color: #f4f4f5; }
+  .body { font-size: 13px; color: #f4f4f5; }
+  .muted { font-size: 12px; color: #b4b9c2; }
+  .label { font-size: 13px; color: #f4f4f5; }
+  .btn { flex-direction: row; align-items: center; justify-content: center; gap: 6px; height: 45px; padding-left: 12px; padding-right: 12px; border-bottom-width: 3px; cursor: pointer; background-color: #4d4d51; border-color: #f5a800; color: #f4f4f5; }
+  .btn-primary { background-color: #f5a800; color: #232529; }
+  .btn-text { font-size: 12px; }
+  .icon-btn { width: 45px; height: 45px; padding-left: 0px; padding-right: 0px; }
+  .glyph { font-size: 20px; }
+  .banner { flex-direction: row; align-items: center; gap: 8px; padding-top: 8px; padding-bottom: 8px; padding-left: 12px; padding-right: 12px; border-top-width: 3px; background-color: #3e3e41; border-color: #f5a800; }
+  .nav { flex-direction: column; gap: 2px; padding-top: 8px; padding-bottom: 8px; padding-left: 8px; padding-right: 8px; border-top-width: 3px; background-color: #2f2f33; border-color: #f5a800; }
+  .nav-row { flex-direction: row; gap: 4px; }
+  .nav-gap { flex-grow: 1; flex-basis: 0px; }
+  .nav-item { flex-direction: row; align-items: center; flex-grow: 1; flex-basis: 0px; gap: 8px; height: 45px; padding-left: 10px; padding-right: 10px; cursor: pointer; color: #f4f4f5; }
+  .nav-mark { width: 7px; height: 7px; transform-rotate-z: 45; display: none; }
+  .nav-text { flex-direction: column; flex-grow: 1; }
+  .nav-zh { font-size: 13px; }
+  .nav-en { font-size: 8px; }
+  .nav-tools { flex-direction: row; gap: 8px; padding-top: 6px; }
+  .lesson-head { flex-direction: row; align-items: center; gap: 6px; }
+  .lesson-title { flex-direction: row; align-items: center; gap: 8px; flex-grow: 1; }
+  .step-row { flex-direction: row; gap: 6px; }
+  .step-text { flex-direction: column; gap: 1px; flex-grow: 1; flex-shrink: 1; }
+  .lesson-step { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; flex-grow: 1; flex-basis: 0px; height: 45px; padding-left: 10px; padding-right: 10px; border-bottom-width: 2px; cursor: pointer; background-color: #4d4d51; border-color: #f5a800; color: #f4f4f5; }
+  .step-label { font-size: 11px; }
+  .step-preview { font-size: 12px; }
+  .act-card { min-height: 150px; }
+  .act-bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; }
+  .pips { flex-direction: row; align-items: center; gap: 6px; flex-shrink: 1; }
+  .pip { width: 9px; height: 9px; transform-rotate-z: 45; border-width: 2px; border-color: #f5a800; }
+  .tools { flex-direction: row; gap: 5px; }
+  .status { font-size: 22px; text-align: center; color: #f4f4f5; }
+  .overlay { flex-direction: column; align-items: center; gap: 8px; padding-top: 4px; }
+  .overlay-title { font-size: 17px; text-align: center; color: #f4f4f5; }
+  .score { font-size: 26px; color: #f4f4f5; }
+  .mark { width: 34px; height: 34px; transform-rotate-z: 45; justify-content: center; align-items: center; background-color: #f5a800; }
+  .field-label { font-size: 12px; color: #f4f4f5; }
+  .scheme-gap { flex-grow: 1; flex-basis: 0px; }
+  .scheme { flex-direction: row; align-items: center; gap: 7px; flex-grow: 1; flex-basis: 0px; height: 45px; padding-left: 8px; padding-right: 8px; border-bottom-width: 2px; cursor: pointer; background-color: #4d4d51; border-color: #f5a800; color: #f4f4f5; }
+  .swatch { width: 14px; height: 14px; }
+  .scheme-text { font-size: 11px; }
+  .switcher { flex-direction: row; gap: 3px; padding-top: 3px; padding-bottom: 3px; padding-left: 3px; padding-right: 3px; border-radius: 26px; border-width: 1px; background-color: #2f2f33; border-color: #4a4e57; }
+  .choice { flex-direction: row; align-items: center; justify-content: center; height: 45px; padding-left: 10px; padding-right: 10px; border-radius: 22px; cursor: pointer; color: #f4f4f5; }
+  .choice-text { font-size: 11px; }
+  .stepper { flex-direction: row; align-items: center; gap: 6px; flex-grow: 1; }
+  .stepper-value { font-size: 13px; width: 52px; text-align: center; color: #f4f4f5; }
+  .tut-steps { flex-direction: row; gap: 6px; }
+  .tut-step { flex-grow: 1; height: 28px; justify-content: center; align-items: center; background-color: #4d4d51; color: #f4f4f5; }
+  .tut-step-text { font-size: 11px; }
+  .debug { flex-direction: column; gap: 2px; padding-left: 6px; }
+  .icon { flex-shrink: 0; }
+  .nav-lock { flex-shrink: 0; }
+  .step-check { flex-shrink: 0; }
+  .card-primary { flex-direction: column; }
+  .debug-line { font-size: 10px; color: #b4b9c2; }
 </style>
-<Panel id="ws-root" class="root">
-  <div id="ws-header" class="header">
-    <div id="ws-title" class="title">空间学习 Spatial Training</div>
-    <div id="ws-status" class="chip">漂浮 Floating</div>
-  </div>
-
-  <div id="ws-loading" class="view">
-    <div class="note">Loading...</div>
-  </div>
-  <div id="menu-view" class="view">
-    <div class="row">
-      <Button id="btn-learn" class="primary">
-        <ButtonLabel class="label">入门学习 Foundations</ButtonLabel>
-      </Button>
+<div id="ws-root" class="root">
+  <div id="ws-topbar" class="topbar">
+    <div class="brand">
+      <div class="brand-row"><div class="diamond"></div><div id="brand-zh" class="brand-zh">轻松学中文</div></div>
+      <div id="brand-en" class="brand-en">A VERY MANDARIN TIME</div>
     </div>
-    <div class="row">
-      <Button id="btn-tutorial" class="grow">
-        <ButtonLabel class="label">教程 Tutorial</ButtonLabel>
-      </Button>
-      <Button id="btn-recenter" class="grow">
-        <ButtonLabel class="label">居中 Recenter</ButtonLabel>
-      </Button>
-      <Button id="btn-surface" class="grow">
-        <ButtonLabel id="btn-surface-label" class="label">放到桌面 Desk</ButtonLabel>
-      </Button>
+    <div class="top-actions">
+      <div id="btn-mode" class="btn icon-btn"><Moon id="mode-moon" class="icon"></Moon><Sun id="mode-sun" class="icon" style="display: none"></Sun></div>
+      <div id="btn-menu" class="btn"><div id="btn-menu-label" class="btn-text">菜单 / MENU</div></div>
     </div>
-    <div class="row">
-      <div class="stepper">
-        <div class="stepper-name">大小 Size</div>
-        <Button id="btn-smaller" class="square">
-          <ButtonIcon>
-            <Minus></Minus>
-          </ButtonIcon>
-        </Button>
-        <div id="scale-value" class="stepper-value">100%</div>
-        <Button id="btn-larger" class="square">
-          <ButtonIcon>
-            <Plus></Plus>
-          </ButtonIcon>
-        </Button>
-      </div>
-      <div class="stepper">
-        <div class="stepper-name">高度 Height</div>
-        <Button id="btn-lower" class="square">
-          <ButtonIcon>
-            <Minus></Minus>
-          </ButtonIcon>
-        </Button>
-        <div id="height-value" class="stepper-value">0 cm</div>
-        <Button id="btn-higher" class="square">
-          <ButtonIcon>
-            <Plus></Plus>
-          </ButtonIcon>
-        </Button>
+  </div>
+  <div id="ws-banner" class="banner" style="display: none"><div id="ws-banner-text" class="body">-</div></div>
+  <div id="ws-loading" class="banner"><div class="body">Loading...</div></div>
+  <div id="nav-view" class="nav" style="display: none">
+    <div class="nav-row"><div id="nav-home" class="nav-item"><div id="nav-home-mark" class="nav-mark"></div><div class="nav-text"><div id="nav-home-zh" class="nav-zh">-</div><div id="nav-home-en" class="nav-en">-</div></div><Lock id="nav-home-lock" class="icon nav-lock"></Lock></div><div id="nav-foundations" class="nav-item"><div id="nav-foundations-mark" class="nav-mark"></div><div class="nav-text"><div id="nav-foundations-zh" class="nav-zh">-</div><div id="nav-foundations-en" class="nav-en">-</div></div><Lock id="nav-foundations-lock" class="icon nav-lock"></Lock></div></div>
+    <div class="nav-row"><div id="nav-training" class="nav-item"><div id="nav-training-mark" class="nav-mark"></div><div class="nav-text"><div id="nav-training-zh" class="nav-zh">-</div><div id="nav-training-en" class="nav-en">-</div></div><Lock id="nav-training-lock" class="icon nav-lock"></Lock></div><div id="nav-practice" class="nav-item"><div id="nav-practice-mark" class="nav-mark"></div><div class="nav-text"><div id="nav-practice-zh" class="nav-zh">-</div><div id="nav-practice-en" class="nav-en">-</div></div><Lock id="nav-practice-lock" class="icon nav-lock"></Lock></div></div>
+    <div class="nav-row"><div id="nav-writing" class="nav-item"><div id="nav-writing-mark" class="nav-mark"></div><div class="nav-text"><div id="nav-writing-zh" class="nav-zh">-</div><div id="nav-writing-en" class="nav-en">-</div></div><Lock id="nav-writing-lock" class="icon nav-lock"></Lock></div><div id="nav-assessment" class="nav-item"><div id="nav-assessment-mark" class="nav-mark"></div><div class="nav-text"><div id="nav-assessment-zh" class="nav-zh">-</div><div id="nav-assessment-en" class="nav-en">-</div></div><Lock id="nav-assessment-lock" class="icon nav-lock"></Lock></div></div>
+    <div class="nav-row"><div id="nav-progress" class="nav-item"><div id="nav-progress-mark" class="nav-mark"></div><div class="nav-text"><div id="nav-progress-zh" class="nav-zh">-</div><div id="nav-progress-en" class="nav-en">-</div></div><Lock id="nav-progress-lock" class="icon nav-lock"></Lock></div><div id="nav-settings" class="nav-item"><div id="nav-settings-mark" class="nav-mark"></div><div class="nav-text"><div id="nav-settings-zh" class="nav-zh">-</div><div id="nav-settings-en" class="nav-en">-</div></div><Lock id="nav-settings-lock" class="icon nav-lock"></Lock></div></div>
+    <div class="nav-row"><div id="nav-tutorial" class="nav-item"><div id="nav-tutorial-mark" class="nav-mark"></div><div class="nav-text"><div id="nav-tutorial-zh" class="nav-zh">-</div><div id="nav-tutorial-en" class="nav-en">-</div></div><Lock id="nav-tutorial-lock" class="icon nav-lock"></Lock></div><div class="nav-gap"></div></div>
+    <div class="nav-tools">
+      <div id="btn-nav-recenter" class="btn grow"><div id="btn-nav-recenter-label" class="btn-text">居中 / RECENTER</div></div>
+      <div id="btn-nav-exit" class="btn grow"><div id="btn-nav-exit-label" class="btn-text">退出 / EXIT AR</div></div>
+    </div>
+  </div>
+  <div id="home-view" class="screen" style="display: none">
+    <div class="h1">
+      <div class="h1-row"><div class="diamond"></div><div id="home-h1" class="h1-zh">主页</div></div>
+      <div id="home-h1-en" class="h1-en">HOME</div>
+    </div>
+    <div id="home-foundations" class="card card-primary">
+      <div class="card-head"><div class="diamond"></div><div id="home-foundations-title" class="card-title">入门学习 / FOUNDATIONS</div></div>
+      <div id="home-draft" class="body">-</div>
+      <div class="wrap">
+        <div id="btn-home-resume" class="btn btn-primary"><div id="btn-home-resume-label" class="btn-text">-</div></div>
+        <div id="btn-home-lessons" class="btn"><div id="btn-home-lessons-label" class="btn-text">-</div></div>
       </div>
     </div>
-    <div class="row">
-      <Button id="btn-sound" class="grow">
-        <ButtonLabel class="label">声音 Sound</ButtonLabel>
-      </Button>
-      <Button id="btn-exit" class="grow">
-        <ButtonLabel class="label">退出 Exit AR</ButtonLabel>
-      </Button>
-    </div>
-    <div id="menu-note" class="note">扳机或捏合选择 Trigger or pinch to select</div>
-  </div>
-
-  <div id="tutorial-view" class="view" style="display: none">
-    <div class="steps">
-      <div id="step-0" class="step">1 选择</div>
-      <div id="step-1" class="step">2 抓取</div>
-      <div id="step-2" class="step">3 定位</div>
-      <div id="step-3" class="step">4 菜单</div>
-    </div>
-    <div id="tut-zh" class="tut-zh">选择</div>
-    <div id="tut-en" class="tut-en">Select</div>
-    <div id="tut-body" class="body">-</div>
-    <div class="row">
-      <Button id="btn-tut-ok" class="grow">
-        <ButtonLabel class="label">好的 OK</ButtonLabel>
-      </Button>
-      <Button id="btn-tut-recenter" class="grow" style="display: none">
-        <ButtonLabel class="label">居中 Recenter</ButtonLabel>
-      </Button>
-      <Button id="btn-tut-menu" class="grow" style="display: none">
-        <ButtonLabel class="label">菜单 Menu</ButtonLabel>
-      </Button>
-      <Button id="btn-tut-skip" class="grow">
-        <ButtonLabel class="label">跳过 Skip</ButtonLabel>
-      </Button>
+    <div id="home-spatial" class="card">
+      <div class="card-head"><div class="diamond"></div><div id="home-spatial-title" class="card-title">空间学习 / SPATIAL TRAINING</div></div>
+      <div id="home-placement" class="body">-</div>
+      <div class="row">
+        <div id="btn-recenter" class="btn grow"><div id="btn-recenter-label" class="btn-text">居中 / RECENTER</div></div>
+        <div id="btn-surface" class="btn grow"><div id="btn-surface-label" class="btn-text">放到桌面 / DESK</div></div>
+        <div id="btn-sound" class="btn grow"><div id="btn-sound-label" class="btn-text">声音 / SOUND</div></div>
+      </div>
+      <div id="home-tutorial-status" class="muted">-</div>
+      <div class="row">
+        <div id="btn-tutorial" class="btn grow"><div id="btn-tutorial-label" class="btn-text">-</div></div>
+        <div id="btn-exit" class="btn grow"><div id="btn-exit-label" class="btn-text">退出 / EXIT AR</div></div>
+      </div>
     </div>
   </div>
-
-  <div id="lessons-view" class="view" style="display: none">
-    <div class="row">
-      <Button id="btn-day-prev" class="square">
-        <ButtonIcon>
-          <ChevronLeft></ChevronLeft>
-        </ButtonIcon>
-      </Button>
-      <div id="day-title" class="day-title">第一天</div>
-      <Button id="btn-day-next" class="square">
-        <ButtonIcon>
-          <ChevronRight></ChevronRight>
-        </ButtonIcon>
-      </Button>
+  <div id="foundations-view" class="screen" style="display: none">
+    <div class="h1">
+      <div class="h1-row"><div class="diamond"></div><div id="foundations-h1" class="h1-zh">入门学习</div></div>
+      <div id="foundations-h1-en" class="h1-en">FOUNDATIONS</div>
     </div>
-    <div class="row">
-      <div id="lesson-progress" class="act-progress">0 / 0</div>
-      <Button id="btn-lesson-go" class="grow">
-        <ButtonLabel id="lesson-go-label" class="label">开始 Start</ButtonLabel>
-      </Button>
-    </div>
-    <Button id="btn-step-0" class="step-button">
-      <ButtonLabel id="step-label-0" class="label">-</ButtonLabel>
-      <ButtonIcon id="step-done-0" style="display: none">
-        <Check></Check>
-      </ButtonIcon>
-    </Button>
-    <Button id="btn-step-1" class="step-button">
-      <ButtonLabel id="step-label-1" class="label">-</ButtonLabel>
-      <ButtonIcon id="step-done-1" style="display: none">
-        <Check></Check>
-      </ButtonIcon>
-    </Button>
-    <Button id="btn-step-2" class="step-button">
-      <ButtonLabel id="step-label-2" class="label">-</ButtonLabel>
-      <ButtonIcon id="step-done-2" style="display: none">
-        <Check></Check>
-      </ButtonIcon>
-    </Button>
-    <Button id="btn-step-3" class="step-button">
-      <ButtonLabel id="step-label-3" class="label">-</ButtonLabel>
-      <ButtonIcon id="step-done-3" style="display: none">
-        <Check></Check>
-      </ButtonIcon>
-    </Button>
-    <Button id="btn-step-4" class="step-button">
-      <ButtonLabel id="step-label-4" class="label">-</ButtonLabel>
-      <ButtonIcon id="step-done-4" style="display: none">
-        <Check></Check>
-      </ButtonIcon>
-    </Button>
-    <Button id="btn-step-5" class="step-button">
-      <ButtonLabel id="step-label-5" class="label">-</ButtonLabel>
-      <ButtonIcon id="step-done-5" style="display: none">
-        <Check></Check>
-      </ButtonIcon>
-    </Button>
-    <Button id="btn-step-6" class="step-button">
-      <ButtonLabel id="step-label-6" class="label">-</ButtonLabel>
-      <ButtonIcon id="step-done-6" style="display: none">
-        <Check></Check>
-      </ButtonIcon>
-    </Button>
-    <Button id="btn-step-7" class="step-button">
-      <ButtonLabel id="step-label-7" class="label">-</ButtonLabel>
-      <ButtonIcon id="step-done-7" style="display: none">
-        <Check></Check>
-      </ButtonIcon>
-    </Button>
-    <div class="row">
-      <Button id="btn-lessons-back" class="grow">
-        <ButtonLabel class="label">菜单 Menu</ButtonLabel>
-      </Button>
+    <div id="draft-banner" class="banner"><div id="draft-text" class="body">-</div></div>
+    <div id="lesson-card" class="card">
+      <div class="lesson-head">
+        <div id="btn-day-prev" class="btn icon-btn"><ChevronLeft class="icon"></ChevronLeft></div>
+        <div class="lesson-title"><div class="diamond"></div><div id="day-title" class="card-title">-</div></div>
+        <div id="btn-day-next" class="btn icon-btn"><ChevronRight class="icon"></ChevronRight></div>
+      </div>
+      <div class="row">
+        <div id="lesson-progress" class="muted grow">0 / 0</div>
+        <div id="btn-lesson-go" class="btn btn-primary"><Play id="lesson-go-play" class="icon"></Play><RotateCcw id="lesson-go-again" class="icon" style="display: none"></RotateCcw><div id="lesson-go-label" class="btn-text">-</div></div>
+      </div>
+      <div id="step-row-0" class="step-row"><div id="btn-step-0" class="lesson-step"><div class="step-text"><div id="step-label-0" class="step-label">-</div><div id="step-preview-0" class="step-preview">-</div></div><Check id="step-done-0" class="icon step-check"></Check></div><div id="btn-step-1" class="lesson-step"><div class="step-text"><div id="step-label-1" class="step-label">-</div><div id="step-preview-1" class="step-preview">-</div></div><Check id="step-done-1" class="icon step-check"></Check></div></div>
+      <div id="step-row-1" class="step-row"><div id="btn-step-2" class="lesson-step"><div class="step-text"><div id="step-label-2" class="step-label">-</div><div id="step-preview-2" class="step-preview">-</div></div><Check id="step-done-2" class="icon step-check"></Check></div><div id="btn-step-3" class="lesson-step"><div class="step-text"><div id="step-label-3" class="step-label">-</div><div id="step-preview-3" class="step-preview">-</div></div><Check id="step-done-3" class="icon step-check"></Check></div></div>
+      <div id="step-row-2" class="step-row"><div id="btn-step-4" class="lesson-step"><div class="step-text"><div id="step-label-4" class="step-label">-</div><div id="step-preview-4" class="step-preview">-</div></div><Check id="step-done-4" class="icon step-check"></Check></div><div id="btn-step-5" class="lesson-step"><div class="step-text"><div id="step-label-5" class="step-label">-</div><div id="step-preview-5" class="step-preview">-</div></div><Check id="step-done-5" class="icon step-check"></Check></div></div>
+      <div id="step-row-3" class="step-row"><div id="btn-step-6" class="lesson-step"><div class="step-text"><div id="step-label-6" class="step-label">-</div><div id="step-preview-6" class="step-preview">-</div></div><Check id="step-done-6" class="icon step-check"></Check></div><div id="btn-step-7" class="lesson-step"><div class="step-text"><div id="step-label-7" class="step-label">-</div><div id="step-preview-7" class="step-preview">-</div></div><Check id="step-done-7" class="icon step-check"></Check></div></div>
     </div>
   </div>
-
-  <div id="activity-view" class="view" style="display: none">
-    <div class="row">
-      <div id="act-progress" class="act-progress">1 / 5</div>
-      <div id="act-status" class="act-status">请选择</div>
+  <div id="activity-view" class="screen" style="display: none">
+    <div class="h1">
+      <div class="h1-row"><div class="diamond"></div><div id="act-title" class="h1-zh">-</div><div id="act-title-en" class="h1-sub">-</div></div>
     </div>
-    <div id="act-confirm" class="row" style="display: none">
-      <Button id="btn-exit-stay" class="primary">
-        <ButtonLabel class="label">继续练习 Keep going</ButtonLabel>
-      </Button>
-      <Button id="btn-exit-leave" class="grow">
-        <ButtonLabel class="label">退出 Leave</ButtonLabel>
-      </Button>
-    </div>
-    <div id="act-tools" class="row">
-      <Button id="btn-act-replay" class="act-button">
-        <ButtonIcon>
-          <Volume2></Volume2>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-pinyin" class="act-button">
-        <ButtonLabel class="act-glyph">拼</ButtonLabel>
-      </Button>
-      <Button id="btn-act-hint" class="act-button">
-        <ButtonIcon>
-          <Lightbulb></Lightbulb>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-skip" class="act-button">
-        <ButtonIcon>
-          <SkipForward></SkipForward>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-undo" class="act-button">
-        <ButtonIcon>
-          <Undo2></Undo2>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-clear" class="act-button">
-        <ButtonIcon>
-          <Eraser></Eraser>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-prev" class="act-button">
-        <ButtonIcon>
-          <ChevronLeft></ChevronLeft>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-next" class="act-button">
-        <ButtonIcon>
-          <ChevronRight></ChevronRight>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-start" class="act-button">
-        <ButtonIcon>
-          <Play></Play>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-continue" class="act-button">
-        <ButtonIcon>
-          <ArrowRight></ArrowRight>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-pause" class="act-button">
-        <ButtonIcon>
-          <Pause></Pause>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-resume" class="act-button">
-        <ButtonIcon>
-          <Play></Play>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-exit" class="act-button">
-        <ButtonIcon>
-          <X></X>
-        </ButtonIcon>
-      </Button>
-      <Button id="btn-act-again" class="primary">
-        <ButtonIcon>
-          <RotateCcw></RotateCcw>
-        </ButtonIcon>
-        <ButtonLabel class="label">再来一次 Again</ButtonLabel>
-      </Button>
-      <Button id="btn-act-back" class="grow">
-        <ButtonLabel class="label">返回课程 Lessons</ButtonLabel>
-      </Button>
+    <div id="act-card" class="card act-card">
+      <div id="act-run" class="screen">
+        <div class="act-bar">
+          <div id="act-pips" class="pips"><div id="pip-0" class="pip"></div><div id="pip-1" class="pip"></div><div id="pip-2" class="pip"></div><div id="pip-3" class="pip"></div><div id="pip-4" class="pip"></div><div id="pip-5" class="pip"></div><div id="pip-6" class="pip"></div><div id="pip-7" class="pip"></div><div id="pip-8" class="pip"></div><div id="pip-9" class="pip"></div><div id="pip-10" class="pip"></div><div id="pip-11" class="pip"></div><div id="act-count" class="muted">-</div></div>
+          <div id="act-tools" class="tools">
+            <div id="btn-act-replay" class="btn icon-btn"><Volume2 class="icon"></Volume2></div>
+            <div id="btn-act-pinyin" class="btn icon-btn"><div class="glyph">拼</div></div>
+            <div id="btn-act-hint" class="btn icon-btn"><Lightbulb class="icon"></Lightbulb></div>
+            <div id="btn-act-skip" class="btn icon-btn"><SkipForward class="icon"></SkipForward></div>
+            <div id="btn-act-pause" class="btn icon-btn"><Pause class="icon"></Pause></div>
+            <div id="btn-act-exit" class="btn icon-btn"><X class="icon"></X></div>
+          </div>
+        </div>
+        <div id="act-status" class="status">-</div>
+        <div id="act-body" class="row center">
+          <div id="btn-act-prev" class="btn icon-btn"><ChevronLeft class="icon"></ChevronLeft></div>
+          <div id="btn-act-undo" class="btn icon-btn"><Undo2 class="icon"></Undo2></div>
+          <div id="btn-act-clear" class="btn icon-btn"><Eraser class="icon"></Eraser></div>
+          <div id="btn-act-start" class="btn btn-primary icon-btn"><Play class="icon"></Play></div>
+          <div id="btn-act-continue" class="btn btn-primary icon-btn"><ArrowRight class="icon"></ArrowRight></div>
+          <div id="btn-act-next" class="btn icon-btn"><ChevronRight class="icon"></ChevronRight></div>
+        </div>
+      </div>
+      <div id="act-pause" class="overlay" style="display: none">
+        <div id="act-pause-title" class="overlay-title">-</div>
+        <div id="btn-act-resume" class="btn btn-primary"><Play class="icon"></Play><div id="btn-act-resume-label" class="btn-text">-</div></div>
+      </div>
+      <div id="act-confirm" class="overlay" style="display: none">
+        <div id="act-confirm-zh" class="overlay-title">-</div>
+        <div id="act-confirm-en" class="body">-</div>
+        <div id="act-confirm-note" class="muted">-</div>
+        <div class="row">
+          <div id="btn-exit-stay" class="btn btn-primary"><div id="btn-exit-stay-label" class="btn-text">-</div></div>
+          <div id="btn-exit-leave" class="btn"><div id="btn-exit-leave-label" class="btn-text">-</div></div>
+        </div>
+      </div>
+      <div id="act-result" class="overlay" style="display: none">
+        <div class="row"><div class="mark"></div><div id="act-score" class="score">-</div></div>
+        <div id="act-lesson-done" class="overlay-title">-</div>
+        <div class="wrap center">
+          <div id="btn-result-next" class="btn btn-primary"><ArrowRight class="icon"></ArrowRight><div id="btn-result-next-label" class="btn-text">-</div></div>
+          <div id="btn-act-again" class="btn"><RotateCcw class="icon"></RotateCcw><div id="btn-act-again-label" class="btn-text">-</div></div>
+          <div id="btn-act-back" class="btn"><div id="btn-act-back-label" class="btn-text">-</div></div>
+        </div>
+      </div>
     </div>
   </div>
-
+  <div id="tutorial-view" class="screen" style="display: none">
+    <div class="h1">
+      <div class="h1-row"><div class="diamond"></div><div id="tutorial-h1" class="h1-zh">操作教程</div></div>
+      <div id="tutorial-h1-en" class="h1-en">CONTROLS TUTORIAL</div>
+    </div>
+    <div class="card">
+      <div class="tut-steps">
+        <div id="step-0" class="tut-step"><div class="tut-step-text">1 选择</div></div>
+        <div id="step-1" class="tut-step"><div class="tut-step-text">2 抓取</div></div>
+        <div id="step-2" class="tut-step"><div class="tut-step-text">3 定位</div></div>
+        <div id="step-3" class="tut-step"><div class="tut-step-text">4 菜单</div></div>
+      </div>
+      <div class="card-head"><div class="diamond"></div><div id="tut-title" class="card-title">-</div></div>
+      <div id="tut-body" class="body">-</div>
+      <div class="row">
+        <div id="btn-tut-ok" class="btn btn-primary grow"><div id="btn-tut-ok-label" class="btn-text">好的 / OK</div></div>
+        <div id="btn-tut-recenter" class="btn btn-primary grow"><div id="btn-tut-recenter-label" class="btn-text">居中 / RECENTER</div></div>
+        <div id="btn-tut-menu" class="btn btn-primary grow"><div id="btn-tut-menu-label" class="btn-text">菜单 / MENU</div></div>
+        <div id="btn-tut-skip" class="btn grow"><div id="btn-tut-skip-label" class="btn-text">跳过 / SKIP</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="settings-view" class="screen" style="display: none">
+    <div class="h1">
+      <div class="h1-row"><div class="diamond"></div><div id="settings-h1" class="h1-zh">设置</div></div>
+      <div id="settings-h1-en" class="h1-en">SETTINGS</div>
+    </div>
+    <div id="settings-display" class="card">
+      <div class="card-head"><div class="diamond"></div><div id="settings-display-title" class="card-title">-</div></div>
+      <div id="settings-scheme-label" class="field-label">-</div>
+        <div class="row"><div id="scheme-sao" class="scheme"><div id="scheme-sao-swatch" class="swatch"></div><div id="scheme-sao-text" class="scheme-text">-</div></div><div id="scheme-sakura" class="scheme"><div id="scheme-sakura-swatch" class="swatch"></div><div id="scheme-sakura-text" class="scheme-text">-</div></div><div id="scheme-azure" class="scheme"><div id="scheme-azure-swatch" class="swatch"></div><div id="scheme-azure-text" class="scheme-text">-</div></div></div>
+        <div class="row"><div id="scheme-emerald" class="scheme"><div id="scheme-emerald-swatch" class="swatch"></div><div id="scheme-emerald-text" class="scheme-text">-</div></div><div id="scheme-vermilion" class="scheme"><div id="scheme-vermilion-swatch" class="swatch"></div><div id="scheme-vermilion-text" class="scheme-text">-</div></div><div id="scheme-violet" class="scheme"><div id="scheme-violet-swatch" class="swatch"></div><div id="scheme-violet-text" class="scheme-text">-</div></div></div>
+        <div class="row"><div id="scheme-jade" class="scheme"><div id="scheme-jade-swatch" class="swatch"></div><div id="scheme-jade-text" class="scheme-text">-</div></div><div class="scheme-gap"></div><div class="scheme-gap"></div></div>
+        <div id="settings-scheme-detail" class="muted">-</div>
+        <div id="settings-appearance-label" class="field-label">-</div>
+        <div class="row"><div class="switcher"><div id="appearance-system" class="choice"><div id="appearance-system-text" class="choice-text">-</div></div><div id="appearance-light" class="choice"><div id="appearance-light-text" class="choice-text">-</div></div><div id="appearance-dark" class="choice"><div id="appearance-dark-text" class="choice-text">-</div></div><div id="appearance-classic" class="choice"><div id="appearance-classic-text" class="choice-text">-</div></div></div></div>
+    </div>
+    <div id="settings-spatial" class="card">
+      <div class="card-head"><div class="diamond"></div><div id="settings-spatial-title" class="card-title">-</div></div>
+      <div class="row">
+        <div class="stepper"><div id="scale-name" class="field-label">大小</div><div id="btn-smaller" class="btn icon-btn"><Minus class="icon"></Minus></div><div id="scale-value" class="stepper-value">100%</div><div id="btn-larger" class="btn icon-btn"><Plus class="icon"></Plus></div></div>
+        <div class="stepper"><div id="height-name" class="field-label">高度</div><div id="btn-lower" class="btn icon-btn"><Minus class="icon"></Minus></div><div id="height-value" class="stepper-value">0 cm</div><div id="btn-higher" class="btn icon-btn"><Plus class="icon"></Plus></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="progress-view" class="screen" style="display: none">
+    <div class="h1">
+      <div class="h1-row"><div class="diamond"></div><div id="progress-h1" class="h1-zh">学习进度</div></div>
+      <div id="progress-h1-en" class="h1-en">PROGRESS</div>
+    </div>
+    <div class="card"><div id="progress-empty" class="body">-</div></div>
+    <div id="progress-device" class="card">
+      <div class="card-head"><div class="diamond"></div><div id="progress-device-title" class="card-title">本设备 / THIS DEVICE</div></div>
+      <div id="progress-ar" class="body">-</div>
+      <div id="progress-local" class="muted">-</div>
+    </div>
+  </div>
+  <div id="locked-view" class="screen" style="display: none">
+    <div class="h1">
+      <div class="h1-row"><div class="diamond"></div><div id="locked-h1" class="h1-zh">-</div></div>
+      <div id="locked-h1-en" class="h1-en">-</div>
+    </div>
+    <div class="card">
+      <div class="row"><Lock class="icon"></Lock><div id="locked-reason" class="body grow">-</div></div>
+      <div class="row"><div id="btn-locked-home" class="btn"><div id="btn-locked-home-label" class="btn-text">-</div></div></div>
+    </div>
+  </div>
   <div id="debug-view" class="debug" style="display: none">
     <div id="dbg-input" class="debug-line">input -</div>
     <div id="dbg-owner" class="debug-line">owner -</div>
     <div id="dbg-placement" class="debug-line">placement -</div>
     <div id="dbg-fps" class="debug-line">fps -</div>
   </div>
-</Panel>
+</div>

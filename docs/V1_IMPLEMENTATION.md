@@ -40,7 +40,7 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 | Deployment | One static HTTPS site; no mandatory backend |
 | Storage | IndexedDB, versioned local profile and practice history; offline content cache; manual backup/import |
 | AR | Stationary, floating workstation always available; optional physical surface hit testing |
-| Visual style | 2D: SAO-inspired angular HUD look, amber on charcoal by default, five further colour presets plus the calm Jade preset; light, dark and Classic appearances ([ADR 0005](adr/0005-sao-color-schemes.md)). AR panel: jade/ivory/charcoal until restyled. Clear typography, minimal decorative distractions |
+| Visual style | 2D: SAO-inspired angular HUD look, amber on charcoal by default, five further colour presets plus the calm Jade preset; light, dark and Classic appearances ([ADR 0005](adr/0005-sao-color-schemes.md)). AR panel: the same presets and appearances, chosen in a shared Settings record ([ADR 0014](adr/0014-ar-design-parity.md)). Clear typography, minimal decorative distractions |
 | Audio | Build-time generated Mandarin (Amazon Polly), reviewed by the owner and bundled locally; recordings replace rejected clips |
 | Object visuals | Licensed models from Poly Pizza with per-asset attribution; 2D pictures show the same referent ([ADR 0006](adr/0006-m2-content-sources.md)) |
 
@@ -93,7 +93,7 @@ Activity screen is a route/substate with pause, replay audio, visual hint, pinyi
 
 ### 2.3 Visual and accessibility baseline
 
-2D default theme is SAO (amber on charcoal) with Jade selectable in Settings ([ADR 0005](adr/0005-sao-color-schemes.md)); the jade palette below remains for Jade and the AR panel. Shared palette: background `#F5F1E6` or dark `#223A30`, surface `#304B3E`, accent jade `#54795E`, gold `#BC8A4C`, text `#F5F1E6` on dark. Use high-contrast variants when necessary; verify contrast, rather than treating palette as proof of accessibility. Chinese labels larger than English. Use local Simplified Chinese font with Latin and tone-mark coverage; validate font licenses and glyphs in both DOM and spatial UI. No reliance on color alone except explicit color-learning tasks (offer non-color alternatives for review). Avoid flashing, mandatory reach overhead, fixed left/right-handed assumptions or forced time pressure. 2D targets at least 44 CSS px as a product default; keyboard focus and screen-reader labels for navigational controls. Support responsive portrait/landscape (320 CSS px minimum) and tablet-sized canvas; no global scroll lock. AR panels remain world-stable until explicit reposition, not head-locked.
+2D default theme is SAO (amber on charcoal) with Jade selectable in Settings ([ADR 0005](adr/0005-sao-color-schemes.md)); the jade palette below remains for Jade. The AR panel uses the same presets and screens as 2D ([ADR 0014](adr/0014-ar-design-parity.md)). Shared palette: background `#F5F1E6` or dark `#223A30`, surface `#304B3E`, accent jade `#54795E`, gold `#BC8A4C`, text `#F5F1E6` on dark. Use high-contrast variants when necessary; verify contrast, rather than treating palette as proof of accessibility. Chinese labels larger than English. Use local Simplified Chinese font with Latin and tone-mark coverage; validate font licenses and glyphs in both DOM and spatial UI. No reliance on color alone except explicit color-learning tasks (offer non-color alternatives for review). Avoid flashing, mandatory reach overhead, fixed left/right-handed assumptions or forced time pressure. 2D targets at least 44 CSS px as a product default; keyboard focus and screen-reader labels for navigational controls. Support responsive portrait/landscape (320 CSS px minimum) and tablet-sized canvas; no global scroll lock. AR panels remain world-stable until explicit reposition, not head-locked.
 
 ## 3. Implementation milestones and dependency gates
 
@@ -153,6 +153,8 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 - [ ] Memory Chamber as a reusable memory-grid engine, and Number Order on it ([ADR 0010](adr/0010-brain-training-activities.md)); lesson sequencing, checkpoint/resume, Days 1–3 fully authored in both modes. *(2026-12-04: memory-grid engine with Memory Chamber (Day 2) and Number Order (new Day 3 step), seeded layouts, study/peek/correction, `visual-recall` evidence; playable in 2D (E2E) and AR (IWER); every Week 1 step playable in both modes; content decisions pending owner review, [ADR 0012](adr/0012-memory-grid.md). Lesson sequencing and step-level checkpoint/resume done in both modes, saved locally ([ADR 0013](adr/0013-lesson-sequencing-and-checkpoints.md)); resume inside an activity moves to M4 with attempts; lessons not locked (owner decision); Days 1–3 content still draft and unreviewed; Quest and novice checks not done)*
 - [ ] Conduct novice playtests, tune prompt clarity, stroke tolerances and reach; record evidence and changes.
 
+*AR design parity (owner decision 2026-12-04, [ADR 0014](adr/0014-ar-design-parity.md)), not a backlog item: the AR panel now uses the 2D screens, copy, colour presets and appearances, with shared display settings and an AR Settings view. IWER emulator only; panel height and 9 cm targets need a Quest comfort check.*
+
 **Gate:** Three days playable end-to-end in both clients; handwriting works on a physical tablet and floating AR on Quest. Physical desk writing only enabled as a labeled experimental feature until validated; no incorrect claims of stylus/AR equivalence. No forced speed for new material.
 
 ### M4 — Daily training and progress (Phase 6)
@@ -200,7 +202,7 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 | Performance budgets / score thresholds | Proposed defaults, measured and tuned | M3/M6 |
 | Cloud sync | Deferred; manual backup/import in V1 | Future scope review |
 | Offline AR | Best-effort, advertise only if tested | M5/M6 |
-| Final visual identity and distribution | 2D: SAO default, Jade preset (owner decision 2026-12-02, ADR 0005); AR panel jade; static HTTPS launch first | M1/M6 |
+| Final visual identity and distribution | SAO default, Jade preset (owner decision 2026-12-02, ADR 0005), in both clients (owner decision 2026-12-04, ADR 0014); static HTTPS launch first | M1/M6 |
 
 No project repository inspection, implementation, hardware testing, native-speaker review or license audit has been performed in preparing this document. References in ARCHITECTURE.md and CONTENT_GUIDE.md establish candidate platform capabilities, not proof that a particular generated project integrates successfully. The design is a proposed baseline ready for implementation; the first engineering action is M0 verification, not building the entire V1 in a single agent run.
 

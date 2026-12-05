@@ -5,7 +5,9 @@
 // Records written by older versions may lack fields added later; missing
 // fields take their defaults, and retired fields (`shared.pinyin`, ADR 0007)
 // are dropped on load. A field that is present but invalid makes the
-// whole record invalid: it is reported and left untouched.
+// whole record invalid: it is reported and left untouched. The colour scheme
+// and appearance moved from the 2D record to the shared one (ADR 0014): an
+// older 2D record's values are carried over when the shared record has none.
 
 import type { LocalStore, StoreWrite } from './local-store.js';
 import { InvalidRecordError, isRecord } from './records.js';
@@ -21,10 +23,13 @@ export interface SharedSettings {
   reducedMotion: ReducedMotion;
   textScale: TextScale;
   timerPressure: boolean;
+  /** Both clients use one colour scheme and appearance (ADR 0014). */
+  colorScheme: ColorScheme;
+  appearance: Appearance;
 }
 
 export type PenPreference = 'auto' | 'pen-only';
-/** 2D colour schemes; `sao` is the default (docs/adr/0005-sao-color-schemes.md). */
+/** Colour schemes; `sao` is the default (docs/adr/0005-sao-color-schemes.md, ADR 0014). */
 export const COLOR_SCHEMES = ['sao', 'sakura', 'azure', 'emerald', 'vermilion', 'violet', 'jade'] as const;
 export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 /**
@@ -35,8 +40,6 @@ export const APPEARANCES = ['system', 'light', 'dark', 'classic'] as const;
 export type Appearance = (typeof APPEARANCES)[number];
 export interface WebSettings {
   penPreference: PenPreference;
-  colorScheme: ColorScheme;
-  appearance: Appearance;
 }
 
 export type DominantHand = 'right' | 'left';
@@ -76,8 +79,10 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
     reducedMotion: 'system',
     textScale: 1,
     timerPressure: false,
+    colorScheme: 'sao',
+    appearance: 'dark',
   }),
-  web: Object.freeze({ penPreference: 'auto', colorScheme: 'sao', appearance: 'dark' }),
+  web: Object.freeze({ penPreference: 'auto' }),
   ar: Object.freeze({ dominantHand: 'right', haptics: true, heightOffset: 0, scale: 1 }),
 }) as Readonly<Settings>;
 
@@ -112,11 +117,11 @@ const SCHEMA: { [S in SettingsScope]: { [K in keyof Settings[S]]: Validator } } 
     reducedMotion: oneOf('system', 'reduce', 'no-preference'),
     textScale: oneOf(...TEXT_SCALES),
     timerPressure: bool,
+    colorScheme: oneOf(...COLOR_SCHEMES),
+    appearance: oneOf(...APPEARANCES),
   },
   web: {
     penPreference: oneOf('auto', 'pen-only'),
-    colorScheme: oneOf(...COLOR_SCHEMES),
-    appearance: oneOf(...APPEARANCES),
   },
   ar: {
     dominantHand: oneOf('right', 'left'),
@@ -154,11 +159,34 @@ export function parseScope<S extends SettingsScope>(scope: S, stored: unknown): 
   return result as unknown as Settings[S];
 }
 
+/** Fields that moved from the 2D record to the shared one (ADR 0014). */
+const MOVED_TO_SHARED = ['colorScheme', 'appearance'] as const;
+
+/**
+ * Carries the colour scheme and appearance of an older 2D record into the
+ * shared record when it has none, so an upgrade keeps the learner's choice.
+ * Invalid old values are ignored (the shared defaults apply).
+ */
+export function withMovedDisplaySettings(shared: unknown, web: unknown): unknown {
+  if (!isRecord(web) || (shared !== undefined && !isRecord(shared))) return shared;
+  const next: Record<string, unknown> = { ...(shared ?? {}) };
+  let moved = false;
+  for (const key of MOVED_TO_SHARED) {
+    if (!(key in next) && key in web && SCHEMA.shared[key](web[key])) {
+      next[key] = web[key];
+      moved = true;
+    }
+  }
+  return moved ? next : shared;
+}
+
 export async function loadSettingsScope<S extends SettingsScope>(
   store: LocalStore,
   scope: S,
 ): Promise<Settings[S]> {
-  return parseScope(scope, await store.get<unknown>('settings', SETTINGS_KEYS[scope]));
+  let stored = await store.get<unknown>('settings', SETTINGS_KEYS[scope]);
+  if (scope === 'shared') stored = withMovedDisplaySettings(stored, await store.get<unknown>('settings', SETTINGS_KEYS.web));
+  return parseScope(scope, stored);
 }
 
 export async function loadSettings(store: LocalStore): Promise<Settings> {

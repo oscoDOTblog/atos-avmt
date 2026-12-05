@@ -1,10 +1,13 @@
-// AR navigation panel and controls tutorial (docs/V1_IMPLEMENTATION.md §2.1
-// step 5, docs/ARCHITECTURE.md §2.2–2.3). The panel always offers recenter,
-// desk placement, resize, height, sound and exit. The AR tutorial demonstrates
-// select, grab/release onto a target, reposition and return to menu; its
-// status is stored separately from the 2D tutorial, and skipped is not
-// completed. Dev diagnostics (input, owner, placement, frame rate) appear only
-// when the app runs with debug enabled.
+// AR workstation panel (ADR 0014): the 2D app at phone width, in space. A top
+// bar (brand, light/dark toggle, Menu), a menu drop-down with the same routes
+// as 2D, and the 2D screens as panel views: Home, Foundations, the activity
+// frame, Settings, Progress and locked routes. Copy comes from
+// src/app/screen-copy.ts and colours from the shared theme tokens, so the two
+// clients show the same design. AR-only parts: the workstation controls
+// (recenter, desk placement, size, height, exit; always reachable from the
+// menu, docs/ARCHITECTURE.md §2.3), the AR controls tutorial, and the 3D
+// cards and writing board above the panel during an activity. Dev
+// diagnostics (input, owner, placement, frame rate) show only with debug on.
 
 import {
   createSystem,
@@ -13,7 +16,19 @@ import {
   VisibilityState,
 } from '@iwsdk/core';
 import type { ArClientContext } from '../../../app/ar-context.js';
-import { ACTIVITY_LABELS, contentRegistry, isPlayable, LESSONS, stepConcepts } from '../../../app/lesson-runs.js';
+import { ACTIVITY_LABELS, contentRegistry, isPlayable, LESSONS } from '../../../app/lesson-runs.js';
+import { ROUTES, type BilingualText, type RouteDef, type RouteId } from '../../../app/routes.js';
+import {
+  COPY,
+  LESSON_ACTION,
+  lessonComplete,
+  lessonTitle,
+  nextLesson,
+  resumeLabel,
+  stepPreview,
+  TUTORIAL_STATUS,
+  tutorialAction,
+} from '../../../app/screen-copy.js';
 import { completedSteps, lessonQueue, lessonStatus } from '../../../core/curriculum/lesson-progress.js';
 import {
   AR_TUTORIAL_STEPS,
@@ -22,24 +37,25 @@ import {
   startTutorial,
 } from '../../../app/tutorial.js';
 import type { OnboardingRecord } from '../../../shared/storage/onboarding.js';
-import { activityLayout, LESSON_STEP_SLOTS } from '../activities/card-layout.js';
+import type { Appearance, ColorScheme } from '../../../shared/storage/settings.js';
+import { APPEARANCE_OPTIONS, COLOR_SCHEME_OPTIONS } from '../../../shared/ui/schemes.js';
+import { resolveMode, resolveTheme, type ThemeTokens } from '../../../shared/ui/theme-tokens.js';
+import { activityLayout, LESSON_STEP_SLOTS, PANEL_SCALE, screenLayout } from '../activities/card-layout.js';
+import { AR_COPY, panelText } from '../ui/ar-copy.js';
+import { PanelTheme, type ThemedElement } from '../ui/panel-theme.js';
 import { AR_FONT_FAMILY, loadArFont } from '../ui/spatial-font.js';
 import type { ActivitySystem, ActivityView } from './activity-system.js';
 import type { WorkstationEvent, WorkstationSystem } from './workstation-system.js';
 
-const PANEL_SCALE = 0.25;
-const COLOR_MENU = '#54795e';
-const COLOR_TUTORIAL = '#8a6232';
-const COLOR_LESSONS = '#3e5f6e';
-const COLOR_ACTIVITY = '#3e5f6e';
-const COLOR_PAUSED = '#4a5f54';
-const COLOR_WRONG = '#a4493a';
-const COLOR_DEMO = '#8a6232';
 const STEP_SLOTS = LESSON_STEP_SLOTS;
+/** Progress pips in the activity bar; longer runs show "n / m" instead. */
+const PIP_SLOTS = 12;
+/** Panel views; `nav-view` (the menu) and the debug rows are shown separately. */
+const VIEWS = ['home', 'foundations', 'tutorial', 'settings', 'progress', 'locked', 'activity'] as const;
+type View = (typeof VIEWS)[number];
 /** Panel parts with Chinese text, hidden until the font atlas is ready. */
-const FONT_GATED = new Set(['ws-header', 'menu-view', 'tutorial-view', 'lessons-view', 'activity-view']);
-const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-/** Foundations steps that can run in M2, per lesson. */
+const FONT_GATED = new Set<string>(['ws-topbar', 'nav-view', ...VIEWS.map((v) => `${v}-view`)]);
+/** Foundations steps that can run in AR, per lesson. */
 const PLAYABLE = LESSONS.map((lesson) => ({
   lesson,
   steps: lesson.steps.filter((step) => isPlayable(step, 'ar')).slice(0, STEP_SLOTS),
@@ -61,44 +77,27 @@ const STATUS: Record<string, string> = {
   study: '记一记',
   find: '找一找',
 };
-/** The lessons view's Start / Resume / Replay button (ADR 0013). */
-const LESSON_ACTION = { 'not-started': '开始 Start', 'in-progress': '继续 Resume', completed: '再学一次 Replay' } as const;
-const STEP_DONE = '#54795e';
-const STEP_CURRENT = '#bc8a4c';
-const STEP_TODO = '#4a5f54';
 const FPS_SAMPLE_S = 0.5;
 const NOTICE_MS = 4000;
 
-interface StepCopy {
-  zh: string;
-  en: string;
-  body: string;
-}
-
-const STEP_COPY: Record<(typeof AR_TUTORIAL_STEPS)[number], StepCopy> = {
+const STEP_COPY: Record<(typeof AR_TUTORIAL_STEPS)[number], { title: BilingualText; body: string }> = {
   select: {
-    zh: '选择',
-    en: 'Select',
+    title: { zh: '选择', en: 'Select' },
     body: '用射线指向 好的, 按扳机或捏合. Point at OK, then pull the trigger or pinch.',
   },
   grab: {
-    zh: '抓取',
-    en: 'Grab and release',
+    title: { zh: '抓取', en: 'Grab and release' },
     body: '抓起立方体 (握持键或捏合), 放到金色圆环上. Grab the cube (grip or pinch) and drop it on the gold ring.',
   },
   reposition: {
-    zh: '定位',
-    en: 'Reposition',
+    title: { zh: '定位', en: 'Reposition' },
     body: '按 居中, 工作台会移到你面前. Press Recenter to bring the workstation in front of you.',
   },
   menu: {
-    zh: '菜单',
-    en: 'Menu',
-    body: '按 菜单 回到主菜单. Press Menu to return to the main menu.',
+    title: { zh: '菜单', en: 'Menu' },
+    body: '按 菜单 回到主页. Press Menu to return Home.',
   },
 };
-
-type View = 'menu' | 'tutorial' | 'lessons' | 'activity';
 
 export class PanelSystem extends createSystem({}) {
   private context: ArClientContext | null = null;
@@ -106,8 +105,13 @@ export class PanelSystem extends createSystem({}) {
   private activities: ActivitySystem | null = null;
   private day = 0;
   private panel: UIKitMLAsset | undefined;
-  private readonly elements = new Map<string, UIKit.Text>();
-  private view: View = 'menu';
+  private readonly elements = new Map<string, UIKit.Text | null>();
+  private readonly theme = new PanelTheme();
+  private tokens: ThemeTokens = resolveTheme('sao', 'dark');
+  private view: View = 'home';
+  private menuOpen = false;
+  /** The locked route on show in the locked view. */
+  private lockedRoute: RouteDef | null = null;
   private run: OnboardingRecord | null = null;
   /** Replays of a completed tutorial stay local and never downgrade it. */
   private persistRun = true;
@@ -119,6 +123,7 @@ export class PanelSystem extends createSystem({}) {
   /** Chinese text stays hidden until the font atlas is ready, so no glyph-less boxes show. */
   private fontReady = false;
   private readonly visibility = new Map<string, boolean>();
+  private systemDark = false;
   /** The step on show, for Play again. */
   private activeStep: { lessonId: string; stepId: string } | null = null;
   /** In a lesson run: the steps still to play after this one (ADR 0013). */
@@ -129,46 +134,46 @@ export class PanelSystem extends createSystem({}) {
   private lessonFinished = false;
   /** The exit confirmation is showing (the run is paused meanwhile, as in 2D). */
   private confirming = false;
+  /** The panel's laid-out height in UIKit units (it changes with the view). */
+  private panelUnits = 0;
 
   init(): void {
     this.panel = this.world.getSceneObject<UIKitMLAsset>('nav-panel');
-    const ids = [
-      'ws-root', 'ws-header', 'ws-title', 'ws-status', 'menu-view', 'tutorial-view', 'debug-view',
-      'btn-surface-label', 'scale-value', 'height-value', 'menu-note',
-      'step-0', 'step-1', 'step-2', 'step-3', 'tut-zh', 'tut-en', 'tut-body',
-      'btn-tut-ok', 'btn-tut-recenter', 'btn-tut-menu',
-      'dbg-input', 'dbg-owner', 'dbg-placement', 'dbg-fps',
-      'lessons-view', 'activity-view', 'day-title', 'act-progress', 'act-status',
-      'btn-act-replay', 'btn-act-pinyin', 'btn-act-hint', 'btn-act-skip', 'btn-act-prev', 'btn-act-next',
-      'btn-act-pause', 'btn-act-resume', 'btn-act-start', 'btn-act-continue', 'btn-act-back', 'btn-act-exit',
-      'btn-act-again', 'act-confirm', 'act-tools', 'btn-act-undo', 'btn-act-clear',
-    ];
-    for (let i = 0; i < STEP_SLOTS; i++) ids.push(`btn-step-${i}`, `step-label-${i}`, `step-done-${i}`);
-    ids.push('btn-lesson-go', 'lesson-go-label', 'lesson-progress');
-    for (const id of [...ids, 'ws-loading']) {
-      const element = this.panel?.getElementById<UIKit.Text>(id);
-      if (element) this.elements.set(id, element);
-    }
-    for (const id of FONT_GATED) this.show(id, id === 'ws-header' || id === 'menu-view');
+    for (const id of FONT_GATED) this.show(id, false);
+    this.show('ws-topbar', true);
+    this.theme.collect((name) => (this.panel?.document.getElementsByClassName(name) ?? []) as unknown as ThemedElement[]);
+    // The panel is placed from its height, which UIKit lays out after each view change.
+    const root = this.el('ws-root') as unknown as { size?: { subscribe(listener: (size: [number, number] | undefined) => void): () => void } } | null;
+    const stopSize = root?.size?.subscribe((size) => {
+      this.panelUnits = size?.[1] ?? 0;
+      this.placePanel();
+    });
+    if (stopSize) this.cleanupFuncs.push(stopSize);
+
+    this.bind('btn-menu', () => this.toggleMenu());
+    this.bind('btn-mode', () => this.toggleMode());
+    for (const route of ROUTES) this.bind(`nav-${route.id}`, () => this.navigate(route.id));
+    this.bind('btn-nav-recenter', () => this.workstation?.recenter());
+    this.bind('btn-nav-exit', () => this.world.exitXR());
+    // Home
+    this.bind('btn-home-resume', () => this.resumeNext());
+    this.bind('btn-home-lessons', () => this.setView('foundations'));
     this.bind('btn-tutorial', () => this.startTutorialRun());
     this.bind('btn-recenter', () => this.workstation?.recenter());
     this.bind('btn-surface', () => this.toggleSurface());
-    this.bind('btn-smaller', () => this.workstation?.stepScale(-1));
-    this.bind('btn-larger', () => this.workstation?.stepScale(1));
-    this.bind('btn-lower', () => this.workstation?.stepHeight(-1));
-    this.bind('btn-higher', () => this.workstation?.stepHeight(1));
     this.bind('btn-sound', () => this.playSound());
     this.bind('btn-exit', () => this.world.exitXR());
+    // Tutorial
     this.bind('btn-tut-ok', () => this.finishStep('select'));
     this.bind('btn-tut-recenter', () => this.workstation?.recenter());
     this.bind('btn-tut-menu', () => this.finishStep('menu'));
     this.bind('btn-tut-skip', () => this.skip());
-    this.bind('btn-learn', () => this.setView('lessons'));
-    this.bind('btn-lessons-back', () => this.setView('menu'));
+    // Foundations
     this.bind('btn-day-prev', () => this.stepDay(-1));
     this.bind('btn-day-next', () => this.stepDay(1));
     for (let i = 0; i < STEP_SLOTS; i++) this.bind(`btn-step-${i}`, () => this.startStep(i));
     this.bind('btn-lesson-go', () => this.startLesson());
+    // Activity
     this.bind('btn-act-replay', () => this.activities?.command('replay'));
     this.bind('btn-act-pinyin', () => this.activities?.command('pinyin'));
     this.bind('btn-act-hint', () => this.activities?.command('hint'));
@@ -178,15 +183,33 @@ export class PanelSystem extends createSystem({}) {
     this.bind('btn-act-pause', () => this.activities?.command('pause'));
     this.bind('btn-act-resume', () => this.activities?.command('resume'));
     this.bind('btn-act-start', () => this.activities?.command('start'));
-    // On a lesson run's result, Continue goes on to the next step.
-    this.bind('btn-act-continue', () => (this.activities?.view()?.result ? this.nextStep() : this.activities?.command('continue')));
+    this.bind('btn-act-continue', () => this.activities?.command('continue'));
     this.bind('btn-act-undo', () => this.activities?.command('undo'));
     this.bind('btn-act-clear', () => this.activities?.command('clear'));
     this.bind('btn-act-exit', () => this.askExit());
     this.bind('btn-exit-stay', () => this.stayInActivity());
     this.bind('btn-exit-leave', () => this.confirmExit());
+    this.bind('btn-result-next', () => this.nextStep());
     this.bind('btn-act-again', () => this.playAgain());
     this.bind('btn-act-back', () => this.leaveActivity());
+    // Settings
+    for (const option of COLOR_SCHEME_OPTIONS) this.bind(`scheme-${option.id}`, () => this.setDisplay({ colorScheme: option.id }));
+    for (const option of APPEARANCE_OPTIONS) this.bind(`appearance-${option.id}`, () => this.setDisplay({ appearance: option.id }));
+    this.bind('btn-smaller', () => this.workstation?.stepScale(-1));
+    this.bind('btn-larger', () => this.workstation?.stepScale(1));
+    this.bind('btn-lower', () => this.workstation?.stepHeight(-1));
+    this.bind('btn-higher', () => this.workstation?.stepHeight(1));
+    // Locked
+    this.bind('btn-locked-home', () => this.setView('home'));
+
+    // `system` appearance follows the OS live, as in 2D.
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    this.systemDark = darkQuery.matches;
+    const onSystemChange = (event: MediaQueryListEvent) => {
+      this.systemDark = event.matches;
+      this.applyTheme();
+    };
+    darkQuery.addEventListener('change', onSystemChange);
 
     this.cleanupFuncs.push(
       this.world.visibilityState.subscribe((state) => {
@@ -196,6 +219,7 @@ export class PanelSystem extends createSystem({}) {
         }
         if (state === VisibilityState.NonImmersive) this.started = false;
       }),
+      () => darkQuery.removeEventListener('change', onSystemChange),
       () => clearTimeout(this.noticeTimer),
     );
     void this.applyFont();
@@ -213,7 +237,9 @@ export class PanelSystem extends createSystem({}) {
     const textScale = context.settings().shared.textScale;
     this.panel?.scale.setScalar(PANEL_SCALE * textScale);
     this.show('debug-view', context.debug);
-    this.setView('menu');
+    for (const option of COLOR_SCHEME_OPTIONS) this.el(`scheme-${option.id}-swatch`)?.setProperties({ backgroundColor: option.primary });
+    this.applyTheme();
+    this.setView('home');
     this.refreshStatus();
   }
 
@@ -228,6 +254,199 @@ export class PanelSystem extends createSystem({}) {
     }
   }
 
+  // ---- theme and copy -------------------------------------------------------
+
+  /** Resolves the shared colour scheme and appearance (one setting for both clients). */
+  private applyTheme(): void {
+    const shared = this.context?.settings().shared;
+    if (!shared) return;
+    this.tokens = resolveTheme(shared.colorScheme, resolveMode(shared.appearance, this.systemDark));
+    this.theme.apply(this.tokens);
+    this.activities?.setTheme(this.tokens);
+    const dark = this.tokens.mode !== 'light';
+    this.show('mode-moon', dark);
+    this.show('mode-sun', !dark);
+    this.renderCopy();
+    this.render();
+  }
+
+  private setDisplay(patch: { colorScheme?: ColorScheme; appearance?: Appearance }): void {
+    if (this.context?.updateDisplaySettings(patch)) this.applyTheme();
+  }
+
+  /** As the 2D header button: flips between light and dark (classic counts as dark). */
+  private toggleMode(): void {
+    this.setDisplay({ appearance: this.tokens.mode === 'light' ? 'dark' : 'light' });
+  }
+
+  /** A label as 2D shows it: "主页 / HOME" (HUD look: uppercase English). */
+  private label(text: BilingualText): string {
+    return panelText(`${text.zh} / ${this.en(text.en)}`);
+  }
+
+  private en(text: string): string {
+    return this.tokens.look === 'hud' ? text.toUpperCase() : text;
+  }
+
+  /** Copy that does not change with state. */
+  private renderCopy(): void {
+    this.setText('brand-zh', COPY.brand.zh);
+    this.setText('brand-en', this.en(COPY.brand.en));
+    this.setText('btn-menu-label', this.label(COPY.menu));
+    for (const route of ROUTES) {
+      this.setText(`nav-${route.id}-zh`, route.label.zh);
+      this.setText(`nav-${route.id}-en`, this.en(route.label.en));
+      this.show(`nav-${route.id}-lock`, route.locked !== null || AR_COPY.twoDOnly.has(route.id));
+    }
+    this.setText('btn-nav-recenter-label', this.label(AR_COPY.recenter));
+    this.setText('btn-nav-exit-label', this.label(AR_COPY.exitAr));
+    const h1 = (view: string, text: BilingualText) => {
+      this.setText(`${view}-h1`, text.zh);
+      this.setText(`${view}-h1-en`, this.en(text.en));
+    };
+    h1('home', ROUTES[0].label);
+    h1('foundations', COPY.foundations);
+    h1('tutorial', COPY.controlsTutorial);
+    h1('settings', COPY.settings);
+    h1('progress', { zh: '学习进度', en: 'Progress' });
+    this.setText('home-foundations-title', this.label(COPY.foundations));
+    this.setText('home-draft', panelText(`${COPY.homeDraft.zh} ${COPY.homeDraft.en}`));
+    this.setText('btn-home-lessons-label', this.label(COPY.allLessons));
+    this.setText('home-spatial-title', this.label(COPY.spatial));
+    this.setText('btn-recenter-label', this.label(AR_COPY.recenter));
+    this.setText('btn-sound-label', this.label(AR_COPY.sound));
+    this.setText('btn-exit-label', this.label(AR_COPY.exitAr));
+    this.setText('draft-text', panelText(`${COPY.draftNotice.zh} ${COPY.draftNotice.en}`));
+    this.setText('act-pause-title', this.label(COPY.paused));
+    this.setText('btn-act-resume-label', this.label(COPY.resume));
+    this.setText('act-confirm-zh', panelText(COPY.leaveTitle.zh));
+    this.setText('act-confirm-en', panelText(COPY.leaveTitle.en));
+    this.setText('act-confirm-note', panelText(`${COPY.leaveNote.zh} / ${COPY.leaveNote.en}`));
+    this.setText('btn-exit-stay-label', this.label(COPY.keepGoing));
+    this.setText('btn-exit-leave-label', this.label(COPY.leave));
+    this.setText('btn-result-next-label', this.label(COPY.nextStep));
+    this.setText('btn-act-again-label', this.label(COPY.playAgain));
+    this.setText('btn-act-back-label', this.label(COPY.backToLessons));
+    this.setText('btn-tut-ok-label', this.label(AR_COPY.ok));
+    this.setText('btn-tut-recenter-label', this.label(AR_COPY.recenter));
+    this.setText('btn-tut-menu-label', this.label(COPY.menu));
+    this.setText('btn-tut-skip-label', this.label(AR_COPY.skip));
+    this.setText('settings-display-title', this.label(COPY.display));
+    this.setText('settings-scheme-label', this.label(COPY.colorScheme));
+    for (const option of COLOR_SCHEME_OPTIONS) this.setText(`scheme-${option.id}-text`, this.label(option));
+    this.setText('settings-appearance-label', this.label(COPY.appearance));
+    for (const option of APPEARANCE_OPTIONS) this.setText(`appearance-${option.id}-text`, this.label(option));
+    this.setText('settings-spatial-title', this.label(COPY.spatialMode));
+    this.setText('scale-name', AR_COPY.size.zh);
+    this.setText('height-name', AR_COPY.height.zh);
+    this.setText('progress-empty', panelText(`${COPY.progressEmpty.zh} ${COPY.progressEmpty.en}`));
+    this.setText('progress-device-title', this.label(AR_COPY.thisDevice));
+    this.setText('progress-local', panelText(`${COPY.progressLocal.zh} ${COPY.progressLocal.en}`));
+    this.setText('btn-locked-home-label', this.label(COPY.backHome));
+  }
+
+  // ---- navigation -------------------------------------------------------------
+
+  private toggleMenu(): void {
+    this.menuOpen = !this.menuOpen;
+    this.renderVisibility();
+    this.renderMenu();
+  }
+
+  /** A route from the menu, as 2D. Leaving a running activity abandons it (as 2D does). */
+  private navigate(id: RouteId): void {
+    this.menuOpen = false;
+    if (this.view === 'activity') this.leaveActivity();
+    const route = ROUTES.find((r) => r.id === id);
+    if (!route) return;
+    if (id === 'tutorial') this.startTutorialRun();
+    else if (id === 'home' || id === 'foundations' || id === 'settings' || id === 'progress') this.setView(id);
+    else {
+      this.lockedRoute = route;
+      this.setView('locked');
+    }
+  }
+
+  private renderMenu(): void {
+    const current: RouteId | null =
+      this.view === 'activity' ? 'foundations' : this.view === 'locked' ? (this.lockedRoute?.id ?? null) : this.view;
+    for (const route of ROUTES) {
+      const active = route.id === current;
+      this.theme.state(this.el(`nav-${route.id}`), 'active', active);
+      this.theme.state(this.el(`nav-${route.id}-mark`), 'active', active);
+    }
+  }
+
+  private setView(view: View): void {
+    this.view = view;
+    this.menuOpen = false;
+    this.workstation?.setTutorialObjectsVisible(view !== 'activity');
+    if (view !== 'tutorial') this.workstation?.setTargetVisible(false);
+    this.placePanel();
+    this.render();
+  }
+
+  private renderVisibility(): void {
+    this.show('nav-view', this.menuOpen);
+    for (const view of VIEWS) this.show(`${view}-view`, !this.menuOpen && view === this.view);
+    this.placePanel();
+  }
+
+  /** Redraws the current view (after a theme, state or data change). */
+  private render(): void {
+    this.renderVisibility();
+    this.renderMenu();
+    switch (this.view) {
+      case 'home':
+        this.renderHome();
+        break;
+      case 'foundations':
+        this.renderLessons();
+        break;
+      case 'tutorial':
+        this.renderTutorial();
+        break;
+      case 'settings':
+        this.renderSettings();
+        break;
+      case 'progress':
+        this.renderProgress();
+        break;
+      case 'locked':
+        this.renderLocked();
+        break;
+      case 'activity':
+        this.renderActivity();
+        break;
+    }
+  }
+
+  // ---- Home -------------------------------------------------------------------
+
+  private renderHome(): void {
+    const context = this.context;
+    if (!context) return;
+    const next = nextLesson(LESSONS, (id) => context.lessonProgress(id));
+    this.show('btn-home-resume', next !== null);
+    if (next) this.setText('btn-home-resume-label', this.label(resumeLabel(next)));
+    this.theme.state(this.el('btn-home-lessons'), 'primary', next === null);
+    const status = context.tutorial().status;
+    this.setText('home-tutorial-status', panelText(`${COPY.arTutorial.zh} / ${COPY.arTutorial.en}: ${TUTORIAL_STATUS[status].zh} / ${TUTORIAL_STATUS[status].en}`));
+    this.setText('btn-tutorial-label', this.label(tutorialAction(status)));
+    this.refreshStatus();
+  }
+
+  private resumeNext(): void {
+    const context = this.context;
+    if (!context) return;
+    const next = nextLesson(LESSONS, (id) => context.lessonProgress(id));
+    const index = next ? PLAYABLE.findIndex((entry) => entry.lesson.id === next.lesson.id) : -1;
+    if (index === -1) return;
+    this.day = index;
+    this.setView('foundations');
+    this.startLesson();
+  }
+
   // ---- tutorial -------------------------------------------------------------
 
   private onSessionStart(): void {
@@ -238,7 +457,7 @@ export class PanelSystem extends createSystem({}) {
       this.run = { ...record };
       this.persistRun = true;
       this.setView('tutorial');
-    } else this.setView('menu');
+    } else this.setView('home');
   }
 
   private startTutorialRun(): void {
@@ -258,8 +477,8 @@ export class PanelSystem extends createSystem({}) {
     this.run = next;
     if (this.persistRun || next.status === 'completed') this.context?.setTutorial(next);
     if (next.status === 'completed') {
-      this.setView('menu');
-      this.notice('教程完成 Tutorial complete');
+      this.setView('home');
+      this.notice(AR_COPY.tutorialDone);
     } else {
       this.renderTutorial();
     }
@@ -270,8 +489,8 @@ export class PanelSystem extends createSystem({}) {
     const next = skipTutorial(this.run, new Date());
     this.run = null;
     if (this.persistRun) this.context?.setTutorial(next);
-    this.setView('menu');
-    this.notice('已跳过教程 Tutorial skipped');
+    this.setView('home');
+    this.notice(AR_COPY.tutorialSkipped);
   }
 
   private renderTutorial(): void {
@@ -279,74 +498,63 @@ export class PanelSystem extends createSystem({}) {
     const name = AR_TUTORIAL_STEPS[Math.min(step, AR_TUTORIAL_STEPS.length - 1)];
     const copy = STEP_COPY[name];
     for (let i = 0; i < AR_TUTORIAL_STEPS.length; i++) {
-      this.elements.get(`step-${i}`)?.setProperties({
-        backgroundColor: i < step ? STEP_DONE : i === step ? STEP_CURRENT : STEP_TODO,
-      });
+      this.theme.state(this.el(`step-${i}`), 'done', i < step);
+      this.theme.state(this.el(`step-${i}`), 'now', i === step);
     }
-    this.setText('tut-zh', copy.zh);
-    this.setText('tut-en', copy.en);
-    this.setText('tut-body', copy.body);
+    this.setText('tut-title', this.label(copy.title));
+    this.setText('tut-body', panelText(copy.body));
     this.show('btn-tut-ok', name === 'select');
     this.show('btn-tut-recenter', name === 'reposition');
     this.show('btn-tut-menu', name === 'menu');
     this.workstation?.setTargetVisible(name === 'grab');
   }
 
-  private setView(view: View): void {
-    this.view = view;
-    this.placePanel();
-    this.show('menu-view', view === 'menu');
-    this.show('tutorial-view', view === 'tutorial');
-    this.show('lessons-view', view === 'lessons');
-    this.show('activity-view', view === 'activity');
-    this.workstation?.setTutorialObjectsVisible(view !== 'activity');
-    if (view === 'tutorial') {
-      this.setHeader('操作教程 Controls tutorial', COLOR_TUTORIAL);
-      this.renderTutorial();
-      return;
-    }
-    this.workstation?.setTargetVisible(false);
-    if (view === 'lessons') {
-      this.setHeader('入门学习 Foundations', COLOR_LESSONS);
-      this.renderLessons();
-    } else if (view === 'activity') {
-      this.renderActivity();
-    } else {
-      this.setHeader('空间学习 Spatial Training', COLOR_MENU);
-    }
+  // ---- Settings, Progress, locked routes --------------------------------------------
+
+  private renderSettings(): void {
+    const shared = this.context?.settings().shared;
+    if (!shared) return;
+    for (const option of COLOR_SCHEME_OPTIONS) this.theme.state(this.el(`scheme-${option.id}`), 'on', option.id === shared.colorScheme);
+    for (const option of APPEARANCE_OPTIONS) this.theme.state(this.el(`appearance-${option.id}`), 'on', option.id === shared.appearance);
+    this.setText('settings-scheme-detail', panelText(COLOR_SCHEME_OPTIONS.find((s) => s.id === shared.colorScheme)?.detail ?? ''));
+    this.refreshStatus();
+  }
+
+  private renderProgress(): void {
+    const status = this.context?.tutorial().status ?? 'not-started';
+    this.setText('progress-ar', panelText(`${COPY.arTutorial.zh} / ${COPY.arTutorial.en}: ${TUTORIAL_STATUS[status].zh} / ${TUTORIAL_STATUS[status].en}`));
+  }
+
+  private renderLocked(): void {
+    const route = this.lockedRoute;
+    if (!route) return;
+    this.setText('locked-h1', route.label.zh);
+    this.setText('locked-h1-en', this.en(route.label.en));
+    const reason = route.locked ?? AR_COPY.inTwoD;
+    this.setText('locked-reason', panelText(`${reason.zh} ${reason.en}`));
   }
 
   /**
-   * As in 2D, an activity's exercise is in the centre of view and its
-   * controls are underneath: the panel moves below the cards while an
-   * activity shows, and back to the mount centre otherwise (card-layout.ts).
+   * Screens hang from just above the mount, like a page read from the top.
+   * During an activity the exercise is in the centre of view and the panel
+   * (the 2D activity frame) hangs under the cards (card-layout.ts). On a desk
+   * the panel rises until it clears the desk.
    */
   private placePanel(): void {
     const panel = this.panel;
     const context = this.context;
-    if (!panel || !context) return;
-    if (this.view !== 'activity') {
-      panel.position.y = 0;
-      this.activities?.setLift(0);
-      return;
-    }
+    if (!panel || !context || this.panelUnits === 0) return;
     const ws = this.workstation;
-    const { panelY, lift } = activityLayout(
-      context.settings().shared.textScale,
-      context.debug,
-      ws?.mountY ?? 0,
-      ws?.placement === 'placed' ? 0 : undefined,
-    );
-    panel.position.y = panelY + lift;
-    this.activities?.setLift(lift);
+    const textScale = context.settings().shared.textScale;
+    const mountY = ws?.mountY ?? 0;
+    const floorY = ws?.placement === 'placed' ? 0 : undefined;
+    const inActivity = this.view === 'activity';
+    const layout = inActivity ? activityLayout(this.panelUnits, textScale, mountY, floorY) : screenLayout(this.panelUnits, textScale, mountY, floorY);
+    panel.position.y = layout.panelY;
+    this.activities?.setLift(layout.lift);
   }
 
-  private setHeader(title: string, color: string): void {
-    this.setText('ws-title', title);
-    this.elements.get('ws-header')?.setProperties({ backgroundColor: color });
-  }
-
-  // ---- Foundations activities (M2) ------------------------------------------------
+  // ---- Foundations activities ------------------------------------------------------
 
   private stepDay(delta: number): void {
     const next = Math.min(PLAYABLE.length - 1, Math.max(0, this.day + delta));
@@ -358,22 +566,25 @@ export class PanelSystem extends createSystem({}) {
   private renderLessons(): void {
     const entry = PLAYABLE[this.day];
     if (!entry) return;
-    this.setText('day-title', `第${DAY_ZH[entry.lesson.day] ?? entry.lesson.day}天 ${entry.lesson.titleZh}`);
+    this.setText('day-title', this.label(lessonTitle(entry.lesson)));
     const progress = this.context?.lessonProgress(entry.lesson.id);
     for (let i = 0; i < STEP_SLOTS; i++) {
       const step = entry.steps[i];
-      this.show(`btn-step-${i}`, Boolean(step));
-      if (!step) {
-        this.show(`step-done-${i}`, false);
-        continue;
-      }
-      const label = ACTIVITY_LABELS[step.activityId];
-      const preview = stepConcepts(step).map((id) => contentRegistry.exercise(id).hanzi).join(' ');
-      this.setText(`step-label-${i}`, `${label.zh} ${label.en}  ${preview}`);
-      this.show(`step-done-${i}`, progress?.completedStepIds.includes(step.id) ?? false);
+      // Two steps a row; an odd last step keeps its half width (the empty half is invisible).
+      if (i % 2 === 0) this.show(`step-row-${i / 2}`, Boolean(step));
+      this.el(`btn-step-${i}`)?.setProperties({ visibility: step ? 'visible' : 'hidden' });
+      if (!step) continue;
+      const done = progress?.completedStepIds.includes(step.id) ?? false;
+      this.setText(`step-label-${i}`, this.label(ACTIVITY_LABELS[step.activityId]));
+      this.setText(`step-preview-${i}`, stepPreview(step));
+      this.show(`step-done-${i}`, done);
+      this.theme.state(this.el(`btn-step-${i}`), 'done', done);
     }
     const status = progress ? lessonStatus(entry.lesson, progress) : 'not-started';
-    this.setText('lesson-go-label', LESSON_ACTION[status]);
+    this.setText('lesson-go-label', this.label(LESSON_ACTION[status]));
+    this.show('lesson-go-play', status !== 'completed');
+    this.show('lesson-go-again', status === 'completed');
+    this.theme.state(this.el('btn-lesson-go'), 'secondary', status === 'completed');
     this.setText('lesson-progress', `${progress ? completedSteps(entry.lesson, progress) : 0} / ${entry.lesson.steps.length}`);
     this.show('btn-day-prev', this.day > 0);
     this.show('btn-day-next', this.day < PLAYABLE.length - 1);
@@ -382,7 +593,7 @@ export class PanelSystem extends createSystem({}) {
   private startStep(slot: number): void {
     const entry = PLAYABLE[this.day];
     const step = entry?.steps[slot];
-    if (!entry || !step || this.view !== 'lessons') return;
+    if (!entry || !step || this.view !== 'foundations' || this.menuOpen) return;
     this.launch(entry.lesson.id, step.id, null);
   }
 
@@ -390,7 +601,7 @@ export class PanelSystem extends createSystem({}) {
   private startLesson(): void {
     const entry = PLAYABLE[this.day];
     const context = this.context;
-    if (!entry || !context || this.view !== 'lessons') return;
+    if (!entry || !context || this.view !== 'foundations') return;
     const playable = new Set(entry.steps.map((s) => s.id));
     const queue = lessonQueue(entry.lesson, context.lessonProgress(entry.lesson.id)).filter((id) => playable.has(id));
     if (queue.length > 0) this.launch(entry.lesson.id, queue[0], queue.slice(1));
@@ -412,7 +623,7 @@ export class PanelSystem extends createSystem({}) {
       this.lessonFinished = false;
       this.setView('activity');
     } else {
-      this.notice('这个练习暂时不可用 Not available');
+      this.notice(AR_COPY.unavailable);
     }
   }
 
@@ -447,7 +658,7 @@ export class PanelSystem extends createSystem({}) {
     this.confirming = false;
     this.lessonQueue = null;
     this.activities?.dismiss();
-    this.setView('lessons');
+    this.setView('foundations');
   }
 
   private onActivity(): void {
@@ -455,7 +666,7 @@ export class PanelSystem extends createSystem({}) {
     const view = this.activities?.view();
     // Leaving mid-run abandons it and returns to the step list (as in 2D).
     if (view?.result?.status === 'abandoned') this.leaveActivity();
-    else if (!view) this.setView('lessons');
+    else if (!view) this.setView('foundations');
     else {
       if (view.result?.status === 'completed') this.recordResult();
       this.renderActivity();
@@ -478,52 +689,65 @@ export class PanelSystem extends createSystem({}) {
     const view: ActivityView | null | undefined = this.activities?.view();
     if (!view) return;
     const label = ACTIVITY_LABELS[view.activityId];
+    this.setText('act-title', label.zh);
+    this.setText('act-title-en', `/ ${this.en(label.en)}`);
     const result = view.result;
-    let color = COLOR_ACTIVITY;
-    if (result) color = COLOR_MENU;
-    else if (view.paused) color = COLOR_PAUSED;
-    else if (view.phase === 'feedback') color = COLOR_MENU;
-    else if (view.phase === 'correction') color = COLOR_WRONG;
-    else if (view.phase === 'demo') color = COLOR_DEMO;
-    this.setHeader(label.zh, color);
+    const running = !result;
+
+    this.show('act-run', running && !view.paused && !this.confirming);
+    this.show('act-pause', running && view.paused && !this.confirming);
+    this.show('act-confirm', running && this.confirming);
+    this.show('act-result', !running);
+
+    if (result) {
+      const lesson = LESSONS.find((l) => l.id === this.activeStep?.lessonId);
+      const finished = this.lessonFinished && lesson;
+      this.show('act-lesson-done', Boolean(finished));
+      if (finished) this.setText('act-lesson-done', this.label(lessonComplete(lesson.day)));
+      this.setText(
+        'act-score',
+        result.score
+          ? `${result.score.correct} / ${result.score.answered}`
+          : [...new Set(result.introduced.map((r) => contentRegistry.exercise(r.conceptId).hanzi))].join(' '),
+      );
+      const hasNext = result.status === 'completed' && (this.lessonQueue?.length ?? 0) > 0;
+      this.show('btn-result-next', hasNext);
+      this.theme.state(this.el('btn-act-again'), 'primary', !hasNext);
+      this.show('btn-act-again', Boolean(this.activeStep));
+      return;
+    }
 
     let status: string;
-    const lesson = LESSONS.find((l) => l.id === this.activeStep?.lessonId);
-    if (result && this.lessonFinished && lesson) status = `第${DAY_ZH[lesson.day] ?? lesson.day}天${STATUS.complete}`;
-    else if (result?.score) status = STATUS.complete;
-    else if (result) status = [...new Set(result.introduced.map((r) => contentRegistry.exercise(r.conceptId).hanzi))].join(' ');
-    else if (this.confirming) status = '退出这个练习? Leave?';
-    else if (view.paused) status = '暂停';
-    else if (view.phase === 'discovery') status = view.inspected ? '' : '请听';
+    if (view.phase === 'discovery') status = view.inspected ? '' : STATUS.presenting;
     else if (view.phase === 'presenting' || view.phase === 'answering') status = view.promptMissing || view.phase === 'answering' ? STATUS.answering : STATUS.presenting;
     else if (view.countdown !== undefined) status = `${STATUS.study} ${view.countdown}`;
     else status = STATUS[view.phase] ?? '';
     this.setText('act-status', status);
+    this.show('act-status', status !== '');
 
-    let progress = view.phase === 'demo' ? '' : `${view.current} / ${view.total}`;
-    if (result?.score) progress = `${result.score.correct} / ${result.score.answered}`;
-    else if (result) progress = `${view.total} / ${view.total}`;
-    this.setText('act-progress', progress);
+    // Progress pips, as 2D: done, current, to come (none during a demonstration).
+    const pips = view.phase !== 'demo' && view.total <= PIP_SLOTS;
+    for (let i = 0; i < PIP_SLOTS; i++) {
+      const pip = this.el(`pip-${i}`);
+      this.show(`pip-${i}`, pips && i < view.total);
+      this.theme.state(pip, 'done', i + 1 < view.current);
+      this.theme.state(pip, 'now', i + 1 === view.current);
+    }
+    this.show('act-count', view.phase !== 'demo' && !pips);
+    this.setText('act-count', `${view.current} / ${view.total}`);
 
-    const running = !result;
-    this.show('act-confirm', running && this.confirming);
-    this.show('act-tools', !(running && this.confirming));
-    this.show('btn-act-again', !running && Boolean(this.activeStep));
-    this.show('btn-act-replay', running && view.canReplay);
-    this.show('btn-act-pinyin', running && view.canPinyin);
-    this.show('btn-act-hint', running && view.canHint);
-    this.show('btn-act-skip', running && view.canSkip);
-    this.show('btn-act-undo', running && view.canUndo);
-    this.show('btn-act-clear', running && view.canClear);
-    this.show('btn-act-prev', running && view.canPrevious);
-    this.show('btn-act-next', running && view.canNext);
-    this.show('btn-act-pause', running && !view.paused);
-    this.show('btn-act-resume', running && view.paused);
-    this.show('btn-act-exit', running);
-    this.show('btn-act-start', running && view.canStart);
-    const hasNext = !running && result?.status === 'completed' && (this.lessonQueue?.length ?? 0) > 0;
-    this.show('btn-act-continue', (running && view.canContinue) || hasNext);
-    this.show('btn-act-back', !running);
+    this.show('btn-act-replay', view.canReplay);
+    this.show('btn-act-pinyin', view.canPinyin);
+    this.show('btn-act-hint', view.canHint);
+    this.show('btn-act-skip', view.canSkip);
+    this.show('btn-act-pause', !view.paused);
+    this.show('btn-act-undo', view.canUndo);
+    this.show('btn-act-clear', view.canClear);
+    this.show('btn-act-prev', view.canPrevious);
+    this.show('btn-act-next', view.canNext);
+    this.show('btn-act-start', view.canStart);
+    this.show('btn-act-continue', view.canContinue);
+    this.show('act-body', view.canUndo || view.canClear || view.canPrevious || view.canNext || view.canStart || view.canContinue);
   }
 
   // ---- workstation feedback ---------------------------------------------------
@@ -541,7 +765,7 @@ export class PanelSystem extends createSystem({}) {
         if (this.view === 'tutorial') this.finishStep('reposition');
         break;
       case 'notice':
-        this.notice(event.text);
+        this.notice({ zh: event.text, en: '' });
         break;
       default:
         break;
@@ -560,13 +784,12 @@ export class PanelSystem extends createSystem({}) {
   private refreshStatus(): void {
     const ws = this.workstation;
     if (!ws) return;
-    let placement: string;
-    if (ws.placement === 'previewing') {
-      placement = ws.previewReady ? '按扳机确认 Trigger to confirm' : '寻找桌面 Finding a desk';
-    } else if (ws.placement === 'placed') placement = '桌面 On desk';
-    else placement = '漂浮 Floating';
-    if (!this.noticeText) this.setText('ws-status', placement);
-    this.setText('btn-surface-label', ws.placement === 'previewing' ? '取消 Cancel' : '放到桌面 Desk');
+    let placement: BilingualText;
+    if (ws.placement === 'previewing') placement = ws.previewReady ? AR_COPY.confirmDesk : AR_COPY.findingDesk;
+    else if (ws.placement === 'placed') placement = AR_COPY.onDesk;
+    else placement = AR_COPY.floating;
+    this.setText('home-placement', panelText(`${placement.zh} / ${placement.en}`));
+    this.setText('btn-surface-label', this.label(ws.placement === 'previewing' ? AR_COPY.cancel : AR_COPY.desk));
     this.setText('scale-value', `${Math.round(ws.scale * 100)}%`);
     const cm = Math.round(ws.heightOffset * 1000) / 10;
     this.setText('height-value', `${cm > 0 ? '+' : ''}${cm} cm`);
@@ -582,13 +805,15 @@ export class PanelSystem extends createSystem({}) {
     }
   }
 
-  private notice(text: string): void {
+  /** A short message in the banner under the top bar (the 2D status banners). */
+  private notice(text: BilingualText): void {
     clearTimeout(this.noticeTimer);
-    this.noticeText = text;
-    this.setText('ws-status', text);
+    this.noticeText = panelText([text.zh, text.en].filter(Boolean).join(' / '));
+    this.setText('ws-banner-text', this.noticeText);
+    this.show('ws-banner', this.fontReady);
     this.noticeTimer = setTimeout(() => {
       this.noticeText = '';
-      this.refreshStatus();
+      this.show('ws-banner', false);
     }, NOTICE_MS);
   }
 
@@ -598,41 +823,51 @@ export class PanelSystem extends createSystem({}) {
 
   // ---- helpers ------------------------------------------------------------------
 
+  private el(id: string): UIKit.Text | null {
+    if (!this.elements.has(id)) this.elements.set(id, this.panel?.getElementById<UIKit.Text>(id) ?? null);
+    return this.elements.get(id) ?? null;
+  }
+
   private bind(id: string, handler: () => void): void {
-    const button = this.panel?.getElementById(id);
-    if (!button) {
+    const element = this.el(id);
+    if (!element) {
       console.warn(`[AVMT] panel element #${id} missing`);
       return;
     }
-    button.addEventListener('click', handler);
-    this.cleanupFuncs.push(() => button.removeEventListener('click', handler));
+    element.addEventListener('click', handler);
+    this.cleanupFuncs.push(() => element.removeEventListener('click', handler));
   }
 
   private show(id: string, visible: boolean): void {
+    if (this.visibility.get(id) === visible && (this.fontReady || !FONT_GATED.has(id))) return;
     this.visibility.set(id, visible);
     const shown = visible && (this.fontReady || !FONT_GATED.has(id));
-    this.elements.get(id)?.setProperties({ display: shown ? 'flex' : 'none' });
+    this.el(id)?.setProperties({ display: shown ? 'flex' : 'none' });
   }
 
   private revealText(): void {
     this.fontReady = true;
-    this.elements.get('ws-loading')?.setProperties({ display: 'none' });
-    for (const id of FONT_GATED) this.show(id, this.visibility.get(id) ?? false);
+    this.el('ws-loading')?.setProperties({ display: 'none' });
+    for (const id of FONT_GATED) {
+      const visible = this.visibility.get(id) ?? false;
+      this.el(id)?.setProperties({ display: visible ? 'flex' : 'none' });
+    }
+    if (this.noticeText) this.show('ws-banner', true);
   }
 
   private setText(id: string, text: string): void {
-    this.elements.get(id)?.setProperties({ text });
+    this.el(id)?.setProperties({ text });
   }
 
   private async applyFont(): Promise<void> {
     try {
       const families = await loadArFont();
-      const root = this.elements.get('ws-root');
+      const root = this.el('ws-root');
       if (!root) throw new Error('No panel root');
       root.setProperties({ fontFamilies: families as UIKit.FontFamilies, fontFamily: AR_FONT_FAMILY });
     } catch (error) {
       console.error('[AVMT] spatial font failed', error);
-      this.notice('Chinese font failed to load');
+      this.notice({ zh: '', en: 'Chinese font failed to load' });
     }
     this.revealText();
   }

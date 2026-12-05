@@ -28,7 +28,7 @@ The owner reported two problems in spatial (AR) mode:
    - **Exercise area.** The area is centred on the panel mount, just below eye level.
      - **Choice activities.** The prompt card is on top, with the options in centred rows of up to three below it (four make a 2 × 2 grid), as in 2D.
      - **Object Discovery.** The written card is under the picture, as in the 2D discovery card.
-   - **Panel.** While an activity shows, the panel moves under the exercise area. It returns to the mount centre for the menu, lessons and tutorial.
+   - **Panel.** While an activity shows, the panel moves under the exercise area. It returns to the mount centre for the menu, lessons and tutorial. *Superseded by [ADR 0014](0014-ar-design-parity.md) decision 6: other screens hang from a top edge 0.25 m above the mount.*
      - **Fixed space.** Two option rows are always reserved, so the panel does not jump between questions.
    - **Card size.** Cards grew from 0.16/0.18 m to 0.20/0.22 m, because the exercise is now the focus.
    - **On a desk.** If the panel would sink below the desk plane, the cards and panel rise together until it clears the desk.

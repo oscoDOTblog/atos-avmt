@@ -87,6 +87,7 @@ import {
   type PictureArt,
   CARD_PX,
   artKey,
+  setCardPalette,
   cardArtReady,
   drawCard,
   loadCardFont,
@@ -114,6 +115,7 @@ import {
   prepareCharacter,
   type PreparedCharacter,
 } from '../activities/writing-art.js';
+import type { ThemeTokens } from '../../../shared/ui/theme-tokens.js';
 import { BOARD_SIZE_M, boardSlot, onBoard, rayToBoard, writingPromptSlot, type BoardPoint } from '../activities/writing-board.js';
 
 export type ActivityCommand =
@@ -161,10 +163,6 @@ export interface ActivityView {
   result?: ActivityResult;
 }
 
-const FRAME_IDLE = 0x223a30;
-const FRAME_DEMO = 0xbc8a4c;
-const FRAME_OK = 0x54795e;
-const FRAME_WRONG = 0xa4493a;
 const FACE_LIVE = 0xffffff;
 const FACE_DIM = 0x8a8a8a;
 const FRAME_BORDER = 1.12;
@@ -242,6 +240,8 @@ export class ActivitySystem extends createSystem({
   private context: ArClientContext | null = null;
   private stage!: Group;
   private readonly cards: Card[] = [];
+  /** Frame colours per card state (setTheme). */
+  private readonly frames = { idle: 0x1e2024, demo: 0xffc94d, ok: 0xf5a800, wrong: 0xff9a8c };
   private readonly byEntity = new Map<Entity, Card>();
   private optionGeometry!: PlaneGeometry;
   private promptGeometry!: PlaneGeometry;
@@ -327,6 +327,31 @@ export class ActivitySystem extends createSystem({
         useFallbackCardFont();
       })
       .then(() => this.redrawAll());
+  }
+
+  /**
+   * Card colours follow the shared theme, as the 2D answer tiles (ADR 0014):
+   * frames show the idle tile edge, a demonstration, a right and a wrong answer.
+   */
+  setTheme(tokens: ThemeTokens): void {
+    const hex = (value: string) => parseInt(value.slice(1), 16);
+    this.frames.idle = hex(tokens.look === 'hud' ? tokens.strip : tokens.line);
+    this.frames.demo = hex(tokens.highlight);
+    this.frames.ok = hex(tokens.fill);
+    this.frames.wrong = hex(tokens.error);
+    setCardPalette({
+      tile: tokens.control,
+      ink: tokens.controlText,
+      mark: tokens.fill,
+      onMark: tokens.onFill,
+      line: tokens.line,
+      edge: tokens.look === 'hud' ? 'underline' : 'outline',
+      caption: tokens.card,
+      captionInk: tokens.cardText,
+    });
+    for (const card of this.cards) card.frameMaterial.color.setHex(this.frames.idle);
+    if (this.board) this.board.frameMaterial.color.setHex(this.frames.idle);
+    this.redrawAll();
   }
 
   subscribe(listener: () => void): () => void {
@@ -739,11 +764,11 @@ export class ActivitySystem extends createSystem({
         return shown ? contentRegistry.exercise(id).hanzi : '';
       });
       this.paint(prompt, { kind: 'sequence', items, next: s.phase === 'recall' || s.phase === 'correction' ? s.step : -1 });
-      prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? FRAME_OK : FRAME_IDLE);
+      prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? this.frames.ok : this.frames.idle);
       this.show(prompt, true, false);
     } else if (target && s.phase !== 'study') {
       this.paint(prompt, this.picture(contentRegistry.exercise(target)));
-      prompt.frameMaterial.color.setHex(s.phase === 'demo' ? FRAME_DEMO : FRAME_IDLE);
+      prompt.frameMaterial.color.setHex(s.phase === 'demo' ? this.frames.demo : this.frames.idle);
       this.show(prompt, true, !paused);
     } else {
       this.show(prompt, false, false);
@@ -766,10 +791,10 @@ export class ActivitySystem extends createSystem({
       if (faceUp && id !== null) art = ordering ? writtenArt(contentRegistry.exercise(id), false) : this.picture(contentRegistry.exercise(id));
       else if (faceUp) art = { kind: 'blank' };
       this.paint(card, art);
-      let frame = FRAME_IDLE;
-      if (i === correcting || (found && s.phase !== 'feedback')) frame = FRAME_OK;
-      else if (wrong) frame = FRAME_WRONG;
-      else if (i === demoCell) frame = FRAME_DEMO;
+      let frame = this.frames.idle;
+      if (i === correcting || (found && s.phase !== 'feedback')) frame = this.frames.ok;
+      else if (wrong) frame = this.frames.wrong;
+      else if (i === demoCell) frame = this.frames.demo;
       card.frameMaterial.color.setHex(frame);
       card.faceMaterial.color.setHex(wrong || (faceUp && id === null) ? FACE_DIM : FACE_LIVE);
       this.show(card, true, live && !found);
@@ -1132,7 +1157,7 @@ export class ActivitySystem extends createSystem({
     if (!ctx) throw new Error('2D canvas unavailable');
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
-    const frameMaterial = new MeshBasicMaterial({ color: FRAME_IDLE });
+    const frameMaterial = new MeshBasicMaterial({ color: this.frames.idle });
     const faceMaterial = new MeshBasicMaterial({ map: texture });
     const frame = new Mesh(geometry, frameMaterial);
     frame.scale.setScalar(FRAME_BORDER);
@@ -1156,7 +1181,7 @@ export class ActivitySystem extends createSystem({
     if (!ctx) throw new Error('2D canvas unavailable');
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
-    const frameMaterial = new MeshBasicMaterial({ color: FRAME_IDLE });
+    const frameMaterial = new MeshBasicMaterial({ color: this.frames.idle });
     const faceMaterial = new MeshBasicMaterial({ map: texture });
     const frame = new Mesh(this.boardGeometry, frameMaterial);
     frame.name = 'activity-writing-board';
@@ -1256,13 +1281,13 @@ export class ActivitySystem extends createSystem({
       this.place(prompt, writingPromptSlot());
       const picture = this.picture(concept);
       this.paint(prompt, s.pinyinShown ? { ...picture, caption: concept.pinyin } : picture);
-      prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? FRAME_OK : FRAME_IDLE);
+      prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? this.frames.ok : this.frames.idle);
       prompt.faceMaterial.color.setHex(FACE_LIVE);
       this.show(prompt, true, !s.clock.paused);
-      let frame = FRAME_IDLE;
-      if (this.rejectedCount > 0) frame = FRAME_WRONG;
-      else if (s.phase === 'observe') frame = FRAME_DEMO;
-      else if (s.phase === 'feedback') frame = FRAME_OK;
+      let frame = this.frames.idle;
+      if (this.rejectedCount > 0) frame = this.frames.wrong;
+      else if (s.phase === 'observe') frame = this.frames.demo;
+      else if (s.phase === 'feedback') frame = this.frames.ok;
       this.board.frameMaterial.color.setHex(frame);
       this.showBoard(true);
       if (this.boardDirty) this.paintBoard();
@@ -1275,12 +1300,12 @@ export class ActivitySystem extends createSystem({
       const slots = discoverySlots();
       this.place(prompt, slots.referent);
       this.paint(prompt, this.picture(concept));
-      prompt.frameMaterial.color.setHex(inspected ? FRAME_OK : FRAME_IDLE);
+      prompt.frameMaterial.color.setHex(inspected ? this.frames.ok : this.frames.idle);
       this.show(prompt, true, !s.clock.paused);
       const written = options[0];
       this.place(written, slots.written);
       this.paint(written, writtenArt(concept, this.discoveryPinyin || this.promptMissing, true));
-      written.frameMaterial.color.setHex(FRAME_IDLE);
+      written.frameMaterial.color.setHex(this.frames.idle);
       written.faceMaterial.color.setHex(FACE_LIVE);
       this.show(written, true, !s.clock.paused);
       for (let i = 1; i < options.length; i++) this.show(options[i], false, false);
@@ -1298,7 +1323,7 @@ export class ActivitySystem extends createSystem({
     else if (q.prompt.kind === 'audio') promptArt = this.promptMissing || pinyin ? { kind: 'sound', pinyin: target.pinyin } : { kind: 'sound' };
     else promptArt = this.picture(contentRegistry.exercise(q.prompt.conceptId), q.prompt.quantity);
     this.paint(prompt, promptArt);
-    prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? FRAME_OK : FRAME_IDLE);
+    prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? this.frames.ok : this.frames.idle);
     this.show(prompt, true, !s.clock.paused);
     const slots = optionSlots(q.options.length);
     const live = !s.clock.paused && (s.phase === 'answering' || s.phase === 'correction');
@@ -1314,10 +1339,10 @@ export class ActivitySystem extends createSystem({
       this.paint(card, q.optionKind === 'picture' ? this.picture(concept) : writtenArt(concept, pinyin));
       const isTarget = id === q.targetConceptId;
       const wrong = s.wrongOptions.includes(id);
-      let frame = FRAME_IDLE;
-      if (isTarget && resolved) frame = FRAME_OK;
-      else if (isTarget && s.phase === 'demo') frame = FRAME_DEMO;
-      else if (wrong) frame = FRAME_WRONG;
+      let frame = this.frames.idle;
+      if (isTarget && resolved) frame = this.frames.ok;
+      else if (isTarget && s.phase === 'demo') frame = this.frames.demo;
+      else if (wrong) frame = this.frames.wrong;
       card.frameMaterial.color.setHex(frame);
       card.faceMaterial.color.setHex(wrong ? FACE_DIM : FACE_LIVE);
       this.show(card, true, live && !wrong);

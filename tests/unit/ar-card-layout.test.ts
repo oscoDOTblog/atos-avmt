@@ -5,7 +5,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   activityLayout,
-  activityPanelHalfHeight,
   CONTENT_HEIGHT_M,
   CONTENT_TOP_M,
   discoverySlots,
@@ -15,6 +14,9 @@ import {
   optionSlots,
   PROMPT_SIZE_M,
   promptSlot,
+  panelHeight,
+  SCREEN_TOP_M,
+  screenLayout,
   type Slot,
 } from '../../src/clients/ar/activities/card-layout';
 
@@ -57,12 +59,12 @@ describe('AR activity layout', () => {
     expect(within(written, PROMPT_SIZE_M)).toBe(true);
   });
 
-  it('hangs the panel under the exercise area at every text scale', () => {
+  it('hangs the panel under the exercise area at every text scale and height', () => {
     for (const scale of [1, 1.25, 1.5]) {
-      for (const debug of [false, true]) {
-        const { panelY, lift } = activityLayout(scale, debug, 0.3);
+      for (const units of [300, 360]) {
+        const { panelY, lift } = activityLayout(units, scale, 0.3);
         expect(lift).toBe(0);
-        const panelTop = panelY + activityPanelHalfHeight(scale, debug);
+        const panelTop = panelY + panelHeight(units, scale) / 2;
         expect(panelTop).toBeLessThan(CONTENT_TOP_M - CONTENT_HEIGHT_M);
       }
     }
@@ -70,10 +72,18 @@ describe('AR activity layout', () => {
 
   it('raises the activity on a desk until the panel clears it', () => {
     const mountY = 0.34;
-    const { panelY, lift } = activityLayout(1, false, mountY, 0);
+    const { panelY, lift } = activityLayout(320, 1, mountY, 0);
     expect(lift).toBeGreaterThan(0);
-    expect(mountY + lift + panelY - activityPanelHalfHeight(1)).toBeCloseTo(0);
-    expect(activityLayout(1, false, 2, 0).lift).toBe(0);
+    expect(mountY + panelY - panelHeight(320, 1) / 2).toBeCloseTo(0.02);
+    expect(activityLayout(320, 1, 2, 0).lift).toBe(0);
+  });
+
+  it('hangs a screen from just above the mount and lifts it clear of a desk', () => {
+    const floating = screenLayout(550, 1, 1.5);
+    expect(floating.panelY + panelHeight(550, 1) / 2).toBeCloseTo(SCREEN_TOP_M);
+    const onDesk = screenLayout(550, 1, 0.3, 0);
+    expect(0.3 + onDesk.panelY - panelHeight(550, 1) / 2).toBeCloseTo(0.02);
+    expect(onDesk.lift).toBe(0);
   });
 
   it.each([

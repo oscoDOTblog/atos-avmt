@@ -26,12 +26,40 @@ export type CardArt =
   | { kind: 'sequence'; items: string[]; next: number };
 
 export const CARD_PX = 256;
-const INK = '#223a30';
-const PAPER = '#f5f1e6';
-const DOT = '#bc8a4c';
-const BACK = '#bc8a4c';
-const BACK_LINE = '#d9b98c';
 const FONT_FAMILY = 'AVMT SC AR';
+
+/**
+ * Card colours, as the 2D answer tiles in the current scheme (ADR 0014):
+ * `tile` and `ink` are the tile and its text, `mark` the accent (dots, card
+ * backs, the place to fill), `line` the tile's accent edge.
+ */
+export interface CardPalette {
+  tile: string;
+  ink: string;
+  mark: string;
+  onMark: string;
+  line: string;
+  /** HUD tiles have an accent base line; classic tiles an accent outline. */
+  edge: 'underline' | 'outline';
+  caption: string;
+  captionInk: string;
+}
+
+let palette: CardPalette = {
+  tile: '#f5f1e6',
+  ink: '#223a30',
+  mark: '#bc8a4c',
+  onMark: '#d9b98c',
+  line: '#4e7258',
+  edge: 'outline',
+  caption: '#f5f1e6',
+  captionInk: '#223a30',
+};
+
+/** Sets the colours for cards drawn from now on (callers redraw their cards). */
+export function setCardPalette(next: CardPalette): void {
+  palette = next;
+}
 
 /** The referent of a concept, as a picture card. `resolve` maps a site path to a URL. */
 export function pictureArt(concept: ExerciseConcept, resolve: (path: string) => string, quantity?: number): PictureArt {
@@ -117,7 +145,7 @@ function drawDots(ctx: CanvasRenderingContext2D, count: number): void {
   const rows = Math.ceil(count / perRow);
   const cell = Math.min(200 / perRow, 200 / rows);
   const radius = cell * 0.32;
-  ctx.fillStyle = DOT;
+  ctx.fillStyle = palette.mark;
   for (let i = 0; i < count; i++) {
     const row = Math.floor(i / perRow);
     const inRow = row === rows - 1 ? count - row * perRow : perRow;
@@ -131,8 +159,8 @@ function drawDots(ctx: CanvasRenderingContext2D, count: number): void {
 
 function drawSpeaker(ctx: CanvasRenderingContext2D, cy: number): void {
   const cx = CARD_PX / 2;
-  ctx.fillStyle = INK;
-  ctx.strokeStyle = INK;
+  ctx.fillStyle = palette.ink;
+  ctx.strokeStyle = palette.ink;
   ctx.lineWidth = 12;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -153,11 +181,11 @@ function drawSpeaker(ctx: CanvasRenderingContext2D, cy: number): void {
 
 function drawCaption(ctx: CanvasRenderingContext2D, text: string): void {
   const band = 56;
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = palette.caption;
   ctx.globalAlpha = 0.92;
   ctx.fillRect(0, CARD_PX - band, CARD_PX, band);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = INK;
+  ctx.fillStyle = palette.captionInk;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = `38px "${FONT_FAMILY}", sans-serif`;
@@ -165,9 +193,9 @@ function drawCaption(ctx: CanvasRenderingContext2D, text: string): void {
 }
 
 function drawBack(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = BACK;
+  ctx.fillStyle = palette.mark;
   ctx.fillRect(0, 0, CARD_PX, CARD_PX);
-  ctx.strokeStyle = BACK_LINE;
+  ctx.strokeStyle = palette.onMark;
   ctx.lineWidth = 6;
   ctx.strokeRect(24, 24, CARD_PX - 48, CARD_PX - 48);
 }
@@ -181,19 +209,31 @@ function drawSequence(ctx: CanvasRenderingContext2D, items: readonly string[], n
   ctx.font = `${Math.round(box * 0.72)}px "${FONT_FAMILY}", sans-serif`;
   for (let i = 0; i < items.length; i++) {
     const x = left + i * (box + gap);
-    ctx.strokeStyle = i === next ? DOT : INK;
+    ctx.strokeStyle = i === next ? palette.mark : palette.ink;
     ctx.setLineDash(i === next ? [8, 6] : []);
     ctx.strokeRect(x, top, box, box);
     if (items[i] && fontLoaded) {
-      ctx.fillStyle = INK;
+      ctx.fillStyle = palette.ink;
       ctx.fillText(items[i], x + box / 2, top + box / 2 + 3);
     }
   }
   ctx.setLineDash([]);
 }
 
+/** The tile's accent edge, as 2D: a base line (HUD) or an outline (classic). */
+function drawEdge(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = palette.line;
+  if (palette.edge === 'underline') {
+    ctx.fillRect(0, CARD_PX - 8, CARD_PX, 8);
+    return;
+  }
+  ctx.strokeStyle = palette.line;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, CARD_PX - 6, CARD_PX - 6);
+}
+
 export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = palette.tile;
   ctx.fillRect(0, 0, CARD_PX, CARD_PX);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -213,7 +253,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
     case 'hanzi': {
       if (!fontLoaded) break;
       const size = art.text.length <= 1 ? 160 : art.text.length === 2 ? 104 : 72;
-      ctx.fillStyle = INK;
+      ctx.fillStyle = palette.ink;
       ctx.font = `${size}px "${FONT_FAMILY}", sans-serif`;
       ctx.fillText(art.text, CARD_PX / 2, art.pinyin ? CARD_PX / 2 - 22 : CARD_PX / 2 + 6);
       if (art.variants) {
@@ -231,7 +271,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
     case 'sound':
       drawSpeaker(ctx, art.pinyin ? CARD_PX / 2 - 26 : CARD_PX / 2);
       if (art.pinyin && fontLoaded) {
-        ctx.fillStyle = INK;
+        ctx.fillStyle = palette.ink;
         ctx.font = `40px "${FONT_FAMILY}", sans-serif`;
         ctx.fillText(art.pinyin, CARD_PX / 2, CARD_PX - 40);
       }
@@ -245,5 +285,6 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
     case 'blank':
       break;
   }
+  if (art.kind !== 'back') drawEdge(ctx);
   if ('caption' in art && art.caption && fontLoaded) drawCaption(ctx, art.caption);
 }

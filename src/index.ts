@@ -32,6 +32,7 @@ const prompts = new PromptAudio(audio, () => data.snapshot.settings.shared);
 const arContext: ArClientContext = {
   settings: () => data.snapshot.settings,
   updateArSettings: (patch) => data.updateSettings('ar', patch),
+  updateDisplaySettings: (patch) => data.updateSettings('shared', patch),
   tutorial: () => data.snapshot.onboarding.ar,
   setTutorial: (record) => void data.setOnboarding('ar', record),
   play: (url, channel) =>

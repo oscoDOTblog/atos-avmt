@@ -13,14 +13,8 @@ import {
   type WebSettings,
 } from '../../../shared/storage/settings.js';
 import { useWeb } from '../context.js';
-import { COLOR_SCHEME_OPTIONS } from '../labels.js';
+import { APPEARANCE_OPTIONS, COLOR_SCHEME_OPTIONS } from '../../../shared/ui/schemes.js';
 
-const APPEARANCE_OPTIONS = [
-  { id: 'system', label: '跟随系统 / System' },
-  { id: 'light', label: '浅色 / Light' },
-  { id: 'dark', label: '深色 / Dark' },
-  { id: 'classic', label: '经典 / Classic' },
-] as const;
 
 const { data, dataState, audio, audioState, assetUrl } = useWeb();
 const AUDIO_LABEL = {
@@ -133,13 +127,13 @@ const storageLabel = computed(() => {
           >
             <input
               type="radio" name="color-scheme" :value="scheme.id" :data-testid="`color-scheme-${scheme.id}`"
-              :checked="settings.web.colorScheme === scheme.id" @change="web('colorScheme', scheme.id)"
+              :checked="settings.shared.colorScheme === scheme.id" @change="shared('colorScheme', scheme.id)"
             />
             <span><span class="zh">{{ scheme.zh }}</span> / {{ scheme.en }}</span>
           </label>
         </div>
         <p class="muted" data-testid="color-scheme-detail">
-          {{ COLOR_SCHEME_OPTIONS.find((s) => s.id === settings.web.colorScheme)?.detail }}
+          {{ COLOR_SCHEME_OPTIONS.find((s) => s.id === settings.shared.colorScheme)?.detail }}
         </p>
       </div>
       <div class="field field--stack" role="radiogroup" aria-labelledby="appearance-label">
@@ -148,9 +142,9 @@ const storageLabel = computed(() => {
           <label v-for="option in APPEARANCE_OPTIONS" :key="option.id" class="choice">
             <input
               type="radio" name="appearance" :value="option.id" :data-testid="`appearance-${option.id}`"
-              :checked="settings.web.appearance === option.id" @change="web('appearance', option.id)"
+              :checked="settings.shared.appearance === option.id" @change="shared('appearance', option.id)"
             />
-            <span>{{ option.label }}</span>
+            <span>{{ option.zh }} / {{ option.en }}</span>
           </label>
         </div>
         <p class="muted">经典：深色背景上的浅色卡片。 / Classic: light cards on a dark backdrop.</p>

@@ -56,20 +56,20 @@ const systemDark = ref(darkQuery.matches);
 const onSystemChange = (event: MediaQueryListEvent) => (systemDark.value = event.matches);
 darkQuery.addEventListener('change', onSystemChange);
 const mode = computed<'light' | 'dark' | 'classic'>(() => {
-  const appearance = dataState.value.settings.web.appearance;
+  const appearance = dataState.value.settings.shared.appearance;
   if (appearance === 'system') return systemDark.value ? 'dark' : 'light';
   return appearance;
 });
 // The header button flips between light and dark (classic counts as dark).
 function toggleMode(): void {
-  data.updateSettings('web', { appearance: mode.value === 'light' ? 'dark' : 'light' });
+  data.updateSettings('shared', { appearance: mode.value === 'light' ? 'dark' : 'light' });
 }
 
 watchEffect(() => {
   const shared = dataState.value.settings.shared;
   const root = document.documentElement;
   root.style.setProperty('--text-scale', String(shared.textScale));
-  const scheme = dataState.value.settings.web.colorScheme;
+  const scheme = dataState.value.settings.shared.colorScheme;
   const option = COLOR_SCHEME_OPTIONS.find((candidate) => candidate.id === scheme) ?? COLOR_SCHEME_OPTIONS[0];
   root.dataset.scheme = option.id;
   root.dataset.look = option.look;

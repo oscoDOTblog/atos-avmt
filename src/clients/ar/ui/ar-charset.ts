@@ -1,6 +1,10 @@
 // Glyphs the AR client generates into its MSDF atlas. Kept SDK-free so tests
 // can verify coverage without loading IWSDK.
 import { ACTIVITY_LABELS, contentRegistry, LESSONS, stepConcepts } from '../../../app/lesson-runs.js';
+import { ROUTES } from '../../../app/routes.js';
+import { COPY, LESSON_ACTION, lessonComplete, lessonTitle, resumeLabel, TUTORIAL_STATUS, tutorialAction } from '../../../app/screen-copy.js';
+import { APPEARANCE_OPTIONS, COLOR_SCHEME_OPTIONS } from '../../../shared/ui/schemes.js';
+import { AR_COPY } from './ar-copy.js';
 
 const LATIN =
   ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·';
@@ -16,11 +20,26 @@ export const AR_HANZI =
  */
 function navigationHanzi(): string {
   const parts: string[] = Object.values(ACTIVITY_LABELS).map((label) => label.zh);
+  // Screen copy shared with 2D (ADR 0014).
+  const texts = [
+    ...Object.values(COPY),
+    ...Object.values(LESSON_ACTION),
+    ...Object.values(TUTORIAL_STATUS),
+    ...Object.keys(TUTORIAL_STATUS).map((status) => tutorialAction(status as keyof typeof TUTORIAL_STATUS)),
+    ...ROUTES.flatMap((route) => (route.locked ? [route.label, route.locked] : [route.label])),
+    ...COLOR_SCHEME_OPTIONS.flatMap((option) => [option, { zh: option.detail, en: '' }]),
+    ...APPEARANCE_OPTIONS,
+    ...Object.values(AR_COPY).filter((value) => !(value instanceof Set)),
+  ];
+  for (const text of texts) parts.push((text as { zh: string }).zh);
   for (const lesson of LESSONS) {
+    parts.push(lessonTitle(lesson).zh, lessonComplete(lesson.day).zh);
+    parts.push(resumeLabel({ lesson, status: 'in-progress' }).zh, resumeLabel({ lesson, status: 'not-started' }).zh);
     parts.push(lesson.titleZh);
     for (const step of lesson.steps) parts.push(...stepConcepts(step).map((id) => contentRegistry.exercise(id).hanzi));
   }
-  return [...new Set(parts.join(''))].filter((ch) => !AR_HANZI.includes(ch) && !LATIN.includes(ch)).join('');
+  // Han only: the panel writes full-width punctuation as ASCII (panelText).
+  return [...new Set(parts.join(''))].filter((ch) => /\p{Script=Han}/u.test(ch) && !AR_HANZI.includes(ch)).join('');
 }
 
 export const AR_CHARSET = LATIN + PINYIN + AR_HANZI + navigationHanzi();

@@ -12,7 +12,6 @@ import {
   isPlayable,
   localDate,
   planRun,
-  stepConcepts,
   type PlannedRun,
 } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
@@ -33,10 +32,10 @@ import WritingActivity from '../activities/WritingActivity.vue';
 import { recordResult, recordStart } from '../activities/session-log.js';
 import Bi from '../components/Bi.vue';
 import { useWeb } from '../context.js';
+import { bi, COPY, LESSON_ACTION, lessonComplete, lessonTitle, stepPreview as preview } from '../../../app/screen-copy.js';
 import { lessonRequest } from './lesson-intent.js';
 
 const { data, dataState } = useWeb();
-const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 
 interface Active {
   lesson: Lesson;
@@ -58,12 +57,6 @@ const playable = (step: LessonStep) => isPlayable(step, '2d');
 const progressOf = (lesson: Lesson): LessonProgress => dataState.value.lessons[lesson.id] ?? emptyLessonProgress(lesson.id);
 const stepDone = (lesson: Lesson, step: LessonStep) => progressOf(lesson).completedStepIds.includes(step.id);
 const statusOf = (lesson: Lesson) => lessonStatus(lesson, progressOf(lesson));
-const LESSON_ACTION = {
-  'not-started': '开始 / Start',
-  'in-progress': '继续 / Resume',
-  completed: '再学一次 / Replay',
-} as const;
-const preview = (step: LessonStep) => stepConcepts(step).map((id) => contentRegistry.exercise(id).hanzi).join(' ');
 
 async function focusHeading(): Promise<void> {
   await nextTick();
@@ -150,8 +143,8 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
       <section v-for="lesson in LESSONS" :key="lesson.id" class="card lesson" :aria-labelledby="`${lesson.id}-title`" :data-testid="`lesson-${lesson.day}`">
         <div class="lesson__head">
           <h2 :id="`${lesson.id}-title`">
-            <span class="zh" lang="zh-Hans">第{{ DAY_ZH[lesson.day] ?? lesson.day }}天 · {{ lesson.titleZh }}</span>
-            <span class="en" lang="en"> / Day {{ lesson.day }}</span>
+            <span class="zh" lang="zh-Hans">{{ lessonTitle(lesson).zh }}</span>
+            <span class="en" lang="en"> / {{ lessonTitle(lesson).en }}</span>
           </h2>
           <span class="lesson__progress muted" :data-testid="`lesson-progress-${lesson.day}`" :data-status="statusOf(lesson)">
             <span class="visually-hidden">已完成 / Completed: </span>{{ completedSteps(lesson, progressOf(lesson)) }} / {{ lesson.steps.length }}
@@ -163,7 +156,7 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
             :aria-describedby="`${lesson.id}-title`"
             @click="startLesson(lesson)"
           >
-            <ActIcon :name="statusOf(lesson) === 'completed' ? 'again' : 'play'" /> {{ LESSON_ACTION[statusOf(lesson)] }}
+            <ActIcon :name="statusOf(lesson) === 'completed' ? 'again' : 'play'" /> {{ bi(LESSON_ACTION[statusOf(lesson)]) }}
           </button>
         </div>
         <ol class="lesson__steps">
@@ -199,7 +192,7 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
       <div v-if="result" class="card result" data-testid="activity-result" :data-status="result.status">
         <span class="result__mark"><ActIcon name="check" :size="48" /></span>
         <p v-if="lessonFinished" class="result__lesson" data-testid="lesson-complete">
-          第{{ DAY_ZH[active.lesson.day] ?? active.lesson.day }}天完成 / Day {{ active.lesson.day }} complete
+          {{ bi(lessonComplete(active.lesson.day)) }}
         </p>
         <p v-if="independent" class="result__score" data-testid="result-score">
           <span class="visually-hidden">独立答对 / Correct without help: </span>{{ independent.correct }} / {{ independent.answered }}
@@ -209,12 +202,12 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
         </p>
         <div class="row">
           <button v-if="hasNext" type="button" class="primary" data-testid="result-next" @click="nextStep">
-            <ActIcon name="next" /> 下一步 / Next step
+            <ActIcon name="next" /> {{ bi(COPY.nextStep) }}
           </button>
           <button type="button" :class="{ primary: !hasNext }" data-testid="result-again" @click="start(active.lesson, active.step, active.queue)">
-            <ActIcon name="again" /> 再来一次 / Play again
+            <ActIcon name="again" /> {{ bi(COPY.playAgain) }}
           </button>
-          <button type="button" data-testid="result-back" @click="back">返回课程 / Back to lessons</button>
+          <button type="button" data-testid="result-back" @click="back">{{ bi(COPY.backToLessons) }}</button>
         </div>
       </div>
 

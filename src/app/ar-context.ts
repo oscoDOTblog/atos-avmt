@@ -6,12 +6,14 @@ import type { LessonProgress, LessonSteps } from '../core/curriculum/lesson-prog
 import type { AudioChannel } from '../shared/audio.js';
 import type { PromptOutcome, SpokenPrompt } from '../shared/prompt-audio.js';
 import type { OnboardingRecord } from '../shared/storage/onboarding.js';
-import type { ArSettings, Settings } from '../shared/storage/settings.js';
+import type { ArSettings, Settings, SharedSettings } from '../shared/storage/settings.js';
 
 export interface ArClientContext {
   settings(): Readonly<Settings>;
   /** Persist AR preferences (height, scale); returns false if invalid. */
   updateArSettings(patch: Partial<ArSettings>): boolean;
+  /** Colour scheme and appearance, shared with 2D (ADR 0014); returns false if invalid. */
+  updateDisplaySettings(patch: Partial<Pick<SharedSettings, 'colorScheme' | 'appearance'>>): boolean;
   tutorial(): Readonly<OnboardingRecord>;
   setTutorial(record: OnboardingRecord): void;
   play(url: string, channel?: AudioChannel): void;

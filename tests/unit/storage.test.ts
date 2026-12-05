@@ -213,30 +213,47 @@ describe('local store', () => {
   });
 });
 
-describe('2D colour scheme and appearance', () => {
+describe('colour scheme and appearance (shared by both clients, ADR 0014)', () => {
   it('defaults to SAO, including for M1 records saved before the setting existed', async () => {
-    expect(DEFAULT_SETTINGS.web.colorScheme).toBe('sao');
+    expect(DEFAULT_SETTINGS.shared.colorScheme).toBe('sao');
+    expect(DEFAULT_SETTINGS.shared.appearance).toBe('dark');
     const store = createMemoryStore();
     await store.put('settings', '2d', { penPreference: 'pen-only' });
     const loaded = await loadSettings(store);
-    expect(loaded.web).toEqual({ penPreference: 'pen-only', colorScheme: 'sao', appearance: 'dark' });
+    expect(loaded.web).toEqual({ penPreference: 'pen-only' });
+    expect(loaded.shared).toMatchObject({ colorScheme: 'sao', appearance: 'dark' });
+  });
+
+  it('carries the choice of an older 2D record into the shared record', async () => {
+    const store = createMemoryStore();
+    await store.put('settings', '2d', { penPreference: 'auto', colorScheme: 'azure', appearance: 'light' });
+    let loaded = await loadSettings(store);
+    expect(loaded.shared).toMatchObject({ colorScheme: 'azure', appearance: 'light' });
+    expect(loaded.web).toEqual({ penPreference: 'auto' });
+    // A stored shared value wins over the old 2D one.
+    await store.put('settings', 'shared', { ...DEFAULT_SETTINGS.shared, colorScheme: 'jade' });
+    loaded = await loadSettings(store);
+    expect(loaded.shared).toMatchObject({ colorScheme: 'jade', appearance: 'dark' });
+    // An invalid old value is ignored rather than invalidating either record.
+    const fresh = createMemoryStore();
+    await fresh.put('settings', '2d', { penPreference: 'auto', colorScheme: 'neon', appearance: 'classic' });
+    loaded = await loadSettings(fresh);
+    expect(loaded.shared).toMatchObject({ colorScheme: 'sao', appearance: 'classic' });
   });
 
   it('round-trips a preset and rejects unknown schemes', async () => {
     const store = createMemoryStore();
     const settings = defaultSettings();
-    settings.web.colorScheme = 'jade';
-    await saveSettings(store, { web: settings.web });
-    expect((await loadSettings(store)).web.colorScheme).toBe('jade');
+    settings.shared.colorScheme = 'jade';
+    await saveSettings(store, { shared: settings.shared });
+    expect((await loadSettings(store)).shared.colorScheme).toBe('jade');
 
-    await store.put('settings', '2d', { penPreference: 'auto', colorScheme: 'neon' });
+    await store.put('settings', 'shared', { ...DEFAULT_SETTINGS.shared, colorScheme: 'neon' });
     await expect(loadSettings(store)).rejects.toBeInstanceOf(InvalidRecordError);
-    await store.put('settings', '2d', { penPreference: 'auto', colorScheme: 'sao', appearance: 'classic' });
-    expect((await loadSettings(store)).web.appearance).toBe('classic');
-    await store.put('settings', '2d', { penPreference: 'auto', colorScheme: 'sao', appearance: 'dim' });
+    await store.put('settings', 'shared', { ...DEFAULT_SETTINGS.shared, appearance: 'dim' });
     await expect(loadSettings(store)).rejects.toBeInstanceOf(InvalidRecordError);
     const bad = defaultSettings();
-    (bad.web as { colorScheme: string }).colorScheme = 'neon';
+    (bad.shared as { colorScheme: string }).colorScheme = 'neon';
     await expect(saveSettings(createMemoryStore(), bad)).rejects.toBeInstanceOf(RangeError);
   });
 });

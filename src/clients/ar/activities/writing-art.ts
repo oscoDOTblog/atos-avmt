@@ -15,13 +15,15 @@ export const STROKE_GAP_SECONDS = 0.15;
 /** Width of the sweep that reveals an outline, in source units. */
 const SWEEP_WIDTH = 170;
 
+// The sheet is light in every theme, as in 2D (WritingActivity.vue), so
+// these colours are fixed and match the 2D sheet.
 const SHEET = '#fbf8f0';
-const GRID = 'rgba(84, 121, 94, 0.45)';
-const GHOST = 'rgba(34, 58, 48, 0.16)';
+const GRID = 'rgba(84, 121, 94, 0.35)';
+const GHOST = 'rgba(34, 58, 48, 0.14)';
 const INK = '#223a30';
 const LIVE_INK = '#3f6150';
-const GUIDE = '#bc8a4c';
-const REJECTED = '#a4493a';
+const GUIDE = '#b2541f';
+const REJECTED = '#b3261e';
 
 export interface PreparedStroke {
   outline: Path2D;
