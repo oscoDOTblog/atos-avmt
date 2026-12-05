@@ -335,6 +335,12 @@
         </ButtonIcon>
       </Button>
     </div>
+    <div class="row">
+      <div id="lesson-progress" class="act-progress">0 / 0</div>
+      <Button id="btn-lesson-go" class="grow">
+        <ButtonLabel id="lesson-go-label" class="label">开始 Start</ButtonLabel>
+      </Button>
+    </div>
     <Button id="btn-step-0" class="step-button">
       <ButtonLabel id="step-label-0" class="label">-</ButtonLabel>
       <ButtonIcon id="step-done-0" style="display: none">

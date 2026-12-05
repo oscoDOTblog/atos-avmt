@@ -3,10 +3,11 @@
 // migration ladder in `upgrade()`; existing data is never dropped.
 //   v1 (M0): profile, settings
 //   v2 (M1): onboarding
+//   v3 (M3): lessonProgress
 
 export const DB_NAME = 'avmt-local';
-export const DB_VERSION = 2;
-export const STORE_NAMES = ['profile', 'settings', 'onboarding'] as const;
+export const DB_VERSION = 3;
+export const STORE_NAMES = ['profile', 'settings', 'onboarding', 'lessonProgress'] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
 export interface StoreWrite {
@@ -32,6 +33,9 @@ function upgrade(db: IDBDatabase, oldVersion: number): void {
   }
   if (oldVersion < 2) {
     db.createObjectStore('onboarding');
+  }
+  if (oldVersion < 3) {
+    db.createObjectStore('lessonProgress');
   }
 }
 

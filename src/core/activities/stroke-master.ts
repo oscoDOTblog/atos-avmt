@@ -14,6 +14,10 @@
 // after AUTO_HINT_AFTER misses on one stroke its guide appears on its own,
 // which also makes the answer assisted. `correct` means no stroke was
 // rejected. Raw strokes are never kept in state or results.
+//
+// Pinyin (ADR 0007) is hidden until the pinyin hint, which shows it for the
+// current character's stage only. In recall it makes the answer assisted;
+// while observing, tracing or after a character is done it is free.
 import type { ConceptSkillRef, InputKind, Mode, Purpose, Skill } from '../learning.js';
 import { createRng, hashSeed, shuffle } from '../random.js';
 import { checkNextStroke, toleranceFor, type CharacterStrokes, type StrokeAttempt, type WritingSurface } from '../writing/evaluate.js';
@@ -45,8 +49,11 @@ export interface StrokeMasterConfig {
 }
 
 export type WritingPhase = 'observe' | 'trace' | 'recall' | 'feedback' | 'complete';
-/** `stroke` shows the next stroke's start and direction; `outline` shows the whole character. */
-export type WritingHint = 'stroke' | 'outline';
+/**
+ * `stroke` shows the next stroke's start and direction; `outline` shows the
+ * whole character; `pinyin` shows the word's pinyin (ADR 0007).
+ */
+export type WritingHint = 'stroke' | 'outline' | 'pinyin';
 
 export interface StrokeMasterState {
   config: StrokeMasterConfig;
@@ -64,6 +71,8 @@ export interface StrokeMasterState {
   mistakes: number;
   /** Hints shown for the current character's recall. */
   hints: WritingHint[];
+  /** Pinyin is showing for the current character's stage (ADR 0007). */
+  pinyinShown: boolean;
   /** The latest stroke check, for corrective feedback. */
   lastAttempt: StrokeAttempt | null;
   clock: ActiveClock;
@@ -106,6 +115,7 @@ export function startStrokeMaster(config: StrokeMasterConfig, atMs: number): Str
     misses: 0,
     mistakes: 0,
     hints: [],
+    pinyinShown: false,
     lastAttempt: null,
     clock: startClock(atMs),
     answerableAtMs: 0,
@@ -148,7 +158,7 @@ function finish(state: StrokeMasterState, status: 'completed' | 'abandoned'): St
   };
 }
 
-const freshCharacter = { accepted: 0, misses: 0, mistakes: 0, hints: [] as WritingHint[], lastAttempt: null };
+const freshCharacter = { accepted: 0, misses: 0, mistakes: 0, hints: [] as WritingHint[], pinyinShown: false, lastAttempt: null };
 
 function nextItem(state: StrokeMasterState): StrokeMasterState {
   const index = state.index + 1;
@@ -229,6 +239,11 @@ export function reduceStrokeMaster(state: StrokeMasterState, action: StrokeMaste
     case 'stroke':
       return writing ? stroke(timed, action.stroke, action.inputKind) : state;
     case 'hint':
+      if (action.kind === 'pinyin') {
+        if (state.pinyinShown) return state;
+        // Help only while writing from memory; otherwise nothing is being measured.
+        return { ...timed, pinyinShown: true, hints: state.phase === 'recall' ? [...state.hints, 'pinyin'] : state.hints };
+      }
       if (state.phase !== 'recall' || state.hints.includes(action.kind)) return state;
       return { ...timed, hints: [...state.hints, action.kind] };
     case 'undo':

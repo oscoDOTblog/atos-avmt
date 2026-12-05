@@ -11,6 +11,7 @@ import {
   NOT_STARTED,
   saveOnboarding,
 } from '../../src/shared/storage/onboarding';
+import { loadLessonProgress, saveLessonProgress } from '../../src/shared/storage/lesson-progress';
 import { InvalidRecordError, loadOrCreateProfile } from '../../src/shared/storage/profile';
 import {
   DEFAULT_SETTINGS,
@@ -61,7 +62,7 @@ function seedV1(factory: IDBFactory): Promise<void> {
 describe('local store', () => {
   it('uses the documented database name and schema version', () => {
     expect(DB_NAME).toBe('avmt-local');
-    expect(DB_VERSION).toBe(2);
+    expect(DB_VERSION).toBe(3);
   });
 
   it('persists profile, settings and onboarding across reopen (IndexedDB)', async () => {
@@ -102,6 +103,49 @@ describe('local store', () => {
     expect(settings.ar).toEqual(DEFAULT_SETTINGS.ar);
     expect((await loadOnboarding(store))['2d'].status).toBe('not-started');
     store.close();
+  });
+
+  it('migrates an M1 (v2) database to v3, keeping onboarding and adding lesson checkpoints', async () => {
+    const factory = new IDBFactory();
+    await new Promise<void>((resolve, reject) => {
+      const request = factory.open(DB_NAME, 2);
+      request.onupgradeneeded = () => {
+        for (const name of ['profile', 'settings', 'onboarding']) request.result.createObjectStore(name);
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction(['onboarding'], 'readwrite');
+        tx.objectStore('onboarding').put({ status: 'completed', step: 4, updatedAt: '2026-12-02T09:00:00.000Z' }, 'ar');
+        tx.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+      };
+    });
+    const store = await openLocalStore(factory);
+    expect((await loadOnboarding(store)).ar.status).toBe('completed');
+    expect(await loadLessonProgress(store, ['lesson.foundations-01'])).toEqual({
+      'lesson.foundations-01': { lessonId: 'lesson.foundations-01', completedStepIds: [], completedAt: null, updatedAt: null },
+    });
+    const record = { lessonId: 'lesson.foundations-01', completedStepIds: ['d1-objects'], completedAt: null, updatedAt: '2026-12-04T10:00:00.000Z' };
+    await saveLessonProgress(store, record);
+    store.close();
+    const again = await openLocalStore(factory);
+    expect((await loadLessonProgress(again, ['lesson.foundations-01']))['lesson.foundations-01']).toEqual(record);
+    again.close();
+  });
+
+  it('rejects invalid lesson checkpoints without touching them', async () => {
+    const store = createMemoryStore();
+    const bad = { lessonId: 'lesson.foundations-01', completedStepIds: ['a', 'a'], completedAt: null, updatedAt: null };
+    await store.put('lessonProgress', 'lesson.foundations-01', bad);
+    await expect(loadLessonProgress(store, ['lesson.foundations-01'])).rejects.toBeInstanceOf(InvalidRecordError);
+    expect(await store.get('lessonProgress', 'lesson.foundations-01')).toEqual(bad);
+    // A record stored under another lesson's key is invalid too.
+    await store.put('lessonProgress', 'lesson.foundations-02', { ...bad, completedStepIds: [] });
+    await expect(loadLessonProgress(store, ['lesson.foundations-02'])).rejects.toBeInstanceOf(InvalidRecordError);
+    await expect(saveLessonProgress(store, { ...bad, completedAt: 'never' })).rejects.toBeInstanceOf(RangeError);
   });
 
   it('writes several records atomically', async () => {

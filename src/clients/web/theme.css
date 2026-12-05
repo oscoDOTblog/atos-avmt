@@ -1484,6 +1484,28 @@ button.option.option--wrong {
   gap: 12px;
 }
 
+.lesson__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.lesson__head h2 {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.lesson__progress {
+  font-variant-numeric: tabular-nums;
+}
+
+.result__lesson {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
 .lesson__steps {
   display: grid;
   gap: 8px;

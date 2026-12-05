@@ -7,6 +7,7 @@ import {
   ArSessionController,
   isImmersiveArSupported,
 } from './app/ar-session.js';
+import { LESSONS } from './app/lesson-runs.js';
 import { LocalData } from './app/local-data.js';
 import { mountWebClient } from './clients/web/mount.js';
 import { NO_UPDATES, registerServiceWorker } from './pwa/register.js';
@@ -22,6 +23,7 @@ const data = new LocalData({
   openStore: () => openLocalStore(),
   now: () => new Date(),
   uuid: () => crypto.randomUUID(),
+  lessonIds: LESSONS.map((lesson) => lesson.id),
 });
 const audio = new AudioService();
 data.subscribe((state) => audio.setVolumes(state.settings.shared));
@@ -37,6 +39,8 @@ const arContext: ArClientContext = {
   say: (prompt) => prompts.say(prompt),
   stopPrompt: () => prompts.stop(),
   profileId: () => data.snapshot.profile?.id ?? 'temporary',
+  lessonProgress: (lessonId) => data.lessonProgress(lessonId),
+  completeStep: (lesson, stepId) => void data.completeStep(lesson, stepId),
   assetUrl,
   debug,
 };

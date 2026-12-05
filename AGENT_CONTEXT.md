@@ -78,6 +78,9 @@ ray (ADR 0011 decision 14; board size provisional, owner to confirm); IWER only.
 M3 slice 4 (ADR 0012): memory-grid engine (`src/core/activities/memory-grid.ts`) with Memory Chamber (Day 2)
 and Number Order (new step `d3-number-order`; numbers gain `visual-recall`, owner review); 2D `MemoryActivity.vue`,
 AR on the option cards (`gridSlots`); every Week 1 step playable in both modes; IWER only.
+M3 slice 5 (ADR 0013): lessons play their steps in order (Start / Resume / Replay, Next step); the checkpoint is
+the set of completed steps in the new `lessonProgress` store (DB v3), shared by 2D and AR; Home resumes the next
+lesson; resume inside an activity is M4; lessons are not locked yet (owner decision 2026-12-04).
 
 ## Verification
 
@@ -98,7 +101,7 @@ tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
 
 ## Next actions
 
-1. M3: lesson sequencing and checkpoint/resume; then novice playtests.
+1. M3: novice playtests (owner), tablet handwriting, Quest; owner review of Days 1–3 content.
 2. Owner: review ADR 0012 decisions 6–7 (numbers gain visual-recall; the Day 3 Number Order step).
 3. Owner: review stroke glyphs against standard simplified forms.
 4. Deferred M2 items (ADR 0011 decision 1); M1 hardware checks.

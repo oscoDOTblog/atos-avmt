@@ -60,8 +60,15 @@ test('Day 1 writing: watch the stroke order, trace with feedback, then write fro
   const text = (await activity.innerText()).toLowerCase();
   expect(text).not.toMatch(/\b(one|two|three|write|stroke)\b/);
 
+  // Pinyin stays hidden until asked for (ADR 0007); while learning it is free.
+  await expect(page.getByTestId('writing-pinyin')).toHaveCount(0);
+  await page.getByTestId('activity-pinyin').click();
+  await expect(page.getByTestId('writing-pinyin')).toHaveText('yī');
+  await expect(page.getByTestId('activity-pinyin')).toHaveCount(0);
+
   await page.getByTestId('writing-start').click();
   await expect(activity).toHaveAttribute('data-phase', 'trace');
+  await expect(page.getByTestId('writing-pinyin')).toHaveText('yī');
   await expect(page.getByTestId('writing-ghost')).toHaveCount(1);
   await expect(page.getByTestId('writing-guide')).toBeVisible();
 
@@ -74,6 +81,9 @@ test('Day 1 writing: watch the stroke order, trace with feedback, then write fro
   await writeCharacter(page);
   await page.getByTestId('writing-continue').click();
   await expect(activity).toHaveAttribute('data-phase', 'recall');
+  // Writing from memory starts with pinyin hidden again.
+  await expect(page.getByTestId('writing-pinyin')).toHaveCount(0);
+  await expect(page.getByTestId('activity-pinyin')).toBeVisible();
   await expect(page.getByTestId('writing-ghost')).toHaveCount(0);
   await expect(page.getByTestId('writing-guide')).toHaveCount(0);
   await writeCharacter(page);
@@ -129,4 +139,22 @@ test('writing review: hints show the stroke guide, then the outline; undo, skip 
   await page.getByTestId('activity-exit').click();
   await page.getByTestId('exit-leave').click();
   await expect(page.getByTestId('step-d8-write')).toBeVisible();
+});
+
+test('writing review: a character written after the pinyin hint is assisted', async ({ page }) => {
+  await page.getByTestId('step-d8-write').click();
+  const activity = page.getByTestId('writing-activity');
+  await expect(activity).toHaveAttribute('data-phase', 'recall');
+  await page.getByTestId('activity-pinyin').click();
+  await expect(page.getByTestId('writing-pinyin')).not.toBeEmpty();
+  // The stroke hint is still offered after pinyin.
+  await expect(page.getByTestId('activity-hint')).toBeVisible();
+  await writeCharacter(page);
+  await page.getByTestId('writing-continue').click();
+  await expect(page.getByTestId('writing-pinyin')).toHaveCount(0);
+  await writeCharacter(page);
+  await page.getByTestId('writing-continue').click();
+  // Skip the rest: two answered, one of them assisted.
+  for (let i = 2; i < 11; i++) await page.getByTestId('activity-skip').click();
+  await expect(page.getByTestId('result-score')).toContainText('1 / 2');
 });

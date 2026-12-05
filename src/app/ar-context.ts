@@ -2,6 +2,7 @@
 // callbacks: shared settings, its own tutorial record, the shared audio
 // service and spoken prompts. Keeps the AR client independent of the web client and storage.
 
+import type { LessonProgress, LessonSteps } from '../core/curriculum/lesson-progress.js';
 import type { AudioChannel } from '../shared/audio.js';
 import type { PromptOutcome, SpokenPrompt } from '../shared/prompt-audio.js';
 import type { OnboardingRecord } from '../shared/storage/onboarding.js';
@@ -20,6 +21,10 @@ export interface ArClientContext {
   stopPrompt(): void;
   /** Local profile ID used to seed activity runs (same seeds as 2D). */
   profileId(): string;
+  /** Lesson checkpoints, shared with 2D (ADR 0013). */
+  lessonProgress(lessonId: string): Readonly<LessonProgress>;
+  /** Records a completed step of a lesson; saved at once. */
+  completeStep(lesson: LessonSteps, stepId: string): void;
   /** Resolved URL of a public asset (respects the deploy base). */
   assetUrl(path: string): string;
   /** Dev diagnostics (frame rate, input owner) on the spatial panel. */

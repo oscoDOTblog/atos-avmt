@@ -14,6 +14,7 @@ import {
 } from '@iwsdk/core';
 import type { ArClientContext } from '../../../app/ar-context.js';
 import { ACTIVITY_LABELS, contentRegistry, isPlayable, LESSONS, stepConcepts } from '../../../app/lesson-runs.js';
+import { completedSteps, lessonQueue, lessonStatus } from '../../../core/curriculum/lesson-progress.js';
 import {
   AR_TUTORIAL_STEPS,
   completeStep,
@@ -60,6 +61,8 @@ const STATUS: Record<string, string> = {
   study: '记一记',
   find: '找一找',
 };
+/** The lessons view's Start / Resume / Replay button (ADR 0013). */
+const LESSON_ACTION = { 'not-started': '开始 Start', 'in-progress': '继续 Resume', completed: '再学一次 Replay' } as const;
 const STEP_DONE = '#54795e';
 const STEP_CURRENT = '#bc8a4c';
 const STEP_TODO = '#4a5f54';
@@ -116,9 +119,14 @@ export class PanelSystem extends createSystem({}) {
   /** Chinese text stays hidden until the font atlas is ready, so no glyph-less boxes show. */
   private fontReady = false;
   private readonly visibility = new Map<string, boolean>();
-  /** The step on show, for Play again; steps completed in this page session (as 2D marks them). */
+  /** The step on show, for Play again. */
   private activeStep: { lessonId: string; stepId: string } | null = null;
-  private readonly completed = new Set<string>();
+  /** In a lesson run: the steps still to play after this one (ADR 0013). */
+  private lessonQueue: string[] | null = null;
+  /** The run's result has been saved as the lesson checkpoint. */
+  private resultRecorded = false;
+  /** That result completed the lesson. */
+  private lessonFinished = false;
   /** The exit confirmation is showing (the run is paused meanwhile, as in 2D). */
   private confirming = false;
 
@@ -136,6 +144,7 @@ export class PanelSystem extends createSystem({}) {
       'btn-act-again', 'act-confirm', 'act-tools', 'btn-act-undo', 'btn-act-clear',
     ];
     for (let i = 0; i < STEP_SLOTS; i++) ids.push(`btn-step-${i}`, `step-label-${i}`, `step-done-${i}`);
+    ids.push('btn-lesson-go', 'lesson-go-label', 'lesson-progress');
     for (const id of [...ids, 'ws-loading']) {
       const element = this.panel?.getElementById<UIKit.Text>(id);
       if (element) this.elements.set(id, element);
@@ -159,6 +168,7 @@ export class PanelSystem extends createSystem({}) {
     this.bind('btn-day-prev', () => this.stepDay(-1));
     this.bind('btn-day-next', () => this.stepDay(1));
     for (let i = 0; i < STEP_SLOTS; i++) this.bind(`btn-step-${i}`, () => this.startStep(i));
+    this.bind('btn-lesson-go', () => this.startLesson());
     this.bind('btn-act-replay', () => this.activities?.command('replay'));
     this.bind('btn-act-pinyin', () => this.activities?.command('pinyin'));
     this.bind('btn-act-hint', () => this.activities?.command('hint'));
@@ -168,7 +178,8 @@ export class PanelSystem extends createSystem({}) {
     this.bind('btn-act-pause', () => this.activities?.command('pause'));
     this.bind('btn-act-resume', () => this.activities?.command('resume'));
     this.bind('btn-act-start', () => this.activities?.command('start'));
-    this.bind('btn-act-continue', () => this.activities?.command('continue'));
+    // On a lesson run's result, Continue goes on to the next step.
+    this.bind('btn-act-continue', () => (this.activities?.view()?.result ? this.nextStep() : this.activities?.command('continue')));
     this.bind('btn-act-undo', () => this.activities?.command('undo'));
     this.bind('btn-act-clear', () => this.activities?.command('clear'));
     this.bind('btn-act-exit', () => this.askExit());
@@ -348,6 +359,7 @@ export class PanelSystem extends createSystem({}) {
     const entry = PLAYABLE[this.day];
     if (!entry) return;
     this.setText('day-title', `第${DAY_ZH[entry.lesson.day] ?? entry.lesson.day}天 ${entry.lesson.titleZh}`);
+    const progress = this.context?.lessonProgress(entry.lesson.id);
     for (let i = 0; i < STEP_SLOTS; i++) {
       const step = entry.steps[i];
       this.show(`btn-step-${i}`, Boolean(step));
@@ -358,8 +370,11 @@ export class PanelSystem extends createSystem({}) {
       const label = ACTIVITY_LABELS[step.activityId];
       const preview = stepConcepts(step).map((id) => contentRegistry.exercise(id).hanzi).join(' ');
       this.setText(`step-label-${i}`, `${label.zh} ${label.en}  ${preview}`);
-      this.show(`step-done-${i}`, this.completed.has(`${entry.lesson.id}/${step.id}`));
+      this.show(`step-done-${i}`, progress?.completedStepIds.includes(step.id) ?? false);
     }
+    const status = progress ? lessonStatus(entry.lesson, progress) : 'not-started';
+    this.setText('lesson-go-label', LESSON_ACTION[status]);
+    this.setText('lesson-progress', `${progress ? completedSteps(entry.lesson, progress) : 0} / ${entry.lesson.steps.length}`);
     this.show('btn-day-prev', this.day > 0);
     this.show('btn-day-next', this.day < PLAYABLE.length - 1);
   }
@@ -368,13 +383,33 @@ export class PanelSystem extends createSystem({}) {
     const entry = PLAYABLE[this.day];
     const step = entry?.steps[slot];
     if (!entry || !step || this.view !== 'lessons') return;
-    this.launch(entry.lesson.id, step.id);
+    this.launch(entry.lesson.id, step.id, null);
   }
 
-  private launch(lessonId: string, stepId: string): void {
+  /** As in 2D: the lesson's unfinished steps in order, or all of them to replay it. */
+  private startLesson(): void {
+    const entry = PLAYABLE[this.day];
+    const context = this.context;
+    if (!entry || !context || this.view !== 'lessons') return;
+    const playable = new Set(entry.steps.map((s) => s.id));
+    const queue = lessonQueue(entry.lesson, context.lessonProgress(entry.lesson.id)).filter((id) => playable.has(id));
+    if (queue.length > 0) this.launch(entry.lesson.id, queue[0], queue.slice(1));
+  }
+
+  private nextStep(): void {
+    const step = this.activeStep;
+    const queue = this.lessonQueue;
+    if (!step || !queue?.length || this.view !== 'activity' || !this.activities?.view()?.result) return;
+    this.launch(step.lessonId, queue[0], queue.slice(1));
+  }
+
+  private launch(lessonId: string, stepId: string, queue: string[] | null): void {
     this.confirming = false;
     if (this.activities?.startStep(lessonId, stepId)) {
       this.activeStep = { lessonId, stepId };
+      this.lessonQueue = queue;
+      this.resultRecorded = false;
+      this.lessonFinished = false;
       this.setView('activity');
     } else {
       this.notice('这个练习暂时不可用 Not available');
@@ -383,7 +418,7 @@ export class PanelSystem extends createSystem({}) {
 
   private playAgain(): void {
     const step = this.activeStep;
-    if (step && this.view === 'activity' && this.activities?.view()?.result) this.launch(step.lessonId, step.stepId);
+    if (step && this.view === 'activity' && this.activities?.view()?.result) this.launch(step.lessonId, step.stepId, this.lessonQueue);
   }
 
   /** As in 2D: Exit pauses and asks first; answers so far are kept either way. */
@@ -410,6 +445,7 @@ export class PanelSystem extends createSystem({}) {
 
   private leaveActivity(): void {
     this.confirming = false;
+    this.lessonQueue = null;
     this.activities?.dismiss();
     this.setView('lessons');
   }
@@ -420,7 +456,22 @@ export class PanelSystem extends createSystem({}) {
     // Leaving mid-run abandons it and returns to the step list (as in 2D).
     if (view?.result?.status === 'abandoned') this.leaveActivity();
     else if (!view) this.setView('lessons');
-    else this.renderActivity();
+    else {
+      if (view.result?.status === 'completed') this.recordResult();
+      this.renderActivity();
+    }
+  }
+
+  /** Saves a completed step as its lesson's checkpoint, once per run (shared with 2D). */
+  private recordResult(): void {
+    const step = this.activeStep;
+    const context = this.context;
+    const lesson = LESSONS.find((l) => l.id === step?.lessonId);
+    if (this.resultRecorded || !step || !context || !lesson) return;
+    this.resultRecorded = true;
+    const before = lessonStatus(lesson, context.lessonProgress(lesson.id));
+    context.completeStep(lesson, step.stepId);
+    this.lessonFinished = before !== 'completed' && lessonStatus(lesson, context.lessonProgress(lesson.id)) === 'completed';
   }
 
   private renderActivity(): void {
@@ -437,7 +488,9 @@ export class PanelSystem extends createSystem({}) {
     this.setHeader(label.zh, color);
 
     let status: string;
-    if (result?.score) status = STATUS.complete;
+    const lesson = LESSONS.find((l) => l.id === this.activeStep?.lessonId);
+    if (result && this.lessonFinished && lesson) status = `第${DAY_ZH[lesson.day] ?? lesson.day}天${STATUS.complete}`;
+    else if (result?.score) status = STATUS.complete;
     else if (result) status = [...new Set(result.introduced.map((r) => contentRegistry.exercise(r.conceptId).hanzi))].join(' ');
     else if (this.confirming) status = '退出这个练习? Leave?';
     else if (view.paused) status = '暂停';
@@ -453,7 +506,6 @@ export class PanelSystem extends createSystem({}) {
     this.setText('act-progress', progress);
 
     const running = !result;
-    if (result?.status === 'completed' && this.activeStep) this.completed.add(`${this.activeStep.lessonId}/${this.activeStep.stepId}`);
     this.show('act-confirm', running && this.confirming);
     this.show('act-tools', !(running && this.confirming));
     this.show('btn-act-again', !running && Boolean(this.activeStep));
@@ -469,7 +521,8 @@ export class PanelSystem extends createSystem({}) {
     this.show('btn-act-resume', running && view.paused);
     this.show('btn-act-exit', running);
     this.show('btn-act-start', running && view.canStart);
-    this.show('btn-act-continue', running && view.canContinue);
+    const hasNext = !running && result?.status === 'completed' && (this.lessonQueue?.length ?? 0) > 0;
+    this.show('btn-act-continue', (running && view.canContinue) || hasNext);
     this.show('btn-act-back', !running);
   }
 

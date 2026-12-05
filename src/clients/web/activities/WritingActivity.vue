@@ -201,10 +201,12 @@ onBeforeUnmount(() => {
     :total="state.order.length"
     :paused="paused"
     can-replay
-    :can-hint="phase === 'recall' && state.hints.length < 2"
+    :can-hint="phase === 'recall' && !state.hints.includes('outline')"
+    :can-pinyin="phase !== 'complete' && !state.pinyinShown"
     :can-skip="phase !== 'feedback'"
     @replay="replay"
     @hint="hint"
+    @pinyin="dispatch({ type: 'hint', kind: 'pinyin', atMs: now() })"
     @skip="skip"
     @pause="pause"
     @resume="resume"
@@ -223,6 +225,7 @@ onBeforeUnmount(() => {
         >
           <ActIcon :name="audioMissing ? 'mute' : 'sound'" :size="36" />
         </button>
+        <p v-if="state.pinyinShown" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="writing-pinyin">{{ concept.pinyin }}</p>
         <span v-if="phase === 'observe'" class="selection__demo-badge" data-testid="writing-demo"><ActIcon name="play" /> <span lang="zh-Hans">示范</span></span>
       </div>
 

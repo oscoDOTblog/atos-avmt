@@ -49,6 +49,41 @@ describe('LocalData', () => {
     expect(data.snapshot.dirty).toBe(false);
   });
 
+  it('saves a completed lesson step at once and loads it back', async () => {
+    const store = createMemoryStore();
+    const lesson = { id: 'lesson.foundations-01', steps: [{ id: 'a' }, { id: 'b' }] };
+    const data = new LocalData({
+      openStore: async () => store,
+      now: () => new Date('2026-12-04T10:00:00Z'),
+      uuid: () => 'uuid-1',
+      lessonIds: [lesson.id],
+    });
+    await data.init();
+    expect(data.lessonProgress(lesson.id).completedStepIds).toEqual([]);
+    expect(await data.completeStep(lesson, 'a')).toBe(true);
+    expect(await store.get('lessonProgress', lesson.id)).toMatchObject({ completedStepIds: ['a'], updatedAt: '2026-12-04T10:00:00.000Z' });
+    // Completing it again does not rewrite the record.
+    await store.put('lessonProgress', lesson.id, { lessonId: lesson.id, completedStepIds: ['a'], completedAt: null, updatedAt: '2026-12-04T09:00:00.000Z' });
+    expect(await data.completeStep(lesson, 'a')).toBe(true);
+    expect(await store.get('lessonProgress', lesson.id)).toMatchObject({ updatedAt: '2026-12-04T09:00:00.000Z' });
+
+    const reopened = new LocalData({ openStore: async () => store, now: () => new Date(), uuid: () => 'uuid-1', lessonIds: [lesson.id] });
+    await reopened.init();
+    expect(reopened.lessonProgress(lesson.id).completedStepIds).toEqual(['a']);
+  });
+
+  it('keeps lesson progress in memory, unsaved, when the stored checkpoint is invalid', async () => {
+    const store = createMemoryStore();
+    const lesson = { id: 'lesson.foundations-01', steps: [{ id: 'a' }] };
+    await store.put('lessonProgress', lesson.id, { broken: true });
+    const data = new LocalData({ openStore: async () => store, now: () => new Date('2026-12-04T10:00:00Z'), uuid: () => 'u', lessonIds: [lesson.id] });
+    await data.init();
+    expect(data.snapshot.invalid).toEqual(['lessonProgress']);
+    expect(await data.completeStep(lesson, 'a')).toBe(false);
+    expect(data.lessonProgress(lesson.id).completedAt).toBe('2026-12-04T10:00:00.000Z');
+    expect(await store.get('lessonProgress', lesson.id)).toEqual({ broken: true });
+  });
+
   it('reports a temporary session on the memory fallback', async () => {
     const data = make(async () => createMemoryStore());
     await data.init();

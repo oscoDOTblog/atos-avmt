@@ -35,3 +35,15 @@ Until now pinyin was an optional assistance setting: "显示拼音 / Show pinyin
   - E2E tests stub a Mandarin voice and check that pinyin stays hidden until the hint, and that a hinted answer is excluded from the independent score.
   - The contrast test includes revealed option pinyin.
   - In IWER, the AR 拼 button hides after use and the Hanzi cards then show pinyin.
+
+## Update 2026-12-04: Stroke Master
+
+At the owner's request, Stroke Master gets the same 拼 hint in 2D and AR.
+
+- **What it reveals.** The pinyin of the character's word, under the prompt picture. In AR it is a caption band on the prompt card.
+- **Per stage.** It shows for the current character's stage only. Tracing and writing from memory are separate questions, so recall starts hidden again.
+- **Evidence.**
+  - While observing or tracing, and once a character is done, it is free (decision 5). Tracing is already assisted.
+  - In recall it is recorded as a `pinyin` hint and the character is assisted.
+  - The stroke and outline hints stay available after it.
+- **Version.** Stroke Master moves to version 2 (decision 4).

@@ -84,6 +84,7 @@ import type { StrokePoint } from '../../../core/writing/stroke.js';
 import { stepKey } from '../../../core/curriculum/introductions.js';
 import {
   type CardArt,
+  type PictureArt,
   CARD_PX,
   artKey,
   cardArtReady,
@@ -822,8 +823,8 @@ export class ActivitySystem extends createSystem({
       canStart: live && s?.phase === 'observe',
       canContinue: live && s?.phase === 'feedback',
       canReplay: live,
-      canHint: live && s?.phase === 'recall' && s.hints.length < 2,
-      canPinyin: false,
+      canHint: live && s?.phase === 'recall' && !s.hints.includes('outline'),
+      canPinyin: live && !s?.pinyinShown,
       canSkip: live && s?.phase !== 'feedback',
       canPrevious: false,
       canNext: false,
@@ -850,6 +851,8 @@ export class ActivitySystem extends createSystem({
         return this.dispatchWriting({ type: 'pause', atMs });
       case 'hint':
         return this.dispatchWriting({ type: 'hint', kind: run.state.hints.includes('stroke') ? 'outline' : 'stroke', atMs });
+      case 'pinyin':
+        return this.dispatchWriting({ type: 'hint', kind: 'pinyin', atMs });
       case 'replay': {
         if (run.state.clock.paused) return;
         this.dispatchWriting({ type: 'replay', atMs });
@@ -1207,7 +1210,7 @@ export class ActivitySystem extends createSystem({
     card.art = key;
   }
 
-  private picture(concept: ExerciseConcept, quantity?: number): CardArt {
+  private picture(concept: ExerciseConcept, quantity?: number): PictureArt {
     const context = this.context;
     return pictureArt(concept, (path) => (context ? context.assetUrl(path) : path), quantity);
   }
@@ -1251,7 +1254,8 @@ export class ActivitySystem extends createSystem({
       }
       const concept = contentRegistry.exercise(currentItem(s).conceptId);
       this.place(prompt, writingPromptSlot());
-      this.paint(prompt, this.picture(concept));
+      const picture = this.picture(concept);
+      this.paint(prompt, s.pinyinShown ? { ...picture, caption: concept.pinyin } : picture);
       prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? FRAME_OK : FRAME_IDLE);
       prompt.faceMaterial.color.setHex(FACE_LIVE);
       this.show(prompt, true, !s.clock.paused);

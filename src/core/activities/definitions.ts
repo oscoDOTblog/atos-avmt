@@ -34,7 +34,7 @@ export const ACTIVITY_DEFINITIONS: Readonly<Record<ActivityId, ActivityDefinitio
   'sound-hunt': { id: 'sound-hunt', version: 2, skills: ['listening'], scored: true, milestone: 'M2' },
   'character-smash': { id: 'character-smash', version: 2, skills: ['reading'], scored: true, milestone: 'M2' },
   'number-rush': { id: 'number-rush', version: 2, skills: ['reading'], scored: true, milestone: 'M2' },
-  'stroke-master': { id: 'stroke-master', version: 1, skills: ['writing'], scored: true, milestone: 'M3' },
+  'stroke-master': { id: 'stroke-master', version: 2, skills: ['writing'], scored: true, milestone: 'M3' },
   'memory-chamber': { id: 'memory-chamber', version: 1, skills: ['visual-recall'], scored: true, milestone: 'M3' },
   'tone-master': { id: 'tone-master', version: 1, skills: ['tone'], scored: true, milestone: 'M5' },
   'color-conflict': { id: 'color-conflict', version: 1, skills: ['reading', 'listening'], scored: true, milestone: 'M5' },

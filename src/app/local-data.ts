@@ -4,9 +4,16 @@
 // §1.1, §4.1).
 //
 // Saving: settings are debounced (250 ms) and flushed on route/session exit;
-// onboarding changes are written immediately. A store that held an invalid
+// onboarding changes and lesson checkpoints (ADR 0013) are written immediately. A store that held an invalid
 // record is never written to until the user explicitly resets it.
 
+import {
+  completeStep as completeLessonStep,
+  emptyLessonProgress,
+  type LessonProgress,
+  type LessonSteps,
+} from '../core/curriculum/lesson-progress.js';
+import { loadLessonProgress, saveLessonProgress } from '../shared/storage/lesson-progress.js';
 import type { LocalStore, StoreName } from '../shared/storage/local-store.js';
 import {
   loadOnboarding,
@@ -33,6 +40,8 @@ export interface LocalDataState {
   profile: Profile | null;
   settings: Settings;
   onboarding: OnboardingState;
+  /** Checkpoint per Foundations lesson, keyed by lesson ID. */
+  lessons: Readonly<Record<string, LessonProgress>>;
   /** Stores whose stored record was invalid; left untouched and not written. */
   invalid: StoreName[];
   /** The last write failed; changes are kept in memory until a retry. */
@@ -46,6 +55,8 @@ export interface LocalDataDeps {
   now: () => Date;
   uuid: () => string;
   saveDelayMs?: number;
+  /** Lessons whose checkpoints are loaded at start. */
+  lessonIds?: readonly string[];
 }
 
 type Listener = (state: Readonly<LocalDataState>) => void;
@@ -56,6 +67,7 @@ export class LocalData {
     profile: null,
     settings: defaultSettings(),
     onboarding: { '2d': { ...NOT_STARTED }, ar: { ...NOT_STARTED } },
+    lessons: {},
     invalid: [],
     saveFailed: false,
     dirty: false,
@@ -107,10 +119,12 @@ export class LocalData {
         ar: await guard('settings', () => loadSettingsScope(store, 'ar'), defaults.ar),
       };
       const onboarding = await guard('onboarding', () => loadOnboarding(store), this.state.onboarding);
+      const lessons = await guard('lessonProgress', () => loadLessonProgress(store, this.deps.lessonIds ?? []), {});
       this.set({
         profile,
         settings,
         onboarding,
+        lessons,
         invalid,
         status: invalid.length > 0 ? 'invalid' : store.persistent ? 'saved' : 'temporary',
       });
@@ -168,6 +182,33 @@ export class LocalData {
       return true;
     } catch (error) {
       console.error('[AVMT] onboarding save failed', error);
+      this.set({ saveFailed: true });
+      return false;
+    }
+  }
+
+  /** A lesson's checkpoint (empty if never started). */
+  lessonProgress(lessonId: string): Readonly<LessonProgress> {
+    return this.state.lessons[lessonId] ?? emptyLessonProgress(lessonId);
+  }
+
+  /**
+   * Records a completed lesson step and saves the checkpoint at once. A step
+   * already completed changes nothing and is not written again.
+   */
+  async completeStep(lesson: LessonSteps, stepId: string): Promise<boolean> {
+    const before = this.lessonProgress(lesson.id);
+    const after = completeLessonStep(lesson, before, stepId, this.deps.now().toISOString());
+    if (after === before) return true;
+    this.set({ lessons: { ...this.state.lessons, [lesson.id]: after } });
+    const store = this.writableStore('lessonProgress');
+    if (!store) return false;
+    try {
+      await saveLessonProgress(store, after);
+      this.set({ saveFailed: false });
+      return true;
+    } catch (error) {
+      console.error('[AVMT] lesson progress save failed', error);
       this.set({ saveFailed: true });
       return false;
     }

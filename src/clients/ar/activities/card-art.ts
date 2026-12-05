@@ -4,17 +4,26 @@
 // pinyin and, in Object Discovery, the radical variant forms.
 import type { ExerciseConcept } from '../../../content/registry.js';
 
+/** A picture card can carry a caption band (the pinyin hint, ADR 0007). */
+interface Captioned {
+  caption?: string;
+}
+
+/** What a picture card can show: never text, except a caption band (ADR 0006/0008). */
+export type PictureArt =
+  | ({ kind: 'image'; url: string } & Captioned)
+  | ({ kind: 'emoji'; text: string } & Captioned)
+  | ({ kind: 'dots'; count: number } & Captioned)
+  | ({ kind: 'blank' } & Captioned);
+
 export type CardArt =
-  | { kind: 'image'; url: string }
-  | { kind: 'emoji'; text: string }
-  | { kind: 'dots'; count: number }
+  | PictureArt
   | { kind: 'hanzi'; text: string; pinyin?: string; variants?: string }
   | { kind: 'sound'; pinyin?: string }
   /** Memory grid: a hidden place (the same for full and empty cells). */
   | { kind: 'back' }
   /** Number Order: the numbers found so far, then the place for the next one. */
-  | { kind: 'sequence'; items: string[]; next: number }
-  | { kind: 'blank' };
+  | { kind: 'sequence'; items: string[]; next: number };
 
 export const CARD_PX = 256;
 const INK = '#223a30';
@@ -25,7 +34,7 @@ const BACK_LINE = '#d9b98c';
 const FONT_FAMILY = 'AVMT SC AR';
 
 /** The referent of a concept, as a picture card. `resolve` maps a site path to a URL. */
-export function pictureArt(concept: ExerciseConcept, resolve: (path: string) => string, quantity?: number): CardArt {
+export function pictureArt(concept: ExerciseConcept, resolve: (path: string) => string, quantity?: number): PictureArt {
   const count = quantity ?? (concept.placeholder || concept.image ? undefined : concept.quantity);
   if (count !== undefined) return { kind: 'dots', count };
   if (concept.image) return { kind: 'image', url: resolve(concept.image) };
@@ -97,6 +106,7 @@ export function useFallbackCardFont(): void {
  * a card never shows the fallback font's boxes; pictures wait for loading.
  */
 export function cardArtReady(art: CardArt): boolean {
+  if ('caption' in art && art.caption && !fontLoaded) return false;
   if (art.kind === 'image') return cardImageReady(art.url);
   if (art.kind === 'hanzi' || art.kind === 'sequence' || (art.kind === 'sound' && art.pinyin)) return fontLoaded;
   return true;
@@ -139,6 +149,19 @@ function drawSpeaker(ctx: CanvasRenderingContext2D, cy: number): void {
     ctx.arc(cx - 4, cy, r, -Math.PI / 4, Math.PI / 4);
     ctx.stroke();
   }
+}
+
+function drawCaption(ctx: CanvasRenderingContext2D, text: string): void {
+  const band = 56;
+  ctx.fillStyle = PAPER;
+  ctx.globalAlpha = 0.92;
+  ctx.fillRect(0, CARD_PX - band, CARD_PX, band);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `38px "${FONT_FAMILY}", sans-serif`;
+  ctx.fillText(text, CARD_PX / 2, CARD_PX - band / 2 + 2, CARD_PX - 16);
 }
 
 function drawBack(ctx: CanvasRenderingContext2D): void {
@@ -222,4 +245,5 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
     case 'blank':
       break;
   }
+  if ('caption' in art && art.caption && fontLoaded) drawCaption(ctx, art.caption);
 }

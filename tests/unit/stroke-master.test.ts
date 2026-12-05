@@ -123,6 +123,33 @@ describe('Stroke Master: recall and hints', () => {
     expect(act(startStrokeMaster(config(true), 0), { type: 'hint', kind: 'stroke' }).hints).toEqual([]);
   });
 
+  it('pinyin (ADR 0007): free while observing and tracing, assisted in recall, shown for one stage only', () => {
+    let s = startStrokeMaster(config(true), at());
+    s = act(s, { type: 'hint', kind: 'pinyin' });
+    expect(s.pinyinShown).toBe(true);
+    expect(s.hints).toEqual([]);
+    expect(act(s, { type: 'hint', kind: 'pinyin' })).toBe(s);
+    s = writeAll(act(s, { type: 'watched' }));
+    expect(s.evidence[0]).toMatchObject({ assisted: true, hints: [] });
+    // Recall starts with pinyin hidden again; asking for it makes the answer assisted.
+    s = act(s, { type: 'continue' });
+    expect(s.phase).toBe('recall');
+    expect(s.pinyinShown).toBe(false);
+    s = act(s, { type: 'hint', kind: 'pinyin' });
+    // The stroke hints stay available after pinyin.
+    s = act(s, { type: 'hint', kind: 'stroke' });
+    expect(s.hints).toEqual(['pinyin', 'stroke']);
+    s = writeAll(s);
+    expect(s.evidence[1]).toMatchObject({ correct: true, assisted: true, hints: ['pinyin', 'stroke'] });
+    // Free once the character is done; the next character starts hidden.
+    s = act(s, { type: 'hint', kind: 'stroke' });
+    expect(s.phase).toBe('feedback');
+    s = act(act(s, { type: 'hint', kind: 'pinyin' }), { type: 'continue' });
+    expect(s.evidence[1].hints).toEqual(['pinyin', 'stroke']);
+    expect(s.pinyinShown).toBe(false);
+    expect(s.result).toBeUndefined();
+  });
+
   it('undo and clear remove accepted strokes without changing the verdict', () => {
     let s = recallFirst();
     while (currentItem(s).template.strokes.length < 2) s = act(s, { type: 'skip' });
