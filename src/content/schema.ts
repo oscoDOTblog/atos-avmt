@@ -142,6 +142,7 @@ export interface VocabularyItem {
   characterIds: string[];
   audioId: string;
   imageId?: string;
+  cardId?: string;
   modelId?: string;
   demonstrationId?: string;
   /** Numeric value of a number word. */

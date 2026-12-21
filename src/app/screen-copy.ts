@@ -71,7 +71,7 @@ export const COPY = {
   menu: { zh: '菜单', en: 'Menu' },
   foundations: { zh: '入门学习', en: 'Foundations' },
   allLessons: { zh: '所有课程', en: 'All lessons' },
-  homeDraft: { zh: '第一周，第一到八天（草稿，临时图片，部分临时语音）。', en: 'Week 1, Days 1-8 (draft, placeholder pictures, some placeholder voice).' },
+  homeDraft: { zh: '第一周，第一到八天（草稿）。', en: 'Week 1, Days 1-8 (draft).' },
   draftNotice: { zh: '草稿内容：尚未审核。', en: 'Draft content: not yet reviewed.' },
   spatial: { zh: '空间学习', en: 'Spatial Training' },
   arTutorial: { zh: '空间教程', en: 'AR tutorial' },

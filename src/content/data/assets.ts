@@ -2,8 +2,8 @@
 // Amazon Polly (cmn-CN, Zhiyu) by `npm run content:audio` on the owner's
 // machine; a clip is present once `audio-manifest.json` records it for the
 // asset's current text, and stays draft until the owner reviews it. Object
-// models will come from Poly Pizza (CC0 or CC-BY, author and source recorded
-// on download); demonstrations are original. See ADR 0006 and ADR 0008.
+// models and cards are built together offline (ADR 0015).
+import OBJECTS from './object-manifest.json';
 import type { AssetRecord, AudioClipRecord, ImportedImageRecord, StrokeDataRecord } from '../schema.js';
 import AUDIO_MANIFEST from './audio-manifest.json';
 import { CHARACTERS } from './characters.js';
@@ -54,14 +54,20 @@ const images = VOCABULARY.filter((v) => v.imageId).map<AssetRecord>((v) => {
   };
 });
 
-const models = VOCABULARY.filter((v) => v.modelId).map<AssetRecord>((v) => ({
-  id: v.modelId as string,
-  kind: 'model',
-  path: `assets/models/${key(v.modelId as string)}.glb`,
-  status: 'planned',
-  source: { provider: 'poly-pizza' },
-  review: DRAFT,
-}));
+const objects = VOCABULARY.flatMap<AssetRecord>((v) => {
+  if (!v.modelId || !v.cardId) return [];
+  const slug = key(v.modelId);
+  const common = {
+    status: Object.hasOwn(OBJECTS, slug) ? 'present' : 'planned',
+    licenseId: 'AVMT-original',
+    source: { provider: 'avmt', title: 'AVMT Foundations · Astra-assisted Blender recipes' },
+    review: DRAFT,
+  } as const;
+  return [
+    { ...common, id: v.modelId, kind: 'model', path: `assets/models/${slug}.glb` },
+    { ...common, id: v.cardId, kind: 'image', path: `assets/cards/${slug}.png` },
+  ];
+});
 
 const demonstrations = VOCABULARY.filter((v) => v.demonstrationId).map<AssetRecord>((v) => ({
   id: v.demonstrationId as string,
@@ -101,4 +107,4 @@ const strokes = CHARACTERS.filter((c) => c.strokeAssetId).map<AssetRecord>((c) =
   };
 });
 
-export const ASSETS: readonly AssetRecord[] = [...speech, ...images, ...models, ...demonstrations, ...strokes];
+export const ASSETS: readonly AssetRecord[] = [...speech, ...images, ...objects, ...demonstrations, ...strokes];

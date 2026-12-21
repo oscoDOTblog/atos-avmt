@@ -1,4 +1,6 @@
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import objects from '../../src/content/data/object-manifest.json';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../src/content/catalog';
@@ -160,7 +162,7 @@ describe('validator rules', () => {
 
   it('checks licences, attribution and files for present assets', () => {
     const s = clone();
-    Object.assign(asset(s, 'model.cat'), { status: 'present', licenseId: 'CC-BY-4.0' });
+    Object.assign(asset(s, 'model.cat'), { source: { provider: 'poly-pizza' }, status: 'present', licenseId: 'CC-BY-4.0' });
     Object.assign(asset(s, 'audio.cat'), { status: 'present', licenseId: 'CC0-1.0' });
     expect(codes(s, { fileExists: () => false })).toEqual(
       expect.arrayContaining(['SOURCE_URL', 'ATTRIBUTION', 'MISSING_FILE', 'LICENSE_MISMATCH']),
@@ -199,7 +201,9 @@ describe('content registry views', () => {
     for (const v of CONTENT.vocabulary) {
       const view = registry.exercise(v.id);
       const present = (id?: string) => CONTENT.assets.find((a) => a.id === id)?.status === 'present';
-      const extra = v.quantity ? ['quantity'] : present(v.imageId) ? ['image'] : ['placeholder'];
+      const extra = v.quantity ? ['quantity'] : present(v.cardId) || present(v.imageId) ? ['image'] : ['placeholder'];
+      if (present(v.cardId) && present(v.imageId)) extra.push('fallbackImage');
+      if (present(v.modelId)) extra.push('model');
       if (present(v.audioId)) extra.push('audio');
       if (v.characterIds.length === 1 && CONTENT.characters.find((c) => c.id === v.characterIds[0])?.variants) extra.push('variants');
       if (v.spokenText) extra.push('spokenText');
@@ -207,6 +211,35 @@ describe('content registry views', () => {
       expect(view).not.toHaveProperty('devGloss');
       expect(view.hanzi).toMatch(/^\p{Script=Han}+$/u);
     }
+  });
+
+  it('pairs every original with the exact card and GLB generated together', () => {
+    const keys = CONTENT.vocabulary.filter((v) => v.modelId).map((v) => v.modelId!.slice(6));
+    expect(Object.keys(objects).sort()).toEqual(keys.sort());
+    for (const [key, spec] of Object.entries(objects)) {
+      const view = registry.exercise(`vocab.${key}`);
+      expect(view.image).toBe(`/assets/cards/${key}.png`);
+      expect(view.model).toBe(`/assets/models/${key}.glb`);
+      for (const [path, digest] of [[view.image!, spec.cardSha256], [view.model!, spec.modelSha256]]) {
+        const bytes = readFileSync(join(process.cwd(), 'public', path));
+        expect(createHash('sha256').update(bytes).digest('hex'), path).toBe(digest);
+        if (path.endsWith('.png')) {
+          expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20), bytes[25]]).toEqual([256, 256, 6]);
+        } else {
+          expect(bytes.toString('ascii', 0, 4)).toBe('glTF');
+          expect(bytes.readUInt32LE(8)).toBe(bytes.length);
+        }
+      }
+    }
+  });
+
+  it('keeps picture alternatives if a card is unavailable', () => {
+    const s = clone();
+    expect(registry.exercise('vocab.water').fallbackImage).toBe('/assets/images/water.webp');
+    for (const key of ['water', 'book']) asset(s, `image.card.${key}`).status = 'planned';
+    const partial = createRegistry(s);
+    expect(partial.exercise('vocab.water').image).toBe('/assets/images/water.webp');
+    expect(partial.exercise('vocab.book').placeholder).toBe('📖');
   });
 
   it('exposes media paths once an asset is present', () => {

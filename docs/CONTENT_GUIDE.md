@@ -101,7 +101,7 @@ interface AssetRef { id: string; path: string; sha256: string; licenseId: string
 interface VocabularyItem {
   id: string; hanzi: string; pinyin: string; category: string;
   characterIds: string[]; audioId: string;
-  imageId?: string; modelId?: string; demonstrationId?: string;
+  imageId?: string; cardId?: string; modelId?: string; demonstrationId?: string;
   skills: Skill[]; tags: string[];
 }
 interface CharacterItem {
@@ -143,7 +143,7 @@ Example vocabulary record (illustrative IDs; validator must require actual catal
   "category": "food",
   "characterIds": ["char.苹", "char.果"],
   "audioId": "audio.apple",
-  "imageId": "image.apple",
+  "cardId": "image.card.apple",
   "modelId": "model.apple",
   "skills": ["listening", "reading", "visual-recall"],
   "tags": ["countable", "physical-object"]
@@ -156,6 +156,7 @@ Example vocabulary record (illustrative IDs; validator must require actual catal
 |---|---|
 | `npm run content:validate` | Validate schemas, IDs, references, prerequisites, lesson ordering, allowed modes and asset availability; fail build on missing required data |
 | `npm run content:audio` | Implemented ([ADR 0008](adr/0008-week-1-and-audio-script.md)): generate missing/changed speech clips with Polly from the local AWS credential chain, request hash, bounded concurrency; `--dry-run`, `--day N`, `--id`, `--force`, `--reuse` (dtp-manny clips with identical text and voice) |
+| `npm run content:objects` | Generate the original GLB and matching 256 px transparent PNG for every object with Python 3 and Blender 4.x on PATH. Append `-- cat dog` to rebuild selected keys ([ADR 0015](adr/0015-original-vocabulary-objects.md)). |
 | `npm run content:images -- --from <dtp-manny>` | Implemented ([ADR 0008](adr/0008-week-1-and-audio-script.md)): import the owner's dtp-manny card pictures for concepts with an `imageId`, as 320 px WebP with provenance in `image-manifest.json`; numbers excluded |
 | `npm run content:strokes` | Implemented ([ADR 0011](adr/0011-m3-start-and-stroke-data.md)): fetch the pinned hanzi-writer-data 2.0.1 tarball (`npm pack`, integrity checked) or `--from <dir>`, convert medians to the unit square (y down), keep outlines, check stroke counts against the catalog, write `public/assets/strokes/<code point>.json` with the Arphic PL modification notice, the unaltered `ARPHICPL.TXT` and `stroke-manifest.json`; `--dry-run` |
 | `npm run content:build` | Build versioned manifest, hashes, byte sizes, shared and mode-specific asset packs |
@@ -165,7 +166,14 @@ Audio: Amazon Polly `cmn-CN`, Zhiyu neural when available in selected region, co
 
 Strokes: evaluate Hanzi Writer Data / Make Me a Hanzi as a candidate, pin version and verify its data license separately from animation library [R11]. Keep required notices and redistribution obligations. Normalize median coordinates including original y-axis orientation and preserve stroke order. Store outlines for animation/tracing and medians for evaluation. Review samples against standard simplified forms. Reuse existing flashcard audio/stroke data only after verifying IDs, rights, pronunciation and coordinate conventions.
 
-Assets: begin with simple original meshes for common props, licensed GLB models as necessary; 2D illustrations use same referent, distinct size/shape, neutral background. Store source attribution/license, author and source URL for each external asset. No externally hosted required resources at runtime. Each vocabulary concept needs at least one unambiguous visual/demonstration and approved audio. AR may use image cards when a model adds no benefit, provided the exercise remains understandable. Asset budgets: shared audio compressed mono where suitable; typical model texture ≤512–1024 px, no dynamic shadows initially. Validate audio, images and models in both modes.
+**Authoring a vocabulary object**
+
+1. Give the vocabulary entry a unique key and `visual: true`. This creates `model.<key>` and `image.card.<key>`. Keep `imageId` for an imported picture when one exists.
+2. Add the shape in `scripts/objects/models.py` or `forms.py`, use the shared `ink.json` palette and register the view in `build.py` under `CAMERAS`. Pick an angle that makes the word recognizable without a label.
+3. Run `npm run content:objects -- tea` with the relevant key. The script exports the GLB, reopens it in Blender and renders the card. Inspect the PNG at lesson size and the reverse view in `artifacts/objects/<key>/`. The local `source.blend` is also there. Edit the recipe to make changes survive regeneration.
+4. Commit the recipes, `public/assets/models/<key>.glb`, `public/assets/cards/<key>.png` and `src/content/data/object-manifest.json` together. The manifest records angles, triangles and both SHA-256 hashes. Run `npm run check` to catch missing files and mismatched hashes. Keep both records draft until reviewed.
+
+Store source attribution/license, author and source URL for each external asset. No externally hosted required resources at runtime. Each vocabulary concept needs at least one unambiguous visual/demonstration and approved audio. AR may use image cards when a model adds no benefit, provided the exercise remains understandable. Asset budgets: shared audio compressed mono where suitable; typical model texture ≤512–1024 px, no dynamic shadows initially. Validate audio, images and models in both modes.
 
 ### 4.2 Authoring and language QA gates
 

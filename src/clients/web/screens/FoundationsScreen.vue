@@ -135,8 +135,8 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
       </h1>
       <p class="banner banner--warn" data-testid="draft-notice">
         <span>
-          <span lang="zh-Hans">草稿内容：尚未审核。图片是临时的；没有录音的词用临时语音。</span>
-          <span lang="en"> Draft content: not yet reviewed. Pictures are placeholders; words without a clip use a placeholder voice.</span>
+          <span lang="zh-Hans">{{ COPY.draftNotice.zh }}</span>
+          <span lang="en"> {{ COPY.draftNotice.en }}</span>
         </span>
       </p>
 

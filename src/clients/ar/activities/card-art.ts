@@ -2,6 +2,7 @@
 // picture card is never text (the concept's picture, an emoji stand-in or a
 // counted set of dots, ADR 0006/0008); a written card shows Hanzi, optional
 // pinyin and, in Object Discovery, the radical variant forms.
+import { PLACEHOLDER_EMOJI } from '../../../content/data/placeholders.js';
 import type { ExerciseConcept } from '../../../content/registry.js';
 
 /** A picture card can carry a caption band (the pinyin hint, ADR 0007). */
@@ -11,7 +12,7 @@ interface Captioned {
 
 /** What a picture card can show: never text, except a caption band (ADR 0006/0008). */
 export type PictureArt =
-  | ({ kind: 'image'; url: string } & Captioned)
+  | ({ kind: 'image'; url: string; modelKey?: string } & Captioned)
   | ({ kind: 'emoji'; text: string } & Captioned)
   | ({ kind: 'dots'; count: number } & Captioned)
   | ({ kind: 'blank' } & Captioned);
@@ -65,8 +66,12 @@ export function setCardPalette(next: CardPalette): void {
 export function pictureArt(concept: ExerciseConcept, resolve: (path: string) => string, quantity?: number): PictureArt {
   const count = quantity ?? (concept.placeholder || concept.image ? undefined : concept.quantity);
   if (count !== undefined) return { kind: 'dots', count };
-  if (concept.image) return { kind: 'image', url: resolve(concept.image) };
-  if (concept.placeholder) return { kind: 'emoji', text: concept.placeholder };
+  const modelKey = concept.model?.match(/\/models\/([a-z-]+)\.glb$/)?.[1];
+  for (const path of [concept.image, concept.fallbackImage]) {
+    if (path && !failedImages.has(resolve(path))) return { kind: 'image', url: resolve(path), modelKey };
+  }
+  const emoji = concept.placeholder ?? PLACEHOLDER_EMOJI[concept.id];
+  if (emoji) return { kind: 'emoji', text: emoji };
   return { kind: 'blank' };
 }
 
@@ -77,6 +82,7 @@ export function writtenArt(concept: ExerciseConcept, pinyin: boolean, variants =
   return art;
 }
 
+const failedImages = new Set<string>();
 const images = new Map<string, { image: HTMLImageElement; ready: Promise<void> }>();
 
 /** Loads a card picture once per page; resolves when it can be drawn. */
@@ -89,6 +95,7 @@ export function loadCardImage(url: string): Promise<void> {
       image.onload = () => resolve();
       image.onerror = () => {
         images.delete(url);
+        failedImages.add(url);
         reject(new Error(`card image failed: ${url}`));
       };
     });

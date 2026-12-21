@@ -74,11 +74,12 @@ test('Foundations lists Week 1 (Days 1–8) with every step playable in 2D', asy
 test('Object Discovery shows each item before moving on and lists what was introduced', async ({ page }) => {
   await page.getByTestId('step-d1-objects').click();
   const discovery = page.getByTestId('discovery-activity');
-  for (const hanzi of ['苹果', '水', '书']) {
+  for (const [hanzi, key] of [['苹果', 'apple'], ['水', 'water'], ['书', 'book']]) {
     await expect(page.getByTestId('discovery-hanzi')).toHaveText(hanzi);
     await expect(discovery).toHaveAttribute('data-inspected', 'true');
-    // 水 has its dtp-manny picture; 苹果 and 书 still use emoji stand-ins.
-    await expect(discovery.locator(hanzi === '水' ? '.visual__image' : '[data-placeholder]')).toBeVisible();
+    const picture = discovery.locator('.visual__image');
+    await expect(picture).toHaveJSProperty('src', new URL(`/assets/cards/${key}.png`, page.url()).href);
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(256);
     await expectNoEnglish(page, 'discovery-activity');
     await page.getByTestId('discovery-next').click();
   }
@@ -241,4 +242,28 @@ test('skip moves on without counting the question as wrong', async ({ page }) =>
     await page.getByTestId('activity-continue').click();
   }
   await expect(page.getByTestId('result-score')).toContainText('/ 2');
+});
+
+test('a missing render falls back to the original picture or emoji', async ({ page }) => {
+  await page.route('**/assets/cards/*.png', (route) => route.abort());
+  await page.getByTestId('step-d1-objects').click();
+  const discovery = page.getByTestId('discovery-activity');
+  await expect(discovery.locator('[data-placeholder]')).toHaveText('🍎');
+  await page.getByTestId('discovery-next').click();
+  const picture = discovery.locator('.visual__image');
+  await expect(picture).toHaveJSProperty('src', new URL('/assets/images/water.webp', page.url()).href);
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
+});
+
+test('Day 2 uses all five matching cards without requesting 3D assets', async ({ page }) => {
+  const models: string[] = [];
+  page.on('request', (r) => { if (r.url().endsWith('.glb')) models.push(r.url()); });
+  await page.getByTestId('step-d2-objects').click();
+  const picture = page.getByTestId('discovery-activity').locator('.visual__image');
+  for (const key of ['cat', 'dog', 'tea', 'banana', 'chair']) {
+    await expect(picture).toHaveJSProperty('src', new URL(`/assets/cards/${key}.png`, page.url()).href);
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(256);
+    await page.getByTestId('discovery-next').click();
+  }
+  expect(models).toEqual([]);
 });

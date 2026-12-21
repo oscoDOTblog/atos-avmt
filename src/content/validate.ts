@@ -150,6 +150,7 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
     }
     assetOfKind(v.id, v.audioId, 'audio', approved);
     assetOfKind(v.id, v.imageId, 'image', approved);
+    assetOfKind(v.id, v.cardId, 'image', approved);
     assetOfKind(v.id, v.modelId, 'model', approved);
     assetOfKind(v.id, v.demonstrationId, 'demonstration', approved);
     if (approved && chars.some((c) => c && c.review.status !== 'approved')) {

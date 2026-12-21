@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import objects from './content/data/object-manifest.json';
 import { AssetType, defineAssets } from '@iwsdk/core';
 import {
   createGallerySet,
@@ -28,7 +29,13 @@ const uikitml = (fileName: string, name: string) => ({
   name,
 });
 
+const vocabularyModels = Object.fromEntries(Object.keys(objects).map((key) => [
+  `model.${key}`,
+  { url: publicAssetUrl(`assets/models/${key}.glb`), type: AssetType.GLTF, priority: 'lazy' as const },
+]));
+
 export default defineAssets({
+  ...vocabularyModels,
   'studio-floor': createStudioFloor(),
   stage: createStage(),
   plinth: createPlinth(),

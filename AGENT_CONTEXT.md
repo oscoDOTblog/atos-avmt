@@ -38,7 +38,8 @@ each other (lint + tests/unit/boundaries.test.ts); routes assume origin-root
 hosting; the service worker precaches only the 2D shell and runs only in
 production builds; the 2D default theme is SAO with a Jade preset (ADR 0005,
 design skill `sao-ux-web`). M2 content sources (ADR 0006): Amazon Polly audio
-generated off-client, Poly Pizza models (CC0/CC-BY, attribution recorded), the
+generated off-client, original Blender models with matching rendered cards
+(`npm run content:objects`, ADR 0015 supersedes ADR 0006 decision 3), the
 owner reviews language; all content is draft until reviewed. Pinyin (ADR 0007):
 hidden by default, revealed per question by a pinyin hint, scored answers after
 it are assisted; no English hint; the Show pinyin setting is retired. Week 1
@@ -66,9 +67,9 @@ text stays hidden until it is ready (ADR 0009), IWER only.
 Roadmap (ADR 0010, owner decision 2026-12-03): V1 adds Number Order (M3), Radical Finder
 and a Head Count mode of Number Rush (M5), and a daily routine (stamps, unlocks, records) in M4.
 Speech stays out of V1. Weekly skill check in M6: three fixed activities, separate results, no combined score.
-M3 active from 2026-12-03 (owner decision, ADR 0011); M2 paused with its gate open; its deferred items
-(8 Poly Pizza models, the 你好 demonstration, owner review, `content:build`, Quest and novice
-evidence) are listed in ADR 0011 decision 1. M3 slice 1: `npm run content:strokes` imports pinned
+M3 active from 2026-12-03 (owner decision, ADR 0011); M2 paused with its gate open; eight draft model/card pairs are present
+(ADR 0015). The 你好 demonstration, owner review, `content:build`, Quest and novice
+evidence remain open (ADR 0011 decision 1). M3 slice 1: `npm run content:strokes` imports pinned
 hanzi-writer-data 2.0.1 (Arphic PL, owner-approved 2026-12-03) for the 11 writable characters;
 `src/core/writing/evaluate.ts` checks strokes in writing-surface coordinates (glyph inset 6%), synthetic fixtures only.
 M3 slice 2: Stroke Master (`src/core/activities/stroke-master.ts`, 2D `WritingActivity.vue`): observe → trace →
