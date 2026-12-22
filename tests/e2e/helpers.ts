@@ -161,3 +161,13 @@ export async function meetWeek1(page: Page): Promise<void> {
   );
   await expect(page.getByTestId("home-screen")).toBeVisible();
 }
+
+/** Moves on from the word on show, skipping its trace if it has one (ADR 0022). */
+export async function nextWord(page: Page): Promise<void> {
+  await expect(page.getByTestId("discovery-activity")).toHaveAttribute("data-inspected", "true");
+  const traces = /写一写/.test((await page.getByTestId("discovery-next").getAttribute("aria-label")) ?? "");
+  await page.getByTestId("discovery-next").click();
+  if (!traces) return;
+  await expect(page.getByTestId("writing-activity")).toHaveAttribute("data-phase", "observe");
+  await page.getByTestId("activity-skip").click();
+}

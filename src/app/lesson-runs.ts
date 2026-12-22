@@ -57,7 +57,7 @@ export interface WritingPlan {
 
 export type PlannedRun =
   | { kind: 'selection'; config: SelectionConfig }
-  | { kind: 'discovery'; config: DiscoveryConfig }
+  | { kind: 'discovery'; config: DiscoveryConfig; traces?: WritingPlan['characters'] }
   | ({ kind: 'writing' } & WritingPlan)
   | { kind: 'memory'; config: MemoryGridConfig }
   | { kind: 'later'; milestone: string };
@@ -85,25 +85,42 @@ export function findStep(lessonId: string, stepId: string): { lesson: Lesson; st
   return lesson && step ? { lesson, step } : undefined;
 }
 
+/** Stroke data for each concept to write, in order, without repeats. */
+function strokePaths(refs: readonly ConceptSkillRef[]): WritingPlan['characters'] {
+  return refs
+    .filter((r) => r.skill === 'writing')
+    .map((r) => ({ conceptId: r.conceptId, strokes: contentRegistry.strokes(r.conceptId) }))
+    .filter((c, i, all): c is { conceptId: string; strokes: string } => Boolean(c.strokes) && all.findIndex((o) => o.conceptId === c.conceptId) === i);
+}
+
+/** The trace of the word just shown in Object Discovery: watch, then follow (ADR 0022). */
+export function planTrace(discovery: DiscoveryConfig, traces: WritingPlan['characters'], conceptId: string): WritingPlan {
+  const runId = `${discovery.runId}:trace:${conceptId}`;
+  return {
+    characters: traces.filter((t) => t.conceptId === conceptId),
+    config: { runId, seed: hashSeed(runId), purpose: 'learn', mode: discovery.mode, guided: true, traceOnly: true, introduces: ['writing'] },
+  };
+}
+
 export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): PlannedRun {
   const runId = `${context.profileId}:${step.id}:${context.localDate}:${context.attempt}`;
   if (step.activityId === 'object-discovery') {
+    const traces = strokePaths(step.introduces);
     return {
       kind: 'discovery',
+      ...(traces.length > 0 ? { traces } : {}),
       config: {
         runId,
         purpose: step.purpose,
         mode: context.mode,
         conceptIds: stepConcepts(step),
-        introduces: [...new Set(step.introduces.map((r) => r.skill))],
+        introduces: [...new Set(step.introduces.map((r) => r.skill))].filter((skill) => skill !== 'writing'),
+        ...(traces.length > 0 ? { traces: traces.map((t) => t.conceptId) } : {}),
       },
     };
   }
   if (step.activityId === 'stroke-master') {
-    const characters = [...step.introduces, ...step.practices]
-      .filter((r) => r.skill === 'writing')
-      .map((r) => ({ conceptId: r.conceptId, strokes: contentRegistry.strokes(r.conceptId) }))
-      .filter((c, i, all): c is { conceptId: string; strokes: string } => Boolean(c.strokes) && all.findIndex((o) => o.conceptId === c.conceptId) === i);
+    const characters = strokePaths([...step.introduces, ...step.practices]);
     if (characters.length === 0) return { kind: 'later', milestone: ACTIVITY_DEFINITIONS[step.activityId].milestone };
     return {
       kind: 'writing',
@@ -174,7 +191,8 @@ export const metConcepts = (progressOf: (lessonId: string) => Readonly<LessonPro
 const DISCOVERED = new Map<string, Set<Skill>>();
 for (const step of LESSONS.flatMap((l) => l.steps)) {
   if (step.activityId !== 'object-discovery') continue;
-  for (const { conceptId, skill } of step.introduces) DISCOVERED.set(conceptId, (DISCOVERED.get(conceptId) ?? new Set()).add(skill));
+  // Not writing: an early introduction shows the word and leaves tracing to its own lesson.
+  for (const { conceptId, skill } of step.introduces.filter((r) => r.skill !== 'writing')) DISCOVERED.set(conceptId, (DISCOVERED.get(conceptId) ?? new Set()).add(skill));
 }
 
 function introductionFor(step: LessonStep, context: RunContext, conceptIds: readonly string[]): DiscoveryConfig | null {

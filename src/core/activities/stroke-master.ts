@@ -5,7 +5,8 @@
 // A learn step walks each character through observe (stroke order animated,
 // no input) → trace (the character shown, the next stroke highlighted) →
 // recall (written from its picture and sound, no guide). A review step asks
-// recall only, in a seeded order. Strokes are checked one at a time: a
+// recall only, in a seeded order. Object Discovery traces a new word with
+// `traceOnly`: observe → trace, leaving recall for later (ADR 0022). Strokes are checked one at a time: a
 // stroke that does not match is rejected with feedback and the learner
 // retries it, so a finished character always has every stroke in order.
 //
@@ -44,6 +45,8 @@ export interface StrokeMasterConfig {
   items: readonly WritingItem[];
   /** Observe and trace each character before writing it from memory (learn steps). */
   guided: boolean;
+  /** With `guided`: stop after the trace; writing from memory comes in a later step. */
+  traceOnly?: boolean;
   /** Skills introduced by finishing the trace of a character. */
   introduces: readonly Skill[];
 }
@@ -258,7 +261,7 @@ export function reduceStrokeMaster(state: StrokeMasterState, action: StrokeMaste
     }
     case 'continue': {
       if (state.phase !== 'feedback') return state;
-      if (state.stage === 'trace') {
+      if (state.stage === 'trace' && !state.config.traceOnly) {
         return { ...timed, ...freshCharacter, phase: 'recall', stage: 'recall', answerableAtMs: timed.clock.activeMs };
       }
       return nextItem(timed);

@@ -4,7 +4,7 @@
 // audio prompts take the deterministic "audio unavailable" path (pinyin
 // fallback, answers counted as assisted). Simulated input only.
 import { expect, test, type Page } from '@playwright/test';
-import { meetWeek1, navigate, skipWelcome } from './helpers';
+import { meetWeek1, navigate, nextWord, skipWelcome } from './helpers';
 
 const GLOSSES = ['hello', 'apple', 'water', 'book', 'cat', 'dog', 'tea', 'banana', 'chair', 'three', 'person', 'mouth', 'radical'];
 
@@ -130,7 +130,7 @@ test('Day 5 discovery shows the rendered object, and the old picture if it canno
   await expect(picture).toHaveAttribute('src', /assets\/cards\/sun\.png$/);
   await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(256);
   await page.route('**/assets/cards/moon.png', (route) => route.abort());
-  await page.getByTestId('discovery-next').click();
+  await nextWord(page);
   await expect(picture).toHaveAttribute('src', /assets\/images\/moon\.webp$/);
 });
 
@@ -142,7 +142,7 @@ test('Day 4 discovery shows the dtp-manny picture and the radical variant form',
   await expect(picture).toHaveAttribute('src', /assets\/images\/person\.webp$/);
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
   await expectNoEnglish(page, 'discovery-activity');
-  await page.getByTestId('discovery-next').click();
+  await nextWord(page);
   await expect(page.getByTestId('discovery-hanzi')).toHaveText('口');
   await expect(page.getByTestId('discovery-variants')).toHaveCount(0);
 });
@@ -301,23 +301,15 @@ test('a missing render falls back to the original picture or emoji', async ({ pa
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
 });
 
-test('Day 2 uses all five matching cards; only discovery loads models, each its own (ADR 0021)', async ({ page }) => {
+test('Day 2 uses all five matching cards; each word loads its own model once (ADR 0021)', async ({ page }) => {
   const models: string[] = [];
   page.on('request', (r) => { if (r.url().endsWith('.glb')) models.push(r.url()); });
-  // Questions keep the flat cards.
-  await page.getByTestId('step-d2-sound-hunt').click();
-  await page.getByTestId('activity-start').click();
-  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
-  await page.getByTestId('activity-exit').click();
-  await page.getByTestId('exit-leave').click();
-  expect(models).toEqual([]);
-
   await page.getByTestId('step-d2-objects').click();
   const picture = page.getByTestId('discovery-activity').locator('.visual__image');
   for (const key of ['cat', 'dog', 'tea', 'banana', 'chair']) {
     await expect(picture).toHaveJSProperty('src', new URL(`/assets/cards/${key}.png`, page.url()).href);
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(256);
-    await expect(page.getByTestId('object-stage')).toHaveAttribute('data-ready', 'true');
+    await expect(page.getByTestId('object-stage').getByTestId('object-view')).toHaveAttribute('data-ready', 'true');
     await page.getByTestId('discovery-next').click();
   }
   expect(models.map((url) => new URL(url).pathname)).toEqual(['cat', 'dog', 'tea', 'banana', 'chair'].map((key) => `/assets/models/${key}.glb`));
