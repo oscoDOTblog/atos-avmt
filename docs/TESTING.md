@@ -1,7 +1,7 @@
 # AVMT — Testing and Release Acceptance
 
 **Baseline:** V1 · documentation revision 1.1 · 2026-12-01  
-**Status:** Proposed implementation baseline; no implementation or hardware verification claimed.
+**Status:** Requirements baseline. Implementation status: [V1_IMPLEMENTATION.md §3](V1_IMPLEMENTATION.md#3-implementation-milestones-and-dependency-gates). Evidence: [test-results/](test-results/).
 
 **Owns:** Verification strategy, acceptance cases, test/device evidence, performance and security budgets, release blockers.
 

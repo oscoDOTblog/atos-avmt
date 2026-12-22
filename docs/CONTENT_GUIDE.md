@@ -1,7 +1,7 @@
 # AVMT — Content and Learning Guide
 
 **Baseline:** V1 · documentation revision 1.1 · 2026-12-01  
-**Status:** Proposed implementation baseline; no implementation or hardware verification claimed.
+**Status:** Requirements baseline. Implementation status: [V1_IMPLEMENTATION.md §3](V1_IMPLEMENTATION.md#3-implementation-milestones-and-dependency-gates). Evidence: [test-results/](test-results/).
 
 **Owns:** Mandarin immersion rules, beginner curriculum, minigame behavior, mastery and scheduling, content schemas, generation and language QA.
 
@@ -41,6 +41,8 @@ The day order is a recommendation. Learners can open any lesson at any time ([AD
 ### 1.2 First three days vertical slice
 
 The first playable milestone implements Days 1–3 in both clients with identical lesson structure and evidence. Day 1 uses three real-world objects and quantity visualization, then horizontal strokes; Day 2 reviews before introducing five objects and a 2×2 memory grid; Day 3 introduces counts in two chunks, vertical stroke and 十. Each lesson can be interrupted, resumed or replayed. Test on at least three complete beginners per early usability round where feasible; ask whether they understand a task without English explanation. Initial independent target: at least 80% correct across a minimum of five unassisted recall prompts per relevant skill pool, with repeat option and no penalty. Do not require all 10 numbers to be mastered on Day 3. Completion and mastery are separate; allow a lesson to be marked practiced with weak concepts queued for review. Never unlock a timed variant purely because a lesson completed.
+
+A writable character is traced once as its word is met, then written from memory in the lesson's last step ([ADR 0022](adr/0022-trace-words-as-they-are-met.md)).
 
 ### 1.3 Textbook alignment
 
@@ -87,7 +89,7 @@ Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-t
 
 | ID / activity | Shared rule | 2D | AR | Initial difficulty / scoring |
 |---|---|---|---|---|
-| `object-discovery` | Inspect item; associate sound + written form | Tap image | Select/inspect model | Untimed; introduction evidence only; no score |
+| `object-discovery` | Inspect item; associate sound + written form; trace a writable character once ([ADR 0022](adr/0022-trace-words-as-they-are-met.md)) | Turn and zoom the object; trace on the pad | Select/inspect model; trace on the board | Untimed; introduction and assisted writing evidence only; no score |
 | `sound-hunt` | Hear word, choose referent | Image tiles | Select 3D prop | 2→4→6 options; correct/attempts |
 | `character-smash` | Audio or picture → matching Hanzi | Tap tile | Point/select target | 2→4→6 options; confusable distractors only when known |
 | `number-rush` | Audio or quantity → written number | Tap number | Select number panel | 1–3, 1–5, 1–10; accuracy then speed |

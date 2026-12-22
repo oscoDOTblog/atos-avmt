@@ -21,12 +21,12 @@ IWSDK 1.1.0, Vite 7, Vue 3.5. `src/index.ts` = composition root: creates
 `AudioService` and the AR session controller, mounts the Vue client and passes an
 `ArClientContext` to the lazy AR chunk (`src/clients/ar/mount.ts`). AR systems:
 `WorkstationSystem` (placement, resize, grab ownership), `ActivitySystem`
-(M2 activity cards below the panel) and `PanelSystem` (navigation, tutorial,
+(activity cards centred above the panel) and `PanelSystem` (navigation, tutorial,
 Foundations step list and activity controls). Pure rules in `src/core/` (activities: seeded
 selection generator/reducer, Object Discovery; writing: input contract and
 stroke evaluator) and `src/app/`; content catalog,
 registry and validator in `src/content/` (core contracts only); browser
-adapters (IndexedDB `avmt-local` v2, Web Audio) in `src/shared/`, service
+adapters (IndexedDB `avmt-local` v3, Web Audio) in `src/shared/`, service
 worker in `src/pwa/`.
 
 ## Decisions and constraints
@@ -80,8 +80,8 @@ M3 slice 4 (ADR 0012): memory-grid engine (`src/core/activities/memory-grid.ts`)
 and Number Order (new step `d3-number-order`; numbers gain `visual-recall`, owner review); 2D `MemoryActivity.vue`,
 AR on the option cards (`gridSlots`); every Week 1 step playable in both modes; IWER only.
 M3 slice 5 (ADR 0013): lessons play their steps in order (Start / Resume / Replay, Next step); the checkpoint is
-the set of completed steps in the new `lessonProgress` store (DB v3), shared by 2D and AR; Home resumes the next
-lesson; resume inside an activity is M4; lessons are not locked yet (owner decision 2026-12-04).
+the set of completed steps in the new `lessonProgress` store (DB v3), shared by 2D and AR; resume inside
+an activity is M4.
 AR design parity (ADR 0014, owner decision 2026-12-04): the AR panel mirrors the 2D screens (Home, menu, Foundations,
 activity frame, Settings, Progress) from shared tokens (`src/shared/ui/theme-tokens.ts`, tested against theme.css) and shared
 copy (`src/app/screen-copy.ts`); colour scheme and appearance moved to `settings/shared` (migrated); panel 550 units at
@@ -89,8 +89,10 @@ scale 0.2 (1.1 m), targets 45 units (9 cm); the panel generator is not in the re
 directly. IWER only.
 Open lesson order (ADR 0019 decision 9, ADR 0020, 2026-12-22): lessons are never locked; `planStep` (`src/app/lesson-runs.ts`)
 introduces words the learner has not met before asking about them; Home resumes the lesson used last. IWER only.
-2D object viewer (ADR 0021, 2026-12-22): Object Discovery shows the live model to turn and zoom; `src/clients/web/viewer/object-viewer.ts`
+2D object viewer (ADR 0021, 2026-12-22): words with a model show it live, to turn by dragging, in discovery, questions and memory games; `src/clients/web/viewer/object-viewer.ts`
 is the only web file that imports `three`, always loaded dynamically.
+Writable characters are traced as their word is met in Object Discovery, then asked from memory at the end of the lesson (ADR 0022).
+2D Settings can reset settings, learning progress, or everything.
 
 ## Verification
 

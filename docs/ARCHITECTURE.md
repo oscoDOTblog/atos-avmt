@@ -1,7 +1,7 @@
 # AVMT — Architecture
 
 **Baseline:** V1 · documentation revision 1.1 · 2026-12-01  
-**Status:** Proposed implementation baseline; no implementation or hardware verification claimed.
+**Status:** Requirements baseline. Implementation status: [V1_IMPLEMENTATION.md §3](V1_IMPLEMENTATION.md#3-implementation-milestones-and-dependency-gates). Evidence: [test-results/](test-results/).
 
 **Owns:** Runtime architecture, repository layout, client boundaries, AR placement, input, settings, persistence and offline infrastructure.
 
@@ -46,6 +46,7 @@ avmt/
 │   │   │   ├── screens/
 │   │   │   ├── components/
 │   │   │   ├── activities/
+│   │   │   ├── viewer/          # 3D objects in 2D; the only Three.js import here
 │   │   │   └── input/
 │   │   └── ar/                  # IWSDK world, systems, placement, spatial UI, input adapters
 │   │       ├── mount.ts
@@ -158,7 +159,7 @@ Seated and standing users; no walking, artificial locomotion or forced head move
 
 ## 3. 2D experience and writing
 
-Responsive Vue application using DOM buttons, Canvas/SVG writing and illustrated vocabulary. Do not render the AR workstation as the mobile UI. Use the same core question IDs and rules; 2D presents grids, pictures, animations and drag-and-drop. A 3D viewer is optional later. Touch selection and keyboard activation work without dragging; offer tap-select then tap-destination alternatives. Tablet handwriting is a first-class feature. Canvas must account for device pixel ratio and resize/orientation, maintain normalized strokes, and avoid accidental page scroll inside drawing surface only.
+Responsive Vue application using DOM buttons, Canvas/SVG writing and illustrated vocabulary. Do not render the AR workstation as the mobile UI. Use the same core question IDs and rules; 2D presents grids, pictures, animations and drag-and-drop. Vocabulary objects with a model can be turned in place ([ADR 0021](adr/0021-2d-object-viewer.md)). Touch selection and keyboard activation work without dragging; offer tap-select then tap-destination alternatives. Tablet handwriting is a first-class feature. Canvas must account for device pixel ratio and resize/orientation, maintain normalized strokes, and avoid accidental page scroll inside drawing surface only.
 
 ### 3.1 Writing input contract
 
@@ -183,7 +184,7 @@ Implementation: resample polylines by arc length (e.g. 32 points), compare to th
 
 ### 4.1 Storage
 
-Database `avmt-local`, initial schema version 1, versioned migrations. Use an IndexedDB repository with in-memory test adapter. Keep settings, content progress and per-mode onboarding separate. Store versioned practice evidence events; use globally unique IDs generated once per commit to support idempotent saves and future cross-device merging. No account, name, room data or raw microphone input required.
+Database `avmt-local`, schema version 3, versioned migrations. `attempts`, `skillProgress`, `sessions` and `packIndex` are planned (M4 and M5); the others exist. Use an IndexedDB repository with in-memory test adapter. Keep settings, content progress and per-mode onboarding separate. Store versioned practice evidence events; use globally unique IDs generated once per commit to support idempotent saves and future cross-device merging. No account, name, room data or raw microphone input required.
 
 | Store | Key | Data |
 |---|---|---|
@@ -196,7 +197,7 @@ Database `avmt-local`, initial schema version 1, versioned migrations. Use an In
 | `sessions` | runId | seed, purpose, content version, checkpoint, status, result, local date |
 | `packIndex` | packId + version | downloaded state, manifest/hash, bytes, modes |
 
-Save after meaningful state changes, not browser-close. Commit each completed trial's unique evidence, resulting skill state and session checkpoint in one transaction. Replaying a committed event must be a no-op. Save settings with short debounce and flush on route/session exit. Distinguish active vs completed vs abandoned sessions; reload at completed-question boundary, never duplicate a result. Do not persist transient controller poses, physical desk transforms, raw stroke paths or XR camera images. Handle unavailable DB with explicit temporary-session warning; never imply fallback data is saved. Validate stored fields and ranges; on incompatible schema preserve original data/export where possible instead of destructive reset. Provide reset settings separately from reset all learning data (confirmed).
+Save after meaningful state changes, not browser-close. Commit each completed trial's unique evidence, resulting skill state and session checkpoint in one transaction. Replaying a committed event must be a no-op. Save settings with short debounce and flush on route/session exit. Distinguish active vs completed vs abandoned sessions; reload at completed-question boundary, never duplicate a result. Do not persist transient controller poses, physical desk transforms, raw stroke paths or XR camera images. Handle unavailable DB with explicit temporary-session warning; never imply fallback data is saved. Validate stored fields and ranges; on incompatible schema preserve original data/export where possible instead of destructive reset. Settings resets settings, learning progress, or everything (factory reset: progress, settings, tutorial status and profile), each after a confirmation. The resets are in the 2D Settings screen and also apply to AR.
 
 Backup/import: export validated JSON with schema/content versions, profile, settings, lessons, sessions and attempts. V1 import supports same compatible version; preview counts and confirmation, offer merge by event ID or explicit replacement with backup recommendation. Rebuild skill state from unique ordered evidence; reject invalid references or retain known-version archived results separately; do not overwrite local device-specific preferences during merge unless chosen. This is manual transfer, not automatic sync. Future cloud is out of scope.
 
