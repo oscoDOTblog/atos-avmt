@@ -17,7 +17,7 @@ The first eight pairs cover 苹果、水、书、猫、狗、茶、香蕉、椅�
 
 ## Runtime and review
 
-- The 2D client draws a transparent card. AR loads the matching model lazily for eligible picture prompts and choices. Preserve the frame as the selection target and use the same viewing angles as the card.
+- The 2D client draws a transparent card; Object Discovery shows the model itself, to turn and zoom ([ADR 0021](0021-2d-object-viewer.md)). AR loads the matching model lazily for eligible picture prompts and choices. Preserve the frame as the selection target and use the same viewing angles as the card.
 - Keep memory grids and captioned pictures flat. Hide a model when its card turns over, disappears or changes. Ignore late loads for a different object. Preserve counted dots for quantities.
 - Keep the picture during model loading or failure. An unavailable PNG falls back to the existing dtp-manny image where available, then the temporary emoji. Other imported pictures keep their existing source and attribution.
 - Before approval, compare each pair at lesson size, check tea versus water and cat versus dog with a beginner, and test on Quest with each controller. Check visibility, selection, card flips and exit/re-entry on the headset. Browser tests alone cannot close these gates.

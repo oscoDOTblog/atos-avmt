@@ -301,15 +301,24 @@ test('a missing render falls back to the original picture or emoji', async ({ pa
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
 });
 
-test('Day 2 uses all five matching cards without requesting 3D assets', async ({ page }) => {
+test('Day 2 uses all five matching cards; only discovery loads models, each its own (ADR 0021)', async ({ page }) => {
   const models: string[] = [];
   page.on('request', (r) => { if (r.url().endsWith('.glb')) models.push(r.url()); });
+  // Questions keep the flat cards.
+  await page.getByTestId('step-d2-sound-hunt').click();
+  await page.getByTestId('activity-start').click();
+  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+  await page.getByTestId('activity-exit').click();
+  await page.getByTestId('exit-leave').click();
+  expect(models).toEqual([]);
+
   await page.getByTestId('step-d2-objects').click();
   const picture = page.getByTestId('discovery-activity').locator('.visual__image');
   for (const key of ['cat', 'dog', 'tea', 'banana', 'chair']) {
     await expect(picture).toHaveJSProperty('src', new URL(`/assets/cards/${key}.png`, page.url()).href);
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(256);
+    await expect(page.getByTestId('object-stage')).toHaveAttribute('data-ready', 'true');
     await page.getByTestId('discovery-next').click();
   }
-  expect(models).toEqual([]);
+  expect(models.map((url) => new URL(url).pathname)).toEqual(['cat', 'dog', 'tea', 'banana', 'chair'].map((key) => `/assets/models/${key}.glb`));
 });

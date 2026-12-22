@@ -89,6 +89,8 @@ scale 0.2 (1.1 m), targets 45 units (9 cm); the panel generator is not in the re
 directly. IWER only.
 Open lesson order (ADR 0019 decision 9, ADR 0020, 2026-12-22): lessons are never locked; `planStep` (`src/app/lesson-runs.ts`)
 introduces words the learner has not met before asking about them; Home resumes the lesson used last. IWER only.
+2D object viewer (ADR 0021, 2026-12-22): Object Discovery shows the live model to turn and zoom; `src/clients/web/viewer/object-viewer.ts`
+is the only web file that imports `three`, always loaded dynamically.
 
 ## Verification
 

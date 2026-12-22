@@ -1475,6 +1475,64 @@ button.option.option--wrong {
   color: var(--text);
 }
 
+/* A 3D object to turn and zoom (ADR 0021). The picture holds the place until
+   the model is drawn over it. */
+.object-stage {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.object-stage__view {
+  position: relative;
+  width: min(300px, 78vw);
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.object-stage__view:active {
+  cursor: grabbing;
+}
+
+.object-stage__view canvas {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.object-stage__picture {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.object-stage__cue {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.object-stage--ready canvas {
+  visibility: visible;
+}
+
+.object-stage--ready .object-stage__picture {
+  visibility: hidden;
+}
+
+.object-stage__tools {
+  display: flex;
+  gap: 12px;
+}
+
+.object-stage__tools--off {
+  visibility: hidden;
+}
+
 .discovery__card--speaking .discovery__sound {
   animation: prompt-pulse 1s ease-in-out infinite;
 }

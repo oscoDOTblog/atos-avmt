@@ -2,6 +2,7 @@
 // Object Discovery in 2D: each new concept is shown with its referent,
 // written form and Mandarin audio. Hearing and seeing an item marks it
 // inspected (introduction, not mastery); moving on needs the item shown.
+// Words with an original model can be turned and zoomed (ADR 0021).
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { contentRegistry } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
@@ -9,6 +10,7 @@ import { reduceDiscovery, startDiscovery, type DiscoveryAction, type DiscoveryCo
 import { useWeb } from '../context.js';
 import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
+import ObjectStage from '../viewer/ObjectStage.vue';
 import ConceptVisual from './ConceptVisual.vue';
 
 const props = defineProps<{ config: DiscoveryConfig }>();
@@ -21,6 +23,9 @@ const conceptId = computed(() => state.value.config.conceptIds[state.value.index
 const concept = computed(() => contentRegistry.exercise(conceptId.value));
 const inspected = computed(() => state.value.inspected.includes(conceptId.value));
 const paused = computed(() => state.value.clock.paused);
+/** Set once a model cannot be shown here: the rest of the run keeps to pictures. */
+const flat = ref(false);
+const model = computed(() => (flat.value ? undefined : concept.value.model));
 const last = computed(() => state.value.index === state.value.config.conceptIds.length - 1);
 /** Hidden until asked for, per item; free here because discovery is not scored (ADR 0007). */
 const showPinyin = ref(false);
@@ -97,6 +102,9 @@ onBeforeUnmount(() => {
     @exit="stop(); dispatch({ type: 'cancel', atMs: now() })"
   >
     <div class="discovery" :data-concept="conceptId" data-testid="discovery-activity" :data-inspected="inspected">
+      <ObjectStage v-if="model" :model="model" :paused="paused" @tap="replay" @failed="flat = true">
+        <ConceptVisual size="stage" :concept="concept" />
+      </ObjectStage>
       <button
         type="button"
         class="discovery__card"
@@ -105,7 +113,7 @@ onBeforeUnmount(() => {
         :disabled="paused"
         @click="replay"
       >
-        <ConceptVisual size="stage" :concept="concept" :play="plays" :paused="paused" />
+        <ConceptVisual v-if="!model" size="stage" :concept="concept" :play="plays" :paused="paused" />
         <span class="discovery__hanzi hanzi" lang="zh-Hans" data-testid="discovery-hanzi">{{ concept.hanzi }}</span>
         <span v-if="concept.variants" class="discovery__variants hanzi" lang="zh-Hans" data-testid="discovery-variants">{{ concept.variants.join(' ') }}</span>
         <span v-if="showPinyin || audioMissing" class="pinyin" lang="zh-Latn-pinyin" data-testid="discovery-pinyin">{{ concept.pinyin }}</span>

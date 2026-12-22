@@ -42,7 +42,7 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 | AR | Stationary, floating workstation always available; optional physical surface hit testing |
 | Visual style | 2D: SAO-inspired angular HUD look, amber on charcoal by default, five further colour presets plus the calm Jade preset; light, dark and Classic appearances ([ADR 0005](adr/0005-sao-color-schemes.md)). AR panel: the same presets and appearances, chosen in a shared Settings record ([ADR 0014](adr/0014-ar-design-parity.md)). Clear typography, minimal decorative distractions |
 | Audio | Build-time generated Mandarin (Amazon Polly), reviewed by the owner and bundled locally; recordings replace rejected clips |
-| Object visuals | Original AVMT models with 2D cards rendered from the exported GLBs ([ADR 0015](adr/0015-original-vocabulary-objects.md)) |
+| Object visuals | Original AVMT models with 2D cards rendered from the exported GLBs ([ADR 0015](adr/0015-original-vocabulary-objects.md)); in 2D, new words' objects can be turned and zoomed ([ADR 0021](adr/0021-2d-object-viewer.md)) |
 
 ### 1.1 Release content inventory
 
