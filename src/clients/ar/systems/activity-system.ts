@@ -38,11 +38,15 @@ import type { ArClientContext } from '../../../app/ar-context.js';
 import {
   conceptFacts,
   contentRegistry,
+  earlyIntroductions,
   findStep,
   localDate,
-  planRun,
+  metConcepts,
+  planStep,
+  type PlannedRun,
   type WritingPlan,
 } from '../../../app/lesson-runs.js';
+import type { Lesson, LessonStep } from '../../../content/schema.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import type { ActivityId } from '../../../core/activities/definitions.js';
 import {
@@ -254,6 +258,8 @@ export class ActivitySystem extends createSystem({
   private run: Run | null = null;
   private result: ActivityResult | null = null;
   private activityId: ActivityId | null = null;
+  /** While unmet words are introduced: the step and its own run, which follows (ADR 0020). */
+  private following: { lesson: Lesson; step: LessonStep; planned: PlannedRun } | null = null;
   private promptToken = 0;
   private promptMissing = false;
   /** Discovery pinyin for the current item (free: discovery is not scored). */
@@ -380,34 +386,45 @@ export class ActivitySystem extends createSystem({
     if (!found || !context) return false;
     const key = stepKey(lessonId, stepId);
     const attempt = attempts.get(key) ?? 0;
-    const planned = planRun(found.lesson, found.step, {
-      profileId: context.profileId(),
-      localDate: localDate(new Date()),
-      attempt,
-      mode: 'ar',
-    });
+    const { introduction, run: planned } = planStep(
+      found.lesson,
+      found.step,
+      { profileId: context.profileId(), localDate: localDate(new Date()), attempt, mode: 'ar' },
+      metConcepts((id) => context.lessonProgress(id)),
+    );
+    // Checked before the introduction, so it never leads to a step that cannot run.
+    const run = this.createRun(planned);
+    if (!run) return false;
+    attempts.set(key, attempt + 1);
+    if (introduction) {
+      this.beginRun({ kind: 'discovery', state: startDiscovery(introduction, performance.now()) }, 'object-discovery');
+      this.following = { ...found, planned };
+    } else {
+      this.beginRun(run, found.step.activityId);
+    }
+    return true;
+  }
+
+  private createRun(planned: PlannedRun): Run | null {
     const now = performance.now();
-    let run: Run;
     if (planned.kind === 'selection') {
       const started = startSelection(planned.config, conceptFacts(), now);
-      if (!started.ok) return false;
-      run = { kind: 'selection', state: started.state };
-    } else if (planned.kind === 'discovery') {
-      run = { kind: 'discovery', state: startDiscovery(planned.config, now) };
-    } else if (planned.kind === 'writing') {
-      run = { kind: 'writing', plan: planned, state: null, prepared: [] };
-    } else if (planned.kind === 'memory') {
-      const started = startMemoryGrid(planned.config, conceptFacts(), now);
-      if (!started.ok) return false;
-      run = { kind: 'memory', state: started.state };
-    } else {
-      return false;
+      return started.ok ? { kind: 'selection', state: started.state } : null;
     }
-    attempts.set(key, attempt + 1);
+    if (planned.kind === 'discovery') return { kind: 'discovery', state: startDiscovery(planned.config, now) };
+    if (planned.kind === 'writing') return { kind: 'writing', plan: planned, state: null, prepared: [] };
+    if (planned.kind === 'memory') {
+      const started = startMemoryGrid(planned.config, conceptFacts(), now);
+      return started.ok ? { kind: 'memory', state: started.state } : null;
+    }
+    return null;
+  }
+
+  private beginRun(run: Run, activityId: ActivityId): void {
     this.endRun();
     this.run = run;
     this.result = null;
-    this.activityId = found.step.activityId;
+    this.activityId = activityId;
     this.lastKey = '';
     this.promptMissing = false;
     this.discoveryPinyin = false;
@@ -415,7 +432,6 @@ export class ActivitySystem extends createSystem({
     this.stage.visible = true;
     if (run.kind === 'writing') void this.loadWriting(run);
     this.afterChange();
-    return true;
   }
 
   command(command: ActivityCommand): void {
@@ -614,6 +630,13 @@ export class ActivitySystem extends createSystem({
     if (next === run.state) return;
     if (next.index !== run.state.index) this.discoveryPinyin = false;
     run.state = next;
+    const following = this.following;
+    if (following && next.result?.status === 'completed') {
+      // The words are introduced: save that and go straight on to the step.
+      this.context?.recordIntroduced(following.lesson.id, earlyIntroductions(following.step, next.result.introduced));
+      const step = this.createRun(following.planned);
+      if (step) return this.beginRun(step, following.step.activityId);
+    }
     if (next.complete) this.finish(next.result);
     this.afterChange();
   }
@@ -1166,6 +1189,7 @@ export class ActivitySystem extends createSystem({
     this.demonstration = null;
     this.demonstrationSeconds = Infinity;
     this.run = null;
+    this.following = null;
     this.result = null;
     this.activityId = null;
     if (this.stage) this.stage.visible = false;

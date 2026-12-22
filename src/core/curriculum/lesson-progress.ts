@@ -11,6 +11,11 @@ export interface LessonProgress {
   /** When every step was first complete; kept on replays. */
   completedAt: string | null;
   updatedAt: string | null;
+  /**
+   * Concept-skill keys the learner met in this lesson outside its own
+   * introducing steps, because they opened it before earlier days (ADR 0020).
+   */
+  introduced?: string[];
 }
 
 export type LessonStatus = 'not-started' | 'in-progress' | 'completed';
@@ -59,9 +64,16 @@ export function completeStep(lesson: LessonSteps, progress: LessonProgress, step
   const completedStepIds = [...progress.completedStepIds, stepId];
   const done = lesson.steps.every((s) => completedStepIds.includes(s.id));
   return {
-    lessonId: lesson.id,
+    ...progress,
     completedStepIds,
     completedAt: progress.completedAt ?? (done ? atIso : null),
     updatedAt: atIso,
   };
+}
+
+/** Adds concept-skills met before their own day. Returns the same object when none is new. */
+export function addIntroduced(progress: LessonProgress, keys: readonly string[], atIso: string): LessonProgress {
+  const before = progress.introduced ?? [];
+  const added = [...new Set(keys)].filter((key) => !before.includes(key));
+  return added.length === 0 ? progress : { ...progress, introduced: [...before, ...added], updatedAt: atIso };
 }

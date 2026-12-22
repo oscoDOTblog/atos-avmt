@@ -192,7 +192,7 @@ Database `avmt-local`, initial schema version 1, versioned migrations. Use an In
 | `onboarding` | mode | not-started/in-progress/skipped/completed, current step |
 | `attempts` | eventId | completed trial evidence, run ID, sequence, timestamp, mode/input, protocol version |
 | `skillProgress` | conceptId + skill | materialized mastery and due date |
-| `lessonProgress` | lessonId | visited steps, completion, last session |
+| `lessonProgress` | lessonId | completed steps, completion, last change, words introduced early ([ADR 0020](adr/0020-open-lesson-order.md)) |
 | `sessions` | runId | seed, purpose, content version, checkpoint, status, result, local date |
 | `packIndex` | packId + version | downloaded state, manifest/hash, bytes, modes |
 

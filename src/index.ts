@@ -41,7 +41,8 @@ const arContext: ArClientContext = {
   stopPrompt: () => prompts.stop(),
   profileId: () => data.snapshot.profile?.id ?? 'temporary',
   lessonProgress: (lessonId) => data.lessonProgress(lessonId),
-  completeStep: (lesson, stepId) => void data.completeStep(lesson, stepId),
+  completeStep: (lesson, stepId, introduced) => void data.completeStep(lesson, stepId, introduced),
+  recordIntroduced: (lessonId, introduced) => void data.recordIntroduced(lessonId, introduced),
   assetUrl,
   debug,
 };

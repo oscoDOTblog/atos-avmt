@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { navigate, skipWelcome } from './helpers';
+import { meetWeek1, navigate, skipWelcome } from './helpers';
 
 const INSET = 0.06;
 type Point = [number, number];
@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }) => {
     if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
   });
   await skipWelcome(page);
+  await meetWeek1(page);
   await navigate(page, 'foundations');
 });
 

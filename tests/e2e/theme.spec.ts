@@ -3,7 +3,7 @@
 // element meets WCAG AA contrast (4.5:1) against its rendered background in
 // both schemes. Simulated browser only; real-display review is still manual.
 import { expect, test, type Page } from '@playwright/test';
-import { navigate, SAVE_DEBOUNCE_MS, skipWelcome } from './helpers';
+import { meetWeek1, navigate, SAVE_DEBOUNCE_MS, skipWelcome } from './helpers';
 
 interface ContrastFailure {
   text: string;
@@ -151,6 +151,7 @@ for (const scheme of SCHEMES) {
       });
       test.setTimeout(60_000);
       await skipWelcome(page);
+      await meetWeek1(page);
       await chooseScheme(page, scheme);
       await page.getByTestId(`appearance-${mode}`).check();
       await expect(page.locator('html')).toHaveAttribute('data-mode', mode);

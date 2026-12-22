@@ -3,7 +3,7 @@
 // layout is read from the cells' data attributes, as a learner would see it
 // during study.
 import { expect, test, type Page } from '@playwright/test';
-import { navigate, skipWelcome } from './helpers';
+import { meetWeek1, navigate, skipWelcome } from './helpers';
 
 const GLOSSES = ['apple', 'water', 'book', 'cat', 'dog', 'one', 'two', 'three', 'four', 'five', 'remember', 'memory'];
 
@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }) => {
     if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
   });
   await skipWelcome(page);
+  await meetWeek1(page);
   await navigate(page, 'foundations');
 });
 
