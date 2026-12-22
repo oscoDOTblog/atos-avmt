@@ -26,7 +26,7 @@ The following is a seed authoring plan, not a production-complete, language-revi
 | 07 | 走言工又示 / 大小幺寸囗 | Write 大、小; writing checkpoint | Match actions and size contrasts on introduced items |
 | 08 | Week 1 review only: every Week 1 concept asked once | Sound Hunt, Character Smash and Number Rush over Days 1–7; writing review 一二三十人口日月木大小 | Recognize Week 1 items by sound and Hanzi; weak items queued for review |
 | 09 | 上、下、左、右、桌子、山 | Write 上、下; visual location contrasts | Match spatial meanings; no unseen sentence test |
-| 10 | 吃、喝、看、听 | Short action animations; select matching action | Identify actions in multiple contexts |
+| 10 | 吃、喝、看、听 / 拿、放、开、关 | Short action animations; select matching action | Identify actions in multiple contexts |
 | 11 | 红色、蓝色、绿色、黄色、黑色、白色; tone contrasts | Color matching; introduce abbreviated color forms before conflict; Tone Master contrasts, neutral tone | Match colors with unambiguous swatches; distinguish reviewed sounds, no speaking grade |
 | 12 | 米饭、面包、牛奶、鸡蛋、橙子 / 个、杯、瓶、本; 两 in quantity context | Food discovery; one-item market orders, then orders with quantities/measure words | Identify food/drink without translation; fulfill reviewed one- and two-item orders |
 | 13 | 我、你、老师、学生 / 要、喜欢、谢谢、再见 | Scene/audio matching; simple patterns such as 我是学生 and 我要水 | Understand introduced phrases in context |
@@ -34,7 +34,9 @@ The following is a seed authoring plan, not a production-complete, language-revi
 
 Days 4–7 introduce every card of the owner's dtp-manny V1 set (39 radicals and 鸟; the numbers, 猫, 狗, 水 and 子 come earlier), ten a day in two chunks of five, with Manny's pictures and the radical variant forms shown in discovery ([ADR 0008](adr/0008-week-1-and-audio-script.md)). Many are taught as characters rather than everyday words (e.g. 目 rather than 眼睛); confusable pictures and homophones (手/又, 木/目, 大/小/幺/寸) are never each other's options. Day 8 is a review-only day for Week 1 (the first of the two review checkpoints, with Day 14); the food pack moves to Day 12, where the market orders use it with measure words.
 
-One guided pack completes the 100 words: 家、爸爸、妈妈、哥哥、姐姐、弟弟、妹妹. Later packs follow the textbook themes in V1_IMPLEMENTATION §1.3 ([ADR 0019](adr/0019-textbook-alignment.md)). The 50-character writing bank must have guided introductions accessible in writing practice; do not unlock independent recall for unintroduced writing skills. Sentence Builder and other full productive grammar activities are deferred; phrase comprehension is supported by existing selection/market activities. The 20 phrase patterns are in §1.4. Do not generate arbitrary combinations that are grammatically invalid or unintroduced.
+Foundations teach 97 words. A guided family pack adds seven: 家、爸爸、妈妈、哥哥、姐姐、弟弟、妹妹. Textbook packs follow in book order with no limit on words (V1_IMPLEMENTATION §1.3, [ADR 0019](adr/0019-textbook-alignment.md)).
+
+The day order is a recommendation. Learners can open any lesson at any time ([ADR 0019](adr/0019-textbook-alignment.md)). Opening a later lesson does not mark earlier ones as done. A lesson that uses a word from an earlier day introduces it first to a learner who has not met it (M4; until then, activities assume the earlier days were done). The 50-character writing bank must have guided introductions accessible in writing practice; do not unlock independent recall for unintroduced writing skills. Sentence Builder and other full productive grammar activities are deferred; phrase comprehension is supported by existing selection/market activities. The 20 phrase patterns are in §1.4. Do not generate arbitrary combinations that are grammatically invalid or unintroduced.
 
 ### 1.2 First three days vertical slice
 
@@ -55,7 +57,7 @@ The order of words and patterns after Week 1 follows *Integrated Chinese* ([ADR 
 
 ### 1.4 Phrase patterns
 
-Twenty patterns, grouped by book lesson. Draft until the owner's language review. A pattern appears only after every word in it has been introduced. The exception is small words such as 是、不、吗、也、叫、这、谁、什么、有、没、在 and 哪儿: the pattern itself introduces them, through two contrasting scenes. 哪里 is equally standard; the owner decides which to use.
+Twenty patterns, grouped by book lesson. Draft until the owner's language review. A pattern appears only after every word in it has been introduced. The exception is small words such as 是、不、吗、也、叫、这、谁、什么、有、没、在 and 哪儿: the pattern itself introduces them, through two contrasting scenes. Patterns use 哪儿 (owner decision 2026-12-22).
 
 | Book lesson | Patterns |
 |---|---|
