@@ -93,6 +93,7 @@ import {
   drawCard,
   loadCardFont,
   useFallbackCardFont,
+  loadCardDemonstration,
   loadCardImage,
   pictureArt,
   writtenArt,
@@ -116,6 +117,8 @@ import {
   prepareCharacter,
   type PreparedCharacter,
 } from '../activities/writing-art.js';
+import { loadedDemonstration } from '../../../shared/ui/demonstration-art.js';
+import { prefersReducedMotion } from '../../../shared/ui/reduced-motion.js';
 import type { ThemeTokens } from '../../../shared/ui/theme-tokens.js';
 import { BOARD_SIZE_M, boardSlot, onBoard, rayToBoard, writingPromptSlot, type BoardPoint } from '../activities/writing-board.js';
 
@@ -283,6 +286,9 @@ export class ActivitySystem extends createSystem({
   private peekLeftMs = 0;
   private demoSeconds = 0;
   private demoIndex = 0;
+  /** Time in the current item's demonstration (ADR 0017); past its end it holds the last frame. */
+  private demonstrationSeconds = Infinity;
+  private demonstration: CardArt | null = null;
 
   init(): void {
     this.optionGeometry = new PlaneGeometry(OPTION_SIZE_M, OPTION_SIZE_M);
@@ -616,10 +622,23 @@ export class ActivitySystem extends createSystem({
   private async presentDiscovery(): Promise<void> {
     const run = this.run;
     if (run?.kind !== 'discovery' || run.state.clock.paused) return;
+    this.demonstrationSeconds = prefersReducedMotion(this.context?.settings().shared.reducedMotion ?? 'system') ? Infinity : 0;
     const missing = await this.speak(run.state.config.conceptIds[run.state.index]);
     if (missing === null || this.run !== run) return;
     this.promptMissing = missing;
     this.dispatchDiscovery({ type: 'inspect', atMs: performance.now() });
+  }
+
+  /** Plays the item's demonstration on the referent card; idle once it holds its last frame. */
+  private updateDiscovery(run: Extract<Run, { kind: 'discovery' }>, delta: number): void {
+    const art = this.demonstration;
+    if (this.result || run.state.clock.paused || art?.kind !== 'demonstration') return;
+    const demo = loadedDemonstration(art.url);
+    if (!demo || this.demonstrationSeconds > demo.seconds) return;
+    this.demonstrationSeconds += delta;
+    const prompt = this.cards[0];
+    drawCard(prompt.ctx, art, this.demonstrationSeconds);
+    prompt.texture.needsUpdate = true;
   }
 
   // ---- memory grid (ADR 0012) --------------------------------------------------------
@@ -1030,6 +1049,7 @@ export class ActivitySystem extends createSystem({
   update(delta: number): void {
     const run = this.run;
     if (run?.kind === 'memory') return this.updateMemory(run, delta);
+    if (run?.kind === 'discovery') return this.updateDiscovery(run, delta);
     const s = run?.kind === 'writing' ? run.state : null;
     if (!s || this.result || s.clock.paused) return;
     if (this.animation !== null && run?.kind === 'writing') {
@@ -1143,6 +1163,8 @@ export class ActivitySystem extends createSystem({
     this.cancelStroke();
     this.rejectedCount = 0;
     this.animation = null;
+    this.demonstration = null;
+    this.demonstrationSeconds = Infinity;
     this.run = null;
     this.result = null;
     this.activityId = null;
@@ -1248,14 +1270,14 @@ export class ActivitySystem extends createSystem({
       this.clearModel(card);
       if (modelKey) this.displayModel(card, modelKey);
     }
-    drawCard(card.ctx, card.model ? { kind: 'blank' } : art);
+    drawCard(card.ctx, card.model ? { kind: 'blank' } : art, this.demonstrationSeconds);
     card.texture.needsUpdate = true;
     if (!card.model && !cardArtReady(art)) {
       // Drawn without the picture or text for now; repaint once it has loaded
       // (text: `configure` redraws every card when the font is ready).
       card.art = '';
-      if (art.kind === 'image') {
-        loadCardImage(art.url).then(
+      if (art.kind === 'image' || art.kind === 'demonstration') {
+        (art.kind === 'image' ? loadCardImage(art.url) : loadCardDemonstration(art.url)).then(
           () => this.render(),
           () => this.render(),
         );
@@ -1330,7 +1352,9 @@ export class ActivitySystem extends createSystem({
       const inspected = s.inspected.includes(concept.id);
       const slots = discoverySlots();
       this.place(prompt, slots.referent);
-      this.paint(prompt, this.picture(concept));
+      const referent = this.picture(concept);
+      this.demonstration = referent.kind === 'demonstration' ? referent : null;
+      this.paint(prompt, referent);
       prompt.frameMaterial.color.setHex(inspected ? this.frames.ok : this.frames.idle);
       this.show(prompt, true, !s.clock.paused);
       const written = options[0];

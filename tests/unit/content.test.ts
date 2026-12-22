@@ -21,11 +21,11 @@ const lesson = (s: ContentSource, day: number) => s.lessons.find((l) => l.day ==
 const inPublic = (path: string) => existsSync(join(process.cwd(), 'public', path));
 
 describe('authored catalog (Week 1 draft)', () => {
-  it('has no errors; draft items and planned assets are pending', () => {
+  it('has no errors and no missing assets; draft items are pending', () => {
     const issues = validateContent(CONTENT, { fileExists: inPublic });
     expect(issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(new Set(issues.filter((i) => i.level === 'pending').map((i) => i.code))).toEqual(
-      new Set(['ASSET_PLANNED', 'NOT_APPROVED']),
+      new Set(['NOT_APPROVED']),
     );
   });
 
@@ -201,7 +201,7 @@ describe('content registry views', () => {
     for (const v of CONTENT.vocabulary) {
       const view = registry.exercise(v.id);
       const present = (id?: string) => CONTENT.assets.find((a) => a.id === id)?.status === 'present';
-      const extra = v.quantity ? ['quantity'] : present(v.cardId) || present(v.imageId) ? ['image'] : ['placeholder'];
+      const extra = v.quantity ? ['quantity'] : present(v.cardId) || present(v.imageId) ? ['image'] : present(v.demonstrationId) ? ['demonstration'] : ['placeholder'];
       if (present(v.cardId) && present(v.imageId)) extra.push('fallbackImage');
       if (present(v.modelId)) extra.push('model');
       if (present(v.audioId)) extra.push('audio');
@@ -230,6 +230,17 @@ describe('content registry views', () => {
           expect(bytes.readUInt32LE(8)).toBe(bytes.length);
         }
       }
+    }
+  });
+
+  it('ships adopted studies unchanged from art/vocabulary, with the old picture as fallback', () => {
+    const adopted = ['sun', 'moon', 'fire', 'tree', 'rain', 'horse', 'bird', 'door', 'knife', 'bow', 'clothing', 'shell', 'silk'];
+    const read = (path: string) => readFileSync(join(process.cwd(), path));
+    for (const key of adopted) {
+      const view = registry.exercise(`vocab.${key}`);
+      expect(view.fallbackImage).toBe(`/assets/images/${key}.webp`);
+      expect(read(`public${view.model}`).equals(read(`art/vocabulary/${key}/${key}.glb`)), key).toBe(true);
+      expect(read(`public${view.image}`).equals(read(`art/vocabulary/${key}/${key}.png`)), key).toBe(true);
     }
   });
 

@@ -3,7 +3,7 @@
 // compiler checks shapes; `validate.ts` checks references and teaching rules.
 import type { ActivityId } from '../core/activities/definitions.js';
 import type { Difficulty } from '../core/activities/selection.js';
-import type { ConceptSkillRef, Purpose, Skill } from '../core/learning.js';
+import type { ConceptSkillRef, Mode, Purpose, Skill } from '../core/learning.js';
 
 export type ReviewStatus = 'draft' | 'reviewed' | 'approved';
 
@@ -31,6 +31,8 @@ export interface License {
   url: string;
   /** Author and source must be credited in the shipped notices. */
   attribution: boolean;
+  /** Licence text under `public/` that must accompany the assets. */
+  noticePath?: string;
 }
 
 export type AssetKind = 'audio' | 'image' | 'model' | 'demonstration' | 'strokes';
@@ -191,6 +193,53 @@ export interface Lesson {
   prerequisiteLessonIds: string[];
   steps: LessonStep[];
   review: Review;
+}
+
+/** One file of a pack, as `npm run content:build` measured it. */
+export interface PackFile {
+  /** Path under `public/`. */
+  path: string;
+  sha256: string;
+  bytes: number;
+  licenseId: LicenseId;
+  /** The asset; absent for a licence text. */
+  assetId?: string;
+  /** Credit required by the licence. */
+  author?: string;
+}
+
+/**
+ * The files one lesson adds in one mode (ADR 0018). A lesson can be played
+ * offline with its pack and everything its `dependencies` lead to.
+ */
+export interface ContentPack {
+  schemaVersion: 1;
+  id: string;
+  /** Hash of the pack's own contents: the same version always means the same files. */
+  version: string;
+  lessons: { id: string; version: number }[];
+  /** Modes the files are for: shared packs list both, AR packs only `ar`. */
+  modes: Mode[];
+  /** Pack IDs. */
+  dependencies: string[];
+  files: PackFile[];
+  /** Total size of `files`. */
+  bytes: number;
+}
+
+export interface ContentManifest {
+  schemaVersion: 1;
+  /** Hash over every pack version. */
+  version: string;
+  /** True only when built with `--release`: everything is present and approved. */
+  release: boolean;
+  /** Licences the packed files use, for the notices. */
+  licenses: License[];
+  packs: (Pick<ContentPack, 'id' | 'version' | 'modes' | 'dependencies' | 'bytes'> & {
+    /** Pack file, next to the manifest. */
+    file: string;
+    lessons: string[];
+  })[];
 }
 
 export interface ContentSource {

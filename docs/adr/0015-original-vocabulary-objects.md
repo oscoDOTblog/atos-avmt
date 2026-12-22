@@ -8,6 +8,13 @@ Build original objects from editable, Astra-assisted Blender recipes. Each 2D pi
 
 The first eight pairs cover 苹果、水、书、猫、狗、茶、香蕉、椅子. The [content guide](../CONTENT_GUIDE.md#41-content-generation-tooling) describes regeneration. Keep the recipes, GLBs, PNGs and their manifest in version control. Blender and generation tools run only at authoring time. The local AVMT-original records stay draft pending review.
 
+**Amendment, 2026-12-22 (owner request).** Thirteen of the 30 studies in `art/vocabulary/` replace the dtp-manny pictures of words already in Week 1:
+
+- Day 5: 日、月、火、木、雨、马、鸟
+- Day 6: 门、刀、弓、衣、贝、糸
+
+`scripts/objects/adopt.py` copies a study into `public/assets/` and the manifest; `art/vocabulary/` stays the source. The old picture remains the fallback. 月 and 香蕉 are now marked confusable, because both are yellow crescents, so they never share a question. The other 17 studies wait for lessons that use their words. Body parts, people, actions and abstract words keep their pictures.
+
 ## Runtime and review
 
 - The 2D client draws a transparent card. AR loads the matching model lazily for eligible picture prompts and choices. Preserve the frame as the selection target and use the same viewing angles as the card.

@@ -1,16 +1,25 @@
 <script setup lang="ts">
-// The referent of a concept: its picture when present, otherwise a temporary
-// emoji placeholder (ADR 0006), or a counted set of dots for a quantity.
+// The referent of a concept: its picture or demonstration (ADR 0017) when
+// present, otherwise a temporary emoji placeholder (ADR 0006), or a counted
+// set of dots for a quantity.
 // Never text, so it can stand as a picture prompt or option.
 import { computed, ref, watch } from 'vue';
 import type { ExerciseConcept } from '../../../content/registry.js';
+import { useWeb } from '../context.js';
+import ConceptDemonstration from './ConceptDemonstration.vue';
 
 import { PLACEHOLDER_EMOJI } from '../../../content/data/placeholders.js';
 
-const props = defineProps<{ concept?: ExerciseConcept; quantity?: number; size?: 'option' | 'stage' }>();
+const props = defineProps<{ concept?: ExerciseConcept; quantity?: number; size?: 'option' | 'stage'; /** Starts a demonstration again when it changes. */ play?: number; paused?: boolean }>();
+const { assetUrl } = useWeb();
 const count = computed(() => props.quantity ?? (props.concept?.placeholder || props.concept?.image ? undefined : props.concept?.quantity));
 const failed = ref(0);
-watch(() => props.concept?.id, () => { failed.value = 0; });
+const demonstrationFailed = ref(false);
+watch(() => props.concept?.id, () => { failed.value = 0; demonstrationFailed.value = false; });
+const demonstration = computed(() => {
+  const path = demonstrationFailed.value ? undefined : props.concept?.demonstration;
+  return path && assetUrl(path);
+});
 const picture = computed(() => {
   const path = failed.value === 0 ? props.concept?.image : failed.value === 1 ? props.concept?.fallbackImage : undefined;
   return path && import.meta.env.BASE_URL + path.replace(/^\//, '');
@@ -24,6 +33,7 @@ const emoji = computed(() => props.concept?.placeholder ?? PLACEHOLDER_EMOJI[pro
       <span v-for="n in count" :key="n" class="visual__dot" />
     </span>
     <img v-else-if="picture" :key="picture" :src="picture" @error="failed++" alt="" class="visual__image" />
+    <ConceptDemonstration v-else-if="demonstration" :key="demonstration" :url="demonstration" :play="play" :paused="paused" @failed="demonstrationFailed = true" />
     <span v-else-if="emoji" class="visual__emoji" data-placeholder="true">{{ emoji }}</span>
   </span>
 </template>

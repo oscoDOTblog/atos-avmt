@@ -120,24 +120,24 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 - [ ] AR workstation mounts, floating placement, optional hit-test preview/confirmation, resize/recenter, safe interaction ownership. *(implemented; IWER emulator pass; Quest A08/A10/A11 **unverified**)*
 - [x] Shared audio service, validated profile/settings repositories, transactional saving and temporary fallback. *(unit + E2E; storage v2 migration; audible output unverified, A21)*
 - [ ] Separate input tutorials, interruption handling, debug panel, 2D/AR mode switching. *(2D E2E pass; AR tutorial and 5 enter/exit cycles pass in emulator; Quest **unverified**)*
-- [ ] PWA manifest and basic offline shell, CI and automated tests; preserve SDK workflows. *(manifest, offline shell, lint and tests pass locally; CI workflow **not yet run** on GitHub)*
+- [ ] PWA manifest and basic offline shell, CI and automated tests; preserve SDK workflows. *(manifest, offline shell, lint and tests pass locally; CI passes on GitHub, last checked on `dev` at 7a5056b, 2026-12-22)*
 
-**M1 status (2026-12-02): implemented; gate OPEN, paused by owner decision while M2 proceeds.** Automated checks and the IWER emulator run pass; Quest, tablet/stylus and phone-offline checks and the first CI run are pending. Evidence: [2026-12-02-m1.md](test-results/2026-12-02-m1.md), decisions: [ADR 0004](adr/0004-m1-application-foundation.md).
+**M1 status (2026-12-02): implemented; gate OPEN, paused by owner decision while M2 proceeds.** Automated checks and the IWER emulator run pass; Quest, tablet/stylus and phone-offline checks are pending; CI passes on GitHub. Evidence: [2026-12-02-m1.md](test-results/2026-12-02-m1.md), decisions: [ADR 0004](adr/0004-m1-application-foundation.md).
 
 **Gate:** User enters both modes, completes interaction tutorials, manipulates objects/draws test strokes, changes settings, exits/resumes and retains profile. No real Mandarin curriculum required yet. Both modes meet shell acceptance. Placeholder buttons disabled/explained.
 
 ### M2 — Shared content and first activities (Phases 2–3)
 
-- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, 17 clips generated 2026-12-04, ADR 0008; `content:objects` builds eight original model/card pairs (ADR 0015), `content:build` pending)*
-- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips generated with Polly 2026-12-04; eight original model/card pairs present, owner review pending)*
+- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, 17 clips generated 2026-12-04, ADR 0008; `content:objects` builds eight original model/card pairs (ADR 0015); `content:build` writes shared and AR packs per lesson 2026-12-22, unit tests, ADR 0018; no release build until content is approved)*
+- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips generated with Polly 2026-12-04; 21 original model/card pairs (13 for Days 5–6 added 2026-12-22, ADR 0015) and the 你好 demonstration (ADR 0017) present, so no Week 1 asset is missing; owner review pending)*
 - [x] Core activity state/action/result contract and deterministic question generator. *(selection activities and Object Discovery; unit tests, [2026-12-02-m2.md](test-results/2026-12-02-m2.md))*
 - [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D uses rendered object cards, AR loads their models on demand, browser checks only, Quest evidence pending)*
 - [ ] Pinyin hint on both clients: hidden by default, revealed per question, answers after it assisted, hint kinds in evidence; retire the Show pinyin setting ([ADR 0007](adr/0007-pinyin-hint.md)). *(done 2026-12-03 in 2D, unit + E2E; AR in IWER only, no Quest evidence)*
 - [ ] Demo/correction states, replay, eligibility and skill-specific evidence. *(core, 2D and AR on the same reducers and seeds; evidence in memory only until M4; Quest not tested)*
 
 **M2 status (2026-12-03): implemented in both clients; gate OPEN, paused by owner decision while M3 proceeds.** Deferred to revisit before the gate ([ADR 0011](adr/0011-m3-start-and-stroke-data.md) decision 1):
-- **Missing assets:** The 你好 demonstration. (The 17 Polly clips were generated 2026-12-04.)
-- **Not started:** owner review of all content; `content:build`.
+- **Missing assets:** None. (The 17 Polly clips were generated 2026-12-04; the 你好 demonstration was added 2026-12-22, [ADR 0017](adr/0017-demonstrations.md).)
+- **Not started:** owner review of all content.
 - **Open questions:** the AR Sound Hunt audio report.
 - **Gate evidence still needed:** a Quest run and a novice check.
 
@@ -170,7 +170,7 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 ### M5 — Full beginner content and activity library (Phase 7)
 
 - [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market, Radical Finder and the Head Count mode of Number Rush on both clients ([ADR 0010](adr/0010-brain-training-activities.md)).
-- [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; Day 8 Week 1 review day added the same day; unreviewed)*
+- [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; unreviewed)*
 - [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
 - [ ] Build mode-specific offline packs and install/remove/recovery flow.
 

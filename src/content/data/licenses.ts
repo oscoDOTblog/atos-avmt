@@ -12,5 +12,5 @@ export const LICENSES: readonly License[] = [
   // Stroke outlines and medians derived from Arphic's AR PL fonts via Make Me
   // a Hanzi and hanzi-writer-data (ADR 0011). Copies keep ARPHICPL.TXT and a
   // notice in each modified file; modified data stays freely available.
-  { id: 'Arphic-PL', name: 'Arphic Public License', url: 'https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT', attribution: true },
+  { id: 'Arphic-PL', name: 'Arphic Public License', url: 'https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT', attribution: true, noticePath: 'assets/strokes/ARPHICPL.TXT' },
 ];
