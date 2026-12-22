@@ -54,7 +54,7 @@
     "fake-indexeddb": "^6.2.8",
     "globals": "^16.5.0",
     "harfbuzzjs": "^0.4.15",
-    "iwsdk-agent-kit": "github:oscoDOTblog/iwsdk-agent-kit#semver:^0.7.0",
+    "iwsdk-agent-kit": "github:oscoDOTblog/iwsdk-agent-kit#semver:^0.7.2",
     "typescript": "^5.5.0",
     "typescript-eslint": "^8.74.0",
     "vite": "^7.1.4",
