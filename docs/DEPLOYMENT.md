@@ -1,0 +1,58 @@
+# Deployment
+
+Production is https://avmt.atos.to. A push to `main` runs [`deploy-aws.yml`](../.github/workflows/deploy-aws.yml):
+
+1. **build** runs `npm run check` and the E2E suite, then keeps the tested `dist/`. It has no AWS access.
+2. **deploy** uploads that `dist/` to a private S3 bucket, refreshes CloudFront and compares every served file with the build.
+
+`dev` is not deployed. Merge it into `main` to release, or run the workflow by hand on `main`.
+
+## Permissions
+
+There are no stored AWS keys. GitHub Actions gets short-lived credentials through OIDC for one role, defined in [`infra/aws/site.yml`](../infra/aws/site.yml):
+
+| Allowed | On |
+| --- | --- |
+| `s3:PutObject` | objects in this site's bucket |
+| `cloudfront:CreateInvalidation`, `cloudfront:GetInvalidation` | this site's distribution |
+
+Only this repository's `main` branch can assume it. GitHub has no Cloudflare access: the DNS record never changes between deploys.
+
+## Setup
+
+Needed once, or to rebuild from scratch. Use an AWS admin session in the account that has the GitHub OIDC provider (`token.actions.githubusercontent.com`).
+
+1. Create or update the stack. The certificate must be issued in `us-east-1` and cover `avmt.atos.to`; the account's `*.atos.to` certificate does.
+
+   ```sh
+   aws cloudformation deploy --region us-east-2 --stack-name atos-avmt \
+     --template-file infra/aws/site.yml --capabilities CAPABILITY_IAM \
+     --parameter-overrides CertificateArn=<certificate-arn>
+   ```
+
+2. Set these GitHub Actions repository **variables** (they are not secrets):
+
+   | Variable | Value |
+   | --- | --- |
+   | `AWS_REGION` | `us-east-2` |
+   | `AWS_SITE_BUCKET` | stack output `BucketName` |
+   | `AWS_CLOUDFRONT_DISTRIBUTION_ID` | stack output `DistributionId` |
+   | `AWS_CLOUDFRONT_DOMAIN` | stack output `DistributionDomain` |
+   | `AWS_DEPLOY_ROLE_ARN` | stack output `DeployRoleArn` |
+
+3. In the Cloudflare zone `atos.to`, add a `CNAME` named `avmt` that points to the `DistributionDomain` output. Set it to **DNS only**, so that CloudFront terminates TLS and Cloudflare does not cache a second copy.
+
+## Caching
+
+| Files | Browser | CloudFront |
+| --- | --- | --- |
+| Directly in `assets/` (hashed by Vite) | one year, immutable | one year |
+| `index.html`, `sw.js` | always revalidate | always revalidate |
+| Everything else, including `assets/audio`, `assets/models` | always revalidate | until the next deploy |
+
+Do not put unhashed files directly in `public/assets/`; use a subfolder. Old files are never deleted, so open pages keep working after a deploy.
+
+## Troubleshooting
+
+- `Not authorized to perform sts:AssumeRoleWithWebIdentity`: the run is not on `main`, or `GitHubSubjectPrefix` in the stack differs from `gh api repos/oscoDOTblog/atos-avmt/actions/oidc/customization/sub`.
+- To roll back, revert the commit on `main`.

@@ -44,6 +44,10 @@ production build. The 2D default theme follows the `sao-ux-web` design skill
 must be served from the origin root. Decisions: [docs/adr/](docs/adr/); test evidence:
 [docs/test-results/](docs/test-results/).
 
+## Deployment
+
+Pushes to `main` deploy to https://avmt.atos.to. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## IWSDK references
 
 - Minimal scene walkthrough: https://iwsdk.dev/guides/01b-minimal-scene.html
