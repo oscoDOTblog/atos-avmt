@@ -11,7 +11,7 @@ V1 is one static HTTPS site at the origin root, with a route fallback (ARCHITECT
 1. **Same shape as atos.to:** private S3 bucket, CloudFront, and a CloudFormation stack in `infra/aws/site.yml`.
 2. **`main` is production.** `dev` stays the integration branch.
 3. **Least privilege.** GitHub uses OIDC, not stored keys. npm code runs in a job without AWS access. The deploy role can only write objects and refresh the cache.
-4. **DNS is set by hand, once.** A Cloudflare token in GitHub could change every atos.to record, for a record that does not change.
+4. **DNS is set once, from a developer machine.** A Cloudflare token in GitHub could change every atos.to record, for a record that does not change.
 5. **Only Vite-hashed files are cached for good.** Audio, pictures and models keep their names when they change, so browsers revalidate them.
 
 ## Consequences

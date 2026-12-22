@@ -40,7 +40,12 @@ Needed once, or to rebuild from scratch. Use an AWS admin session in the account
    | `AWS_CLOUDFRONT_DOMAIN` | stack output `DistributionDomain` |
    | `AWS_DEPLOY_ROLE_ARN` | stack output `DeployRoleArn` |
 
-3. In the Cloudflare zone `atos.to`, add a `CNAME` named `avmt` that points to the `DistributionDomain` output. Set it to **DNS only**, so that CloudFront terminates TLS and Cloudflare does not cache a second copy.
+3. Create the DNS record with the [Cloudflare CLI](https://developers.cloudflare.com/cf) (`cf auth login` first). `proxied` stays off, so that CloudFront terminates TLS and Cloudflare does not cache a second copy.
+
+   ```sh
+   cf dns records create --zone atos.to \
+     --body '{"type":"CNAME","name":"avmt","content":"<DistributionDomain>","proxied":false,"ttl":1}'
+   ```
 
 ## Caching
 
