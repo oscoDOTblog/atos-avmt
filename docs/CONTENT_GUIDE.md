@@ -26,19 +26,58 @@ The following is a seed authoring plan, not a production-complete, language-revi
 | 07 | 走言工又示 / 大小幺寸囗 | Write 大、小; writing checkpoint | Match actions and size contrasts on introduced items |
 | 08 | Week 1 review only: every Week 1 concept asked once | Sound Hunt, Character Smash and Number Rush over Days 1–7; writing review 一二三十人口日月木大小 | Recognize Week 1 items by sound and Hanzi; weak items queued for review |
 | 09 | 上、下、左、右、桌子、山 | Write 上、下; visual location contrasts | Match spatial meanings; no unseen sentence test |
-| 10 | 吃、喝、拿、放、开、关 | Short action animations; select matching action | Identify actions in multiple contexts |
+| 10 | 吃、喝、看、听 | Short action animations; select matching action | Identify actions in multiple contexts |
 | 11 | 红色、蓝色、绿色、黄色、黑色、白色; tone contrasts | Color matching; introduce abbreviated color forms before conflict; Tone Master contrasts, neutral tone | Match colors with unambiguous swatches; distinguish reviewed sounds, no speaking grade |
 | 12 | 米饭、面包、牛奶、鸡蛋、橙子 / 个、杯、瓶、本; 两 in quantity context | Food discovery; one-item market orders, then orders with quantities/measure words | Identify food/drink without translation; fulfill reviewed one- and two-item orders |
-| 13 | 我、你、要、喜欢、谢谢、再见 | Scene/audio matching; simple patterns such as 我要水 | Understand introduced phrases in context |
+| 13 | 我、你、老师、学生 / 要、喜欢、谢谢、再见 | Scene/audio matching; simple patterns such as 我是学生 and 我要水 | Understand introduced phrases in context |
 | 14 | Review only | Mixed daily workout and benchmark | Completion summary, targeted review plan |
 
 Days 4–7 introduce every card of the owner's dtp-manny V1 set (39 radicals and 鸟; the numbers, 猫, 狗, 水 and 子 come earlier), ten a day in two chunks of five, with Manny's pictures and the radical variant forms shown in discovery ([ADR 0008](adr/0008-week-1-and-audio-script.md)). Many are taught as characters rather than everyday words (e.g. 目 rather than 眼睛); confusable pictures and homophones (手/又, 木/目, 大/小/幺/寸) are never each other's options. Day 8 is a review-only day for Week 1 (the first of the two review checkpoints, with Day 14); the food pack moves to Day 12, where the market orders use it with measure words.
 
-Additional guided packs complete the catalog: objects, animals, food, colors, actions, positions and descriptors/social expressions. The 50-character writing bank must have guided introductions accessible in writing practice; do not unlock independent recall for unintroduced writing skills. Sentence Builder and other full productive grammar activities are deferred; phrase comprehension is supported by existing selection/market activities. Example phrase patterns (author review required): 这是什么？、这是…、我要…、我喜欢…、…在桌子上、请给我…、一个…、两杯…、这里有…、…在哪里？. Do not generate arbitrary combinations that are grammatically invalid or unintroduced.
+One guided pack completes the 100 words: 家、爸爸、妈妈、哥哥、姐姐、弟弟、妹妹. Later packs follow the textbook themes in V1_IMPLEMENTATION §1.3 ([ADR 0019](adr/0019-textbook-alignment.md)). The 50-character writing bank must have guided introductions accessible in writing practice; do not unlock independent recall for unintroduced writing skills. Sentence Builder and other full productive grammar activities are deferred; phrase comprehension is supported by existing selection/market activities. The 20 phrase patterns are in §1.4. Do not generate arbitrary combinations that are grammatically invalid or unintroduced.
 
 ### 1.2 First three days vertical slice
 
 The first playable milestone implements Days 1–3 in both clients with identical lesson structure and evidence. Day 1 uses three real-world objects and quantity visualization, then horizontal strokes; Day 2 reviews before introducing five objects and a 2×2 memory grid; Day 3 introduces counts in two chunks, vertical stroke and 十. Each lesson can be interrupted, resumed or replayed. Test on at least three complete beginners per early usability round where feasible; ask whether they understand a task without English explanation. Initial independent target: at least 80% correct across a minimum of five unassisted recall prompts per relevant skill pool, with repeat option and no penalty. Do not require all 10 numbers to be mastered on Day 3. Completion and mastery are separate; allow a lesson to be marked practiced with weak concepts queued for review. Never unlock a timed variant purely because a lesson completed.
+
+### 1.3 Textbook alignment
+
+The order of words and patterns after Week 1 follows *Integrated Chinese* ([ADR 0019](adr/0019-textbook-alignment.md)). Use it for order and to check readings. Do not copy its dialogues, example sentences, exercises, pictures or recordings.
+
+| AVMT | Book |
+|---|---|
+| Days 1–3, numbers 1–10 | Basics: numerals |
+| Days 4–8, radicals | Basics: the 40 radicals |
+| Day 11, tones | Basics: tones |
+| Day 13, people and wishes | Lessons 1, 3 and 5 |
+| Family pack | Lesson 2 |
+| Days 9–12, objects, actions, colours, food | AVMT's own choice, with words from Lessons 2–5, 9 and 10 |
+
+### 1.4 Phrase patterns
+
+Twenty patterns, grouped by book lesson. Draft until the owner's language review. A pattern appears only after every word in it has been introduced. The exception is small words such as 是、不、吗、也、叫、这、谁、什么、有、没、在 and 哪儿: the pattern itself introduces them, through two contrasting scenes. 哪里 is equally standard; the owner decides which to use.
+
+| Book lesson | Patterns |
+|---|---|
+| 1 | 我是…。 · 你是…吗？ · 我不是…。 · 我也是…。 · 我叫…。 |
+| 2 | 这是…。 · 这是什么？ · 这是谁？ · 我有…。 · 我没有…。 · 我家有…口人。 |
+| 2, 5 (quantities) | 一个… · 两杯… |
+| 3 | 我喜欢…。 · 你喜欢…还是…？ |
+| 5 | 我要…。 · 请给我…。 · 你喝什么？ · …在桌子上。 · …在哪儿？ |
+
+不 and 一 change tone in speech: 不是 is bú shì and 一个 is yí gè. As in the book, pinyin shows the spoken tone for these two words, while two third tones keep their written marks (nǐ hǎo). The reviewer checks each clip.
+
+### 1.5 Writing characters
+
+Fifty characters, 1–10 strokes each. The 11 in Week 1 come first. Together they use all 11 basic strokes in the book's chart; 我, 你 and 山 supply the ones Week 1 lacks. Stroke counts come from hanzi-writer-data 2.0.1.
+
+| Group | Characters |
+|---|---|
+| Numbers | 一二三四五六七八九十 |
+| Radicals from Week 1 | 人口日月木大小女子手心水火土田目门力工 |
+| Places | 上下山左右 |
+| People and patterns | 你好我是不爸妈家 |
+| Everyday | 书茶吃个两本要有 |
 
 ## 2. V1 minigames
 
@@ -68,6 +107,17 @@ Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-t
 - Market evidence distinguishes item identification from quantity/measure-word comprehension. In a multi-part order, do not mark all concepts correct if only one succeeds. A visual hint, pinyin hint or answer reveal marks evidence assisted, and evidence records which hint kinds were used; repeat prompted attempts are not independent first attempts. Revealing pinyin is free in discovery, demonstrations and after a question is resolved. A sound prompt that cannot play shows its pinyin instead, and that answer is assisted.
 - User may pause, replay, retry or skip. Skips/technical cancellations are distinct from wrong answers. Timing begins only when prompt becomes actionable (after audio where appropriate), excludes pause/background and uses a monotonic clock. No time bonuses for novice learning.
 - For assessment, record fixed protocol version, seed, mode, input type, content cohort and difficulty. Compare like with like; AR vs 2D and pen vs controller are not equivalent reaction-time or handwriting benchmarks.
+
+### 2.2 Tone Master order
+
+Proposed order ([ADR 0019](adr/0019-textbook-alignment.md)). Each level uses words the learner already knows where possible, and AVMT's own clips.
+
+1. Two tones apart: high and level against falling, then rising against low.
+2. All four tones on one syllable.
+3. Neutral tone in known words (椅子, 桌子).
+4. Tone pairs in known two-syllable words (苹果, 香蕉).
+5. Third-tone sandhi (你好 spoken ní hǎo).
+6. Sound pairs that beginners confuse: b/p, d/t, j/q, zh/z, sh/s/x, an/ang.
 
 ## 3. Learning progress and daily scheduling
 

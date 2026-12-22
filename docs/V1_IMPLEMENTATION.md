@@ -50,7 +50,7 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 - 100 vocabulary items available in the release library; 50 characters with validated stroke data; 20 contextual phrase/sentence patterns; approximately 30 reusable object models/illustrations.
 - Twelve activity types supported on both 2D and AR, using shared rules and mode-specific presentation: the original ten plus Number Order and Radical Finder, and a Head Count mode of Number Rush ([ADR 0010](adr/0010-brain-training-activities.md)).
 - A daily session generator, practice library, writing practice, weekly assessment, progress, settings and local backup.
-- 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. The proposed core path introduces roughly 50–60 receptive items and a smaller writable set; remaining catalog items appear in optional guided discovery packs with explicit prerequisites. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
+- 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. Foundations introduce 93 of the 100 words and a smaller writable set; a guided family pack holds the other seven ([ADR 0019](adr/0019-textbook-alignment.md)). No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
 
 ### 1.2 Non-goals
 
@@ -60,9 +60,17 @@ No immersive VR mode, virtual room/furniture, artificial locomotion, persistent 
 
 From the brain-training review ([ADR 0010](adr/0010-brain-training-activities.md)). Each needs a scope decision before work starts:
 - **Speaking games.** Reading Aloud, counting aloud, spoken answers, voice Rock-Paper-Scissors and tone reproduction. They need an on-device or privacy-reviewed speech recognizer.
-- **Grammar games.** Sentence Scramble and particle finding. They wait for the reviewed phrase patterns.
-- **Time and Calendar challenges.** They need a word pack first: numbers 11–60, 点/分, 月/日, 星期.
-- **Mandarin Market with prices and change.**
+- **Other games.** Grammar games, Time and Calendar challenges, and Mandarin Market with prices and change. Each now belongs to a textbook release below.
+
+**Textbook releases.** After V1, the word packs follow the lesson themes of *Integrated Chinese* ([ADR 0019](adr/0019-textbook-alignment.md)). AVMT writes its own phrases and scenes. Core words are the book's count, names excluded; a pack may teach fewer.
+
+| Order | Theme | Book lessons | Core words | Covers | Brings |
+|---|---|---|---|---|---|
+| 1 | People and family | 1–2 | 56 | Greetings, names, who is who in a family, jobs | Sentence Scramble on the V1 patterns |
+| 2 | Time and dates | 3 | 42 | Numbers to 100, clock times, dates, ages | Time and Calendar challenges |
+| 3 | Hobbies and visiting | 4–5 | 64 | Pastimes, invitations, drinks, where someone is | Mandarin Market as a tea-house order |
+| 4 | Shopping and transport | 9–10 | 84 | Clothes, colours, sizes, prices, ways to travel | Mandarin Market with prices and change |
+| 5 | Phone, study and school life | 6–8 | 116 | Phone calls, appointments, studying, a daily routine | Particle finding |
 
 ## 2. User experience and information architecture
 
@@ -170,7 +178,10 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 ### M5 — Full beginner content and activity library (Phase 7)
 
 - [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market, Radical Finder and the Head Count mode of Number Rush on both clients ([ADR 0010](adr/0010-brain-training-activities.md)).
-- [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; Day 8 Week 1 review day added the same day; unreviewed)*
+- [ ] Author Days 4–14 and the guided family pack, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. Days 10 and 13, the patterns and the characters follow [ADR 0019](adr/0019-textbook-alignment.md). *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; Day 8 Week 1 review day added the same day; unreviewed)*
+- [ ] Before writing all 20 patterns, build one (我是…。 / 你是…吗？) as a wordless scene and try it with a beginner ([ADR 0019](adr/0019-textbook-alignment.md)).
+- [ ] Add the side forms 讠 (言) and ⻊ (足) before Radical Finder.
+- [ ] Draw people: 老师, 学生 and the family. No existing picture or model shows them.
 - [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
 - [ ] Build mode-specific offline packs and install/remove/recovery flow.
 
@@ -198,7 +209,8 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 | Tone/speech corpus | Amazon Polly `cmn-CN` Zhiyu, generated later from the owner's machine; the owner reviews every clip; recordings replace rejected clips (owner decision 2026-12-02, ADR 0006) | M2/M5 |
 | Object visuals | Original Astra-assisted Blender models and matching cards (owner decision 2026-12-20, ADR 0015) | M2/M5 |
 | Language review | The owner reviews vocabulary, readings, tones and audio (owner decision 2026-12-02); absolute-beginner playtests still needed for gates | M2 onward |
-| Full content inventory | 100/50/20 library; 14 core lessons plus guided packs | M2/M5 |
+| Full content inventory | 100/50/20 library; 14 core lessons plus a guided family pack | M2/M5 |
+| Order of content after Week 1 | *Integrated Chinese* lesson themes, AVMT's own phrases and scenes (proposed 2026-12-22, ADR 0019) | M5 and later releases |
 | Performance budgets / score thresholds | Proposed defaults, measured and tuned | M3/M6 |
 | Cloud sync | Deferred; manual backup/import in V1 | Future scope review |
 | Offline AR | Best-effort, advertise only if tested | M5/M6 |
