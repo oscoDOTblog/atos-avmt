@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build AVMT Objects"
+  short_description: "Draft AVMT character art or build matching 3D props and cards"
+  default_prompt: "Use $build-avmt-objects to build a matching apple and book for AVMT, with editable Blender sources, GLBs and text-free card images."

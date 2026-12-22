@@ -1,0 +1,21 @@
+{
+  "project": "AVMT",
+  "family": "Foundations vocabulary",
+  "revision": 1,
+  "status": "proposed",
+  "reference": "Original palette inspired by ink, mineral pigments and warm paper. See direction.md.",
+  "limits": {"linearRGB": 0.025, "metallic": 0.05, "roughness": 0.08},
+  "materials": {
+    "Ink": {"linearRGB": [0.022,0.034,0.034], "metallic": 0, "roughness": 0.84, "use": "Deep seams, eyes and narrow edges"},
+    "Paper": {"linearRGB": [0.91,0.785,0.55], "metallic": 0, "roughness": 0.88, "use": "Warm pages and thread"},
+    "Indigo": {"linearRGB": [0.024,0.103,0.195], "metallic": 0, "roughness": 0.82, "use": "Book cloth and cool dark masses"},
+    "Cinnabar": {"linearRGB": [0.69,0.045,0.024], "metallic": 0, "roughness": 0.52, "use": "Apple skin and sparse warm accents"},
+    "Jade": {"linearRGB": [0.06,0.245,0.113], "metallic": 0, "roughness": 0.76, "use": "Leaves and small green shapes"},
+    "Umber": {"linearRGB": [0.12,0.052,0.021], "metallic": 0, "roughness": 0.83, "use": "Stem and exposed wood"},
+    "Ochre": {"linearRGB": [0.94,0.535,0.072], "metallic": 0, "roughness": 0.68, "use": "Banana and tea highlights"},
+    "River": {"linearRGB": [0.105,0.465,0.64], "metallic": 0, "roughness": 0.4, "use": "Water body with a readable crest"}
+  },
+  "shape": "One dominant mass, one recognition cue and a restrained secondary detail.",
+  "scale": "Author in metres, floor centre pivot. Fit instances separately for card use.",
+  "review": "Check opposing views, the 256 px card, a small monochrome silhouette and the closest vocabulary contrast."
+}

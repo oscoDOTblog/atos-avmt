@@ -1,0 +1,16 @@
+{
+  "project": "GateBoss",
+  "family": "Checkpoint tools",
+  "revision": 1,
+  "status": "proposed",
+  "reference": "GateBoss-Stamp.glb",
+  "limits": {"linearRGB": 0.03, "metallic": 0.08, "roughness": 0.08},
+  "materials": {
+    "Hammered brass": {"linearRGB": [0.84,0.43,0.102], "metallic": 0.79, "roughness": 0.30, "use": "Working edges, raised marks and thin collars"},
+    "Jade": {"linearRGB": [0.018,0.31,0.19], "metallic": 0.09, "roughness": 0.22, "use": "Broad grip surfaces and inset panels"},
+    "Patina": {"linearRGB": [0.018,0.064,0.068], "metallic": 0.45, "roughness": 0.50, "use": "Recesses and separation between stacked forms"}
+  },
+  "shape": "A broad working end, waisted grip, stepped collars and one bold raised symbol. Vary the head silhouette by tool function.",
+  "scale": "Reference stamp 0.20 m high, 0.09 m at widest, minimum grip diameter 0.032 m. Retain grip scale across tools. Vary overall lengths.",
+  "review": "Check high and low detail at arm's length, beside a hand and against the counter. Preserve the visible state symbol and working face."
+}
