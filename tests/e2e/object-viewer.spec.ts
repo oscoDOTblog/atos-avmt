@@ -134,7 +134,6 @@ async function drag(page: Page, target: Locator): Promise<void> {
 
 test('in a question, dragging an object turns it without answering, and a press answers', async ({ page }) => {
   await page.getByTestId('step-d2-sound-hunt').click();
-  await page.getByTestId('activity-start').click();
   const activity = page.getByTestId('selection-activity');
   await expect(activity).toHaveAttribute('data-phase', 'answering');
   const target = await page.getByTestId('activity-prompt').getAttribute('data-concept');
@@ -160,7 +159,6 @@ test('in a question, dragging an object turns it without answering, and a press 
 
 test('a drag that ends outside its tile does not answer either', async ({ page }) => {
   await page.getByTestId('step-d2-sound-hunt').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
   const option = page.getByTestId('activity-option').first();
   await expect(option.locator('[data-ready="true"]')).toHaveCount(1);
@@ -192,7 +190,6 @@ test('memory cells show objects to turn while face up, and nothing once hidden',
 test('questions keep their pictures when models cannot be loaded', async ({ page }) => {
   await page.route('**/assets/models/*.glb', (route) => route.abort());
   await page.getByTestId('step-d2-sound-hunt').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('activity-option').locator('.visual__image')).toHaveCount(4);
   await expect(page.getByTestId('object-view')).toHaveCount(0);
   await expect(page.getByTestId('activity-option').locator('.visual__image').first()).toBeVisible();

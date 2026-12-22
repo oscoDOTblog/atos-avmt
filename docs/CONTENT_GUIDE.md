@@ -85,7 +85,7 @@ Fifty characters, 1–10 strokes each. The 11 in Week 1 come first. Together the
 
 ## 2. V1 minigames
 
-Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-training-activities.md)): Number Order reuses the memory grid, Radical Finder the selection generator and Head Count is a Number Rush mode. Implement reusable discovery, selection, memory, writing and placement patterns only when a second real consumer exists. No mandatory timer during discovery/guided learning. Initial benchmark variants 60–120 seconds; correctness first, speed only for familiar content. Audio replay always available in learning; assessment uses standardized replay policy. Each game must have a visual demo and correction state, keyboard/tap alternative in 2D as appropriate, and both-controller support in AR.
+Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-training-activities.md)): Number Order reuses the memory grid, Radical Finder the selection generator and Head Count is a Number Rush mode. Implement reusable discovery, selection, memory, writing and placement patterns only when a second real consumer exists. No mandatory timer during discovery/guided learning. Initial benchmark variants 60–120 seconds; correctness first, speed only for familiar content. Audio replay always available in learning; assessment uses standardized replay policy. Each game must have a visual demo and correction state (Sound Hunt has no demo: owner decision 2026-12-22, it was confusing), keyboard/tap alternative in 2D as appropriate, and both-controller support in AR.
 
 | ID / activity | Shared rule | 2D | AR | Initial difficulty / scoring |
 |---|---|---|---|---|

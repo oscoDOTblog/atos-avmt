@@ -166,7 +166,8 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
       targetConceptIds: step.practices.map((r) => r.conceptId),
       difficulty: step.difficulty ?? 0,
       questionCount: step.questionCount ?? 5,
-      demo: step.purpose === 'learn',
+      // Sound Hunt starts with its first real question: the demo was confusing (owner, 2026-12-22).
+      demo: step.purpose === 'learn' && step.activityId !== 'sound-hunt',
     },
   };
 }

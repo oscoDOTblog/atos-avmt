@@ -147,11 +147,11 @@ test('Day 4 discovery shows the dtp-manny picture and the radical variant form',
   await expect(page.getByTestId('discovery-variants')).toHaveCount(0);
 });
 
-test('Sound Hunt: demo, correction after a miss, independent score excludes assisted answers', async ({ page }) => {
+test('Sound Hunt: no demo, correction after a miss, independent score excludes assisted answers', async ({ page }) => {
   await page.getByTestId('step-d1-sound-hunt').click();
-  await expect(page.getByTestId('activity-demo')).toBeVisible();
-  await expect(page.locator('.option--demo')).toHaveCount(1);
-  await page.getByTestId('activity-start').click();
+  // It starts with a real question, not a demonstration.
+  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+  await expect(page.getByTestId('activity-demo')).toHaveCount(0);
   // No voice: the prompt falls back to pinyin and the answer counts as assisted.
   await expect(page.getByTestId('prompt-fallback')).toBeVisible();
   await playSelection(page, 6, 1);
@@ -227,7 +227,6 @@ test('pinyin stays hidden until the pinyin hint; hinted answers are assisted (AD
 
   // Sound Hunt: the hinted first answer is assisted; the rest are independent.
   await page.getByTestId('step-d1-sound-hunt').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
   await expect(page.getByTestId('prompt-fallback')).toHaveCount(0);
   await page.getByTestId('activity-pinyin').click();
@@ -257,7 +256,6 @@ test('Character Smash shows option pinyin only after the pinyin hint', async ({ 
 
 test('hint hides distractors; pause blocks input; exit asks first and returns to the list', async ({ page }) => {
   await page.getByTestId('step-d2-sound-hunt').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
   await expect(page.locator('.option:not(.option--hidden)')).toHaveCount(4);
   await page.getByTestId('activity-hint').click();

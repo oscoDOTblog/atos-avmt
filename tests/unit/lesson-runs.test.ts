@@ -17,6 +17,13 @@ describe('lesson run planning', () => {
     });
   });
 
+  it('Sound Hunt starts without a demonstration; other new activities keep theirs', () => {
+    for (const step of LESSONS.flatMap((l) => l.steps)) {
+      const run = plan(step.id);
+      if (run.kind === 'selection') expect(run.config.demo, step.id).toBe(step.purpose === 'learn' && step.activityId !== 'sound-hunt');
+    }
+  });
+
   it('only offers concepts introduced before the step as options', () => {
     const day1 = plan('d1-sound-hunt');
     if (day1.kind !== 'selection') throw new Error('expected selection');
