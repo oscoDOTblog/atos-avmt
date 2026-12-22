@@ -1,0 +1,21 @@
+{
+  "key": "silk",
+  "hanzi": "糸",
+  "pinyin": "mì",
+  "name": "Silk thread",
+  "extent": 0.2,
+  "azimuth": 14,
+  "elevation": 22,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.2,
+    0.145165,
+    0.055443
+  ],
+  "triangles": 4514,
+  "materials": 2,
+  "glbSha256": "9a41f794cc04c66322079921d526a733f3ab7ca0338361edbe189080c0b1b56c",
+  "pngSha256": "28f11e6115edcea04629ef8732a28c6901e338011861bb04ce7170df3c582de9"
+}

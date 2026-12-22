@@ -1,0 +1,21 @@
+{
+  "key": "peach",
+  "hanzi": "桃子",
+  "pinyin": "táozi",
+  "name": "Peach",
+  "extent": 0.095,
+  "azimuth": 19,
+  "elevation": 13,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.095,
+    0.088221,
+    0.076819
+  ],
+  "triangles": 788,
+  "materials": 3,
+  "glbSha256": "6216954aac4054d6660d19ebe32f228044871b026c5dd431e1635b8cde54d854",
+  "pngSha256": "9e5a64a61bcc2e88ef3009abc12a44a71d9493ec3faa358308c2bbcdb4fe398c"
+}

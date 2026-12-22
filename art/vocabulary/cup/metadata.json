@@ -1,0 +1,21 @@
+{
+  "key": "cup",
+  "hanzi": "杯子",
+  "pinyin": "bēizi",
+  "name": "Cup",
+  "extent": 0.124,
+  "azimuth": 16,
+  "elevation": 23,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.124,
+    0.089662,
+    0.089261
+  ],
+  "triangles": 904,
+  "materials": 3,
+  "glbSha256": "3fba3e8faa96261eac35545e7e50f863a932974a19251a1d3d31daab72ad7b20",
+  "pngSha256": "baaefbd65dac9fd5ae87760a7151c488d45c0aa4fa8f6db1a728ef821f584fab"
+}

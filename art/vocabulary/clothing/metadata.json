@@ -1,0 +1,21 @@
+{
+  "key": "clothing",
+  "hanzi": "衣",
+  "pinyin": "yī",
+  "name": "Clothing",
+  "extent": 1.48,
+  "azimuth": 10,
+  "elevation": 9,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    1.48,
+    1.037511,
+    0.469432
+  ],
+  "triangles": 1444,
+  "materials": 3,
+  "glbSha256": "09220a4d8a7a2f477983b766fa905b5ac7adb30376047dfde49ac159c2528960",
+  "pngSha256": "077e33609d14e836de58ee2eed4f0d027700254cacaea9ba22999ae8ce04e517"
+}

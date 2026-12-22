@@ -1,0 +1,21 @@
+{
+  "key": "door",
+  "hanzi": "门",
+  "pinyin": "mén",
+  "name": "Door",
+  "extent": 2.12,
+  "azimuth": 13,
+  "elevation": 10,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    2.090171,
+    2.12,
+    0.711361
+  ],
+  "triangles": 2372,
+  "materials": 4,
+  "glbSha256": "3031672772f882c5fecc8d32eaf1f82adf503577b9702b65350d42d610ff420b",
+  "pngSha256": "01b8bd3efa5a0daa5d2abf187ac3f7e907e95a652ce17363bd816bc2ffd49794"
+}

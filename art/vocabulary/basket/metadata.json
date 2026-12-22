@@ -1,0 +1,21 @@
+{
+  "key": "basket",
+  "hanzi": "篮子",
+  "pinyin": "lánzi",
+  "name": "Basket",
+  "extent": 0.36,
+  "azimuth": 22,
+  "elevation": 21,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.35571,
+    0.354267,
+    0.36
+  ],
+  "triangles": 2624,
+  "materials": 3,
+  "glbSha256": "44e6657e35a24c51e8192277708ce2021d15f44157d22a4ba97aaf32453fcdb7",
+  "pngSha256": "45bd0770b8106e42bd27716585cce4bc188742b6c2498ea0f1d300958d897ef1"
+}

@@ -1,0 +1,21 @@
+{
+  "key": "bread",
+  "hanzi": "面包",
+  "pinyin": "miànbāo",
+  "name": "Bread",
+  "extent": 0.25,
+  "azimuth": 28,
+  "elevation": 25,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.25,
+    0.120518,
+    0.163798
+  ],
+  "triangles": 2120,
+  "materials": 2,
+  "glbSha256": "304711e641cf56b5524b0128afe59749aeed39e6b1621b6e430ba03b68ec070d",
+  "pngSha256": "74a9ea59dbd251cd3da17cfa721c827c5fa6d23fffc331157520e4a15969565c"
+}

@@ -1,0 +1,21 @@
+{
+  "key": "fire",
+  "hanzi": "火",
+  "pinyin": "huǒ",
+  "name": "Fire",
+  "extent": 0.22,
+  "azimuth": 8,
+  "elevation": 7,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.197469,
+    0.22,
+    0.132926
+  ],
+  "triangles": 816,
+  "materials": 3,
+  "glbSha256": "24f9e8bf37853df36c6ecc0732e2c3228c6119e910e9009d4447c86467d4852b",
+  "pngSha256": "699fa1a1c876eb72e1ea0a6703c4f2ceee926b492309c42d2ced25b04feb0b54"
+}

@@ -1,0 +1,21 @@
+{
+  "key": "bow",
+  "hanzi": "弓",
+  "pinyin": "gōng",
+  "name": "Bow",
+  "extent": 1.1,
+  "azimuth": 13,
+  "elevation": 10,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    1.1,
+    0.95243,
+    0.10485
+  ],
+  "triangles": 584,
+  "materials": 4,
+  "glbSha256": "37c115ef0ec8374a0ed04951af89bae6fcb7e7bc5bab059f8fc6055318503d50",
+  "pngSha256": "fb5dd540831454930aac7e67ce4d933726ea73244f4e14f699ae6a41756f97d0"
+}

@@ -1,0 +1,21 @@
+{
+  "key": "knife",
+  "hanzi": "刀",
+  "pinyin": "dāo",
+  "name": "Knife",
+  "extent": 0.32,
+  "azimuth": 18,
+  "elevation": 23,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.32,
+    0.220879,
+    0.041822
+  ],
+  "triangles": 356,
+  "materials": 4,
+  "glbSha256": "213e0bfebaf2ca91abc931f21eea9983a8b54c0590f1528d1b9e65daac92d916",
+  "pngSha256": "1b43f3025baa268e9c9c4c6f8d8cab16cf3964557571dfb68e14c75926975af3"
+}

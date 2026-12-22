@@ -1,0 +1,21 @@
+{
+  "key": "noodles",
+  "hanzi": "面条",
+  "pinyin": "miàntiáo",
+  "name": "Noodles",
+  "extent": 0.19,
+  "azimuth": 17,
+  "elevation": 30,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.19,
+    0.099886,
+    0.19
+  ],
+  "triangles": 4856,
+  "materials": 5,
+  "glbSha256": "636524cc5007addc1d50d7e6ca7ae9d9938d8edf644ce3f76716314402f4f33d",
+  "pngSha256": "de0697680fc9bfee33a1f1a92e136b06c4461ae2dcb251b2cc7abcf4b9ed6b53"
+}

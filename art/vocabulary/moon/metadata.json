@@ -1,0 +1,21 @@
+{
+  "key": "moon",
+  "hanzi": "月",
+  "pinyin": "yuè",
+  "name": "Moon",
+  "extent": 0.22,
+  "azimuth": 14,
+  "elevation": 9,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.149617,
+    0.22,
+    0.043143
+  ],
+  "triangles": 2740,
+  "materials": 2,
+  "glbSha256": "ab9ee1ac3214f9af72bf4f653c3e38fc60db00f0b83317d3f71e45ba89f5f81f",
+  "pngSha256": "1a9726e1fe5619ef485efa2cd7a1e5208aeba87d4d342599123c022a4f700957"
+}
