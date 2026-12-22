@@ -1,6 +1,7 @@
 // Local persistence adapter (docs/ARCHITECTURE.md §4.1).
 // Database `avmt-local`. Each schema version only ever adds stores through the
-// migration ladder in `upgrade()`; existing data is never dropped.
+// migration ladder in `upgrade()`; existing data is never dropped, except by a
+// reset the user confirms (`clear`).
 //   v1 (M0): profile, settings
 //   v2 (M1): onboarding
 //   v3 (M3): lessonProgress
@@ -23,6 +24,8 @@ export interface LocalStore {
   put<T>(store: StoreName, key: string, value: T): Promise<void>;
   /** Writes every record in one transaction: all succeed or none do. */
   putMany(writes: readonly StoreWrite[]): Promise<void>;
+  /** Deletes every record of the given stores in one transaction. */
+  clear(stores: readonly StoreName[]): Promise<void>;
   close(): void;
 }
 
@@ -93,6 +96,11 @@ export function openIndexedDbStore(
           ),
         put: (store, key, value) => putMany([{ store, key, value }]),
         putMany,
+        clear: (stores) => {
+          const tx = db.transaction([...stores], 'readwrite');
+          for (const store of stores) tx.objectStore(store).clear();
+          return commit(tx);
+        },
         close: () => db.close(),
       });
     };
@@ -112,6 +120,9 @@ export function createMemoryStore(): LocalStore {
       structuredClone(data.get(`${store}/${key}`)) as T | undefined,
     put: (store, key, value) => putMany([{ store, key, value }]),
     putMany,
+    clear: async (stores) => {
+      for (const key of [...data.keys()]) if (stores.some((store) => key.startsWith(`${store}/`))) data.delete(key);
+    },
     close: () => data.clear(),
   };
 }
