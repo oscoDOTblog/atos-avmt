@@ -1,19 +1,22 @@
 // Builds activity runs from the authored Foundations lessons for both
-// clients. Eligibility comes from the lesson plan (what earlier steps and
-// prerequisite lessons introduce) until learner progress is persisted in M4.
+// clients. The lesson plan says what a step may use (what earlier steps and
+// prerequisite lessons introduce); the learner's saved progress says what they
+// have met. Lessons are open in any order, so `planStep` introduces words the
+// learner has not met before asking about them (ADR 0020).
 // Seeds derive from profile, step, local date and attempt, so a given run
 // produces the same questions in 2D and AR.
 import type { BilingualText } from './routes.js';
 import { CONTENT } from '../content/catalog.js';
 import { createRegistry } from '../content/registry.js';
 import type { Lesson, LessonStep } from '../content/schema.js';
-import { knownBeforeSteps, stepKey } from '../core/curriculum/introductions.js';
+import { knownBeforeSteps, metByLearner, stepKey } from '../core/curriculum/introductions.js';
+import type { LessonProgress } from '../core/curriculum/lesson-progress.js';
 import { ACTIVITY_DEFINITIONS, type ActivityId } from '../core/activities/definitions.js';
 import type { DiscoveryConfig } from '../core/activities/discovery.js';
 import { isMemoryGrid, type MemoryDifficulty, type MemoryGridConfig } from '../core/activities/memory-grid.js';
-import { SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId, type SelectionConfig } from '../core/activities/selection.js';
+import { generateSelectionQuestions, SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId, type SelectionConfig } from '../core/activities/selection.js';
 import type { StrokeMasterConfig } from '../core/activities/stroke-master.js';
-import { conceptSkillKey, type Mode } from '../core/learning.js';
+import { conceptSkillKey, type ConceptSkillRef, type Mode, type Skill } from '../core/learning.js';
 import { hashSeed } from '../core/random.js';
 
 export const contentRegistry = createRegistry(CONTENT);
@@ -149,6 +152,102 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
       demo: step.purpose === 'learn',
     },
   };
+}
+
+/** Most new words shown before one step (CONTENT_GUIDE §1.1: chunks of 3–5). */
+export const MAX_NEW_BEFORE_STEP = 5;
+/** A review with at least this many known words asks only those. */
+export const MIN_REVIEW_WORDS = 3;
+
+export interface StepPlan {
+  /** Object Discovery of words the learner has not met, played before `run`. */
+  introduction: DiscoveryConfig | null;
+  /** The step itself. It assumes the introduction was completed. */
+  run: PlannedRun;
+}
+
+/** What this learner has met, from their saved lesson progress. */
+export const metConcepts = (progressOf: (lessonId: string) => Readonly<LessonProgress> | undefined): ReadonlySet<string> =>
+  metByLearner(LESSONS, progressOf);
+
+/** Skills each concept's own Object Discovery step introduces. */
+const DISCOVERED = new Map<string, Set<Skill>>();
+for (const step of LESSONS.flatMap((l) => l.steps)) {
+  if (step.activityId !== 'object-discovery') continue;
+  for (const { conceptId, skill } of step.introduces) DISCOVERED.set(conceptId, (DISCOVERED.get(conceptId) ?? new Set()).add(skill));
+}
+
+function introductionFor(step: LessonStep, context: RunContext, conceptIds: readonly string[]): DiscoveryConfig | null {
+  if (conceptIds.length === 0) return null;
+  const [first, ...rest] = conceptIds.map((id) => DISCOVERED.get(id) ?? new Set<Skill>());
+  return {
+    runId: `${context.profileId}:${step.id}:${context.localDate}:${context.attempt}:introduction`,
+    purpose: 'learn',
+    mode: context.mode,
+    conceptIds,
+    // One list serves every item, so it holds only what they all introduce.
+    introduces: [...first].filter((skill) => rest.every((skills) => skills.has(skill))),
+  };
+}
+
+/** Which of a step's words to ask, and which of them to introduce first. */
+function chooseWords(step: LessonStep, skill: Skill, met: ReadonlySet<string>): { ask: string[]; introduce: string[]; dropped: boolean } {
+  const words = [...new Set(step.practices.filter((r) => r.skill === skill).map((r) => r.conceptId))];
+  const known = words.filter((conceptId) => met.has(conceptSkillKey({ conceptId, skill })));
+  const enough = step.purpose === 'review' && known.length >= MIN_REVIEW_WORDS;
+  const introduce = enough ? [] : words.filter((id) => !known.includes(id)).slice(0, MAX_NEW_BEFORE_STEP);
+  const ask = words.filter((id) => known.includes(id) || introduce.includes(id));
+  return { ask, introduce, dropped: ask.length < words.length };
+}
+
+/**
+ * Plans a step for one learner. In lesson order everything a step uses has
+ * been met, and the plan is the authored one.
+ */
+export function planStep(lesson: Lesson, step: LessonStep, context: RunContext, met: ReadonlySet<string>): StepPlan {
+  const run = planRun(lesson, step, context);
+  if (run.kind === 'memory') {
+    const { ask, introduce } = chooseWords(step, 'visual-recall', met);
+    return { introduction: introductionFor(step, context, introduce), run: { ...run, config: { ...run.config, conceptIds: ask } } };
+  }
+  if (run.kind === 'writing' && !run.config.guided) {
+    // Writing from memory needs the character traced once first.
+    const known = run.characters.filter(({ conceptId }) => met.has(conceptSkillKey({ conceptId, skill: 'writing' })));
+    if (known.length > 0) return { introduction: null, run: { ...run, characters: known } };
+    return {
+      introduction: null,
+      run: { ...run, characters: run.characters.slice(0, MAX_NEW_BEFORE_STEP), config: { ...run.config, purpose: 'learn', guided: true, introduces: ['writing'] } },
+    };
+  }
+  if (run.kind !== 'selection') return { introduction: null, run };
+
+  const { skill } = SELECTION_RULES[run.config.activityId];
+  const { ask, introduce, dropped } = chooseWords(step, skill, met);
+  const planned = run.config.eligibleConceptIds;
+  const pool = new Set([...ask, ...planned.filter((conceptId) => met.has(conceptSkillKey({ conceptId, skill })))]);
+  const configFor = (extra: readonly string[]): SelectionConfig => ({
+    ...run.config,
+    eligibleConceptIds: FACTS.filter((f) => pool.has(f.id) || extra.includes(f.id)).map((f) => f.id),
+    targetConceptIds: ask,
+    // Fewer words, fewer questions: a review asks each once, practice up to twice.
+    questionCount: dropped ? Math.min(run.config.questionCount, ask.length * (step.purpose === 'review' ? 1 : 2)) : run.config.questionCount,
+  });
+  let config = configFor([]);
+  if (!generateSelectionQuestions(config, FACTS).ok) {
+    // Look-alikes can leave a word with no wrong answer to offer: introduce one more word.
+    const extra = [...planned].reverse().find((id) => !pool.has(id) && generateSelectionQuestions(configFor([id]), FACTS).ok);
+    if (extra) {
+      introduce.push(extra);
+      config = configFor([extra]);
+    }
+  }
+  return { introduction: introductionFor(step, context, introduce), run: { kind: 'selection', config } };
+}
+
+/** Concept-skills a run introduced that its step does not introduce by itself, to be saved with it. */
+export function earlyIntroductions(step: LessonStep, introduced: readonly ConceptSkillRef[]): string[] {
+  const own = new Set(step.introduces.map(conceptSkillKey));
+  return introduced.map(conceptSkillKey).filter((key) => !own.has(key));
 }
 
 export const conceptFacts = () => FACTS;

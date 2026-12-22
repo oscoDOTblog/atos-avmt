@@ -72,6 +72,29 @@ describe('LocalData', () => {
     expect(reopened.lessonProgress(lesson.id).completedStepIds).toEqual(['a']);
   });
 
+  it('keeps words introduced early (ADR 0020) through later steps and a reload', async () => {
+    const store = createMemoryStore();
+    const lesson = { id: 'lesson.foundations-05', steps: [{ id: 'a' }, { id: 'b' }] };
+    const open = async () => {
+      const data = new LocalData({ openStore: async () => store, now: () => new Date('2026-12-22T10:00:00Z'), uuid: () => 'u', lessonIds: [lesson.id] });
+      await data.init();
+      return data;
+    };
+    const data = await open();
+    expect(await data.recordIntroduced(lesson.id, ['vocab.apple/listening'])).toBe(true);
+    expect(await data.completeStep(lesson, 'a', ['vocab.apple/listening', 'vocab.one/writing'])).toBe(true);
+    expect(await data.completeStep(lesson, 'b')).toBe(true);
+    expect((await open()).lessonProgress(lesson.id)).toEqual({
+      lessonId: lesson.id,
+      completedStepIds: ['a', 'b'],
+      completedAt: '2026-12-22T10:00:00.000Z',
+      updatedAt: '2026-12-22T10:00:00.000Z',
+      introduced: ['vocab.apple/listening', 'vocab.one/writing'],
+    });
+    await store.put('lessonProgress', lesson.id, { lessonId: lesson.id, completedStepIds: [], completedAt: null, updatedAt: null, introduced: [1] });
+    expect((await open()).snapshot.invalid).toEqual(['lessonProgress']);
+  });
+
   it('keeps lesson progress in memory, unsaved, when the stored checkpoint is invalid', async () => {
     const store = createMemoryStore();
     const lesson = { id: 'lesson.foundations-01', steps: [{ id: 'a' }] };

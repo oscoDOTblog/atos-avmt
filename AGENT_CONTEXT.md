@@ -87,6 +87,8 @@ activity frame, Settings, Progress) from shared tokens (`src/shared/ui/theme-tok
 copy (`src/app/screen-copy.ts`); colour scheme and appearance moved to `settings/shared` (migrated); panel 550 units at
 scale 0.2 (1.1 m), targets 45 units (9 cm); the panel generator is not in the repo, edit `public/ui/avmt-workstation.uikitml`
 directly. IWER only.
+Open lesson order (ADR 0019 decision 9, ADR 0020, 2026-12-22): lessons are never locked; `planStep` (`src/app/lesson-runs.ts`)
+introduces words the learner has not met before asking about them; Home resumes the lesson used last. IWER only.
 
 ## Verification
 

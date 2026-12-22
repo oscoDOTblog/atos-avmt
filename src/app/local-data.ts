@@ -8,6 +8,7 @@
 // record is never written to until the user explicitly resets it.
 
 import {
+  addIntroduced,
   completeStep as completeLessonStep,
   emptyLessonProgress,
   type LessonProgress,
@@ -193,14 +194,23 @@ export class LocalData {
   }
 
   /**
-   * Records a completed lesson step and saves the checkpoint at once. A step
-   * already completed changes nothing and is not written again.
+   * Records a completed lesson step, with any words it introduced early
+   * (ADR 0020), and saves the checkpoint at once. A step already completed
+   * changes nothing and is not written again.
    */
-  async completeStep(lesson: LessonSteps, stepId: string): Promise<boolean> {
-    const before = this.lessonProgress(lesson.id);
-    const after = completeLessonStep(lesson, before, stepId, this.deps.now().toISOString());
-    if (after === before) return true;
-    this.set({ lessons: { ...this.state.lessons, [lesson.id]: after } });
+  completeStep(lesson: LessonSteps, stepId: string, introduced: readonly string[] = []): Promise<boolean> {
+    const at = this.deps.now().toISOString();
+    return this.saveLesson(addIntroduced(completeLessonStep(lesson, this.lessonProgress(lesson.id), stepId, at), introduced, at));
+  }
+
+  /** Records words introduced before a step, for a learner who had not met them (ADR 0020). */
+  recordIntroduced(lessonId: string, introduced: readonly string[]): Promise<boolean> {
+    return this.saveLesson(addIntroduced(this.lessonProgress(lessonId), introduced, this.deps.now().toISOString()));
+  }
+
+  private async saveLesson(after: LessonProgress): Promise<boolean> {
+    if (after === this.lessonProgress(after.lessonId)) return true;
+    this.set({ lessons: { ...this.state.lessons, [after.lessonId]: after } });
     const store = this.writableStore('lessonProgress');
     if (!store) return false;
     try {

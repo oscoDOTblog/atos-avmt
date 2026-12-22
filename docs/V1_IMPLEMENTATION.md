@@ -171,7 +171,7 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 - [ ] Persist unique attempts/checkpoints and materialized progress; test idempotency and migrations.
 - [ ] Quick/full workouts with eligibility, reallocation, variety and pause/resume.
 - [ ] Progress screen, per-mode/input records, manual backup/restore, daily consistency.
-- [ ] Open lesson order ([ADR 0019](adr/0019-textbook-alignment.md)): Home resumes the lesson the learner used last, not the earliest unfinished one; questions treat a word as known only if this learner has met it, instead of assuming every earlier day was done; Progress lists every lesson with its saved state.
+- [x] Open lesson order ([ADR 0019](adr/0019-textbook-alignment.md), [ADR 0020](adr/0020-open-lesson-order.md)): Home resumes the lesson the learner used last, not the earliest unfinished one; questions treat a word as known only if this learner has met it, instead of assuming every earlier day was done; Progress lists every lesson with its saved state (AR: those started). *(2026-12-22, both clients; [evidence](test-results/2026-12-22-m4-open-lessons.md), IWER only; Quest not run)*
 - [ ] Daily routine ([ADR 0010](adr/0010-brain-training-activities.md)): completion stamp calendar, activities unlocking when their content is eligible (with a first-time demo), per-activity personal-best history, suggested activities for the day.
 
 **Gate:** Simulate weeks of review including missed days, errors and duplicate events; no unintroduced concepts, no double counting. Real user completes daily session on either mode, local progress retained and shared within same browser origin.

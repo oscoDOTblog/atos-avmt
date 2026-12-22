@@ -25,8 +25,10 @@ export interface ArClientContext {
   profileId(): string;
   /** Lesson checkpoints, shared with 2D (ADR 0013). */
   lessonProgress(lessonId: string): Readonly<LessonProgress>;
-  /** Records a completed step of a lesson; saved at once. */
-  completeStep(lesson: LessonSteps, stepId: string): void;
+  /** Records a completed step of a lesson, with any words it introduced early; saved at once. */
+  completeStep(lesson: LessonSteps, stepId: string, introduced?: readonly string[]): void;
+  /** Records words introduced before a step (ADR 0020); saved at once. */
+  recordIntroduced(lessonId: string, introduced: readonly string[]): void;
   /** Resolved URL of a public asset (respects the deploy base). */
   assetUrl(path: string): string;
   /** Dev diagnostics (frame rate, input owner) on the spatial panel. */

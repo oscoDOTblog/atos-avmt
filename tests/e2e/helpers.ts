@@ -3,6 +3,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { LESSONS } from "../../src/content/data/lessons";
+import { conceptSkillKey } from "../../src/core/learning";
 
 interface ManifestChunk {
   file: string;
@@ -110,3 +112,52 @@ export async function navigate(page: Page, id: string): Promise<void> {
 
 /** Every stored settings write is debounced by 250 ms. */
 export const SAVE_DEBOUNCE_MS = 400;
+
+export interface StoredLesson {
+  lessonId: string;
+  completedStepIds: string[];
+  completedAt: string | null;
+  updatedAt: string | null;
+  introduced?: string[];
+}
+
+/** Writes lesson checkpoints straight to IndexedDB and reloads the page. */
+export async function storeLessons(page: Page, records: StoredLesson[]): Promise<void> {
+  await page.evaluate(
+    (all) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("avmt-local");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction("lessonProgress", "readwrite");
+          for (const record of all) tx.objectStore("lessonProgress").put(record, record.lessonId);
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    records,
+  );
+  await page.reload();
+}
+
+/**
+ * A learner who has met every Week 1 word and character but completed no
+ * step, so any step can be opened by itself without an introduction (ADR 0020).
+ */
+export async function meetWeek1(page: Page): Promise<void> {
+  await storeLessons(
+    page,
+    LESSONS.map((lesson) => ({
+      lessonId: lesson.id,
+      completedStepIds: [],
+      completedAt: null,
+      updatedAt: null,
+      introduced: lesson.steps.flatMap((step) => step.introduces.map((ref) => conceptSkillKey(ref))),
+    })),
+  );
+  await expect(page.getByTestId("home-screen")).toBeVisible();
+}

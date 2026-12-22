@@ -4,7 +4,7 @@
 // audio prompts take the deterministic "audio unavailable" path (pinyin
 // fallback, answers counted as assisted). Simulated input only.
 import { expect, test, type Page } from '@playwright/test';
-import { navigate, skipWelcome } from './helpers';
+import { meetWeek1, navigate, skipWelcome } from './helpers';
 
 const GLOSSES = ['hello', 'apple', 'water', 'book', 'cat', 'dog', 'tea', 'banana', 'chair', 'three', 'person', 'mouth', 'radical'];
 
@@ -17,6 +17,7 @@ test.beforeEach(async ({ page }) => {
     if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
   });
   await skipWelcome(page);
+  await meetWeek1(page);
   await navigate(page, 'foundations');
   await expect(page.getByTestId('foundations-screen')).toBeVisible();
 });
