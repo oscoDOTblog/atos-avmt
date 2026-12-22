@@ -14,6 +14,7 @@ export interface ExerciseConcept {
   /** Paths under the site root, only for assets that are present. */
   audio?: string;
   image?: string;
+  fallbackImage?: string;
   model?: string;
   demonstration?: string;
   /** Temporary emoji stand-in while no picture, model or demonstration is present. */
@@ -70,13 +71,14 @@ export function createRegistry(source: ContentSource): ContentRegistry {
       if (v.spokenText) view.spokenText = v.spokenText;
       const media = {
         audio: present(v.audioId),
-        image: present(v.imageId),
+        image: present(v.cardId) ?? present(v.imageId),
+        fallbackImage: present(v.cardId) ? present(v.imageId) : undefined,
         model: present(v.modelId),
         demonstration: present(v.demonstrationId),
       };
       for (const [key, path] of Object.entries(media)) if (path) view[key as keyof typeof media] = path;
       const placeholder = PLACEHOLDER_EMOJI[v.id];
-      if (placeholder && !view.image && !view.model && !view.demonstration) view.placeholder = placeholder;
+      if (placeholder && !view.image && !view.demonstration) view.placeholder = placeholder;
       return view;
     },
     strokes(conceptId) {

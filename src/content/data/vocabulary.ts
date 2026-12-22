@@ -23,7 +23,7 @@ interface Entry {
   tags?: string[];
   /** Review note for the language/asset reviewer. */
   note?: string;
-  /** Also has a dtp-manny picture (shown until the model exists). */
+  /** Also has a dtp-manny picture (fallback for the rendered card). */
   image?: boolean;
   confusable?: string[];
 }
@@ -73,7 +73,7 @@ function vocab(e: Entry): VocabularyItem {
     category: e.category,
     characterIds: [...e.hanzi].map((c) => `char.${c}`),
     audioId: `audio.${e.key}`,
-    ...(e.visual ? { modelId: `model.${e.key}` } : {}),
+    ...(e.visual ? { modelId: `model.${e.key}`, cardId: `image.card.${e.key}` } : {}),
     ...(e.image ? { imageId: `image.${e.key}` } : {}),
     ...(e.confusable ? { confusableWith: e.confusable.map((k) => `vocab.${k}`) } : {}),
     ...(e.category === 'greeting' ? { demonstrationId: `demo.${e.key}` } : {}),

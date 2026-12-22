@@ -16,6 +16,7 @@
 // point is where that input's target ray meets the board. Strokes are checked
 // by the shared reducer with the floating-AR tolerance.
 
+import { objectDisplay } from '../activities/object-display.js';
 import type { ExerciseConcept } from '../../../content/registry.js';
 import {
   CanvasTexture,
@@ -190,6 +191,8 @@ interface Card {
   ctx: CanvasRenderingContext2D;
   texture: CanvasTexture;
   art: string;
+  model?: Group;
+  modelKey?: string;
   /** Option index, or -1 for the prompt card. */
   slot: number;
   /** Size relative to an option card (memory grids shrink to fit). */
@@ -303,6 +306,7 @@ export class ActivitySystem extends createSystem({
       () => this.detachSession(),
       () => {
         for (const card of this.cards) {
+          this.clearModel(card);
           card.texture.dispose();
           card.faceMaterial.dispose();
           card.frameMaterial.dispose();
@@ -1215,19 +1219,45 @@ export class ActivitySystem extends createSystem({
     card.frame.scale.setScalar(FRAME_BORDER * scale);
   }
 
+  private clearModel(card: Card): void {
+    card.model?.removeFromParent();
+    card.model = undefined;
+    card.modelKey = undefined;
+    card.art = '';
+  }
+
+  private displayModel(card: Card, key: string): void {
+    card.modelKey = key;
+    // Keep the card image visible while the GLB loads, and on a failed load.
+    void this.world.assets.instantiate(`model.${key}`).then((clone) => {
+      if (card.modelKey !== key || card.model) return;
+      const edge = card.slot === PROMPT_SLOT_INDEX ? PROMPT_SIZE_M : OPTION_SIZE_M;
+      card.model = objectDisplay(clone, key, edge / FRAME_BORDER);
+      card.frame.add(card.model);
+      drawCard(card.ctx, { kind: 'blank' });
+      card.texture.needsUpdate = true;
+    }).catch((error: unknown) => console.warn('[AVMT] keeping picture for', key, error));
+  }
+
   private paint(card: Card, art: CardArt): void {
     const key = artKey(art);
     if (key === card.art) return;
-    drawCard(card.ctx, art);
+    // Keep the small memory grid and captioned prompts flat. Never expose hidden answers.
+    const modelKey = art.kind === 'image' && !art.caption && this.run?.kind !== 'memory' ? art.modelKey : undefined;
+    if (card.modelKey !== modelKey) {
+      this.clearModel(card);
+      if (modelKey) this.displayModel(card, modelKey);
+    }
+    drawCard(card.ctx, card.model ? { kind: 'blank' } : art);
     card.texture.needsUpdate = true;
-    if (!cardArtReady(art)) {
+    if (!card.model && !cardArtReady(art)) {
       // Drawn without the picture or text for now; repaint once it has loaded
       // (text: `configure` redraws every card when the font is ready).
       card.art = '';
       if (art.kind === 'image') {
         loadCardImage(art.url).then(
           () => this.render(),
-          (error: unknown) => console.warn('[AVMT]', error),
+          () => this.render(),
         );
       }
       return;
@@ -1258,6 +1288,7 @@ export class ActivitySystem extends createSystem({
   }
 
   private show(card: Card, visible: boolean, live: boolean): void {
+    if (!visible && card.modelKey) this.clearModel(card);
     card.frame.visible = visible;
     card.live = visible && live;
     if (!card.live) card.frame.scale.setScalar(FRAME_BORDER * card.scale);

@@ -1,7 +1,6 @@
 import type { License } from '../schema.js';
 
 // Only licences that allow redistribution in a static app are accepted.
-// Poly Pizza lists models as CC0 or CC-BY; anything else is rejected.
 export const LICENSES: readonly License[] = [
   { id: 'CC0-1.0', name: 'CC0 1.0 Universal', url: 'https://creativecommons.org/publicdomain/zero/1.0/', attribution: false },
   { id: 'CC-BY-3.0', name: 'Creative Commons Attribution 3.0', url: 'https://creativecommons.org/licenses/by/3.0/', attribution: true },

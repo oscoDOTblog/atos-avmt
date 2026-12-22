@@ -42,7 +42,7 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 | AR | Stationary, floating workstation always available; optional physical surface hit testing |
 | Visual style | 2D: SAO-inspired angular HUD look, amber on charcoal by default, five further colour presets plus the calm Jade preset; light, dark and Classic appearances ([ADR 0005](adr/0005-sao-color-schemes.md)). AR panel: the same presets and appearances, chosen in a shared Settings record ([ADR 0014](adr/0014-ar-design-parity.md)). Clear typography, minimal decorative distractions |
 | Audio | Build-time generated Mandarin (Amazon Polly), reviewed by the owner and bundled locally; recordings replace rejected clips |
-| Object visuals | Licensed models from Poly Pizza with per-asset attribution; 2D pictures show the same referent ([ADR 0006](adr/0006-m2-content-sources.md)) |
+| Object visuals | Original AVMT models with 2D cards rendered from the exported GLBs ([ADR 0015](adr/0015-original-vocabulary-objects.md)) |
 
 ### 1.1 Release content inventory
 
@@ -128,15 +128,15 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 
 ### M2 — Shared content and first activities (Phases 2–3)
 
-- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, 17 clips generated 2026-12-04, ADR 0008; Poly Pizza model import and `content:build` not started)*
-- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips generated with Polly 2026-12-04; owner review and Poly Pizza models pending)*
+- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, 17 clips generated 2026-12-04, ADR 0008; `content:objects` builds eight original model/card pairs (ADR 0015), `content:build` pending)*
+- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips generated with Polly 2026-12-04; eight original model/card pairs present, owner review pending)*
 - [x] Core activity state/action/result contract and deterministic question generator. *(selection activities and Object Discovery; unit tests, [2026-12-02-m2.md](test-results/2026-12-02-m2.md))*
-- [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D done with placeholder pictures/voice, E2E + contrast pass; AR done 2026-12-03 with placeholder cards, IWER emulator only, no Quest evidence)*
+- [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D uses rendered object cards, AR loads their models on demand, browser checks only, Quest evidence pending)*
 - [ ] Pinyin hint on both clients: hidden by default, revealed per question, answers after it assisted, hint kinds in evidence; retire the Show pinyin setting ([ADR 0007](adr/0007-pinyin-hint.md)). *(done 2026-12-03 in 2D, unit + E2E; AR in IWER only, no Quest evidence)*
 - [ ] Demo/correction states, replay, eligibility and skill-specific evidence. *(core, 2D and AR on the same reducers and seeds; evidence in memory only until M4; Quest not tested)*
 
 **M2 status (2026-12-03): implemented in both clients; gate OPEN, paused by owner decision while M3 proceeds.** Deferred to revisit before the gate ([ADR 0011](adr/0011-m3-start-and-stroke-data.md) decision 1):
-- **Missing assets:** 8 Poly Pizza models, the 你好 demonstration. (The 17 Polly clips were generated 2026-12-04.)
+- **Missing assets:** The 你好 demonstration. (The 17 Polly clips were generated 2026-12-04.)
 - **Not started:** owner review of all content; `content:build`.
 - **Open questions:** the AR Sound Hunt audio report.
 - **Gate evidence still needed:** a Quest run and a novice check.
@@ -196,7 +196,7 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 | Chinese font | Bundled licensed CJK font; subset where useful | M0 |
 | Writing algorithm thresholds | Heuristic, device-specific calibration | M3 |
 | Tone/speech corpus | Amazon Polly `cmn-CN` Zhiyu, generated later from the owner's machine; the owner reviews every clip; recordings replace rejected clips (owner decision 2026-12-02, ADR 0006) | M2/M5 |
-| Object visuals | Poly Pizza models, CC0 or CC-BY only, author/source/licence recorded per asset (owner decision 2026-12-02, ADR 0006) | M2/M5 |
+| Object visuals | Original Astra-assisted Blender models and matching cards (owner decision 2026-12-20, ADR 0015) | M2/M5 |
 | Language review | The owner reviews vocabulary, readings, tones and audio (owner decision 2026-12-02); absolute-beginner playtests still needed for gates | M2 onward |
 | Full content inventory | 100/50/20 library; 14 core lessons plus guided packs | M2/M5 |
 | Performance budgets / score thresholds | Proposed defaults, measured and tuned | M3/M6 |

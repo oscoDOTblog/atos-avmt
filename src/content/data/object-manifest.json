@@ -1,0 +1,58 @@
+{
+  "apple": {
+    "azimuth": 30,
+    "cardSha256": "a2f939ff124ebe5c30cc7e427132c09886645a4309622d24a0f9f9496b6547a7",
+    "elevation": 23,
+    "modelSha256": "7bb0fea39d21e13c88366f1048ebc14cb8650df54d3f2536c681528f5de06565",
+    "triangles": 704
+  },
+  "banana": {
+    "azimuth": 18,
+    "cardSha256": "ef34934d3745f58780d3829e4caf047e4f968a4a4c35ce9310ca4cb58feb6c96",
+    "elevation": 23,
+    "modelSha256": "9f9238351d7f9f5da9f385b3e02833060874aee2db8dfb3d91f3967ada44793d",
+    "triangles": 244
+  },
+  "book": {
+    "azimuth": 30,
+    "cardSha256": "6932460630a17ad23628f800ec5e7157790ff9d866a52af68fdb2ead2585bfa2",
+    "elevation": 42,
+    "modelSha256": "0e7a2c1ade0cfd5879f1a9611b8765e7725cb2bccb84913574ef033214391db2",
+    "triangles": 1192
+  },
+  "cat": {
+    "azimuth": 21,
+    "cardSha256": "5ea5c40f37c697be398c51d607f843922d63124cd0cfff5f81b40155639cdf8e",
+    "elevation": 12,
+    "modelSha256": "977e556c2d62152320f4b249b19e21cf2026ac5a67408a7070cee392b6b0218e",
+    "triangles": 3440
+  },
+  "chair": {
+    "azimuth": 32,
+    "cardSha256": "b13217df92cd7afe0991e11f184fafcf0bbed04b8f7d6cbd73aa1b056d541ffe",
+    "elevation": 21,
+    "modelSha256": "05fdd39ca7f6cc4ebd5594ea8e3e9fe951e77f0161a82f12592d5666b34906a7",
+    "triangles": 1652
+  },
+  "dog": {
+    "azimuth": 25,
+    "cardSha256": "2da8725050514a6263cc2d397c7be1885910aee2abae78ad47bb2294a77f544a",
+    "elevation": 12,
+    "modelSha256": "928a59473e6e978d50ad500c26b72b4726c1a56b0d7f32648a3762d1e80e694b",
+    "triangles": 3388
+  },
+  "tea": {
+    "azimuth": 25,
+    "cardSha256": "f6ed26ccd10c97ff9792f5a7bc3d9d2894dc473530c6444e347d6c6138102d72",
+    "elevation": 39,
+    "modelSha256": "28c9f8413841a6a635a2731a27cd01ff62c522196452478ff7035849154ea17d",
+    "triangles": 2248
+  },
+  "water": {
+    "azimuth": 12,
+    "cardSha256": "e2b10d3c43b532f2a6a0639900f8cad37237d305597374ae357e22ff906b6fa6",
+    "elevation": 19,
+    "modelSha256": "4cfcd1bc6dd055c907061d500a2f0899817f837dea8c5bef930dc40aba0f6795",
+    "triangles": 1768
+  }
+}
