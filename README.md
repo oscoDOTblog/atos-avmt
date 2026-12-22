@@ -46,7 +46,8 @@ must be served from the origin root. Decisions: [docs/adr/](docs/adr/); test evi
 
 ## Deployment
 
-Pushes to `main` deploy to https://avmt.atos.to. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Pushes to `main` deploy to https://avmt.atos.to, and pushes to `dev` to
+https://avmt-dev.atos.to. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## IWSDK references
 

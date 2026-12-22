@@ -1,0 +1,29 @@
+# Dev deploy to https://avmt-dev.atos.to (docs/DEPLOYMENT.md).
+name: Deploy to AWS (dev)
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-dev
+
+jobs:
+  site:
+    if: github.ref == 'refs/heads/dev'
+    uses: ./.github/workflows/deploy-site.yml
+    # The most the called jobs may ask for. Only its deploy job uses id-token.
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      host: avmt-dev.atos.to
+      region: ${{ vars.AWS_REGION }}
+      bucket: ${{ vars.AWS_DEV_SITE_BUCKET }}
+      distribution-id: ${{ vars.AWS_DEV_CLOUDFRONT_DISTRIBUTION_ID }}
+      distribution-domain: ${{ vars.AWS_DEV_CLOUDFRONT_DOMAIN }}
+      role-arn: ${{ vars.AWS_DEV_DEPLOY_ROLE_ARN }}

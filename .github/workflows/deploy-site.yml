@@ -1,0 +1,94 @@
+# Build, test and publish the site. Called by deploy-aws.yml (production) and
+# deploy-aws-dev.yml (dev), so that both deploy the same way.
+name: Deploy site
+
+on:
+  workflow_call:
+    inputs:
+      host:
+        required: true
+        type: string
+      region:
+        required: true
+        type: string
+      bucket:
+        required: true
+        type: string
+      distribution-id:
+        required: true
+        type: string
+      distribution-domain:
+        required: true
+        type: string
+      role-arn:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Naming bash turns on pipefail, so a failed check piped to tee fails the step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Runs npm packages and tests, so it gets no access to AWS.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Publishes the tested files. The only job that can request AWS credentials.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SITE_HOST: ${{ inputs.host }}
+      SITE_BUCKET: ${{ inputs.bucket }}
+      DISTRIBUTION_ID: ${{ inputs.distribution-id }}
+      DISTRIBUTION_DOMAIN: ${{ inputs.distribution-domain }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - name: Authenticate to AWS with GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: ${{ inputs.region }}
+          role-to-assume: ${{ inputs.role-arn }}
+          role-session-name: atos-avmt-${{ github.run_id }}
+      - name: Upload to S3
+        run: infra/aws/publish.sh dist "$SITE_BUCKET"
+      - name: Refresh CloudFront
+        run: |
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
+            --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$id"
+      - name: Verify the live build
+        run: infra/aws/verify.sh dist "$SITE_HOST" "$DISTRIBUTION_DOMAIN" | tee -a "$GITHUB_STEP_SUMMARY"

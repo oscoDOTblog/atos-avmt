@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Private S3 and CloudFront hosting for avmt.atos.to, with a GitHub Actions deploy role.
+Description: Private S3 and CloudFront hosting for one AVMT site (production or dev), with a GitHub Actions deploy role.
 
 Parameters:
   DomainName:
@@ -14,6 +14,11 @@ Parameters:
     # gh api repos/OWNER/REPO/actions/oidc/customization/sub
     Default: repo:oscoDOTblog@9538468/atos-avmt@1480082679
     Description: OIDC subject prefix for this repository, as GitHub issues it.
+  GitHubBranch:
+    Type: String
+    Default: main
+    AllowedValues: [main, dev]
+    Description: The only branch that can deploy to this site.
 
 Resources:
   SiteBucket:
@@ -109,7 +114,7 @@ Resources:
             - EventType: viewer-request
               FunctionARN: !GetAtt AppRoutes.FunctionARN
 
-  # Only workflow runs on this repository's main branch can assume this role.
+  # Only workflow runs on this repository's GitHubBranch can assume this role.
   # It can write objects and refresh the cache; it cannot read, list or delete
   # objects, or change the bucket, the distribution or IAM.
   GitHubDeployRole:
@@ -125,7 +130,7 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub '${GitHubSubjectPrefix}:ref:refs/heads/main'
+                token.actions.githubusercontent.com:sub: !Sub '${GitHubSubjectPrefix}:ref:refs/heads/${GitHubBranch}'
       Policies:
         - PolicyName: PublishSite
           PolicyDocument:
