@@ -42,6 +42,81 @@ export const ZOOM_RANGE = { min: 0.6, max: 3 } as const;
 const ZOOM_STEP = 1.3;
 const RAD = Math.PI / 180;
 
+/** How long the renderer and models are kept once nothing shows them. */
+const IDLE_MS = 5000;
+
+/**
+ * One WebGL context draws every object on the page, because browsers allow
+ * only a few (a question can show seven). Each view has its own plain canvas
+ * and gets a copy of its frame. Models are parsed once and shared.
+ */
+class Shared {
+  private static current: Shared | null = null;
+  readonly lost = new Set<() => void>();
+  private readonly renderer = new WebGLRenderer({ alpha: true, antialias: true });
+  private readonly models = new Map<string, Promise<Object3D>>();
+  private readonly size = { width: 0, height: 0 };
+  private views = 0;
+  private idle: ReturnType<typeof setTimeout> | undefined;
+
+  /** Throws if the browser cannot create a WebGL context. */
+  static acquire(): Shared {
+    const shared = (Shared.current ??= new Shared());
+    clearTimeout(shared.idle);
+    shared.views++;
+    return shared;
+  }
+
+  private constructor() {
+    this.renderer.setPixelRatio(1);
+    this.renderer.setScissorTest(true);
+    this.renderer.domElement.addEventListener('webglcontextlost', this.onLost);
+  }
+
+  release(): void {
+    if (--this.views === 0) this.idle = setTimeout(() => this.dispose(), IDLE_MS);
+  }
+
+  async model(url: string): Promise<Object3D> {
+    let model = this.models.get(url);
+    if (!model) {
+      model = new GLTFLoader().loadAsync(url).then((gltf) => gltf.scene);
+      this.models.set(url, model);
+      model.catch(() => this.models.delete(url));
+    }
+    return (await model).clone(true);
+  }
+
+  draw(scene: Scene, camera: PerspectiveCamera, target: CanvasRenderingContext2D): void {
+    const { width, height } = target.canvas;
+    if (width > this.size.width || height > this.size.height) {
+      this.size.width = Math.max(width, this.size.width);
+      this.size.height = Math.max(height, this.size.height);
+      this.renderer.setSize(this.size.width, this.size.height, false);
+    }
+    this.renderer.setViewport(0, 0, width, height);
+    this.renderer.setScissor(0, 0, width, height);
+    this.renderer.render(scene, camera);
+    target.clearRect(0, 0, width, height);
+    // The viewport starts at the bottom left; images start at the top left.
+    target.drawImage(this.renderer.domElement, 0, this.size.height - height, width, height, 0, 0, width, height);
+  }
+
+  private readonly onLost = (): void => {
+    if (Shared.current === this) Shared.current = null;
+    for (const listener of [...this.lost]) listener();
+  };
+
+  private dispose(): void {
+    if (Shared.current === this) Shared.current = null;
+    this.renderer.domElement.removeEventListener('webglcontextlost', this.onLost);
+    for (const model of this.models.values()) void model.then(disposeModel, () => undefined);
+    this.models.clear();
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+  }
+}
+
 function disposeModel(model: Object3D): void {
   model.traverse((child) => {
     if (!(child instanceof Mesh)) return;
@@ -50,8 +125,18 @@ function disposeModel(model: Object3D): void {
   });
 }
 
+export interface ViewerOptions {
+  reducedMotion: boolean;
+  /** Vertical swipes still scroll the page (tiles in a question). */
+  scrollable: boolean;
+  onPose: (pose: ViewerPose) => void;
+  onLost: () => void;
+}
+
 export class ObjectViewer {
-  private readonly renderer: WebGLRenderer;
+  private readonly shared = Shared.acquire();
+  private readonly canvas = document.createElement('canvas');
+  private readonly target: CanvasRenderingContext2D;
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(FOV, 1, 0.05, 50);
   private readonly controls: OrbitControls;
@@ -69,12 +154,11 @@ export class ObjectViewer {
   /** Throws if the browser cannot create a WebGL context. */
   constructor(
     private readonly host: HTMLElement,
-    private readonly options: { reducedMotion: boolean; onPose: (pose: ViewerPose) => void; onLost: () => void },
+    private readonly options: ViewerOptions,
   ) {
-    this.renderer = new WebGLRenderer({ alpha: true, antialias: true });
-    const canvas = this.renderer.domElement;
-    host.append(canvas);
-    canvas.addEventListener('webglcontextlost', options.onLost);
+    this.target = this.canvas.getContext('2d') as CanvasRenderingContext2D;
+    host.append(this.canvas);
+    this.shared.lost.add(options.onLost);
 
     // Lights follow the camera, so the back of an object is lit like its front.
     const key = new DirectionalLight(0xffffff, 2.4);
@@ -82,7 +166,8 @@ export class ObjectViewer {
     this.camera.add(new HemisphereLight(0xffffff, 0xb8b0a4, 2.2), key);
     this.scene.add(this.camera, this.stage);
 
-    this.controls = new OrbitControls(this.camera, canvas);
+    this.controls = new OrbitControls(this.camera, this.canvas);
+    if (options.scrollable) this.canvas.style.touchAction = 'pan-y';
     this.controls.enablePan = false;
     this.controls.enableDamping = !options.reducedMotion;
     this.controls.minDistance = this.fit / ZOOM_RANGE.max;
@@ -99,11 +184,8 @@ export class ObjectViewer {
   async show({ url, azimuth, elevation }: ViewerModel): Promise<boolean> {
     const mine = ++this.request;
     this.clear();
-    const { scene } = await new GLTFLoader().loadAsync(url);
-    if (mine !== this.request) {
-      disposeModel(scene);
-      return false;
-    }
+    const scene = await this.shared.model(url);
+    if (mine !== this.request) return false;
     const sphere = new Box3().setFromObject(scene, true).getBoundingSphere(new Sphere());
     if (!(sphere.radius > 0)) throw new Error(`${url} is empty`);
     this.model = scene;
@@ -112,7 +194,7 @@ export class ObjectViewer {
     this.stage.add(scene);
     this.start = { azimuth, elevation };
     this.reset();
-    this.renderer.render(this.scene, this.camera);
+    this.paint();
     return true;
   }
 
@@ -137,19 +219,20 @@ export class ObjectViewer {
     this.resize.disconnect();
     this.controls.dispose();
     this.clear();
-    const canvas = this.renderer.domElement;
-    canvas.removeEventListener('webglcontextlost', this.options.onLost);
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
-    canvas.remove();
+    this.shared.lost.delete(this.options.onLost);
+    this.canvas.remove();
+    this.shared.release();
   }
 
   private clear(): void {
     if (!this.model) return;
     this.stage.remove(this.model);
-    disposeModel(this.model);
     this.model = null;
-    this.renderer.render(this.scene, this.camera);
+    this.target.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  }
+
+  private paint(): void {
+    if (this.model && this.canvas.width > 0) this.shared.draw(this.scene, this.camera, this.target);
   }
 
   private current(): Spherical {
@@ -171,8 +254,9 @@ export class ObjectViewer {
   private fitHost(): void {
     const { clientWidth: width, clientHeight: height } = this.host;
     if (width === 0 || height === 0) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setSize(width, height);
+    const ratio = Math.min(window.devicePixelRatio, 2);
+    this.canvas.width = Math.round(width * ratio);
+    this.canvas.height = Math.round(height * ratio);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.draw();
@@ -184,7 +268,7 @@ export class ObjectViewer {
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
       if (this.controls.enableDamping) this.controls.update();
-      this.renderer.render(this.scene, this.camera);
+      this.paint();
       const { theta, phi, radius } = this.current();
       this.options.onPose({ azimuth: Math.round(theta / RAD), elevation: Math.round(90 - phi / RAD), zoom: Math.round((this.fit / radius) * 100) / 100 });
     });

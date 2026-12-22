@@ -289,7 +289,7 @@ const live = computed(() => !paused.value && (phase.value === 'recall' || phase.
             </li>
           </ol>
         </template>
-        <ConceptVisual v-else-if="target && phase !== 'study'" size="stage" :concept="concept(target)" />
+        <ConceptVisual v-else-if="target && phase !== 'study'" size="stage" turnable :concept="concept(target)" />
         <div v-if="phase === 'study'" class="memory__timer" data-testid="memory-timer">
           <span :key="`${state.round}`" class="memory__timer-bar" :style="{ animationDuration: `${studyLeft}ms`, animationPlayState: paused ? 'paused' : 'running' }" />
         </div>
@@ -311,7 +311,7 @@ const live = computed(() => !paused.value && (phase.value === 'recall' || phase.
         >
           <template v-if="id && cellState(cell)['cell--up']">
             <span v-if="ordering" class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
-            <ConceptVisual v-else :concept="concept(id)" />
+            <ConceptVisual v-else turnable :concept="concept(id)" />
           </template>
           <span v-if="cellState(cell)['option--wrong']" class="option__mark option__mark--no"><ActIcon name="cross" /></span>
           <span v-if="cellState(cell)['option--demo'] || (phase === 'correction' && cellState(cell)['option--correct'])" class="option__pointer" />

@@ -1486,26 +1486,6 @@ button.option.option--wrong {
 .object-stage__view {
   position: relative;
   width: min(300px, 78vw);
-  aspect-ratio: 1;
-  cursor: grab;
-  touch-action: none;
-}
-
-.object-stage__view:active {
-  cursor: grabbing;
-}
-
-.object-stage__view canvas {
-  position: absolute;
-  inset: 0;
-  visibility: hidden;
-}
-
-.object-stage__picture {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
 }
 
 .object-stage__cue {
@@ -1516,12 +1496,49 @@ button.option.option--wrong {
   pointer-events: none;
 }
 
-.object-stage--ready canvas {
+.object-view {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+}
+
+.object-view:active {
+  cursor: grabbing;
+}
+
+.object-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.object-view__picture {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.object-view--ready canvas {
   visibility: visible;
 }
 
-.object-stage--ready .object-stage__picture {
+.object-view--ready .object-view__picture {
   visibility: hidden;
+}
+
+/* In answer tiles and prompts: a little larger than the picture it replaces,
+   so the object itself comes out about the same size. */
+.visual--turnable {
+  width: min(100%, 132px);
+}
+
+.visual--turnable.visual--stage {
+  width: 216px;
 }
 
 .object-stage__tools {

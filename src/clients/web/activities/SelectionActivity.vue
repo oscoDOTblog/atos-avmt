@@ -204,6 +204,7 @@ const optionsLive = computed(() => phase.value === 'answering' || phase.value ==
         <ConceptVisual
           v-else-if="question.prompt.kind !== 'audio'"
           size="stage"
+          turnable
           :concept="concept(question.prompt.conceptId)"
           :quantity="question.prompt.quantity"
         />
@@ -223,7 +224,7 @@ const optionsLive = computed(() => phase.value === 'answering' || phase.value ==
           :disabled="state.hiddenOptions.includes(id)"
           @click="select(id, $event)"
         >
-          <ConceptVisual v-if="question.optionKind === 'picture'" :concept="concept(id)" />
+          <ConceptVisual v-if="question.optionKind === 'picture'" turnable :concept="concept(id)" />
           <span v-else class="option__text">
             <span class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
             <span v-if="showPinyin" class="option__pinyin pinyin" lang="zh-Latn-pinyin" data-testid="option-pinyin">{{ concept(id).pinyin }}</span>
