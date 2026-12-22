@@ -1448,7 +1448,7 @@ button.option.option--wrong {
   gap: 10px;
 }
 
-.visual__dots:is([data-count='1'], [data-count='2'], [data-count='3'], [data-count='4']) {
+.visual__dots:is([data-count='0'], [data-count='1'], [data-count='2'], [data-count='3'], [data-count='4']) {
   grid-auto-flow: column;
   grid-template-columns: none;
 }
@@ -1458,6 +1458,18 @@ button.option.option--wrong {
   height: 22px;
   border-radius: 50%;
   background: var(--accent-fill);
+}
+
+.visual__zero {
+  width: 64px;
+  height: 64px;
+  border: 4px dashed var(--accent-fill);
+  border-radius: 50%;
+}
+
+.visual--stage .visual__zero {
+  width: 96px;
+  height: 96px;
 }
 
 .visual--stage .visual__dot {

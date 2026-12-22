@@ -21,12 +21,14 @@ const lesson = (s: ContentSource, day: number) => s.lessons.find((l) => l.day ==
 const inPublic = (path: string) => existsSync(join(process.cwd(), 'public', path));
 
 describe('authored catalog (Week 1 draft)', () => {
-  it('has no errors and no missing assets; draft items are pending', () => {
+  // 零 waits for its clip (`npm run content:audio` on the owner's machine). Once it is there, empty this list.
+  const MISSING = ['audio.zero'];
+
+  it('has no errors and only the known missing assets; draft items are pending', () => {
     const issues = validateContent(CONTENT, { fileExists: inPublic });
     expect(issues.filter((i) => i.level === 'error')).toEqual([]);
-    expect(new Set(issues.filter((i) => i.level === 'pending').map((i) => i.code))).toEqual(
-      new Set(['NOT_APPROVED']),
-    );
+    const pending = issues.filter((i) => i.level === 'pending');
+    expect(pending.filter((i) => i.code !== 'NOT_APPROVED').map((i) => i.where)).toEqual(MISSING);
   });
 
   it('fails release validation while content is unreviewed', () => {
@@ -201,7 +203,7 @@ describe('content registry views', () => {
     for (const v of CONTENT.vocabulary) {
       const view = registry.exercise(v.id);
       const present = (id?: string) => CONTENT.assets.find((a) => a.id === id)?.status === 'present';
-      const extra = v.quantity ? ['quantity'] : present(v.cardId) || present(v.imageId) ? ['image'] : present(v.demonstrationId) ? ['demonstration'] : ['placeholder'];
+      const extra = v.quantity !== undefined ? ['quantity'] : present(v.cardId) || present(v.imageId) ? ['image'] : present(v.demonstrationId) ? ['demonstration'] : ['placeholder'];
       if (present(v.cardId) && present(v.imageId)) extra.push('fallbackImage');
       if (present(v.modelId)) extra.push('model');
       if (present(v.audioId)) extra.push('audio');

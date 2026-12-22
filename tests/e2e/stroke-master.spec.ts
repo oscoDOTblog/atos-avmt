@@ -10,6 +10,9 @@ import { meetWeek1, navigate, skipWelcome } from './helpers';
 const INSET = 0.06;
 type Point = [number, number];
 
+// The offline service worker would answer stroke requests before routing sees them.
+test.use({ serviceWorkers: 'block' });
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];

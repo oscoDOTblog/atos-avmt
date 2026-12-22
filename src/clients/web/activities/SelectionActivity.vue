@@ -112,12 +112,11 @@ async function select(conceptId: string, event: MouseEvent): Promise<void> {
   if (!q || phase.value === before) return;
   if (phase.value === 'feedback') {
     audio.play(assetUrl('audio/chime.mp3'), 'effect').catch(() => undefined);
-    void speak(q.targetConceptId);
-    await nextTick();
-    continueButton.value?.focus();
-  } else if (phase.value === 'correction') {
-    void speak(q.targetConceptId);
   }
+  // Right or wrong, the answer is named and Next is ready (ADR 0023).
+  void speak(q.targetConceptId);
+  await nextTick();
+  continueButton.value?.focus();
 }
 
 function skip(): void {
@@ -157,7 +156,7 @@ const optionState = (id: string) => {
     'option--demo': target && s.phase === 'demo',
   };
 };
-const optionsLive = computed(() => phase.value === 'answering' || phase.value === 'correction');
+const optionsLive = computed(() => phase.value === 'answering');
 </script>
 
 <template>
@@ -172,7 +171,7 @@ const optionsLive = computed(() => phase.value === 'answering' || phase.value ==
     :can-replay="canReplay"
     :can-pinyin="!state.pinyinShown"
     :can-hint="phase === 'answering' && !state.hints.includes('visual') && question.options.length > 2"
-    :can-skip="phase !== 'demo' && phase !== 'feedback'"
+    :can-skip="phase === 'presenting' || phase === 'answering'"
     @replay="replay"
     @pinyin="dispatch({ type: 'hint', kind: 'pinyin', atMs: now() })"
     @hint="dispatch({ type: 'hint', kind: 'visual', atMs: now() })"
@@ -231,7 +230,7 @@ const optionsLive = computed(() => phase.value === 'answering' || phase.value ==
           </span>
           <span v-if="optionState(id)['option--correct']" class="option__mark option__mark--ok"><ActIcon name="check" /></span>
           <span v-else-if="optionState(id)['option--wrong']" class="option__mark option__mark--no"><ActIcon name="cross" /></span>
-          <span v-if="optionState(id)['option--demo'] || (phase === 'correction' && optionState(id)['option--correct'])" class="option__pointer" />
+          <span v-if="optionState(id)['option--demo']" class="option__pointer" />
         </button>
       </div>
 
@@ -240,8 +239,8 @@ const optionsLive = computed(() => phase.value === 'answering' || phase.value ==
           <ActIcon name="play" :size="28" />
         </button>
       </div>
-      <div v-else-if="phase === 'feedback'" class="selection__feedback" data-testid="activity-feedback">
-        <span class="selection__ok"><ActIcon name="check" :size="40" /></span>
+      <div v-else-if="phase === 'feedback' || phase === 'correction'" class="selection__feedback" data-testid="activity-feedback">
+        <span v-if="phase === 'feedback'" class="selection__ok"><ActIcon name="check" :size="40" /></span>
         <span class="hanzi" lang="zh-Hans">{{ concept(question.targetConceptId).hanzi }}</span>
         <span v-if="showPinyin" class="pinyin" lang="zh-Latn-pinyin">{{ concept(question.targetConceptId).pinyin }}</span>
         <button ref="continueButton" type="button" class="primary icon-button icon-button--wide" data-testid="activity-continue" aria-label="继续 / Continue" @click="dispatch({ type: 'continue', atMs: now() })">

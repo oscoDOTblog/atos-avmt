@@ -50,7 +50,7 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 - At least 100 vocabulary items available in the release library, with no upper limit; 50 characters with validated stroke data; 20 contextual phrase/sentence patterns; approximately 30 reusable object models/illustrations.
 - Twelve activity types supported on both 2D and AR, using shared rules and mode-specific presentation: the original ten plus Number Order and Radical Finder, and a Head Count mode of Number Rush ([ADR 0010](adr/0010-brain-training-activities.md)).
 - A daily session generator, practice library, writing practice, weekly assessment, progress, settings and local backup.
-- 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. Foundations introduce 97 words and a smaller writable set; a guided family pack adds seven ([ADR 0019](adr/0019-textbook-alignment.md)). Textbook packs (§1.3) add more. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
+- 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. Foundations introduce 98 words and a smaller writable set; a guided family pack adds seven ([ADR 0019](adr/0019-textbook-alignment.md)). Textbook packs (§1.3) add more. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
 
 ### 1.2 Non-goals
 
@@ -137,13 +137,14 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 ### M2 — Shared content and first activities (Phases 2–3)
 
 - [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, 17 clips generated 2026-12-04, ADR 0008; `content:objects` builds eight original model/card pairs and 13 more were adopted from the studies (ADR 0015); `content:build` writes shared and AR packs per lesson 2026-12-22, unit tests, ADR 0018; no release build until content is approved)*
-- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips generated with Polly 2026-12-04; 21 original model/card pairs (13 for Days 5–6 added 2026-12-22, ADR 0015) and the 你好 demonstration (ADR 0017) present, so no Week 1 asset is missing; owner review pending)*
+- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips generated with Polly 2026-12-04; 21 original model/card pairs (13 for Days 5–6 added 2026-12-22, ADR 0015) and the 你好 demonstration (ADR 0017) present, so only the clip for 零 is missing; owner review pending)*
 - [x] Core activity state/action/result contract and deterministic question generator. *(selection activities and Object Discovery; unit tests, [2026-12-02-m2.md](test-results/2026-12-02-m2.md))*
 - [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D uses rendered object cards, AR loads their models on demand, browser checks only, Quest evidence pending)*
 - [ ] Pinyin hint on both clients: hidden by default, revealed per question, answers after it assisted, hint kinds in evidence; retire the Show pinyin setting ([ADR 0007](adr/0007-pinyin-hint.md)). *(done 2026-12-03 in 2D, unit + E2E; AR in IWER only, no Quest evidence)*
-- [ ] Demo/correction states, replay, eligibility and skill-specific evidence. *(core, 2D and AR on the same reducers and seeds; evidence in memory only until M4; Quest not tested)*
+- [ ] Correction states (no demos, [ADR 0023](adr/0023-no-demos-and-no-forced-corrections.md)), replay, eligibility and skill-specific evidence. *(core, 2D and AR on the same reducers and seeds; evidence in memory only until M4; Quest not tested)*
 
 **M2 status (2026-12-03): implemented in both clients; gate OPEN, paused by owner decision while M3 proceeds.** Deferred to revisit before the gate ([ADR 0011](adr/0011-m3-start-and-stroke-data.md) decision 1):
+- **Missing assets:** the clip for 零, added to Day 3 on 2026-12-22 (`npm run content:audio` on the owner's machine).
 - **Not started:** owner review of all content.
 - **Gate evidence still needed:** a Quest run and a novice check.
 
@@ -170,14 +171,14 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 - [ ] Quick/full workouts with eligibility, reallocation, variety and pause/resume.
 - [ ] Progress screen, per-mode/input records, manual backup/restore, daily consistency.
 - [x] Open lesson order ([ADR 0019](adr/0019-textbook-alignment.md), [ADR 0020](adr/0020-open-lesson-order.md)): Home resumes the lesson the learner used last, not the earliest unfinished one; questions treat a word as known only if this learner has met it, instead of assuming every earlier day was done; Progress lists every lesson with its saved state (AR: those started). *(2026-12-22, both clients; [evidence](test-results/2026-12-22-m4-open-lessons.md), IWER only; Quest not run)*
-- [ ] Daily routine ([ADR 0010](adr/0010-brain-training-activities.md)): completion stamp calendar, activities unlocking when their content is eligible (with a first-time demo), per-activity personal-best history, suggested activities for the day.
+- [ ] Daily routine ([ADR 0010](adr/0010-brain-training-activities.md)): completion stamp calendar, activities unlocking when their content is eligible, per-activity personal-best history, suggested activities for the day.
 
 **Gate:** Simulate weeks of review including missed days, errors and duplicate events; no unintroduced concepts, no double counting. Real user completes daily session on either mode, local progress retained and shared within same browser origin.
 
 ### M5 — Full beginner content and activity library (Phase 7)
 
 - [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market, Radical Finder and the Head Count mode of Number Rush on both clients ([ADR 0010](adr/0010-brain-training-activities.md)).
-- [ ] Author Days 4–14 and the guided family pack (104 words), 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. Days 10 and 13, the patterns and the characters follow [ADR 0019](adr/0019-textbook-alignment.md). *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; unreviewed)*
+- [ ] Author Days 4–14 and the guided family pack (105 words), 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. Days 10 and 13, the patterns and the characters follow [ADR 0019](adr/0019-textbook-alignment.md). *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; unreviewed)*
 - [ ] Before writing all 20 patterns, build one (我是…。 / 你是…吗？) as a wordless scene and try it with a beginner ([ADR 0019](adr/0019-textbook-alignment.md)).
 - [ ] Author the textbook packs in book order (§1.3), starting with Lessons 1–2. Not required for the V1 gate.
 - [ ] Add the side forms 讠 (言) and ⻊ (足) before Radical Finder.

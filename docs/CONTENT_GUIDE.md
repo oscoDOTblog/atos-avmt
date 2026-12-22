@@ -19,7 +19,7 @@ The following is a seed authoring plan, not a production-complete, language-revi
 |---|---|---|---|
 | 01 | 你好、苹果、水、书、一、二、三 | Observe/trace 横; write 一二三; object discovery/sound hunt | Match three objects by audio; quantities 1–3; guided writing |
 | 02 | 猫、狗、茶、香蕉、椅子 | Review 一二三; memory grid and object/word association | Independent matching on introduced items |
-| 03 | 四、五、六、七、八、九、十 | 竖; write 十; count and Number Rush (untimed until eligible) | Recognize counts 1–10 in small chunks; trace 十 |
+| 03 | 零、四、五 / 六、七、八、九、十 | 竖; write 十; count and Number Rush (untimed until eligible) | Recognize counts 0–10 in small chunks; trace 十 |
 | 04 | 人口手目耳 / 女子心足力 | 撇、捺; write 人、口 | Match people and body parts by audio and Hanzi |
 | 05 | 日月火木雨 / 土田夕马鸟 | 横折; write 日、月、木 | Match nature items and animals; 雨 distinct from 水 |
 | 06 | 门刀弓戈衣 / 贝钅糸饣隹 | Review writing 人口日月木 | Match objects; variant forms seen in discovery |
@@ -34,7 +34,7 @@ The following is a seed authoring plan, not a production-complete, language-revi
 
 Days 4–7 introduce every card of the owner's dtp-manny V1 set (39 radicals and 鸟; the numbers, 猫, 狗, 水 and 子 come earlier), ten a day in two chunks of five, with Manny's pictures and the radical variant forms shown in discovery ([ADR 0008](adr/0008-week-1-and-audio-script.md)). Many are taught as characters rather than everyday words (e.g. 目 rather than 眼睛); confusable pictures and homophones (手/又, 木/目, 大/小/幺/寸) are never each other's options. Day 8 is a review-only day for Week 1 (the first of the two review checkpoints, with Day 14); the food pack moves to Day 12, where the market orders use it with measure words.
 
-Foundations teach 97 words. A guided family pack adds seven: 家、爸爸、妈妈、哥哥、姐姐、弟弟、妹妹. Textbook packs follow in book order with no limit on words (V1_IMPLEMENTATION §1.3, [ADR 0019](adr/0019-textbook-alignment.md)).
+Foundations teach 98 words. A guided family pack adds seven: 家、爸爸、妈妈、哥哥、姐姐、弟弟、妹妹. Textbook packs follow in book order with no limit on words (V1_IMPLEMENTATION §1.3, [ADR 0019](adr/0019-textbook-alignment.md)).
 
 The day order is a recommendation. Learners can open any lesson at any time ([ADR 0019](adr/0019-textbook-alignment.md)). Opening a later lesson does not mark earlier ones as done. A lesson that uses a word from an earlier day introduces it first to a learner who has not met it ([ADR 0020](adr/0020-open-lesson-order.md)). The 50-character writing bank must have guided introductions accessible in writing practice; do not unlock independent recall for unintroduced writing skills. Sentence Builder and other full productive grammar activities are deferred; phrase comprehension is supported by existing selection/market activities. The 20 phrase patterns are in §1.4. Do not generate arbitrary combinations that are grammatically invalid or unintroduced.
 
@@ -85,7 +85,7 @@ Fifty characters, 1–10 strokes each. The 11 in Week 1 come first. Together the
 
 ## 2. V1 minigames
 
-Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-training-activities.md)): Number Order reuses the memory grid, Radical Finder the selection generator and Head Count is a Number Rush mode. Implement reusable discovery, selection, memory, writing and placement patterns only when a second real consumer exists. No mandatory timer during discovery/guided learning. Initial benchmark variants 60–120 seconds; correctness first, speed only for familiar content. Audio replay always available in learning; assessment uses standardized replay policy. Each game must have a visual demo and correction state (Sound Hunt has no demo: owner decision 2026-12-22, it was confusing), keyboard/tap alternative in 2D as appropriate, and both-controller support in AR.
+Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-training-activities.md)): Number Order reuses the memory grid, Radical Finder the selection generator and Head Count is a Number Rush mode. Implement reusable discovery, selection, memory, writing and placement patterns only when a second real consumer exists. No mandatory timer during discovery/guided learning. Initial benchmark variants 60–120 seconds; correctness first, speed only for familiar content. Audio replay always available in learning; assessment uses standardized replay policy. Each game must be playable without a demonstration, and after a wrong answer show the right one and let the learner go on ([ADR 0023](adr/0023-no-demos-and-no-forced-corrections.md)), keyboard/tap alternative in 2D as appropriate, and both-controller support in AR.
 
 | ID / activity | Shared rule | 2D | AR | Initial difficulty / scoring |
 |---|---|---|---|---|

@@ -30,7 +30,7 @@ Both editions have the same ten lesson themes in the same order. Where they diff
 3. **Two unwritten days change.**
    - Day 10 adds 看 and 听 to 吃、喝、拿、放、开、关, in two chunks of four.
    - Day 13 adds 老师 and 学生 to 我、你、要、喜欢、谢谢、再见, in two chunks of four.
-4. **V1 adds a family pack:** 家、爸爸、妈妈、哥哥、姐姐、弟弟、妹妹. With the 97 words in Foundations, V1 has 104. They include 38 of the book's core words. There is no upper limit on words.
+4. **V1 adds a family pack:** 家、爸爸、妈妈、哥哥、姐姐、弟弟、妹妹. With the 97 words in Foundations, V1 has 104 (98 and 105 since 零 joined Day 3 on 2026-12-22, owner request). They include 38 of the book's core words. There is no upper limit on words.
 5. **Twenty phrase patterns follow Lessons 1–5** (CONTENT_GUIDE §1.4). Small words such as 是、不、吗、这、有 and 在 are taught inside a pattern by contrasting scenes. The word counts here leave them out. Patterns use 哪儿, not 哪里.
 6. **The 50 writing characters are named** (CONTENT_GUIDE §1.5). All appear in AVMT's own words or patterns, have 1–10 strokes, and together use all 11 basic strokes in the book's chart.
 7. **Tone Master gets an order** (CONTENT_GUIDE §2.2).

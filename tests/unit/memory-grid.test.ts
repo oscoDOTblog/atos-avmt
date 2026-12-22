@@ -111,7 +111,7 @@ describe('memory grid', () => {
     expect(new Set(s.result!.evidence.map((e) => e.eventId)).size).toBe(9);
   });
 
-  it('a wrong cell counts as wrong and must be corrected by tapping the right one', () => {
+  it('a wrong cell counts as wrong, shows the right one, and moves on without asking for it (ADR 0023)', () => {
     let s = act(start({ demo: false }), { type: 'hide' });
     const target = currentTarget(s)!;
     const right = cellOf(s, target);
@@ -123,7 +123,8 @@ describe('memory grid', () => {
     expect(s.evidence[0]).toMatchObject({ conceptId: target, correct: false, inputKind: 'touch' });
     expect(act(s, { type: 'select', cell: wrong, inputKind: 'touch' })).toBe(s);
     expect(act(s, { type: 'skip' })).toBe(s);
-    s = act(s, { type: 'select', cell: right, inputKind: 'touch' });
+    expect(act(s, { type: 'select', cell: right, inputKind: 'touch' })).toBe(s);
+    s = act(s, { type: 'continue' });
     expect(s.phase).toBe('recall');
     expect(s.evidence).toHaveLength(1);
     expect(s.found).toEqual([right]);
@@ -164,9 +165,9 @@ describe('memory grid', () => {
       return planRun(found.lesson, found.step, { profileId: 'p1', localDate: '2026-12-04', attempt: 0, mode: '2d' });
     };
     const day2 = plan('lesson.foundations-02', 'd2-memory');
-    expect(day2).toMatchObject({ kind: 'memory', config: { activityId: 'memory-chamber', difficulty: 0, demo: true } });
+    expect(day2).toMatchObject({ kind: 'memory', config: { activityId: 'memory-chamber', difficulty: 0, demo: false } });
     const day3 = plan('lesson.foundations-03', 'd3-number-order');
-    expect(day3).toMatchObject({ kind: 'memory', config: { activityId: 'number-order', conceptIds: ['vocab.one', 'vocab.two', 'vocab.three', 'vocab.four', 'vocab.five'] } });
+    expect(day3).toMatchObject({ kind: 'memory', config: { activityId: 'number-order', conceptIds: ['vocab.zero', 'vocab.one', 'vocab.two', 'vocab.three', 'vocab.four', 'vocab.five'] } });
     for (const run of [day2, day3]) {
       if (run.kind !== 'memory') throw new Error('expected memory');
       expect(startMemoryGrid(run.config, conceptFacts(), 0).ok).toBe(true);

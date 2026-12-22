@@ -25,7 +25,7 @@ const DAY6_A = ['door', 'knife', 'bow', 'dagger-axe', 'clothing'];
 const DAY6_B = ['shell', 'gold', 'silk', 'eat', 'short-tailed-bird'];
 const DAY7_A = ['walk', 'speech', 'work', 'right-hand', 'show'];
 const DAY7_B = ['big', 'small', 'tiny', 'inch', 'enclosure'];
-const NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const WRITABLE = ['one', 'two', 'three', 'ten', 'person', 'mouth', 'sun', 'moon', 'tree', 'big', 'small'];
 
 export const LESSONS: readonly Lesson[] = [
@@ -71,11 +71,11 @@ export const LESSONS: readonly Lesson[] = [
     review: DRAFT,
     steps: [
       { id: 'd3-review', activityId: 'character-smash', purpose: 'review', introduces: [], practices: refs('reading', 'apple', 'water', 'cat', 'dog', 'banana'), durationTargetSeconds: 60, variant: 'review', difficulty: 1, questionCount: 5 },
-      { id: 'd3-numbers-a', activityId: 'object-discovery', purpose: 'learn', introduces: each(NUMBER, 'four', 'five'), practices: [], durationTargetSeconds: 45, variant: 'chunk 4-5' },
-      { id: 'd3-number-rush-a', activityId: 'number-rush', purpose: 'learn', introduces: [], practices: refs('reading', 'one', 'two', 'three', 'four', 'five'), durationTargetSeconds: 90, variant: 'untimed 1-5', difficulty: 1, questionCount: 6 },
+      { id: 'd3-numbers-a', activityId: 'object-discovery', purpose: 'learn', introduces: each(NUMBER, 'zero', 'four', 'five'), practices: [], durationTargetSeconds: 60, variant: 'zero as an empty place, then 4-5' },
+      { id: 'd3-number-rush-a', activityId: 'number-rush', purpose: 'learn', introduces: [], practices: refs('reading', 'zero', 'one', 'two', 'three', 'four', 'five'), durationTargetSeconds: 90, variant: 'untimed 0-5', difficulty: 1, questionCount: 6 },
       { id: 'd3-numbers-b', activityId: 'object-discovery', purpose: 'learn', introduces: [...each(NUMBER, 'six', 'seven', 'eight', 'nine', 'ten'), ...refs('writing', 'ten')], practices: [], durationTargetSeconds: 110, variant: 'chunk 6-10, tracing 十 (竖)' },
-      { id: 'd3-number-rush-b', activityId: 'number-rush', purpose: 'learn', introduces: [], practices: refs('reading', 'six', 'seven', 'eight', 'nine', 'ten'), durationTargetSeconds: 120, variant: 'untimed 1-10, all 1-10 as distractors', difficulty: 2, questionCount: 8 },
-      { id: 'd3-number-order', activityId: 'number-order', purpose: 'practice', introduces: [], practices: refs('visual-recall', 'one', 'two', 'three', 'four', 'five'), durationTargetSeconds: 90, variant: '3 numerals from 1-5, 3x2 grid, 5 s', difficulty: 0 },
+      { id: 'd3-number-rush-b', activityId: 'number-rush', purpose: 'learn', introduces: [], practices: refs('reading', 'six', 'seven', 'eight', 'nine', 'ten'), durationTargetSeconds: 120, variant: 'untimed 6-10, all 0-10 as distractors', difficulty: 2, questionCount: 8 },
+      { id: 'd3-number-order', activityId: 'number-order', purpose: 'practice', introduces: [], practices: refs('visual-recall', 'zero', 'one', 'two', 'three', 'four', 'five'), durationTargetSeconds: 90, variant: '3 numerals from 0-5, 3x2 grid, 5 s', difficulty: 0 },
       { id: 'd3-write', activityId: 'stroke-master', purpose: 'practice', introduces: [], practices: refs('writing', 'ten'), durationTargetSeconds: 60, variant: '十 from memory' },
     ],
   },
@@ -161,7 +161,7 @@ export const LESSONS: readonly Lesson[] = [
     review: DRAFT,
     steps: [
       { id: 'd8-objects', activityId: 'sound-hunt', purpose: 'review', introduces: [], practices: refs('listening', ...DAY1_OBJECTS, ...DAY2_OBJECTS), durationTargetSeconds: 90, variant: 'review days 1-2 objects', difficulty: 1, questionCount: 8 },
-      { id: 'd8-numbers', activityId: 'number-rush', purpose: 'review', introduces: [], practices: refs('reading', ...NUMBERS), durationTargetSeconds: 120, variant: 'review 1-10', difficulty: 2, questionCount: 10 },
+      { id: 'd8-numbers', activityId: 'number-rush', purpose: 'review', introduces: [], practices: refs('reading', ...NUMBERS), durationTargetSeconds: 120, variant: 'review 0-10', difficulty: 2, questionCount: 11 },
       { id: 'd8-hunt-a', activityId: 'sound-hunt', purpose: 'review', introduces: [], practices: refs('listening', ...DAY4_A, ...DAY5_B), durationTargetSeconds: 120, variant: 'review day 4 chunk A, day 5 chunk B', difficulty: 1, questionCount: 10 },
       { id: 'd8-smash-a', activityId: 'character-smash', purpose: 'review', introduces: [], practices: refs('reading', 'hello', ...DAY4_B, ...DAY5_A), durationTargetSeconds: 150, variant: 'review 你好, day 4 chunk B, day 5 chunk A', difficulty: 1, questionCount: 11 },
       { id: 'd8-hunt-b', activityId: 'sound-hunt', purpose: 'review', introduces: [], practices: refs('listening', ...DAY6_A, ...DAY7_B), durationTargetSeconds: 120, variant: 'review day 6 chunk A, day 7 chunk B', difficulty: 1, questionCount: 10 },

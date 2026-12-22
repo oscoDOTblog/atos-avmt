@@ -18,7 +18,7 @@ Day 2 already planned `d2-memory` (apple, book, cat, dog, 2×2, 5 s). No lesson 
 
 1. **One engine, two configurations.** `src/core/activities/memory-grid.ts` is a pure reducer used by both clients.
    - **Layouts.** A run has 3 rounds. The layouts are seeded from the run seed, so 2D and AR get the same grids.
-   - **Phases.** Demonstration (first runs only) → study → recall → feedback, for each round.
+   - **Phases** *(no demonstration since [ADR 0023](0023-no-demos-and-no-forced-corrections.md), and a miss no longer has to be tapped)*. Demonstration (first runs only) → study → recall → feedback, for each round.
    - **What differs per activity:** the level table, the study time and which concepts may be placed. Memory Chamber places pictures and asks for items in a seeded order. Number Order places numerals and asks for them in ascending quantity.
 
    | Activity | Level 0 | Level 1 | Level 2 | Study |

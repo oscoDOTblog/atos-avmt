@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The referent of a concept: its picture or demonstration (ADR 0017) when
 // present, otherwise a temporary emoji placeholder (ADR 0006), or a counted
-// set of dots for a quantity.
+// set of dots for a quantity (an empty ring for zero).
 // With `turnable`, a word with an original model shows the object itself, to
 // turn by dragging (ADR 0021).
 // Never text, so it can stand as a picture prompt or option.
@@ -35,6 +35,7 @@ const emoji = computed(() => props.concept?.placeholder ?? PLACEHOLDER_EMOJI[pro
 <template>
   <span class="visual" :class="[`visual--${size ?? 'option'}`, { 'visual--turnable': model }]" aria-hidden="true">
     <span v-if="count !== undefined" class="visual__dots" :data-count="count">
+      <span v-if="count === 0" class="visual__zero" />
       <span v-for="n in count" :key="n" class="visual__dot" />
     </span>
     <ObjectView v-else-if="model" :model="model" tile @failed="flat = true">

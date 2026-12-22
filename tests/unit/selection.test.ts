@@ -139,19 +139,17 @@ describe('selection run', () => {
     expect(s.clock.activeMs).toBe(1200);
   });
 
-  it('turns a wrong first answer into a correction that yields assisted evidence', () => {
+  it('shows the right answer after a wrong one, and moves on without asking for it (ADR 0023)', () => {
     let s = run(start(), { type: 'prompt-ready', atMs: 1000 });
     const miss = wrong(s);
     s = run(s, { type: 'select', conceptId: miss, inputKind: 'pen', atMs: 2000 });
-    expect(s.phase).toBe('correction');
-    expect(run(s, { type: 'select', conceptId: miss, inputKind: 'pen', atMs: 2100 }).evidence).toHaveLength(1);
-    s = run(s, { type: 'select', conceptId: target(s), inputKind: 'pen', atMs: 2500 });
-    expect(s.phase).toBe('feedback');
-    expect(s.evidence.map((e) => [e.correct, e.firstAttempt, e.assisted])).toEqual([
-      [false, true, false],
-      [true, false, true],
-    ]);
-    expect(new Set(s.evidence.map((e) => e.eventId)).size).toBe(2);
+    expect(s).toMatchObject({ phase: 'correction', wrongOptions: [miss] });
+    // The options are no longer live, and a missed question is not a skipped one.
+    expect(run(s, { type: 'select', conceptId: target(s), inputKind: 'pen', atMs: 2100 })).toBe(s);
+    expect(run(s, { type: 'skip', atMs: 2100 })).toBe(s);
+    s = run(s, { type: 'continue', atMs: 2500 });
+    expect(s).toMatchObject({ phase: 'presenting', index: 1, wrongOptions: [], skippedQuestionIds: [] });
+    expect(s.evidence).toEqual([expect.objectContaining({ correct: false, firstAttempt: true, assisted: false })]);
   });
 
   it('marks hinted answers assisted and hides removed options', () => {
@@ -201,7 +199,7 @@ describe('selection run', () => {
     let s = run(start(), { type: 'skip', atMs: 1000 });
     expect(s.skippedQuestionIds).toEqual([s.questions[0].id]);
     s = run(s, { type: 'prompt-ready', atMs: 1100 });
-    s = run(s, { type: 'select', conceptId: wrong(s), inputKind: 'keyboard', atMs: 1200 }, { type: 'skip', atMs: 1300 });
+    s = run(s, { type: 'select', conceptId: wrong(s), inputKind: 'keyboard', atMs: 1200 }, { type: 'continue', atMs: 1300 });
     expect(s.skippedQuestionIds).toHaveLength(1);
     s = run(s, { type: 'prompt-ready', atMs: 1400 });
     s = run(s, { type: 'select', conceptId: target(s), inputKind: 'keyboard', atMs: 1500 }, { type: 'continue', atMs: 1600 });

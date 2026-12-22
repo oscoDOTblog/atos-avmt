@@ -17,10 +17,10 @@ describe('lesson run planning', () => {
     });
   });
 
-  it('Sound Hunt starts without a demonstration; other new activities keep theirs', () => {
+  it('starts every activity without a demonstration (ADR 0023)', () => {
     for (const step of LESSONS.flatMap((l) => l.steps)) {
       const run = plan(step.id);
-      if (run.kind === 'selection') expect(run.config.demo, step.id).toBe(step.purpose === 'learn' && step.activityId !== 'sound-hunt');
+      if (run.kind === 'selection' || run.kind === 'memory') expect(run.config.demo, step.id).toBe(false);
     }
   });
 
@@ -40,7 +40,7 @@ describe('lesson run planning', () => {
     expect(numbers.config.eligibleConceptIds).not.toContain('vocab.six');
     const numberQuestions = generateSelectionQuestions(numbers.config, conceptFacts());
     const offered = new Set(numberQuestions.ok ? numberQuestions.questions.flatMap((q) => q.options) : []);
-    expect([...offered].sort()).toEqual(['vocab.five', 'vocab.four', 'vocab.one', 'vocab.three', 'vocab.two']);
+    expect([...offered].sort()).toEqual(['vocab.five', 'vocab.four', 'vocab.one', 'vocab.three', 'vocab.two', 'vocab.zero']);
   });
 
   it('gives the same questions in 2D and AR, and new ones on another attempt or day', () => {

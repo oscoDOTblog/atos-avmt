@@ -146,8 +146,7 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
         mode: context.mode,
         conceptIds: step.practices.filter((r) => r.skill === 'visual-recall').map((r) => r.conceptId),
         difficulty: (step.difficulty ?? 0) as MemoryDifficulty,
-        // The first exposure to the game is demonstrated; reviews are not.
-        demo: step.purpose !== 'review',
+        demo: false,
       },
     };
   }
@@ -166,8 +165,8 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
       targetConceptIds: step.practices.map((r) => r.conceptId),
       difficulty: step.difficulty ?? 0,
       questionCount: step.questionCount ?? 5,
-      // Sound Hunt starts with its first real question: the demo was confusing (owner, 2026-12-22).
-      demo: step.purpose === 'learn' && step.activityId !== 'sound-hunt',
+      // Every activity starts with its first real question (ADR 0023).
+      demo: false,
     },
   };
 }

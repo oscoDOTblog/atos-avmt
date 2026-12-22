@@ -41,16 +41,14 @@ async function answer(page: Page, correct: boolean): Promise<void> {
 
 /** Plays a selection step to the end; the first `wrong` questions start with a miss. */
 async function playSelection(page: Page, questions: number, wrong = 0): Promise<void> {
-  if (await page.getByTestId('activity-demo').isVisible()) {
-    await expectNoEnglish(page, 'selection-activity');
-    await page.getByTestId('activity-start').click();
-  }
+  // Every activity starts with a real question (ADR 0023).
+  await expect(page.getByTestId('activity-demo')).toHaveCount(0);
   for (let i = 0; i < questions; i++) {
     if (i < wrong) {
       await answer(page, false);
       await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'correction');
       await expect(page.locator('.option--wrong .option__mark--no')).toHaveCount(1);
-      await page.locator('.option--correct').click();
+      await expect(page.locator('.option--correct')).toHaveCount(1);
     } else {
       await answer(page, true);
     }
@@ -160,7 +158,6 @@ test('Sound Hunt: no demo, correction after a miss, independent score excludes a
 
 test('Character Smash uses Hanzi options; picture prompts give independent evidence', async ({ page }) => {
   await page.getByTestId('step-d1-character-smash').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('activity-option').first().locator('.option__hanzi')).toBeVisible();
   const kinds = new Set<string>();
   let independent = 0;
@@ -178,7 +175,6 @@ test('Character Smash uses Hanzi options; picture prompts give independent evide
 
 test('Number Rush shows quantities or audio and written numbers 1–3', async ({ page }) => {
   await page.getByTestId('step-d1-number-rush').click();
-  await page.getByTestId('activity-start').click();
   for (let i = 0; i < 6; i++) {
     await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
     const prompt = page.getByTestId('activity-prompt');
@@ -243,7 +239,6 @@ test('pinyin stays hidden until the pinyin hint; hinted answers are assisted (AD
 
 test('Character Smash shows option pinyin only after the pinyin hint', async ({ page }) => {
   await page.getByTestId('step-d1-character-smash').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
   await expect(page.getByTestId('option-pinyin')).toHaveCount(0);
   await page.getByTestId('activity-pinyin').click();

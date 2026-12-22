@@ -138,8 +138,8 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
     if (v.skills.includes('writing') && chars.some((c) => c && !c.writingEnabled)) {
       add('error', 'NOT_WRITABLE', v.id, 'writing skill needs every character writing-enabled');
     }
-    if ((v.quantity !== undefined) !== (v.category === 'number') || (v.quantity !== undefined && !(Number.isInteger(v.quantity) && v.quantity > 0))) {
-      add('error', 'QUANTITY', v.id, 'number words, and only number words, have a positive integer quantity');
+    if ((v.quantity !== undefined) !== (v.category === 'number') || (v.quantity !== undefined && !(Number.isInteger(v.quantity) && v.quantity >= 0))) {
+      add('error', 'QUANTITY', v.id, 'number words, and only number words, have a whole-number quantity');
     }
     if (!v.imageId && !v.modelId && !v.demonstrationId && v.quantity === undefined) {
       add('error', 'NO_VISUAL', v.id, 'every concept needs a picture, model, demonstration or quantity');

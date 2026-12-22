@@ -191,8 +191,8 @@ export function generateSelectionQuestions(
 /**
  * demo: a worked example is shown, no evidence. presenting: the prompt plays
  * (answers are not yet timed). answering: options are live. correction: the
- * first answer was wrong; the correct option is revealed and must be chosen.
- * feedback: the question is resolved. complete: the result is final.
+ * answer was wrong and the correct option is shown. feedback: the answer was
+ * right. Both wait for `continue` (ADR 0023). complete: the result is final.
  */
 export type SelectionPhase = 'demo' | 'presenting' | 'answering' | 'correction' | 'feedback' | 'complete';
 
@@ -298,20 +298,15 @@ function answer(state: SelectionState, conceptId: string, inputKind: InputKind):
   const question = state.questions[state.index];
   if (!question.options.includes(conceptId) || state.hiddenOptions.includes(conceptId)) return state;
   const correct = conceptId === question.targetConceptId;
-  const firstAttempt = state.phase === 'answering';
-  if (!firstAttempt && !correct) {
-    // During correction the answer is revealed; further wrong picks are not evidence.
-    return state.wrongOptions.includes(conceptId) ? state : { ...state, wrongOptions: [...state.wrongOptions, conceptId] };
-  }
   const evidence: Evidence = {
-    eventId: `${state.config.runId}:${question.id}:${firstAttempt ? 1 : 2}`,
+    eventId: `${state.config.runId}:${question.id}:1`,
     questionId: question.id,
     conceptId: question.targetConceptId,
     skill: question.skill,
     correct,
-    assisted: state.hints.length > 0 || state.promptDegraded || !firstAttempt,
+    assisted: state.hints.length > 0 || state.promptDegraded,
     hints: [...state.hints],
-    firstAttempt,
+    firstAttempt: true,
     responseMs: Math.max(0, state.clock.activeMs - state.answerableAtMs),
     inputKind,
   };
@@ -362,20 +357,15 @@ export function reduceSelection(state: SelectionState, action: SelectionAction):
       return { ...timed, hints: [...state.hints, 'visual'], hiddenOptions: hidden };
     }
     case 'select': {
-      if (state.phase !== 'answering' && state.phase !== 'correction') return state;
+      if (state.phase !== 'answering') return state;
       const next = answer(timed, action.conceptId, action.inputKind);
       return next === timed ? state : next;
     }
     case 'skip': {
-      if (!['presenting', 'answering', 'correction'].includes(state.phase)) return state;
-      const question = state.questions[state.index];
-      const answered = state.evidence.some((e) => e.questionId === question.id);
-      return nextQuestion({
-        ...timed,
-        skippedQuestionIds: answered ? state.skippedQuestionIds : [...state.skippedQuestionIds, question.id],
-      });
+      if (state.phase !== 'presenting' && state.phase !== 'answering') return state;
+      return nextQuestion({ ...timed, skippedQuestionIds: [...state.skippedQuestionIds, state.questions[state.index].id] });
     }
     case 'continue':
-      return state.phase === 'feedback' ? nextQuestion(timed) : state;
+      return state.phase === 'feedback' || state.phase === 'correction' ? nextQuestion(timed) : state;
   }
 }

@@ -168,14 +168,16 @@ onMounted(() => {
 
 function pick(cell: number, event: MouseEvent): void {
   const s = state.value;
-  if (!s || paused.value || (s.phase !== 'recall' && s.phase !== 'correction')) return;
+  if (!s || paused.value || s.phase !== 'recall') return;
   const asked = currentTarget(s);
   dispatch({ type: 'select', cell, inputKind: inputKind(event), atMs: now() });
   const after = state.value;
   if (!after || after === s || !asked) return;
   stopPeek();
   // After a miss, name the item while its place is shown (the next item is named when asked).
-  if (after.phase === 'correction') void speak(asked);
+  if (after.phase !== 'correction') return;
+  void speak(asked);
+  void nextTick(() => continueButton.value?.focus());
 }
 
 function peek(): void {
@@ -254,7 +256,7 @@ const sequence = computed(() => {
   });
 });
 
-const live = computed(() => !paused.value && (phase.value === 'recall' || phase.value === 'correction'));
+const live = computed(() => !paused.value && phase.value === 'recall');
 </script>
 
 <template>
@@ -314,7 +316,7 @@ const live = computed(() => !paused.value && (phase.value === 'recall' || phase.
             <ConceptVisual v-else turnable :concept="concept(id)" />
           </template>
           <span v-if="cellState(cell)['option--wrong']" class="option__mark option__mark--no"><ActIcon name="cross" /></span>
-          <span v-if="cellState(cell)['option--demo'] || (phase === 'correction' && cellState(cell)['option--correct'])" class="option__pointer" />
+          <span v-if="cellState(cell)['option--demo']" class="option__pointer" />
         </button>
       </div>
 
@@ -328,8 +330,8 @@ const live = computed(() => !paused.value && (phase.value === 'recall' || phase.
           <ActIcon name="next" :size="28" />
         </button>
       </div>
-      <div v-else-if="phase === 'feedback'" class="selection__feedback" data-testid="activity-feedback">
-        <span class="selection__ok"><ActIcon name="check" :size="40" /></span>
+      <div v-else-if="phase === 'feedback' || phase === 'correction'" class="selection__feedback" data-testid="activity-feedback">
+        <span v-if="phase === 'feedback'" class="selection__ok"><ActIcon name="check" :size="40" /></span>
         <button ref="continueButton" type="button" class="primary icon-button icon-button--wide" data-testid="activity-continue" aria-label="继续 / Continue" @click="dispatch({ type: 'continue', atMs: now() })">
           <ActIcon name="next" :size="28" />
         </button>

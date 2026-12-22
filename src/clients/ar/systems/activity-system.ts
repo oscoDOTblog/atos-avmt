@@ -550,11 +550,11 @@ export class ActivitySystem extends createSystem({
       paused: s.clock.paused,
       inspected: false,
       canStart: live && s.phase === 'demo',
-      canContinue: live && s.phase === 'feedback',
+      canContinue: live && (s.phase === 'feedback' || s.phase === 'correction'),
       canReplay: live && this.canReplay(s),
       canHint: live && s.phase === 'answering' && !s.hints.includes('visual') && (q?.options.length ?? 0) > 2,
       canPinyin: live && !s.pinyinShown,
-      canSkip: live && s.phase !== 'demo' && s.phase !== 'feedback',
+      canSkip: live && (s.phase === 'presenting' || s.phase === 'answering'),
       canPrevious: false,
       canNext: false,
       canUndo: false,
@@ -619,7 +619,7 @@ export class ActivitySystem extends createSystem({
     const s = run.state;
     const q = currentQuestion(s);
     const conceptId = q?.options[index];
-    if (!q || !conceptId || (s.phase !== 'answering' && s.phase !== 'correction')) return;
+    if (!q || !conceptId || s.phase !== 'answering') return;
     this.dispatchSelection({ type: 'select', conceptId, inputKind: this.lastInput, atMs: performance.now() });
     const phase = run.state.phase;
     if (run.state === s || phase === s.phase) return;
@@ -726,7 +726,7 @@ export class ActivitySystem extends createSystem({
       inspected: false,
       canStart: live && s.phase === 'demo',
       // Continue hides the layout early while studying.
-      canContinue: live && (s.phase === 'study' || s.phase === 'feedback'),
+      canContinue: live && (s.phase === 'study' || s.phase === 'feedback' || s.phase === 'correction'),
       canReplay: live && spoken && (s.phase === 'demo' || s.phase === 'recall' || s.phase === 'correction'),
       canHint: live && s.phase === 'recall' && s.hints.length === 0 && this.peekLeftMs <= 0,
       canPinyin: false,
@@ -858,7 +858,7 @@ export class ActivitySystem extends createSystem({
     }
 
     const { slots, scale } = gridSlots(round.columns, round.rows);
-    const live = !paused && (s.phase === 'recall' || s.phase === 'correction');
+    const live = !paused && s.phase === 'recall';
     for (let i = 0; i < cells.length; i++) {
       const card = cells[i];
       const id = round.cells[i];
@@ -1447,7 +1447,7 @@ export class ActivitySystem extends createSystem({
     prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? this.frames.ok : this.frames.idle);
     this.show(prompt, true, !s.clock.paused);
     const slots = optionSlots(q.options.length);
-    const live = !s.clock.paused && (s.phase === 'answering' || s.phase === 'correction');
+    const live = !s.clock.paused && s.phase === 'answering';
     for (let i = 0; i < options.length; i++) {
       const card = options[i];
       const id = q.options[i];

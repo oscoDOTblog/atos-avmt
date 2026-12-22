@@ -173,7 +173,6 @@ test('a drag that ends outside its tile does not answer either', async ({ page }
 
 test('memory cells show objects to turn while face up, and nothing once hidden', async ({ page }) => {
   await page.getByTestId('step-d2-memory').click();
-  await page.getByTestId('activity-start').click();
   const activity = page.getByTestId('memory-activity');
   await expect(activity).toHaveAttribute('data-phase', 'study');
   const grid = page.getByTestId('memory-grid');
