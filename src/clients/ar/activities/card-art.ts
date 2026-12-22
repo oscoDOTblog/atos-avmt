@@ -1,9 +1,10 @@
 // Canvas art for AR activity cards. Mirrors the 2D ConceptVisual rules: a
-// picture card is never text (the concept's picture, an emoji stand-in or a
-// counted set of dots, ADR 0006/0008); a written card shows Hanzi, optional
+// picture card is never text (the concept's picture or demonstration, an emoji
+// stand-in or a counted set of dots, ADR 0006/0008/0017); a written card shows Hanzi, optional
 // pinyin and, in Object Discovery, the radical variant forms.
 import { PLACEHOLDER_EMOJI } from '../../../content/data/placeholders.js';
 import type { ExerciseConcept } from '../../../content/registry.js';
+import { drawDemonstration, loadDemonstration, loadedDemonstration } from '../../../shared/ui/demonstration-art.js';
 
 /** A picture card can carry a caption band (the pinyin hint, ADR 0007). */
 interface Captioned {
@@ -13,6 +14,7 @@ interface Captioned {
 /** What a picture card can show: never text, except a caption band (ADR 0006/0008). */
 export type PictureArt =
   | ({ kind: 'image'; url: string; modelKey?: string } & Captioned)
+  | ({ kind: 'demonstration'; url: string } & Captioned)
   | ({ kind: 'emoji'; text: string } & Captioned)
   | ({ kind: 'dots'; count: number } & Captioned)
   | ({ kind: 'blank' } & Captioned);
@@ -70,6 +72,8 @@ export function pictureArt(concept: ExerciseConcept, resolve: (path: string) => 
   for (const path of [concept.image, concept.fallbackImage]) {
     if (path && !failedImages.has(resolve(path))) return { kind: 'image', url: resolve(path), modelKey };
   }
+  const demonstration = concept.demonstration && resolve(concept.demonstration);
+  if (demonstration && !failedDemonstrations.has(demonstration)) return { kind: 'demonstration', url: demonstration };
   const emoji = concept.placeholder ?? PLACEHOLDER_EMOJI[concept.id];
   if (emoji) return { kind: 'emoji', text: emoji };
   return { kind: 'blank' };
@@ -83,6 +87,7 @@ export function writtenArt(concept: ExerciseConcept, pinyin: boolean, variants =
 }
 
 const failedImages = new Set<string>();
+const failedDemonstrations = new Set<string>();
 const images = new Map<string, { image: HTMLImageElement; ready: Promise<void> }>();
 
 /** Loads a card picture once per page; resolves when it can be drawn. */
@@ -104,6 +109,16 @@ export function loadCardImage(url: string): Promise<void> {
     images.set(url, entry);
   }
   return entry.ready;
+}
+
+/** Loads a demonstration; after a failure its card falls back to the emoji. */
+export async function loadCardDemonstration(url: string): Promise<void> {
+  try {
+    await loadDemonstration(url);
+  } catch (error) {
+    failedDemonstrations.add(url);
+    throw error;
+  }
 }
 
 /** True once the picture is loaded; until then its card is drawn blank. */
@@ -143,6 +158,7 @@ export function useFallbackCardFont(): void {
 export function cardArtReady(art: CardArt): boolean {
   if ('caption' in art && art.caption && !fontLoaded) return false;
   if (art.kind === 'image') return cardImageReady(art.url);
+  if (art.kind === 'demonstration') return loadedDemonstration(art.url) !== undefined;
   if (art.kind === 'hanzi' || art.kind === 'sequence' || (art.kind === 'sound' && art.pinyin)) return fontLoaded;
   return true;
 }
@@ -239,7 +255,8 @@ function drawEdge(ctx: CanvasRenderingContext2D): void {
   ctx.strokeRect(3, 3, CARD_PX - 6, CARD_PX - 6);
 }
 
-export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
+/** `seconds` is the time in a demonstration; by default its last frame. */
+export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt, seconds = Infinity): void {
   ctx.fillStyle = palette.tile;
   ctx.fillRect(0, 0, CARD_PX, CARD_PX);
   ctx.textAlign = 'center';
@@ -251,6 +268,11 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt): void {
     case 'image': {
       const image = images.get(art.url)?.image;
       if (image && cardImageReady(art.url)) ctx.drawImage(image, 8, 8, CARD_PX - 16, CARD_PX - 16);
+      break;
+    }
+    case 'demonstration': {
+      const demo = loadedDemonstration(art.url);
+      if (demo) drawDemonstration(ctx, demo, 8, 8, CARD_PX - 16, seconds);
       break;
     }
     case 'emoji':

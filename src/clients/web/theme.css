@@ -1432,6 +1432,16 @@ button.option.option--wrong {
   height: 160px;
 }
 
+.visual__demonstration {
+  width: 96px;
+  height: 96px;
+}
+
+.visual--stage .visual__demonstration {
+  width: 224px;
+  height: 224px;
+}
+
 .visual__dots {
   display: grid;
   grid-template-columns: repeat(5, auto);

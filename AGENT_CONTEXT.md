@@ -51,7 +51,7 @@ generator); present draft clips and pictures show in both clients.
 ## Current milestone and status
 
 M0 closed by owner decision (2026-12-02). M1 implemented; gate OPEN pending
-Quest, tablet/stylus and phone-offline checks and the first CI run
+Quest, tablet/stylus and phone-offline checks; CI passes on GitHub
 (docs/test-results/2026-12-02-m1.md); paused by owner decision. M2 active:
 contracts, validator, activity engine and draft Days 1–3 catalog done
 (docs/test-results/2026-12-02-m2.md). 2D activity screens (Foundations route,
@@ -67,9 +67,9 @@ text stays hidden until it is ready (ADR 0009), IWER only.
 Roadmap (ADR 0010, owner decision 2026-12-03): V1 adds Number Order (M3), Radical Finder
 and a Head Count mode of Number Rush (M5), and a daily routine (stamps, unlocks, records) in M4.
 Speech stays out of V1. Weekly skill check in M6: three fixed activities, separate results, no combined score.
-M3 active from 2026-12-03 (owner decision, ADR 0011); M2 paused with its gate open; eight draft model/card pairs are present
-(ADR 0015). The 你好 demonstration, owner review, `content:build`, Quest and novice
-evidence remain open (ADR 0011 decision 1). M3 slice 1: `npm run content:strokes` imports pinned
+M3 active from 2026-12-03 (owner decision, ADR 0011); M2 paused with its gate open; 21 draft model/card pairs are present
+(ADR 0015; 13 of the studies in `art/vocabulary/` adopted for Days 5–6 on 2026-12-22 with `scripts/objects/adopt.py`, 17 not in lessons). The 你好 demonstration (ADR 0017) and `content:build` (ADR 0018) were added 2026-12-22;
+owner review, Quest and novice evidence remain open (ADR 0011 decision 1). M3 slice 1: `npm run content:strokes` imports pinned
 hanzi-writer-data 2.0.1 (Arphic PL, owner-approved 2026-12-03) for the 11 writable characters;
 `src/core/writing/evaluate.ts` checks strokes in writing-surface coordinates (glyph inset 6%), synthetic fixtures only.
 M3 slice 2: Stroke Master (`src/core/activities/stroke-master.ts`, 2D `WritingActivity.vue`): observe → trace →
@@ -104,6 +104,7 @@ cards checked in IWER on Day 4 only. M3 slice 1: 208 unit tests (synthetic
 writing fixtures, A06 synthetic only), E2E 123 passed/1 skipped. Slice 2: 218 unit
 tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
 (memory grid): see docs/test-results/2026-12-03-m3.md. AR design parity: 258 unit tests, E2E 137 passed/1 skipped, IWER walkthrough; no Quest.
+2026-12-22 你好 demonstration and content packs: 273 unit tests, E2E 147 passed/1 skipped, demonstration checked in IWER; no Quest.
 
 ## Next actions
 
