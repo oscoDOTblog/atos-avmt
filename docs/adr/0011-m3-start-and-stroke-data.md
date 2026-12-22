@@ -19,9 +19,9 @@ The first M3 item is "Import reviewed strokes, normalized input contract and det
    |---|---|
    | Speech clips | **Done 2026-12-04:** the 17 missing clips were generated with Polly (Zhiyu neural) at the owner's request: 你好 苹果 水 书 茶 香蕉 椅子 人 手 心 火 刀 衣 金 糸 食 示. All 59 still need owner review |
    | Object models | 8 planned Poly Pizza models (Days 1–3: apple, water, book, cat, dog, tea, banana, chair); 2D and AR use pictures or emoji meanwhile |
-   | Demonstration | `demo.hello` (你好) is planned; the greeting has no demonstration asset yet |
+   | Demonstration | **Done 2026-12-22** ([ADR 0017](0017-demonstrations.md)); owner review and a novice check pending |
    | Owner review | Every clip, picture, character and word is draft; ADR 0008 §10 lists the review notes |
-   | Pack build | `content:build` not started |
+   | Pack build | **Done 2026-12-22** ([ADR 0018](0018-content-packs.md)); draft content only |
    | Spatial audio report | The owner reported no sound in AR Sound Hunt; diagnosis (no clip, and no browser voice on Quest) awaits which day, whether pinyin showed and whether the chime played |
    | Gate evidence | Quest run of the AR activities; an absolute beginner learning the first three words |
 

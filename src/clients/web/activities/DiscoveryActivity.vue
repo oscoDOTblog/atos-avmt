@@ -26,6 +26,8 @@ const last = computed(() => state.value.index === state.value.config.conceptIds.
 const showPinyin = ref(false);
 const speaking = ref(false);
 const audioMissing = ref(false);
+/** Counts presentations, so a demonstration starts again with its audio. */
+const plays = ref(0);
 let token = 0;
 
 function dispatch(action: DiscoveryAction): void {
@@ -46,6 +48,7 @@ function stop(): void {
 async function present(): Promise<void> {
   if (paused.value) return;
   const mine = ++token;
+  plays.value++;
   const c = concept.value;
   speaking.value = true;
   const outcome = await prompts.say({ url: c.audio ? assetUrl(c.audio) : undefined, text: c.spokenText ?? c.hanzi });
@@ -102,7 +105,7 @@ onBeforeUnmount(() => {
         :disabled="paused"
         @click="replay"
       >
-        <ConceptVisual size="stage" :concept="concept" />
+        <ConceptVisual size="stage" :concept="concept" :play="plays" :paused="paused" />
         <span class="discovery__hanzi hanzi" lang="zh-Hans" data-testid="discovery-hanzi">{{ concept.hanzi }}</span>
         <span v-if="concept.variants" class="discovery__variants hanzi" lang="zh-Hans" data-testid="discovery-variants">{{ concept.variants.join(' ') }}</span>
         <span v-if="showPinyin || audioMissing" class="pinyin" lang="zh-Latn-pinyin" data-testid="discovery-pinyin">{{ concept.pinyin }}</span>

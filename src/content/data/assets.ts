@@ -69,13 +69,16 @@ const objects = VOCABULARY.flatMap<AssetRecord>((v) => {
   ];
 });
 
+// Authored by hand in `public/assets/demos/` (ADR 0017); draft until reviewed.
+const AUTHORED_DEMONSTRATIONS = new Set(['demo.hello']);
+
 const demonstrations = VOCABULARY.filter((v) => v.demonstrationId).map<AssetRecord>((v) => ({
   id: v.demonstrationId as string,
   kind: 'demonstration',
   path: `assets/demos/${key(v.demonstrationId as string)}.json`,
-  status: 'planned',
+  status: AUTHORED_DEMONSTRATIONS.has(v.demonstrationId as string) ? 'present' : 'planned',
   licenseId: 'AVMT-original',
-  source: { provider: 'avmt' },
+  source: { provider: 'avmt', title: 'AVMT Foundations · hand-authored vector scene' },
   review: DRAFT,
 }));
 
