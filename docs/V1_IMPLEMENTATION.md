@@ -47,29 +47,37 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 ### 1.1 Release content inventory
 
 - 14 ordered Foundations lessons, including two review checkpoints.
-- 100 vocabulary items available in the release library; 50 characters with validated stroke data; 20 contextual phrase/sentence patterns; approximately 30 reusable object models/illustrations.
+- At least 100 vocabulary items available in the release library, with no upper limit; 50 characters with validated stroke data; 20 contextual phrase/sentence patterns; approximately 30 reusable object models/illustrations.
 - Twelve activity types supported on both 2D and AR, using shared rules and mode-specific presentation: the original ten plus Number Order and Radical Finder, and a Head Count mode of Number Rush ([ADR 0010](adr/0010-brain-training-activities.md)).
 - A daily session generator, practice library, writing practice, weekly assessment, progress, settings and local backup.
-- 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. The proposed core path introduces roughly 50–60 receptive items and a smaller writable set; remaining catalog items appear in optional guided discovery packs with explicit prerequisites. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
+- 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. Foundations introduce 97 words and a smaller writable set; a guided family pack adds seven ([ADR 0019](adr/0019-textbook-alignment.md)). Textbook packs (§1.3) add more. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
 
 ### 1.2 Non-goals
 
 No immersive VR mode, virtual room/furniture, artificial locomotion, persistent spatial anchors, room scanning, plane/mesh scene understanding, camera image access, rigid-body physics, native apps, multiplayer, cloud login/sync, LLM-generated runtime lessons, live TTS, speech recognition/grading, clinical cognitive metrics or full HSK certification. Physical desk writing is an enhancement gated on accuracy; failure does not block floating AR writing or stylus writing. No ads, payment or telemetry integration is required for V1. Do not claim that the game measures brain age or improves general intelligence.
 
-### 1.3 After V1 (candidates, not scheduled)
+### 1.3 Textbook packs and later candidates
 
 From the brain-training review ([ADR 0010](adr/0010-brain-training-activities.md)). Each needs a scope decision before work starts:
 - **Speaking games.** Reading Aloud, counting aloud, spoken answers, voice Rock-Paper-Scissors and tone reproduction. They need an on-device or privacy-reviewed speech recognizer.
-- **Grammar games.** Sentence Scramble and particle finding. They wait for the reviewed phrase patterns.
-- **Time and Calendar challenges.** They need a word pack first: numbers 11–60, 点/分, 月/日, 星期.
-- **Mandarin Market with prices and change.**
+- **Other games.** Grammar games, Time and Calendar challenges, and Mandarin Market with prices and change. Each now belongs to a textbook pack below.
+
+**Textbook packs.** Beyond Foundations, word packs follow the lessons of *Integrated Chinese* in book order, with no limit on words ([ADR 0019](adr/0019-textbook-alignment.md)). A pack ships when it is built and reviewed, before or after V1. The V1 gate requires only Foundations and the family pack. AVMT writes its own phrases and scenes. Core words are the book's count, names excluded.
+
+| Order | Theme | Book lessons | Core words | Covers | Brings |
+|---|---|---|---|---|---|
+| 1 | People and family | 1–2 | 56 | Greetings, names, who is who in a family, jobs | Sentence Scramble on the V1 patterns |
+| 2 | Time and dates | 3 | 42 | Numbers to 100, clock times, dates, ages | Time and Calendar challenges |
+| 3 | Hobbies and visiting | 4–5 | 64 | Pastimes, invitations, drinks, where someone is | Mandarin Market as a tea-house order |
+| 4 | Phone, study and school life | 6–8 | 116 | Phone calls, appointments, studying, a daily routine | Particle finding |
+| 5 | Shopping and transport | 9–10 | 84 | Clothes, colours, sizes, prices, ways to travel | Mandarin Market with prices and change |
 
 ## 2. User experience and information architecture
 
 ### 2.1 Startup and onboarding
 
 1. Load 2D shell and validate local profile; show a recoverable error if initialization fails. Never initialize the XR world for ordinary mobile visits.
-2. First-time user sees 欢迎 / Welcome, chooses beginner path and audio preferences. Show an interaction demo appropriate to the current device. Default to absolute beginner; experienced users can select already known content for guided review, but automatic placement testing is deferred.
+2. First-time user sees 欢迎 / Welcome, chooses beginner path and audio preferences. Show an interaction demo appropriate to the current device. Default to absolute beginner. Every lesson is open from the start, so experienced users can begin anywhere; automatic placement testing is deferred.
 3. First Foundations lesson is the primary action. Daily training unlocks after at least one eligible concept; if there is no eligible review, offer Foundations rather than an empty or fabricated workout.
 4. On an AR-capable browser expose 空间学习 / Spatial Training. Prepare AR code and critical assets first, then show an explicit Enter AR action. If loading delays consume the user gesture, request a second click; do not assume an asynchronous import preserves user activation.
 5. AR entry starts passthrough and a floating workstation; physical desk placement is optional. AR tutorial demonstrates select, grab/release, reposition, return to menu. Save tutorial status separately for 2D and AR. Both tutorials can be replayed or skipped; skipped is not completed.
@@ -80,7 +88,7 @@ From the brain-training review ([ADR 0010](adr/0010-brain-training-activities.md
 | Route | Visible bilingual menu label | Behavior |
 |---|---|---|
 | `/` | 主页 / Home | Resume lesson, quick/full workout, progress summary, AR entry when available |
-| `/foundations` | 入门学习 / Foundations | Ordered lessons, locked prerequisites, resume/replay |
+| `/foundations` | 入门学习 / Foundations | Lessons in recommended order, all visible and open; each shows its saved progress; start, resume or replay any of them |
 | `/training` | 每日训练 / Daily Training | Choose quick/full, preview eligible activities, start/resume |
 | `/practice` | 自由练习 / Free Practice | Known activities, guided discovery packs, no forced timers |
 | `/writing` | 书写练习 / Writing Practice | Introduced characters, guide/trace/recall modes |
@@ -163,6 +171,7 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 - [ ] Persist unique attempts/checkpoints and materialized progress; test idempotency and migrations.
 - [ ] Quick/full workouts with eligibility, reallocation, variety and pause/resume.
 - [ ] Progress screen, per-mode/input records, manual backup/restore, daily consistency.
+- [ ] Open lesson order ([ADR 0019](adr/0019-textbook-alignment.md)): Home resumes the lesson the learner used last, not the earliest unfinished one; questions treat a word as known only if this learner has met it, instead of assuming every earlier day was done; Progress lists every lesson with its saved state.
 - [ ] Daily routine ([ADR 0010](adr/0010-brain-training-activities.md)): completion stamp calendar, activities unlocking when their content is eligible (with a first-time demo), per-activity personal-best history, suggested activities for the day.
 
 **Gate:** Simulate weeks of review including missed days, errors and duplicate events; no unintroduced concepts, no double counting. Real user completes daily session on either mode, local progress retained and shared within same browser origin.
@@ -170,7 +179,11 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 ### M5 — Full beginner content and activity library (Phase 7)
 
 - [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market, Radical Finder and the Head Count mode of Number Rush on both clients ([ADR 0010](adr/0010-brain-training-activities.md)).
-- [ ] Author Days 4–14 and guided discovery packs, 100-word catalog, 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; unreviewed)*
+- [ ] Author Days 4–14 and the guided family pack (104 words), 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. Days 10 and 13, the patterns and the characters follow [ADR 0019](adr/0019-textbook-alignment.md). *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; unreviewed)*
+- [ ] Before writing all 20 patterns, build one (我是…。 / 你是…吗？) as a wordless scene and try it with a beginner ([ADR 0019](adr/0019-textbook-alignment.md)).
+- [ ] Author the textbook packs in book order (§1.3), starting with Lessons 1–2. Not required for the V1 gate.
+- [ ] Add the side forms 讠 (言) and ⻊ (足) before Radical Finder.
+- [ ] Draw people: 老师, 学生 and the family. No existing picture or model shows them.
 - [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
 - [ ] Build mode-specific offline packs and install/remove/recovery flow.
 
@@ -198,7 +211,9 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 | Tone/speech corpus | Amazon Polly `cmn-CN` Zhiyu, generated later from the owner's machine; the owner reviews every clip; recordings replace rejected clips (owner decision 2026-12-02, ADR 0006) | M2/M5 |
 | Object visuals | Original Astra-assisted Blender models and matching cards (owner decision 2026-12-20, ADR 0015) | M2/M5 |
 | Language review | The owner reviews vocabulary, readings, tones and audio (owner decision 2026-12-02); absolute-beginner playtests still needed for gates | M2 onward |
-| Full content inventory | 100/50/20 library; 14 core lessons plus guided packs | M2/M5 |
+| Full content inventory | At least 100 words, 50 writable characters and 20 patterns; 14 core lessons plus a guided family pack; no upper limit on words (owner decision 2026-12-22, ADR 0019) | M2/M5 |
+| Order of content after Week 1 | *Integrated Chinese* lessons in book order, AVMT's own phrases and scenes (owner decision 2026-12-22, ADR 0019) | M5 and later releases |
+| Lesson access | Every lesson open in any order; progress saved on the device (owner decision 2026-12-22, ADR 0019) | M4 |
 | Performance budgets / score thresholds | Proposed defaults, measured and tuned | M3/M6 |
 | Cloud sync | Deferred; manual backup/import in V1 | Future scope review |
 | Offline AR | Best-effort, advertise only if tested | M5/M6 |
