@@ -1,0 +1,21 @@
+{
+  "key": "milk",
+  "hanzi": "牛奶",
+  "pinyin": "niúnǎi",
+  "name": "Milk",
+  "extent": 0.21,
+  "azimuth": 24,
+  "elevation": 15,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.107499,
+    0.21,
+    0.103266
+  ],
+  "triangles": 2368,
+  "materials": 5,
+  "glbSha256": "26a07b643380c46b02f4ddf6c3f8b4e5d91561a9bbc5caed6f87880b1428735b",
+  "pngSha256": "80acbef54ecadc5b17185ad0e384ca69bef77a8c51a5176581940970f8794f9c"
+}

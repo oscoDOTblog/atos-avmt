@@ -1,0 +1,21 @@
+{
+  "key": "rain",
+  "hanzi": "雨",
+  "pinyin": "yǔ",
+  "name": "Rain",
+  "extent": 0.23,
+  "azimuth": 7,
+  "elevation": 6,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.226899,
+    0.23,
+    0.126787
+  ],
+  "triangles": 1020,
+  "materials": 2,
+  "glbSha256": "b97778477ac1e2712f6c309c5906015b759603c0a1ff2d085668cc1a00d6de36",
+  "pngSha256": "ce2da74caebac55c4087a9523c92e5b25a7ef6fca4c6cb87dc99512cc7e05ac2"
+}

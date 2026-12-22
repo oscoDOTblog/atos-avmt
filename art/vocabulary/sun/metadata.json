@@ -1,0 +1,21 @@
+{
+  "key": "sun",
+  "hanzi": "日",
+  "pinyin": "rì",
+  "name": "Sun",
+  "extent": 0.22,
+  "azimuth": 12,
+  "elevation": 6,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.22,
+    0.22,
+    0.058487
+  ],
+  "triangles": 792,
+  "materials": 2,
+  "glbSha256": "44296c0b0bbd7c2f4e14a4196b04667638be2978d5ce9c6df452957a08f5346a",
+  "pngSha256": "3e2b8dd581788ef07e3ea4fbe105938b76e63173ca24152791d4bb5781685ee0"
+}

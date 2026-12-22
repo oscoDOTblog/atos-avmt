@@ -1,0 +1,21 @@
+{
+  "key": "egg",
+  "hanzi": "鸡蛋",
+  "pinyin": "jīdàn",
+  "name": "Egg",
+  "extent": 0.058,
+  "azimuth": 20,
+  "elevation": 15,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.044415,
+    0.058,
+    0.043741
+  ],
+  "triangles": 464,
+  "materials": 1,
+  "glbSha256": "2c9a884b113960dbf99ebfe312d15d8d43a5408a0006fd659d0f55e9c776ef5d",
+  "pngSha256": "11ee669bbf9db3683cc6d6ab3628a4123fe6f7ae610fd3de6a708041cce630a3"
+}

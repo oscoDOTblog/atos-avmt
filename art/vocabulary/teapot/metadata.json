@@ -1,0 +1,21 @@
+{
+  "key": "teapot",
+  "hanzi": "茶壶",
+  "pinyin": "cháhú",
+  "name": "Teapot",
+  "extent": 0.195,
+  "azimuth": 12,
+  "elevation": 20,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.195,
+    0.099366,
+    0.126865
+  ],
+  "triangles": 1672,
+  "materials": 3,
+  "glbSha256": "9c66b6509370e4851f84aafa9ec424efe3c406579dc16cf732b4d1345fcce93c",
+  "pngSha256": "d002f1146ac7b10885e1bb63abf5f3b359ed6a9cd99ef45b4b491e5106ae7416"
+}

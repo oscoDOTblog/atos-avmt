@@ -1,0 +1,21 @@
+{
+  "key": "shell",
+  "hanzi": "贝",
+  "pinyin": "bèi",
+  "name": "Cowrie shell",
+  "extent": 0.046,
+  "azimuth": 15,
+  "elevation": 12,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.029735,
+    0.046,
+    0.024141
+  ],
+  "triangles": 3448,
+  "materials": 4,
+  "glbSha256": "6fcf7a8d125dacf7c66bc95b1f43261ff695558d8f6520979e7b3012fc169f9b",
+  "pngSha256": "21eedd2a0af1048efe101c326c4ecda625a8fffa5c28be9bb32228a44bc88dab"
+}

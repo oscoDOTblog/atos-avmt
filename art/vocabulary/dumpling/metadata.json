@@ -1,0 +1,21 @@
+{
+  "key": "dumpling",
+  "hanzi": "饺子",
+  "pinyin": "jiǎozi",
+  "name": "Dumpling",
+  "extent": 0.081,
+  "azimuth": -21,
+  "elevation": 22,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.081,
+    0.037631,
+    0.035441
+  ],
+  "triangles": 1216,
+  "materials": 1,
+  "glbSha256": "850b304a68b9a45f18d585ab71173839b63f68e1c7506ab3c1ee1db46b63c41d",
+  "pngSha256": "05ac2dc5b4108e6fbe76b9ef19437595021b54cacfda5166e430de045d81526f"
+}

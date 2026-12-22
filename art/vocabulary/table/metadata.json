@@ -1,0 +1,21 @@
+{
+  "key": "table",
+  "hanzi": "桌子",
+  "pinyin": "zhuōzi",
+  "name": "Table",
+  "extent": 1.22,
+  "azimuth": 32,
+  "elevation": 23,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    1.22,
+    0.74601,
+    0.705148
+  ],
+  "triangles": 1416,
+  "materials": 3,
+  "glbSha256": "e4d694d4c50be4b99de5b7783f06c07a17bbd29c5433d81d8924bc3bf2ecf15a",
+  "pngSha256": "f3d34feda268d17db8de363e41a2d342a75b94673e66d24de839990f5e138e99"
+}

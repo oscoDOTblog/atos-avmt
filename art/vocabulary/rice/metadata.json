@@ -1,0 +1,21 @@
+{
+  "key": "rice",
+  "hanzi": "米饭",
+  "pinyin": "mǐfàn",
+  "name": "Cooked rice",
+  "extent": 0.15,
+  "azimuth": 15,
+  "elevation": 27,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.15,
+    0.099223,
+    0.15
+  ],
+  "triangles": 4068,
+  "materials": 3,
+  "glbSha256": "014d84ad6c0f4cdb20999223a74a3da332eeccc3f54adcbf6bda053b442e5ec3",
+  "pngSha256": "c643aa0843ce8f8f3fa9f857a1f39410db9c39417fec56a2d5d1f2ac2a105319"
+}

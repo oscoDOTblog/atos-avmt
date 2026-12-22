@@ -1,0 +1,237 @@
+{
+  "project": "AVMT",
+  "family": "Vocabulary studies",
+  "revision": 2,
+  "status": "proposed",
+  "reference": "AVMT ink revision 1 with a supplemental palette for the five approved sheets.",
+  "limits": {
+    "linearRGB": 0.025,
+    "metallic": 0.05,
+    "roughness": 0.08
+  },
+  "materials": {
+    "Amber": {
+      "linearRGB": [
+        0.53,
+        0.18,
+        0.025
+      ],
+      "metallic": 0,
+      "roughness": 0.36,
+      "use": "Tea infusion"
+    },
+    "Bamboo": {
+      "linearRGB": [
+        0.57,
+        0.302,
+        0.103
+      ],
+      "metallic": 0,
+      "roughness": 0.79,
+      "use": "Cane and golden fur"
+    },
+    "Ink": {
+      "linearRGB": [
+        0.022,
+        0.034,
+        0.034
+      ],
+      "metallic": 0,
+      "roughness": 0.84,
+      "use": "Deep seams, eyes and narrow edges"
+    },
+    "Paper": {
+      "linearRGB": [
+        0.91,
+        0.785,
+        0.55
+      ],
+      "metallic": 0,
+      "roughness": 0.88,
+      "use": "Warm pages and thread"
+    },
+    "Indigo": {
+      "linearRGB": [
+        0.024,
+        0.103,
+        0.195
+      ],
+      "metallic": 0,
+      "roughness": 0.82,
+      "use": "Book cloth and cool dark masses"
+    },
+    "Cinnabar": {
+      "linearRGB": [
+        0.69,
+        0.045,
+        0.024
+      ],
+      "metallic": 0,
+      "roughness": 0.52,
+      "use": "Apple skin and sparse warm accents"
+    },
+    "Jade": {
+      "linearRGB": [
+        0.06,
+        0.245,
+        0.113
+      ],
+      "metallic": 0,
+      "roughness": 0.76,
+      "use": "Leaves and small green shapes"
+    },
+    "Umber": {
+      "linearRGB": [
+        0.12,
+        0.052,
+        0.021
+      ],
+      "metallic": 0,
+      "roughness": 0.83,
+      "use": "Stem and exposed wood"
+    },
+    "Ochre": {
+      "linearRGB": [
+        0.94,
+        0.535,
+        0.072
+      ],
+      "metallic": 0,
+      "roughness": 0.68,
+      "use": "Banana and tea highlights"
+    },
+    "River": {
+      "linearRGB": [
+        0.105,
+        0.465,
+        0.64
+      ],
+      "metallic": 0,
+      "roughness": 0.4,
+      "use": "Water body with a readable crest"
+    },
+    "Chestnut": {
+      "linearRGB": [
+        0.39,
+        0.103,
+        0.044
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Horse and bird"
+    },
+    "Walnut": {
+      "linearRGB": [
+        0.24,
+        0.092,
+        0.036
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Joinery and feathers"
+    },
+    "Wheat": {
+      "linearRGB": [
+        0.94,
+        0.62,
+        0.29
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Light golden highlights"
+    },
+    "Coral": {
+      "linearRGB": [
+        0.95,
+        0.214,
+        0.164
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Peach blush"
+    },
+    "Cream": {
+      "linearRGB": [
+        0.988,
+        0.922,
+        0.765
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Rice and porcelain"
+    },
+    "Clay": {
+      "linearRGB": [
+        0.42,
+        0.096,
+        0.044
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Unglazed teapot"
+    },
+    "Mist": {
+      "linearRGB": [
+        0.37,
+        0.47,
+        0.565
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Cloud and carton band"
+    },
+    "Celadon": {
+      "linearRGB": [
+        0.386,
+        0.56,
+        0.218
+      ],
+      "metallic": 0,
+      "roughness": 0.48,
+      "use": "Glazed bottle and leaf"
+    },
+    "Orange": {
+      "linearRGB": [
+        1,
+        0.226,
+        0.008
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Citrus and flame"
+    },
+    "Steel": {
+      "linearRGB": [
+        0.54,
+        0.53,
+        0.52
+      ],
+      "metallic": 0.42,
+      "roughness": 0.48,
+      "use": "Knife blade"
+    },
+    "Pine": {
+      "linearRGB": [
+        0.12,
+        0.32,
+        0.256
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Mountain planes"
+    },
+    "Reed": {
+      "linearRGB": [
+        0.71,
+        0.346,
+        0.075
+      ],
+      "metallic": 0,
+      "roughness": 0.78,
+      "use": "Basket and crust"
+    }
+  },
+  "shape": "One dominant mass, one recognition cue and a restrained secondary detail.",
+  "scale": "Author in metres, floor centre pivot. Fit instances separately for card use.",
+  "review": "Check opposing views, the 256 px card, a small monochrome silhouette and the closest vocabulary contrast."
+}

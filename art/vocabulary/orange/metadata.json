@@ -1,0 +1,21 @@
+{
+  "key": "orange",
+  "hanzi": "橙子",
+  "pinyin": "chéngzi",
+  "name": "Orange",
+  "extent": 0.085,
+  "azimuth": 12,
+  "elevation": 21,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.084396,
+    0.068667,
+    0.085
+  ],
+  "triangles": 2012,
+  "materials": 2,
+  "glbSha256": "959f8c830be613c29b1604525332f221d5a0423929d768a5ebb5d4b7cf203ea5",
+  "pngSha256": "925a8e6e341b4166a99795c4edfd4362b701d2e51a7bb17a5fb0d995600e7895"
+}

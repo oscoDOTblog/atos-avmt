@@ -1,0 +1,21 @@
+{
+  "key": "tree",
+  "hanzi": "木",
+  "pinyin": "mù",
+  "name": "Wood",
+  "extent": 0.43,
+  "azimuth": -42,
+  "elevation": 22,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.43,
+    0.394836,
+    0.28572
+  ],
+  "triangles": 2134,
+  "materials": 4,
+  "glbSha256": "e4fd327e17366c678072630bde6d56d41d680352129d1fe0d852143ad2b4d44c",
+  "pngSha256": "5be949cc0a954b6b24e8541917e91eb0cb79a7e03fdcf605766f87da1bcf7a6a"
+}

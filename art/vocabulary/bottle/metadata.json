@@ -1,0 +1,21 @@
+{
+  "key": "bottle",
+  "hanzi": "瓶子",
+  "pinyin": "píngzi",
+  "name": "Bottle",
+  "extent": 0.24,
+  "azimuth": 21,
+  "elevation": 14,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.104473,
+    0.24,
+    0.104473
+  ],
+  "triangles": 512,
+  "materials": 2,
+  "glbSha256": "f3c478843ff2fafd5cc1fad5a9ea1a9a5f25b19dad100e3d62116c0fe17eb54c",
+  "pngSha256": "b9ef7635e2476bf60ac6210ac217a2b75c362a93a27a7ef04926653cd2de837e"
+}

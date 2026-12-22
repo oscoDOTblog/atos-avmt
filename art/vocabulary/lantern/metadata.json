@@ -1,0 +1,21 @@
+{
+  "key": "lantern",
+  "hanzi": "灯笼",
+  "pinyin": "dēnglong",
+  "name": "Lantern",
+  "extent": 0.47,
+  "azimuth": 18,
+  "elevation": 13,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.30758,
+    0.47,
+    0.30758
+  ],
+  "triangles": 1996,
+  "materials": 3,
+  "glbSha256": "2f99f9005e9d9c1c956c7d767ccd18561e90262c41d53edc5033fda60da9cf02",
+  "pngSha256": "fea29de5444ff2c5c9453da6d15aa77c71dc772f4ffec5667dfddb79dee37e29"
+}

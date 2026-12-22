@@ -1,0 +1,21 @@
+{
+  "key": "horse",
+  "hanzi": "马",
+  "pinyin": "mǎ",
+  "name": "Horse",
+  "extent": 2.42,
+  "azimuth": -21,
+  "elevation": 10,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    2.42,
+    2.016662,
+    0.568389
+  ],
+  "triangles": 3874,
+  "materials": 6,
+  "glbSha256": "0ae2c65bb6752f3ea2040190a026b93bc972a77c39b6131cdcfbfb713d867851",
+  "pngSha256": "2be1f821cee0ab82f4d4b7d866408b514f6c0735ad0b560ed8aaa0bc947c16b4"
+}

@@ -1,0 +1,21 @@
+{
+  "key": "chopsticks",
+  "hanzi": "筷子",
+  "pinyin": "kuàizi",
+  "name": "Chopsticks",
+  "extent": 0.25,
+  "azimuth": 12,
+  "elevation": 10,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.229491,
+    0.25,
+    0.021505
+  ],
+  "triangles": 168,
+  "materials": 2,
+  "glbSha256": "ddcba0fdcfc3cfd4ed142e1d200c5ff0141be5dde1c45cad1e170770b7b58283",
+  "pngSha256": "2526150271348898ce124f2a93528267e28836dba7f9675f3dd7d6db6c4aafaa"
+}

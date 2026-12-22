@@ -1,0 +1,21 @@
+{
+  "key": "bird",
+  "hanzi": "鸟",
+  "pinyin": "niǎo",
+  "name": "Bird",
+  "extent": 0.16,
+  "azimuth": -22,
+  "elevation": 12,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.16,
+    0.100486,
+    0.07212
+  ],
+  "triangles": 4080,
+  "materials": 8,
+  "glbSha256": "5e945a28724ca26b4ab2d262771fc46aed19801545b312ee3d060079ae5e7bb6",
+  "pngSha256": "06f9730e6a159c31ae6b08b966e9c526b704913e740af9feb2a0ba1a8d8f392d"
+}

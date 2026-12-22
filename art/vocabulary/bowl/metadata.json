@@ -1,0 +1,21 @@
+{
+  "key": "bowl",
+  "hanzi": "碗",
+  "pinyin": "wǎn",
+  "name": "Bowl",
+  "extent": 0.155,
+  "azimuth": 14,
+  "elevation": 29,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.155,
+    0.075155,
+    0.155
+  ],
+  "triangles": 2468,
+  "materials": 2,
+  "glbSha256": "63b54dd0bcbe570db85758eb704ce39ab92549e9bce2c91b5272413fe3a67f2c",
+  "pngSha256": "d764d8f50fa8c118d2d7edd4e2230e3de6cb0cc2f3a193c3a2605d14ab2aa4a1"
+}

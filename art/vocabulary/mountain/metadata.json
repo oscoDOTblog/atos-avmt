@@ -1,0 +1,21 @@
+{
+  "key": "mountain",
+  "hanzi": "山",
+  "pinyin": "shān",
+  "name": "Mountain",
+  "extent": 0.32,
+  "azimuth": 12,
+  "elevation": 12,
+  "status": "draft",
+  "pivot": "floor center",
+  "paletteRevision": 2,
+  "dimensionsXYZm": [
+    0.32,
+    0.305043,
+    0.247521
+  ],
+  "triangles": 624,
+  "materials": 4,
+  "glbSha256": "cce8ecfbb57827ff612c17045d0199e05b5ae81865f0c08019b782b257c91d2d",
+  "pngSha256": "4da5e39946fff5c2f84cd2e2e56efb676048d212941fb0ef1fcab88b8215c462"
+}
