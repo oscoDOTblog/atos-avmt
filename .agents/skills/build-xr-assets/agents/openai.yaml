@@ -1,0 +1,14 @@
+interface:
+  display_name: Build XR Assets
+  short_description: Create editable Blender models and export game-ready GLBs
+  default_prompt: Use $build-xr-assets to make three matching GateBoss wands with
+    stable grips, low-detail versions and colliders.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

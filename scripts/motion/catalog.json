@@ -1,0 +1,20 @@
+{
+  "pick-up": ["拿", "ná", "Pick up"],
+  "put-down": ["放", "fàng", "Put down"],
+  "open": ["开", "kāi", "Open"],
+  "close": ["关", "guān", "Close"],
+  "eat": ["吃", "chī", "Eat"],
+  "drink": ["喝", "hē", "Drink"],
+  "look": ["看", "kàn", "Look"],
+  "listen": ["听", "tīng", "Listen"],
+  "hello": ["你好", "nǐ hǎo", "Hello"],
+  "goodbye": ["再见", "zàijiàn", "Goodbye"],
+  "thanks": ["谢谢", "xièxie", "Thank you"],
+  "family": ["家", "jiā", "Family"],
+  "father": ["爸爸", "bàba", "Father"],
+  "mother": ["妈妈", "māma", "Mother"],
+  "brother": ["哥哥", "gēge", "Older brother"],
+  "sister": ["姐姐", "jiějie", "Older sister"],
+  "little-brother": ["弟弟", "dìdi", "Younger brother"],
+  "little-sister": ["妹妹", "mèimei", "Younger sister"]
+}

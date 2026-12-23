@@ -1,0 +1,20 @@
+{
+  "file": "07-have.glb",
+  "bytes": 237072,
+  "glbXYZmetres": [
+    0.3584279716014862,
+    0.3569738268852234,
+    0.3627511262893677
+  ],
+  "floorMetres": 0.0,
+  "triangles": 3328,
+  "materials": 1,
+  "azimuth": 12,
+  "elevation": 18,
+  "card": "07-have.png",
+  "status": "draft",
+  "sha256": {
+    "07-have.glb": "53074d24c5b8f5f4885efaae41cd747d2b94108e84bd6fb0c7e323fec5cf53e2",
+    "07-have.png": "53b3beae284d45b6c535960b93c8a4e4fe401dd4e24746844b569d945a0d334d"
+  }
+}

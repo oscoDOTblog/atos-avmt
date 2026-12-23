@@ -1,0 +1,20 @@
+{
+  "file": "speaker.glb",
+  "bytes": 241788,
+  "glbXYZmetres": [
+    0.5692280530929565,
+    1.1911900043487549,
+    0.4967922568321228
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6690,
+  "materials": 1,
+  "azimuth": 12,
+  "elevation": 5,
+  "card": "speaker.png",
+  "status": "draft",
+  "sha256": {
+    "speaker.glb": "08595f76f2b9afc25b1109b4ef35f3ad69c6a3e8c6469ca1be86b6fec32b2daa",
+    "speaker.png": "a6423d36b5dc8c11a85576217ac31958890b86d4a9a13c4d6cc0b7c419a3a896"
+  }
+}

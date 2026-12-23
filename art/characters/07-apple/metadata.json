@@ -1,0 +1,20 @@
+{
+  "file": "07-apple.glb",
+  "bytes": 23240,
+  "glbXYZmetres": [
+    0.08401365578174591,
+    0.09052000194787979,
+    0.08413241803646088
+  ],
+  "floorMetres": 0.0,
+  "triangles": 704,
+  "materials": 1,
+  "azimuth": 13,
+  "elevation": 17,
+  "card": "07-apple.png",
+  "status": "draft",
+  "sha256": {
+    "07-apple.glb": "ad9c080009a6cebd37741fefb757f866ad9e607d4ef065dcd900f422121b97cf",
+    "07-apple.png": "3fac384f8823d3997a49072c73f37948c8a28a2c49b7d42278e0129e29f743fc"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "file": "05-open.glb",
+  "bytes": 364708,
+  "glbXYZmetres": [
+    1.6978371143341064,
+    1.3484569787979126,
+    0.7509932518005371
+  ],
+  "floorMetres": 0.0,
+  "triangles": 9086,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "05-open.png",
+  "status": "draft",
+  "sha256": {
+    "05-open.glb": "d7d8959792deceb928344ba411e3dbc8483d7f24a03f6226aa44bbdcd59a6e4f",
+    "05-open.png": "9ab5d1baa9ae7ded134c5934791c9bef9ec5aa61ac8792279182e987c86013db"
+  }
+}

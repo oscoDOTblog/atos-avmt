@@ -1,0 +1,20 @@
+{
+  "file": "04-bye.glb",
+  "bytes": 489060,
+  "glbXYZmetres": [
+    1.5303187370300293,
+    1.4884916543960571,
+    0.5927947163581848
+  ],
+  "floorMetres": 0.0,
+  "triangles": 13118,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "04-bye.png",
+  "status": "draft",
+  "sha256": {
+    "04-bye.glb": "382afe0e93359fe4c86ba431fa32a783ec3f5de98ecc75fafef672056f1ed90a",
+    "04-bye.png": "43f09bd5090c14f169ae8f5a64ead9ff719af88270d4b1b146c284ff40749746"
+  }
+}

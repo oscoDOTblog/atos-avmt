@@ -1,0 +1,16 @@
+{
+  "project": "AVMT",
+  "family": "Cast and scenes",
+  "revision": 1,
+  "status": "proposed",
+  "reference": "docs/art/character-sets. Character swatches in studio.py, vocabulary colours in scripts/objects/study-ink.json.",
+  "limits": {"linearRGB": 0.001, "metallic": 0.001, "roughness": 0.001},
+  "materials": {
+    "Paint": {
+      "linearRGB": [1, 1, 1],
+      "metallic": 0,
+      "roughness": 0.8,
+      "use": "Neutral multiplier for authored COLOR_0 pigments. Inspect the rendered colour combinations."
+    }
+  }
+}

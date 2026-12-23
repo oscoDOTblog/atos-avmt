@@ -46,8 +46,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**', 'tests/**', '*.config.ts', 'src/pwa/build-plugin.ts'],
+    files: ['scripts/**', '.agents/skills/audit-xr-glb/scripts/glb-budget.mjs', 'tests/**', '*.config.ts', 'src/pwa/build-plugin.ts'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    // Playwright evaluates this file as a function expression.
+    files: ['.agents/skills/audit-xr-glb/scripts/render.js'],
+    rules: { '@typescript-eslint/no-unused-expressions': 'off' },
   },
   {
     files: ['src/pwa/service-worker.js'],

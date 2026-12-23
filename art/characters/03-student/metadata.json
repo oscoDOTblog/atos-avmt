@@ -1,0 +1,20 @@
+{
+  "file": "03-student.glb",
+  "bytes": 316936,
+  "glbXYZmetres": [
+    0.9220970273017883,
+    1.1973230838775635,
+    0.7434319257736206
+  ],
+  "floorMetres": 0.0,
+  "triangles": 7726,
+  "materials": 1,
+  "azimuth": 15,
+  "elevation": 13,
+  "card": "03-student.png",
+  "status": "draft",
+  "sha256": {
+    "03-student.glb": "ffb1f0dde8ea063f5f26cc2c21cd271024f57d96c8e01ebb694373c070d6ecf6",
+    "03-student.png": "5c08a081cdc7a2b3961e80199b2f4cb418b59ef446362f5fcfc530f70609a3af"
+  }
+}

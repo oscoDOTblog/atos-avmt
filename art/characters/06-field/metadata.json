@@ -1,0 +1,20 @@
+{
+  "file": "06-field.glb",
+  "bytes": 241748,
+  "glbXYZmetres": [
+    1.2199881076812744,
+    0.24019452929496765,
+    1.0053119659423828
+  ],
+  "floorMetres": 0.0,
+  "triangles": 3612,
+  "materials": 1,
+  "azimuth": 11,
+  "elevation": 43,
+  "card": "06-field.png",
+  "status": "draft",
+  "sha256": {
+    "06-field.glb": "a9cf933fc15b3a392ca36a5d1e1a45282960298a90466494460f06054e12ee7a",
+    "06-field.png": "0210a80c901b195911d6eea0afde3bc22e2f8cbf0e39d187cd4be1bc69423550"
+  }
+}

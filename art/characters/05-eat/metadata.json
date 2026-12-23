@@ -1,0 +1,20 @@
+{
+  "file": "05-eat.glb",
+  "bytes": 481732,
+  "glbXYZmetres": [
+    0.5692280530929565,
+    1.1911900043487549,
+    0.6016417741775513
+  ],
+  "floorMetres": 0.0,
+  "triangles": 8810,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "05-eat.png",
+  "status": "draft",
+  "sha256": {
+    "05-eat.glb": "cd08039b06330bb4ef9431213c0c5b8e58ef951f04bf3fb709015c8349388ad7",
+    "05-eat.png": "ecbd006627726c1e6b2c84ddf9e99e5c39257086c396c6c0893d6dd8b694c82c"
+  }
+}

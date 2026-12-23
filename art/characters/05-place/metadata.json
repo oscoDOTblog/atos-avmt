@@ -1,0 +1,20 @@
+{
+  "file": "05-place.glb",
+  "bytes": 354712,
+  "glbXYZmetres": [
+    0.8763895034790039,
+    1.1922155618667603,
+    0.49682289361953735
+  ],
+  "floorMetres": 0.0,
+  "triangles": 7774,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "05-place.png",
+  "status": "draft",
+  "sha256": {
+    "05-place.glb": "8fc025de15da8ec2910f90aef884d388c932844e73fa66df0ec0415709387d0b",
+    "05-place.png": "eebf7565c1700ab043e87716d1f3700db840b320375eeb838b3bba0589238fd3"
+  }
+}

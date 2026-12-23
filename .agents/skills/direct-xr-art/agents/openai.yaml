@@ -1,0 +1,14 @@
+interface:
+  display_name: Direct XR Art
+  short_description: Keep 3D asset families consistent across WebXR projects
+  default_prompt: Use $direct-xr-art to match a new set of GateBoss tools to my existing
+    approval stamp and flag visual inconsistencies.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

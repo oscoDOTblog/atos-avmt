@@ -1,0 +1,17 @@
+{
+  "project": "Tideline",
+  "family": "Coastal skate street kit",
+  "revision": 1,
+  "status": "proposed",
+  "reference": "Concept only. Defer to existing game art and measured traversal geometry.",
+  "limits": {"linearRGB": 0.04, "metallic": 0.10, "roughness": 0.10},
+  "materials": {
+    "Salt concrete": {"linearRGB": [0.61,0.64,0.62], "metallic": 0, "roughness": 0.88, "use": "Large quiet ground and wall planes"},
+    "Marine steel": {"linearRGB": [0.053,0.149,0.195], "metallic": 0.55, "roughness": 0.42, "use": "Posts, brackets and rail supports"},
+    "Sunline": {"linearRGB": [0.99,0.26,0.045], "metallic": 0.02, "roughness": 0.52, "use": "Sparse rideable lips or entry cues. Follow existing gameplay semantics."},
+    "Sea glass": {"linearRGB": [0.065,0.44,0.40], "metallic": 0, "roughness": 0.59, "use": "Small painted panels and landmark trim"}
+  },
+  "shape": "Long uninterrupted horizontal edges, broad chamfers and inset support feet. Break visual repetition at turns with a distinct landmark.",
+  "scale": "Follow the current grind paths, ledge heights, clearance and snap grid. Choose repeat intervals that divide the measured bay width.",
+  "review": "Inspect two adjacent bays and a corner at riding speed in both directions. Preserve clean takeoff and landing silhouettes."
+}

@@ -14,6 +14,10 @@ the running experience and its authored scene.
 
 ## A Very Mandarin Time (AVMT)
 
+**[三维图集 / 3D Gallery](GALLERY.md)** · Open **Home → 3D Gallery** or visit
+`/gallery.html` on the running site to explore the objects, cast and motion studies.
+Each collection can be saved as a standalone offline HTML viewer.
+
 Product scope, milestones and status live in
 [docs/V1_IMPLEMENTATION.md](docs/V1_IMPLEMENTATION.md) (current milestone: M3,
 writing and the three-day slice; the M1, M2 and M3 gates are open pending

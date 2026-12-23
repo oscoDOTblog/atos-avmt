@@ -1,0 +1,20 @@
+{
+  "file": "06-right.glb",
+  "bytes": 144220,
+  "glbXYZmetres": [
+    1.634525179862976,
+    0.7743147015571594,
+    0.731903076171875
+  ],
+  "floorMetres": 0.0,
+  "triangles": 2120,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 10,
+  "card": "06-right.png",
+  "status": "draft",
+  "sha256": {
+    "06-right.glb": "db73749fa36993ee603c7c12726ba04a12b2667703df5a6e418018cdc51545f2",
+    "06-right.png": "0dfcf72f2efea0b43427a14a2b850b78e51b37b8e27a482ecceef6af9cb86556"
+  }
+}

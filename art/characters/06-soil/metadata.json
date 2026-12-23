@@ -1,0 +1,20 @@
+{
+  "file": "06-soil.glb",
+  "bytes": 335232,
+  "glbXYZmetres": [
+    1.1913871765136719,
+    0.39969220757484436,
+    0.9838780164718628
+  ],
+  "floorMetres": 0.0,
+  "triangles": 4920,
+  "materials": 1,
+  "azimuth": 19,
+  "elevation": 19,
+  "card": "06-soil.png",
+  "status": "draft",
+  "sha256": {
+    "06-soil.glb": "2ba4675dfb1d57746e5a5922157160302e15239c0a6ec00ea29506725a64de6d",
+    "06-soil.png": "30f1629c03ae1baf762cf9608646f24456ac180cfb59490b6b2b407cc76e9916"
+  }
+}

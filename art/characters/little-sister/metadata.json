@@ -1,0 +1,20 @@
+{
+  "file": "little-sister.glb",
+  "bytes": 282900,
+  "glbXYZmetres": [
+    0.524442732334137,
+    0.9171425700187683,
+    0.3812152147293091
+  ],
+  "floorMetres": 0.0,
+  "triangles": 7300,
+  "materials": 1,
+  "azimuth": 12,
+  "elevation": 5,
+  "card": "little-sister.png",
+  "status": "draft",
+  "sha256": {
+    "little-sister.glb": "7aaf634c05f9fbdbb63afaf9d5e1167593946eac1e2f355aedae11b58f6b13d5",
+    "little-sister.png": "cd8d1dbebb3412e98d9e761827c88ee9fdfee14e9f748a4a698f98280926937b"
+  }
+}

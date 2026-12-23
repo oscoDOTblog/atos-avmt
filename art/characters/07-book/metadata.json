@@ -1,0 +1,20 @@
+{
+  "file": "07-book.glb",
+  "bytes": 102596,
+  "glbXYZmetres": [
+    0.15450000762939453,
+    0.028649721294641495,
+    0.2104000300168991
+  ],
+  "floorMetres": -9.313225746154785e-10,
+  "triangles": 1192,
+  "materials": 1,
+  "azimuth": -24,
+  "elevation": 42,
+  "card": "07-book.png",
+  "status": "draft",
+  "sha256": {
+    "07-book.glb": "7ea6a4ccc400f36224f209edabcc31655c56c42845ef7d26a05a2b3437ff90f9",
+    "07-book.png": "ba901a175faebc8bccadaaa8eb5979494b612147408f09a5b42a78450972f37c"
+  }
+}

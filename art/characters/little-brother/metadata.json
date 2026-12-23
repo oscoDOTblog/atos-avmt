@@ -1,0 +1,20 @@
+{
+  "file": "little-brother.glb",
+  "bytes": 258452,
+  "glbXYZmetres": [
+    0.4790695607662201,
+    1.0129612684249878,
+    0.40321770310401917
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6852,
+  "materials": 1,
+  "azimuth": 12,
+  "elevation": 5,
+  "card": "little-brother.png",
+  "status": "draft",
+  "sha256": {
+    "little-brother.glb": "3a22c95cf7d6e8e761f82b9080f2312ed672dc905245da66c81090d35cad6601",
+    "little-brother.png": "588efb9db76fdd916d78eefd358e502195fe20450d9d7c69e9575aac9b40ae0e"
+  }
+}

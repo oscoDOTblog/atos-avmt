@@ -1,0 +1,14 @@
+interface:
+  display_name: Audit XR GLB
+  short_description: Check exported GLB files for size, sockets, LODs and cost
+  default_prompt: Use $audit-xr-glb to check my GLB for scale, cost, attachments and
+    browser rendering before Quest testing.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

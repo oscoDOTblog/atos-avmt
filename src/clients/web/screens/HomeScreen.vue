@@ -63,6 +63,12 @@ const tutorialAction = computed(() => bi(actionFor(tutorial.value.status)));
 
     <SpatialCard />
 
+    <section class="card" aria-labelledby="gallery-title">
+      <h2 id="gallery-title"><span class="zh">三维图集</span> / 3D Gallery</h2>
+      <p>浏览物品、人物和动作。 / Explore objects, characters and animated actions.</p>
+      <a class="gallery-link" href="./gallery.html" data-testid="home-gallery">打开图集 / Open gallery →</a>
+    </section>
+
     <section class="card" aria-labelledby="writing-title">
       <h2 id="writing-title"><span class="zh">书写练习</span> / Writing Practice</h2>
       <p>在格子里练习书写。 / Practise writing strokes in the grid.</p>
@@ -83,3 +89,13 @@ const tutorialAction = computed(() => bi(actionFor(tutorial.value.status)));
     </section>
   </section>
 </template>
+
+<style scoped>
+.gallery-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-underline-offset: 4px;
+}
+</style>

@@ -1,0 +1,20 @@
+{
+  "file": "04-good.glb",
+  "bytes": 237044,
+  "glbXYZmetres": [
+    0.5757852792739868,
+    1.1918785572052002,
+    0.4967922568321228
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6530,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "04-good.png",
+  "status": "draft",
+  "sha256": {
+    "04-good.glb": "1afc09b8d61e99b294417c07a64ea194322eaccb300f966ff94210504596dc50",
+    "04-good.png": "7e99908338073aaafd218fb5fcef085a0a3d16bcc520713ce06ba6e92e8f5343"
+  }
+}

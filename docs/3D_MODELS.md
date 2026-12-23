@@ -1,5 +1,7 @@
 # AVMT — 3D Model Candidates & Asset Checklist
 
+See the [character and scene drafts](art/character-sets/README.md) for the family pack, classroom, actions and writing bank. These illustrations are for review only.
+
 Working reference of objects and props in AVMT that need or can use 3D models (`.glb` or procedural IWSDK scene assets).
 
 > **Source of truth:** Authored asset records live in [src/content/data/vocabulary.ts](../src/content/data/vocabulary.ts) and [src/content/data/assets.ts](../src/content/data/assets.ts). Curriculum scope and rules live in [CONTENT_GUIDE.md](CONTENT_GUIDE.md) and [V1_IMPLEMENTATION.md](V1_IMPLEMENTATION.md) (release target: ~30 reusable object models/illustrations). This document summarizes what exists and what can be modeled without changing milestone scope.

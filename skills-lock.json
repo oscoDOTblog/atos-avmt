@@ -1,11 +1,32 @@
 {
-  "version": 1,
   "skills": {
+    "audit-xr-glb": {
+      "commit": "17e0219909926748d53464af6666bb0b8a921ced",
+      "computedHash": "0da029430b4387ac5c9237713674f94f98ec17a8400b27245bd1568c75f8050b",
+      "skillPath": "skills/web-3d/audit-xr-glb/SKILL.md",
+      "source": "oscoDOTblog/osco-skills",
+      "sourceType": "github"
+    },
+    "build-xr-assets": {
+      "commit": "17e0219909926748d53464af6666bb0b8a921ced",
+      "computedHash": "e9e02ea087126f3a5f158314bcbfd44f26eb3b191494054a008c46ab75502c68",
+      "skillPath": "skills/web-3d/build-xr-assets/SKILL.md",
+      "source": "oscoDOTblog/osco-skills",
+      "sourceType": "github"
+    },
+    "direct-xr-art": {
+      "commit": "17e0219909926748d53464af6666bb0b8a921ced",
+      "computedHash": "2b39d21544736730d32681afd6cdeef079357ff96bb02da960d80f9ff3355493",
+      "skillPath": "skills/web-3d/direct-xr-art/SKILL.md",
+      "source": "oscoDOTblog/osco-skills",
+      "sourceType": "github"
+    },
     "sao-ux-web": {
-      "source": "oscoDOTblog/skills",
-      "sourceType": "github",
+      "computedHash": "909e7b09d1d598b61f6d7111e80add364f2d0f4364ca6449287a1acbab2c5058",
       "skillPath": "skills/sao-ux-web/SKILL.md",
-      "computedHash": "ceff02d2eca2cb6dd0ed8a019045be21e5dbf3d25f8cfabc630daa276e6559f6"
+      "source": "oscoDOTblog/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
