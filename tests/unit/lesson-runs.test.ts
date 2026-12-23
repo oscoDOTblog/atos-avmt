@@ -17,6 +17,14 @@ describe('lesson run planning', () => {
     });
   });
 
+  it('draws the wrong answers of a contrast step only from its own words', () => {
+    const run = plan('d9-hunt-a');
+    if (run.kind !== 'selection') throw new Error('expected selection');
+    expect(run.config.eligibleConceptIds).toEqual(['vocab.above', 'vocab.below', 'vocab.left', 'vocab.right']);
+    const mixed = plan('d9-hunt-b');
+    expect(mixed.kind === 'selection' && mixed.config.eligibleConceptIds.length).toBeGreaterThan(20);
+  });
+
   it('starts every activity without a demonstration (ADR 0023)', () => {
     for (const step of LESSONS.flatMap((l) => l.steps)) {
       const run = plan(step.id);

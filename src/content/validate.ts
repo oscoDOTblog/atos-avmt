@@ -141,7 +141,7 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
     if ((v.quantity !== undefined) !== (v.category === 'number') || (v.quantity !== undefined && !(Number.isInteger(v.quantity) && v.quantity >= 0))) {
       add('error', 'QUANTITY', v.id, 'number words, and only number words, have a whole-number quantity');
     }
-    if (!v.imageId && !v.modelId && !v.demonstrationId && v.quantity === undefined) {
+    if (!v.imageId && !v.cardId && !v.modelId && !v.demonstrationId && v.quantity === undefined) {
       add('error', 'NO_VISUAL', v.id, 'every concept needs a picture, model, demonstration or quantity');
     }
     if (HAN.test(v.devGloss) || /\p{Script=Han}/u.test(v.devGloss)) add('warning', 'GLOSS', v.id, 'devGloss should be developer English');
@@ -253,8 +253,10 @@ function checkPlayable(
 ): void {
   const skill: Skill = SELECTION_RULES[activityId].skill;
   const difficulty = step.difficulty ?? 0;
-  const eligible = facts.filter((f) => known.has(conceptSkillKey({ conceptId: f.id, skill }))).map((f) => f.id);
   const targets = step.practices.map((r) => r.conceptId);
+  const eligible = facts
+    .filter((f) => known.has(conceptSkillKey({ conceptId: f.id, skill })) && (!step.contrast || targets.includes(f.id)))
+    .map((f) => f.id);
   for (const id of targets) {
     const fact = facts.find((f) => f.id === id);
     if (fact && !SELECTION_RULES[activityId].candidate(fact, difficulty)) {

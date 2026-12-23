@@ -3,6 +3,7 @@
 // machine; a clip is present once `audio-manifest.json` records it for the
 // asset's current text, and stays draft until the owner reviews it. Object
 // models and cards are built together offline (ADR 0015).
+import CARDS from './card-manifest.json';
 import OBJECTS from './object-manifest.json';
 import type { AssetRecord, AudioClipRecord, ImportedImageRecord, StrokeDataRecord } from '../schema.js';
 import AUDIO_MANIFEST from './audio-manifest.json';
@@ -69,6 +70,20 @@ const objects = VOCABULARY.flatMap<AssetRecord>((v) => {
   ];
 });
 
+// Cards without a model: colours, and scenes that must not be turned (ADR 0024).
+const cards = VOCABULARY.filter((v) => v.cardId && !v.modelId).map<AssetRecord>((v) => {
+  const slug = key(v.cardId as string).replace(/^card\./, '');
+  return {
+    id: v.cardId as string,
+    kind: 'image',
+    path: `assets/cards/${slug}.png`,
+    status: Object.hasOwn(CARDS, slug) ? 'present' : 'planned',
+    licenseId: 'AVMT-original',
+    source: { provider: 'avmt', title: 'AVMT Foundations' },
+    review: DRAFT,
+  };
+});
+
 // Authored by hand in `public/assets/demos/` (ADR 0017); draft until reviewed.
 const AUTHORED_DEMONSTRATIONS = new Set(['demo.hello']);
 
@@ -110,4 +125,4 @@ const strokes = CHARACTERS.filter((c) => c.strokeAssetId).map<AssetRecord>((c) =
   };
 });
 
-export const ASSETS: readonly AssetRecord[] = [...speech, ...images, ...objects, ...demonstrations, ...strokes];
+export const ASSETS: readonly AssetRecord[] = [...speech, ...images, ...objects, ...cards, ...demonstrations, ...strokes];

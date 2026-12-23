@@ -1,4 +1,4 @@
-// Foundations Week 1, Days 1–8 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7
+// Foundations Weeks 1 and 2, Days 1–14 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7
 // introduce all dtp-manny V1 cards, ten a day in two chunks of five, and Day 8
 // reviews the whole week with no new items, ADR 0008):
 // introduce →
@@ -7,7 +7,7 @@
 // Stroke Master step then asks for it from memory (M3); the validator checks the order of
 // introduction and that every scored step can generate questions.
 import type { ConceptSkillRef, Skill } from '../../core/learning.js';
-import type { Lesson } from '../schema.js';
+import type { Lesson, LessonStep } from '../schema.js';
 
 const DRAFT = { status: 'draft' } as const;
 const refs = (skill: Skill, ...keys: string[]): ConceptSkillRef[] => keys.map((k) => ({ conceptId: `vocab.${k}`, skill }));
@@ -27,6 +27,41 @@ const DAY7_A = ['walk', 'speech', 'work', 'right-hand', 'show'];
 const DAY7_B = ['big', 'small', 'tiny', 'inch', 'enclosure'];
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const WRITABLE = ['one', 'two', 'three', 'ten', 'person', 'mouth', 'sun', 'moon', 'tree', 'big', 'small'];
+
+const WRITABLE_WEEK2 = ['above', 'below', 'mountain', 'eating', 'piece', 'volume', 'me', 'you'];
+const PLACES = ['above', 'below', 'left', 'right'];
+const DAY9 = [...PLACES, 'table', 'mountain'];
+const DAY10_A = ['eating', 'drinking', 'look', 'listen'];
+const DAY10_B = ['take', 'put', 'open', 'close'];
+const DAY11_A = ['red', 'blue', 'green'];
+const DAY11_B = ['yellow', 'black', 'white'];
+const COLOURS = [...DAY11_A, ...DAY11_B];
+const FOOD = ['rice', 'bread', 'milk', 'egg', 'orange'];
+const MEASURES = ['piece', 'cup', 'bottle', 'volume', 'pair'];
+const DAY13_A = ['me', 'you', 'teacher', 'student'];
+const DAY13_B = ['want', 'like', 'thanks', 'goodbye'];
+
+type StepDetails = Pick<LessonStep, 'durationTargetSeconds' | 'variant'> & Partial<Pick<LessonStep, 'difficulty' | 'questionCount' | 'contrast'>>;
+
+/** Meet words, tracing the writable ones (ADR 0022). */
+const meet = (id: string, words: string[], traced: string[], details: StepDetails): LessonStep => ({
+  id,
+  activityId: 'object-discovery',
+  purpose: 'learn',
+  introduces: [...each(OBJECT, ...words), ...refs('writing', ...traced)],
+  practices: [],
+  ...details,
+});
+
+/** Practise or review words in one activity, for the skill that activity tests. */
+const practise = (id: string, activityId: 'sound-hunt' | 'character-smash' | 'memory-chamber' | 'stroke-master', purpose: LessonStep['purpose'], words: string[], details: StepDetails): LessonStep => ({
+  id,
+  activityId,
+  purpose,
+  introduces: [],
+  practices: refs(({ 'sound-hunt': 'listening', 'character-smash': 'reading', 'memory-chamber': 'visual-recall', 'stroke-master': 'writing' } as const)[activityId], ...words),
+  ...details,
+});
 
 export const LESSONS: readonly Lesson[] = [
   {
@@ -167,6 +202,112 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'd8-hunt-b', activityId: 'sound-hunt', purpose: 'review', introduces: [], practices: refs('listening', ...DAY6_A, ...DAY7_B), durationTargetSeconds: 120, variant: 'review day 6 chunk A, day 7 chunk B', difficulty: 1, questionCount: 10 },
       { id: 'd8-smash-b', activityId: 'character-smash', purpose: 'review', introduces: [], practices: refs('reading', ...DAY6_B, ...DAY7_A), durationTargetSeconds: 120, variant: 'review day 6 chunk B, day 7 chunk A', difficulty: 1, questionCount: 10 },
       { id: 'd8-write', activityId: 'stroke-master', purpose: 'review', introduces: [], practices: refs('writing', ...WRITABLE), durationTargetSeconds: 180, variant: 'writing review 一二三十人口日月木大小' },
+    ],
+  },
+  // Week 2 (ADR 0024). Colour Conflict, Tone Master and Mandarin Market join
+  // Days 11 and 12 when they are built (M5).
+  {
+    id: 'lesson.foundations-09',
+    version: 1,
+    day: 9,
+    titleZh: '上下左右',
+    prerequisiteLessonIds: ['lesson.foundations-08'],
+    review: DRAFT,
+    steps: [
+      practise('d9-review', 'sound-hunt', 'review', ['chair', 'book', 'door', 'horse', 'water', 'fire'], { durationTargetSeconds: 75, variant: 'review Week 1', difficulty: 1, questionCount: 6 }),
+      meet('d9-learn-a', PLACES, ['above', 'below'], { durationTargetSeconds: 130, variant: 'an apple on, under, left and right of a table; tracing 上、下' }),
+      practise('d9-hunt-a', 'sound-hunt', 'learn', PLACES, { durationTargetSeconds: 120, variant: 'the four places against each other', difficulty: 1, questionCount: 8, contrast: true }),
+      meet('d9-learn-b', ['table', 'mountain'], ['mountain'], { durationTargetSeconds: 70, variant: 'table, mountain; tracing 山 (竖折)' }),
+      practise('d9-hunt-b', 'sound-hunt', 'learn', ['table', 'mountain'], { durationTargetSeconds: 60, variant: 'untimed, all earlier words as distractors', difficulty: 1, questionCount: 4 }),
+      practise('d9-character-smash', 'character-smash', 'learn', DAY9, { durationTargetSeconds: 120, variant: 'untimed', difficulty: 1, questionCount: 8, contrast: true }),
+      practise('d9-memory', 'memory-chamber', 'practice', ['table', 'mountain', 'chair', 'book', 'door'], { durationTargetSeconds: 120, variant: '3x2 grid, 5 s', difficulty: 1 }),
+      practise('d9-write', 'stroke-master', 'practice', ['above', 'below', 'mountain'], { durationTargetSeconds: 120, variant: '上、下、山 from memory' }),
+    ],
+  },
+  {
+    id: 'lesson.foundations-10',
+    version: 1,
+    day: 10,
+    titleZh: '吃和喝',
+    prerequisiteLessonIds: ['lesson.foundations-09'],
+    review: DRAFT,
+    steps: [
+      practise('d10-review', 'sound-hunt', 'review', DAY9, { durationTargetSeconds: 75, variant: 'review day 9', difficulty: 1, questionCount: 6 }),
+      meet('d10-learn-a', DAY10_A, ['eating'], { durationTargetSeconds: 120, variant: 'eat, drink, look, listen; tracing 吃' }),
+      practise('d10-hunt-a', 'sound-hunt', 'learn', DAY10_A, { durationTargetSeconds: 120, variant: 'the four actions against each other', difficulty: 1, questionCount: 8, contrast: true }),
+      meet('d10-learn-b', DAY10_B, [], { durationTargetSeconds: 100, variant: 'take, put, open, close' }),
+      practise('d10-hunt-b', 'sound-hunt', 'learn', [...DAY10_A, ...DAY10_B], { durationTargetSeconds: 120, variant: 'all eight actions against each other', difficulty: 1, questionCount: 8, contrast: true }),
+      practise('d10-character-smash', 'character-smash', 'learn', [...DAY10_A, ...DAY10_B], { durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10, contrast: true }),
+      practise('d10-write', 'stroke-master', 'practice', ['eating'], { durationTargetSeconds: 60, variant: '吃 from memory' }),
+    ],
+  },
+  {
+    id: 'lesson.foundations-11',
+    version: 1,
+    day: 11,
+    titleZh: '颜色',
+    prerequisiteLessonIds: ['lesson.foundations-10'],
+    review: DRAFT,
+    steps: [
+      practise('d11-review', 'character-smash', 'review', [...DAY10_A, ...DAY10_B], { durationTargetSeconds: 90, variant: 'review day 10', difficulty: 1, questionCount: 6 }),
+      meet('d11-learn-a', DAY11_A, [], { durationTargetSeconds: 75, variant: 'red, blue, green' }),
+      practise('d11-hunt-a', 'sound-hunt', 'learn', DAY11_A, { durationTargetSeconds: 75, variant: 'three colours against each other', difficulty: 1, questionCount: 6, contrast: true }),
+      meet('d11-learn-b', DAY11_B, [], { durationTargetSeconds: 75, variant: 'yellow, black, white' }),
+      practise('d11-hunt-b', 'sound-hunt', 'learn', COLOURS, { durationTargetSeconds: 120, variant: 'six colours against each other', difficulty: 1, questionCount: 8, contrast: true }),
+      practise('d11-character-smash', 'character-smash', 'learn', COLOURS, { durationTargetSeconds: 120, variant: 'the character before 色 tells them apart', difficulty: 1, questionCount: 8, contrast: true }),
+      practise('d11-memory', 'memory-chamber', 'practice', COLOURS, { durationTargetSeconds: 120, variant: '3x2 grid, 5 s', difficulty: 1 }),
+    ],
+  },
+  {
+    id: 'lesson.foundations-12',
+    version: 1,
+    day: 12,
+    titleZh: '米饭和牛奶',
+    prerequisiteLessonIds: ['lesson.foundations-11'],
+    review: DRAFT,
+    steps: [
+      practise('d12-review', 'character-smash', 'review', COLOURS, { durationTargetSeconds: 75, variant: 'review day 11', difficulty: 1, questionCount: 6, contrast: true }),
+      meet('d12-learn-a', FOOD, [], { durationTargetSeconds: 120, variant: 'rice, bread, milk, egg, orange' }),
+      practise('d12-hunt-a', 'sound-hunt', 'learn', FOOD, { durationTargetSeconds: 120, variant: 'untimed, all earlier words as distractors', difficulty: 1, questionCount: 8 }),
+      meet('d12-learn-b', MEASURES, ['piece', 'volume'], { durationTargetSeconds: 150, variant: 'measure words with what they count; tracing 个、本' }),
+      practise('d12-hunt-b', 'sound-hunt', 'learn', MEASURES, { durationTargetSeconds: 120, variant: 'measure words against each other', difficulty: 1, questionCount: 8, contrast: true }),
+      practise('d12-character-smash', 'character-smash', 'learn', [...FOOD, ...MEASURES], { durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10, contrast: true }),
+      practise('d12-memory', 'memory-chamber', 'practice', FOOD, { durationTargetSeconds: 120, variant: '3x2 grid, 5 s', difficulty: 1 }),
+      practise('d12-write', 'stroke-master', 'practice', ['piece', 'volume'], { durationTargetSeconds: 100, variant: '个、本 from memory' }),
+    ],
+  },
+  {
+    id: 'lesson.foundations-13',
+    version: 1,
+    day: 13,
+    titleZh: '我和你',
+    prerequisiteLessonIds: ['lesson.foundations-12'],
+    review: DRAFT,
+    steps: [
+      practise('d13-review', 'sound-hunt', 'review', FOOD, { durationTargetSeconds: 75, variant: 'review day 12', difficulty: 1, questionCount: 5 }),
+      meet('d13-learn-a', DAY13_A, ['me', 'you'], { durationTargetSeconds: 160, variant: 'me, you, teacher, student; tracing 我、你' }),
+      practise('d13-hunt-a', 'sound-hunt', 'learn', DAY13_A, { durationTargetSeconds: 100, variant: 'four people against each other', difficulty: 1, questionCount: 6, contrast: true }),
+      meet('d13-learn-b', DAY13_B, [], { durationTargetSeconds: 100, variant: 'want, like, thanks, goodbye' }),
+      practise('d13-hunt-b', 'sound-hunt', 'learn', [...DAY13_A, ...DAY13_B], { durationTargetSeconds: 120, variant: 'people and wishes against each other', difficulty: 1, questionCount: 8, contrast: true }),
+      practise('d13-character-smash', 'character-smash', 'learn', [...DAY13_A, ...DAY13_B], { durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10, contrast: true }),
+      practise('d13-write', 'stroke-master', 'practice', ['me', 'you'], { durationTargetSeconds: 140, variant: '我、你 from memory' }),
+    ],
+  },
+  // Week 2 review: no new items; every Week 2 concept is asked exactly once.
+  {
+    id: 'lesson.foundations-14',
+    version: 1,
+    day: 14,
+    titleZh: '第二周复习',
+    prerequisiteLessonIds: ['lesson.foundations-13'],
+    review: DRAFT,
+    steps: [
+      practise('d14-hunt-a', 'sound-hunt', 'review', [...DAY9, ...FOOD], { durationTargetSeconds: 140, variant: 'review days 9 and 12', difficulty: 1, questionCount: 11 }),
+      practise('d14-smash-a', 'character-smash', 'review', [...DAY10_A, ...DAY10_B], { durationTargetSeconds: 110, variant: 'review day 10', difficulty: 1, questionCount: 8 }),
+      practise('d14-hunt-b', 'sound-hunt', 'review', COLOURS, { durationTargetSeconds: 75, variant: 'review day 11', difficulty: 1, questionCount: 6, contrast: true }),
+      practise('d14-smash-b', 'character-smash', 'review', MEASURES, { durationTargetSeconds: 75, variant: 'review measure words', difficulty: 1, questionCount: 5, contrast: true }),
+      practise('d14-hunt-c', 'sound-hunt', 'review', [...DAY13_A, ...DAY13_B], { durationTargetSeconds: 110, variant: 'review day 13', difficulty: 1, questionCount: 8 }),
+      practise('d14-write', 'stroke-master', 'review', WRITABLE_WEEK2, { durationTargetSeconds: 200, variant: 'writing review 上下山吃个本我你' }),
     ],
   },
 ];

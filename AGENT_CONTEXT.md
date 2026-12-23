@@ -68,7 +68,7 @@ Roadmap (ADR 0010, owner decision 2026-12-03): V1 adds Number Order (M3), Radica
 and a Head Count mode of Number Rush (M5), and a daily routine (stamps, unlocks, records) in M4.
 Speech stays out of V1. Weekly skill check in M6: three fixed activities, separate results, no combined score.
 M3 active from 2026-12-03 (owner decision, ADR 0011); M2 paused with its gate open; 21 draft model/card pairs are present
-(ADR 0015; 13 of the studies in `art/vocabulary/` adopted for Days 5–6 on 2026-12-22 with `scripts/objects/adopt.py`, 17 not in lessons). The 你好 demonstration (ADR 0017) and `content:build` (ADR 0018) were added 2026-12-22;
+(ADR 0015; 13 of the studies in `art/vocabulary/` adopted for Days 5–6 on 2026-12-22 with `scripts/objects/adopt.py`; nine more, and 21 people and scenes from pull request #6 by `adopt_cast.py`, for Week 2, ADR 0024; 8 not in lessons). The 你好 demonstration (ADR 0017) and `content:build` (ADR 0018) were added 2026-12-22;
 owner review, Quest and novice evidence remain open (ADR 0011 decision 1). M3 slice 1: `npm run content:strokes` imports pinned
 hanzi-writer-data 2.0.1 (Arphic PL, owner-approved 2026-12-03) for the 11 writable characters;
 `src/core/writing/evaluate.ts` checks strokes in writing-surface coordinates (glyph inset 6%), synthetic fixtures only.
@@ -111,6 +111,8 @@ writing fixtures, A06 synthetic only), E2E 123 passed/1 skipped. Slice 2: 218 un
 tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
 (memory grid): see docs/test-results/2026-12-03-m3.md. AR design parity: 258 unit tests, E2E 137 passed/1 skipped, IWER walkthrough; no Quest.
 2026-12-22 你好 demonstration and content packs: 273 unit tests, E2E 147 passed/1 skipped, demonstration checked in IWER; no Quest.
+
+2026-12-22 Week 2 (Days 9–14, ADR 0024): docs/test-results/2026-12-22-week-2.md; IWER only, no clips yet.
 
 ## Next actions
 

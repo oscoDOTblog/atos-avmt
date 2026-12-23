@@ -1,0 +1,34 @@
+{
+  "black": {
+    "cardSha256": "c7539daab4af0a5530644a09b42b220db23749346aaa64436d112aef38c1d0bf",
+    "origin": "scripts/objects/swatches.py"
+  },
+  "blue": {
+    "cardSha256": "2791ee2e6ea1507b9b3c55edfb75228102ef4d0d9a68f8a162dfa86601e25e2b",
+    "origin": "scripts/objects/swatches.py"
+  },
+  "green": {
+    "cardSha256": "2fab501f406c3ca417d2a55ec2c405f9b3f85d622e43877ff95efbc78cbab574",
+    "origin": "scripts/objects/swatches.py"
+  },
+  "left": {
+    "cardSha256": "8c4c3c6ac6d09df0a5d2b5ba2b6afb0bd705c9ec349b458b421948eb489ded44",
+    "origin": "art/characters/06-left"
+  },
+  "red": {
+    "cardSha256": "fcb835d2dc6fd3fe57d8c4f9b1ea4dba3ce6d0979c5ea6316bb3063358077acd",
+    "origin": "scripts/objects/swatches.py"
+  },
+  "right": {
+    "cardSha256": "0dfcf72f2efea0b43427a14a2b850b78e51b37b8e27a482ecceef6af9cb86556",
+    "origin": "art/characters/06-right"
+  },
+  "white": {
+    "cardSha256": "d86be1901c255cef56bd98346e6ac801dbd809d88dd0f0ed186dc8432e380cd9",
+    "origin": "scripts/objects/swatches.py"
+  },
+  "yellow": {
+    "cardSha256": "e229da96d9ce092cd9f9cdcb1018352676d5f78b77debf3c7092f8f65a222b90",
+    "origin": "scripts/objects/swatches.py"
+  }
+}

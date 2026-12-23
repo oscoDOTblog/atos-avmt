@@ -220,8 +220,8 @@ describe('writing run plans', () => {
         }
       }
     }
-    expect(traced).toHaveLength(11);
-    expect(new Set(traced).size).toBe(11);
+    expect(traced).toHaveLength(19);
+    expect(new Set(traced).size).toBe(19);
   });
 
   it('plans the Day 8 writing review as recall of all 11 writable characters', () => {

@@ -1,4 +1,4 @@
-// Characters used by Week 1, Days 1–8 (docs/CONTENT_GUIDE.md §1.1, ADR 0008). Draft: readings
+// Characters used by Weeks 1 and 2, Days 1–14 (docs/CONTENT_GUIDE.md §1.1, ADR 0008). Draft: readings
 // and stroke counts await the owner's language review. Stroke data comes from
 // `npm run content:strokes` (pinned hanzi-writer-data, ADR 0011) and must match
 // these counts.
@@ -26,7 +26,7 @@ const radical = (hanzi: string, pinyin: string, variants?: string[], writable?: 
 
 export const CHARACTERS: readonly CharacterItem[] = [
   // Day 1
-  char('你', ['nǐ']),
+  char('你', ['nǐ'], { strokes: 7 }), // written on Day 13
   char('好', ['hǎo', 'hào']),
   char('苹', ['píng']),
   char('果', ['guǒ']),
@@ -92,4 +92,55 @@ export const CHARACTERS: readonly CharacterItem[] = [
   radical('幺', 'yāo'),
   radical('寸', 'cùn'),
   radical('囗', 'wéi'),
+  // Day 9
+  char('上', ['shàng'], { strokes: 3 }),
+  char('下', ['xià'], { strokes: 3 }),
+  char('左', ['zuǒ']),
+  char('右', ['yòu']),
+  char('桌', ['zhuō']),
+  char('山', ['shān'], { strokes: 3 }),
+  // Day 10
+  char('吃', ['chī'], { strokes: 6 }),
+  char('喝', ['hē']),
+  char('看', ['kàn']),
+  char('听', ['tīng']),
+  char('拿', ['ná']),
+  char('放', ['fàng']),
+  char('开', ['kāi']),
+  char('关', ['guān']),
+  // Day 11
+  char('红', ['hóng']),
+  char('蓝', ['lán']),
+  char('绿', ['lǜ']),
+  char('黄', ['huáng']),
+  char('黑', ['hēi']),
+  char('白', ['bái']),
+  char('色', ['sè']),
+  // Day 12
+  char('米', ['mǐ']),
+  char('饭', ['fàn']),
+  char('面', ['miàn']),
+  char('包', ['bāo']),
+  char('牛', ['niú']),
+  char('奶', ['nǎi']),
+  char('鸡', ['jī']),
+  char('蛋', ['dàn']),
+  char('橙', ['chéng']),
+  char('个', ['gè', 'ge'], { strokes: 3 }),
+  char('杯', ['bēi']),
+  char('瓶', ['píng']),
+  char('本', ['běn'], { strokes: 5 }),
+  char('两', ['liǎng']),
+  // Day 13 (你 is above)
+  char('我', ['wǒ'], { strokes: 7 }),
+  char('老', ['lǎo']),
+  char('师', ['shī']),
+  char('学', ['xué']),
+  char('生', ['shēng', 'sheng']),
+  char('要', ['yào']),
+  char('喜', ['xǐ']),
+  char('欢', ['huān', 'huan']),
+  char('谢', ['xiè', 'xie']),
+  char('再', ['zài']),
+  char('见', ['jiàn']),
 ];
