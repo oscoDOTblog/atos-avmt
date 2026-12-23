@@ -16,9 +16,13 @@ const collections = [
 
 function catalogue(kind) {
   if (kind === 'objects') {
-    return json('scripts/objects/studies.json').map(({key, hanzi, pinyin, name}) => ({
-      id: key, hanzi, pinyin, en: name, group: 'Objects', path: 'art/vocabulary/' + key + '/' + key,
-    }))
+    const studies = json('scripts/objects/studies.json')
+    const groups = Object.entries(json('scripts/gallery/object-groups.json'))
+    const lost = studies.filter(({key}) => !groups.some(([, keys]) => keys.includes(key)))
+    if (lost.length) throw new Error('Missing object group for ' + lost.map(d => d.key).join(', '))
+    return groups.flatMap(([group, keys]) => studies.filter(d => keys.includes(d.key)).map(({key, hanzi, pinyin, name}) => ({
+      id: key, hanzi, pinyin, en: name, group, path: 'art/vocabulary/' + key + '/' + key,
+    })))
   }
   if (kind === 'cast') {
     const labels = json('scripts/gallery/cast-labels.json')
@@ -46,10 +50,13 @@ function pack({id, en, zh}, items, code) {
       voice: motion && item.id === 'hello' ? url('audio/mpeg', 'public/assets/audio/zh/hello.mp3') : null,
     }
   })
+  // One element per item, so the page can count them as they arrive.
+  const parts = assets.map(item => JSON.stringify(item).replaceAll('<', '\\u003c'))
   return read('scripts/motion/player.html')
+    .replace('TOTAL_LENGTH', String(parts.reduce((sum, part) => sum + part.length, 0)))
     .replaceAll('COLLECTION_ID', id).replaceAll('COLLECTION_TITLE', en.replaceAll('&', '&amp;'))
     .replace('SEAL', zh[0])
-    .replace('DATA_HERE', () => JSON.stringify(assets).replaceAll('<', '\\u003c'))
+    .replace('DATA_HERE', () => parts.map(part => '<script class="item" type="application/json">' + part + '</script>').join('\n'))
     .replace('CODE_HERE', () => code)
 }
 

@@ -4,12 +4,13 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 const el=id=>document.getElementById(id)
-const data=JSON.parse(el('assets').textContent)
+const data=[...document.getElementsByClassName('item')].map(e=>JSON.parse(e.textContent))
+document.documentElement.classList.remove('loading')
 const view=el('view'),still=el('freeze'),scrub=el('scrub'),buttons=[]
+const search=el('search'),group=el('group')
 const speech=new Audio()
 const kind=document.documentElement.dataset.kind
 const motion=kind==='motion'
-if(location.protocol!=='file:' || location.pathname.includes('/gallery/AVMT-'))el('back').hidden=false
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,30)
 let current=0,token=0,hide=false,speed=1,seconds=0,running=false,muted=false
 let renderer,controls,model,mixer,action,last,raf
@@ -17,19 +18,51 @@ still.checked=matchMedia('(prefers-reduced-motion: reduce)').matches
 let grid
 data.forEach((d,i)=>{
   if(d.group!==data[i-1]?.group){
+    group.append(new Option(d.group,d.group))
+    const block=document.createElement('section')
+    block.className='group'
     const title=document.createElement('h2')
     title.textContent=d.group
     grid=document.createElement('div')
     grid.className='grid'
-    el('library').append(title,grid)
+    block.append(title,grid)
+    el('results').append(block)
   }
   const button=document.createElement('button')
   button.className='tile'
   button.innerHTML='<img alt="" src="'+d.card+'"><span></span>'
-  button.onclick=()=>select(i)
+  button.onclick=()=>visit(i)
   grid.append(button)
   buttons.push(button)
 })
+
+// Matches Hanzi, pinyin with or without tones and spaces, and English.
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f\s]/g,'').toLowerCase()
+const words=data.map(d=>[d.hanzi,d.pinyin ?? '',d.en].map(plain))
+const shown=i=>!buttons[i].hidden
+function filter(){
+  const wanted=plain(search.value)
+  buttons.forEach((b,i)=>{
+    b.hidden=!!(group.value && data[i].group!==group.value) || !words[i].some(w=>w.includes(wanted))
+  })
+  document.querySelectorAll('.group').forEach(g=>{g.hidden=!g.querySelector('.tile:not([hidden])')})
+  const any=buttons.some((_,i)=>shown(i))
+  el('none').hidden=any
+  el('prev').disabled=el('next').disabled=!any
+}
+// The next item in the filtered list, wrapping around.
+function step(by){
+  for(let n=1;n<=data.length;n++){
+    const i=(current+by*n+data.length*n)%data.length
+    if(shown(i)){visit(i);return}
+  }
+}
+const linked=()=>data.findIndex(d=>'#'+d.id===location.hash)
+function visit(i){
+  // Replace, so Back still leaves the collection.
+  try{history.replaceState(null,'','#'+data[i].id)}catch{/* Some browsers refuse this for saved files. */}
+  select(i)
+}
 
 function render(){
   if(renderer)renderer.render(scene,cam)
@@ -188,8 +221,36 @@ async function select(i){
   view.dataset.shown=d.id
   if(!still.checked)play()
 }
-el('prev').onclick=()=>select(current-1)
-el('next').onclick=()=>select(current+1)
+el('prev').onclick=()=>step(-1)
+el('next').onclick=()=>step(1)
+search.oninput=group.onchange=filter
+el('link').hidden=location.protocol==='file:'
+el('link').onclick=async()=>{
+  const url=new URL('#'+data[current].id,location.href).href
+  try{
+    await navigator.clipboard.writeText(url)
+    el('hint').textContent='Link copied'
+  }catch{
+    el('hint').textContent=url
+  }
+}
+// iPhones have no full screen for pages; there the viewer still fills the window.
+function full(on){
+  document.documentElement.classList.toggle('full',on)
+  el('full').textContent=on?'Exit full screen':'Full screen'
+  el('full').setAttribute('aria-pressed',String(on))
+}
+el('full').onclick=()=>{
+  const on=!document.documentElement.classList.contains('full')
+  full(on)
+  if(on)document.documentElement.requestFullscreen?.().catch(()=>{})
+  else if(document.fullscreenElement)document.exitFullscreen()
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)})
+window.addEventListener('hashchange',()=>{
+  const i=linked()
+  if(i>=0 && i!==current)select(i)
+})
 el('play').onclick=play
 el('reset').onclick=reset
 el('hide').onclick=()=>{hide=!hide;wording()}
@@ -220,10 +281,11 @@ still.onchange=()=>select(current)
 scrub.oninput=()=>{const t=+scrub.value;pause();seek(t)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT')return
+  if(e.key==='Escape' && !document.fullscreenElement)full(false)
+  if(['INPUT','SELECT'].includes(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey)return
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault()
-    select(current+(e.key==='ArrowLeft'?-1:1))
+    step(e.key==='ArrowLeft'?-1:1)
   }
 })
-select(0)
+select(Math.max(0,linked()))

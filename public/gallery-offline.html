@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>离线 / Offline · A Very Mandarin Time</title>
+  <style>
+    * { box-sizing: border-box }
+    body { min-height: 100dvh; margin: 0; padding: 24px; display: grid; place-content: center; justify-items: center; text-align: center; background: #f8f5ee; color: #193f38; font: 16px/1.5 system-ui, sans-serif }
+    b { background: #a84329; color: white; border-radius: 5px; font: 30px serif; padding: 8px 12px }
+    h1 { margin: 24px 0 8px; font: 400 clamp(28px, 6vw, 42px)/1.2 Georgia, serif }
+    p { max-width: 34em; margin: 0 0 24px; color: #52685e }
+    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px }
+    a, button { min-height: 44px; padding: 10px 18px; border: 1px solid #1c4b40; border-radius: 9px; background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer }
+    button { background: #1c4b40; color: white }
+    :focus-visible { outline: 3px solid #b9532d; outline-offset: 3px }
+  </style>
+</head>
+<body>
+  <b lang="zh-Hans" aria-hidden="true">图</b>
+  <h1><span lang="zh-Hans">图集需要网络</span><br>The gallery needs internet</h1>
+  <p><span lang="zh-Hans">连接后会自动打开。</span><br>It opens by itself once you are back online. To view a collection offline, use Save HTML in the gallery while you are connected.</p>
+  <nav>
+    <button id="retry"><span lang="zh-Hans">重试</span> / Try again</button>
+    <a id="home" href="./"><span lang="zh-Hans">主页</span> / Home</a>
+  </nav>
+  <script>
+    // The service worker shows this page at the address that could not load.
+    if (location.pathname.includes('/gallery/')) document.getElementById('home').href = '../'
+    document.getElementById('retry').onclick = () => location.reload()
+    // Being connected is not enough: reload only when the gallery answers.
+    let leaving = false
+    const check = () => fetch(location.href, { method: 'HEAD', cache: 'no-store' })
+      .then(response => { if (response.ok && !leaving) location.reload() }, () => {})
+    document.getElementById('home').addEventListener('click', () => { leaving = true })
+    addEventListener('pageshow', () => { leaving = false })
+    addEventListener('online', check)
+    setInterval(() => { if (!document.hidden) check() }, 4000)
+  </script>
+</body>
+</html>

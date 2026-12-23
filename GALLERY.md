@@ -4,6 +4,11 @@ Open **主页 / Home → 三维图集 / 3D Gallery** in AVMT. Choose a collectio
 rotate and zoom the models, hide the labels or save a GLB. In Motion studies
 you can also replay, slow down and scrub each action or inspect its final pose.
 
+Search by Hanzi or English, and by pinyin (with or without tones) in Objects and
+Motion studies, or pick a category; the arrows then step through the matches.
+**Copy link** gives the address of one model, such as `AVMT-Cast.html#father`.
+**Full screen** leaves only the model and its controls.
+
 | [物品 / Objects](art/vocabulary/) | [人物与场景 / Cast & scenes](art/characters/) | [动作 / Motion studies](art/motion/) |
 | --- | --- | --- |
 | [![马 Horse](art/vocabulary/horse/horse.png)](art/vocabulary/horse/) | [![家 Family](art/characters/01-family/01-family.png)](art/characters/01-family/) | [![你好 Hello](art/motion/hello.png)](art/motion/) |
@@ -26,9 +31,11 @@ shows the corresponding rendered cards. For the whole offline gallery, copy
 The root [gallery template](gallery.html) is filled by [the gallery builder](scripts/gallery/pack.mjs).
 The [object studies](scripts/objects/studies.json), [cast](scripts/cast/catalog.json)
 and [motion](scripts/motion/catalog.json) catalogs determine the contents. Add new
-cast labels by ID in [cast-labels.json](scripts/gallery/cast-labels.json).
+cast labels by ID in [cast-labels.json](scripts/gallery/cast-labels.json) and
+new objects to a category in [object-groups.json](scripts/gallery/object-groups.json).
 Rebuild after changing art or catalogs. Generated HTML stays in the build output.
 
 The gallery is for art review. Viewing studies never records lesson progress.
 Only the selected viewer loads its embedded assets. The app shell and offline
-lesson cache do not include the gallery.
+lesson cache do not include the gallery. Without internet, the app shows
+[a short page](public/gallery-offline.html) that opens the gallery once it can be reached.
