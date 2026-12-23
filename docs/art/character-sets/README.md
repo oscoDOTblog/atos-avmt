@@ -1,5 +1,7 @@
 # AVMT · Character and scene drafts
 
+[Review the 3D models and matching cards](../../../art/characters/README.md) alongside these concepts.
+
 Start with the family portrait. Then cover the captions and see if you can tell who the boy in yellow is introducing. The other six sheets each read **left to right, top row first**. For review, identify a scene by its sheet and position, for example “02, bottom middle”.
 
 These original AI-generated illustrations explore the [updated curriculum](../../adr/0019-textbook-alignment.md). The warm paper background, contact shadows and gestures are art references. No textbook illustrations were used. All seven sheets stay outside the app pending language and visual review.

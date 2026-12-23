@@ -1,0 +1,20 @@
+{
+  "file": "05-close.glb",
+  "bytes": 359972,
+  "glbXYZmetres": [
+    1.259204626083374,
+    1.3484569787979126,
+    0.6435664892196655
+  ],
+  "floorMetres": 0.0,
+  "triangles": 8926,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "05-close.png",
+  "status": "draft",
+  "sha256": {
+    "05-close.glb": "bed71a42b8f71a2948ff0ae482f752d798f3b8f7b188a0203e572a8ba646b6db",
+    "05-close.png": "be346e170843402744762f31a8cfa11e0a435ff8de3880d4b4555386be7972cd"
+  }
+}

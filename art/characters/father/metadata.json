@@ -1,0 +1,20 @@
+{
+  "file": "father.glb",
+  "bytes": 272648,
+  "glbXYZmetres": [
+    0.619971752166748,
+    1.5645445585250854,
+    0.5358222723007202
+  ],
+  "floorMetres": 0.0,
+  "triangles": 7344,
+  "materials": 1,
+  "azimuth": 12,
+  "elevation": 5,
+  "card": "father.png",
+  "status": "draft",
+  "sha256": {
+    "father.glb": "3063ad42b00bab515cb8cbaa72e1aa07c44a12044c79941532787e6280959748",
+    "father.png": "0eb404bc5a98be11a643fa17b7de7bb8632394da5b483dd4e9d7299313880c83"
+  }
+}

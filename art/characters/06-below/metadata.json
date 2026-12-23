@@ -1,0 +1,20 @@
+{
+  "file": "06-below.glb",
+  "bytes": 144220,
+  "glbXYZmetres": [
+    1.266289234161377,
+    0.7743147015571594,
+    0.731903076171875
+  ],
+  "floorMetres": 0.0,
+  "triangles": 2120,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 10,
+  "card": "06-below.png",
+  "status": "draft",
+  "sha256": {
+    "06-below.glb": "15d7382044656b7d82327d69c4892243f5d49cb75098d01733c35ab421a39f4a",
+    "06-below.png": "1a429001449bec32d5b2aa9d4eae17e165be09e960352ab6317e2a25e64b3b14"
+  }
+}

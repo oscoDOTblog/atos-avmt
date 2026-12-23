@@ -1,0 +1,20 @@
+{
+  "file": "mother.glb",
+  "bytes": 248468,
+  "glbXYZmetres": [
+    0.6298414468765259,
+    1.4892868995666504,
+    0.5205289125442505
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6428,
+  "materials": 1,
+  "azimuth": 12,
+  "elevation": 5,
+  "card": "mother.png",
+  "status": "draft",
+  "sha256": {
+    "mother.glb": "f2e4ef582d1242731a6be4cbd8a2e9fdf186aed52f8155df39787a654604b237",
+    "mother.png": "7e51cb0c28a77774fdfd1e90c75186ad766e5befbe4cb1b7edc401aa2d2199e0"
+  }
+}

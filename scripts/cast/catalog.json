@@ -1,0 +1,18 @@
+{
+  "father": "爸爸", "brother": "哥哥", "little-brother": "弟弟",
+  "speaker": "我", "little-sister": "妹妹", "sister": "姐姐",
+  "mother": "妈妈", "classmate": "你", "teacher": "老师",
+  "01-family": "家",
+  "02-father": "爸爸", "02-mother": "妈妈", "02-brother": "哥哥",
+  "02-sister": "姐姐", "02-little-brother": "弟弟", "02-little-sister": "妹妹",
+  "03-self": "我", "03-you": "你", "03-teacher": "老师",
+  "03-student": "学生", "03-look": "看", "03-listen": "听",
+  "04-want": "要", "04-like": "喜欢", "04-thanks": "谢谢",
+  "04-bye": "再见", "04-good": "好", "04-no": "不",
+  "05-eat": "吃", "05-drink": "喝", "05-lift": "拿",
+  "05-place": "放", "05-open": "开", "05-close": "关",
+  "06-above": "上", "06-below": "下", "06-left": "左",
+  "06-right": "右", "06-soil": "土", "06-field": "田",
+  "07-apple": "一个苹果", "07-tea": "两杯茶", "07-book": "一本书",
+  "07-bottle": "一瓶…", "07-have": "有", "07-empty": "没有"
+}

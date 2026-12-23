@@ -1,0 +1,20 @@
+{
+  "file": "05-lift.glb",
+  "bytes": 354708,
+  "glbXYZmetres": [
+    0.8763895034790039,
+    1.1922155618667603,
+    0.49682289361953735
+  ],
+  "floorMetres": 0.0,
+  "triangles": 7774,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "05-lift.png",
+  "status": "draft",
+  "sha256": {
+    "05-lift.glb": "78d02b3332b1990fc7a654a4c0b8a862bfa5e604d637bd85dd4f15fb3c64f667",
+    "05-lift.png": "963b239dcab3b7ab047a334504153d6fa6aabd2e39c455235fe643c7458b0263"
+  }
+}

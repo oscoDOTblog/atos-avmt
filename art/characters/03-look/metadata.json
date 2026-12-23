@@ -1,0 +1,20 @@
+{
+  "file": "03-look.glb",
+  "bytes": 275248,
+  "glbXYZmetres": [
+    1.076350212097168,
+    1.4292285442352295,
+    0.6205955147743225
+  ],
+  "floorMetres": 0.0,
+  "triangles": 7894,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "03-look.png",
+  "status": "draft",
+  "sha256": {
+    "03-look.glb": "54708f11ca552009d85f8616c7e684fc74f5bf5b7037573b54b7af529d521ac9",
+    "03-look.png": "9a0e7e0cdf96014db71b0e3559888c616cb7bba05c6502b0b1c25cd16098c290"
+  }
+}

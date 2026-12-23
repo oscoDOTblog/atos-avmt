@@ -1,0 +1,20 @@
+{
+  "file": "07-tea.glb",
+  "bytes": 149936,
+  "glbXYZmetres": [
+    0.3541819453239441,
+    0.11926640570163727,
+    0.11873317509889603
+  ],
+  "floorMetres": 0.0,
+  "triangles": 1992,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 23,
+  "card": "07-tea.png",
+  "status": "draft",
+  "sha256": {
+    "07-tea.glb": "175aa4a4a8b353b517bfd4b828329713ceeaf5d2349968db753920bef029bd43",
+    "07-tea.png": "89a82b6ee588d05350cf30db169192ade42446e00409bf52fb4417f6afb3e12a"
+  }
+}

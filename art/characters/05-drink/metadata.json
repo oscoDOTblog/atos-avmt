@@ -1,0 +1,20 @@
+{
+  "file": "05-drink.glb",
+  "bytes": 236060,
+  "glbXYZmetres": [
+    0.5692280530929565,
+    1.1898730993270874,
+    0.6418343186378479
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6450,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "05-drink.png",
+  "status": "draft",
+  "sha256": {
+    "05-drink.glb": "31bf002f0828234a5be8c59538df97851b06d7e3307dec85769e4b1b8097fdc5",
+    "05-drink.png": "5e7f06ea4357ac7162f2acd7f9e7dcd8240dce024197f31bcb09c2c6f88365b8"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "file": "brother.glb",
+  "bytes": 223068,
+  "glbXYZmetres": [
+    0.6074801087379456,
+    1.5351136922836304,
+    0.517204225063324
+  ],
+  "floorMetres": 0.0,
+  "triangles": 5960,
+  "materials": 1,
+  "azimuth": 12,
+  "elevation": 5,
+  "card": "brother.png",
+  "status": "draft",
+  "sha256": {
+    "brother.glb": "3157a35cca6126bbc67cba9e1f0bfcf99d83d8df8878348d2cac2c6993b61a20",
+    "brother.png": "98a57020acae7a494cbf512fa39ba9f32ee4821e59f5c60669fbfccc588fd1e9"
+  }
+}

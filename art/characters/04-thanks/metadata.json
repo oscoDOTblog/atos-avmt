@@ -1,0 +1,20 @@
+{
+  "file": "04-thanks.glb",
+  "bytes": 504940,
+  "glbXYZmetres": [
+    1.3510632514953613,
+    1.4892868995666504,
+    0.634102463722229
+  ],
+  "floorMetres": 0.0,
+  "triangles": 13182,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "04-thanks.png",
+  "status": "draft",
+  "sha256": {
+    "04-thanks.glb": "d35825aa32d9d47f764bdd65a8ff6a2e696a6aa66f67e245dfca2a7a41f299c9",
+    "04-thanks.png": "724a2dc5b7f3e793a5661029da5902d1c7ad0c9ab9dfa145c755033bff4c95a9"
+  }
+}

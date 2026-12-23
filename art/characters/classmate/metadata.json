@@ -1,0 +1,20 @@
+{
+  "file": "classmate.glb",
+  "bytes": 260800,
+  "glbXYZmetres": [
+    0.7129837274551392,
+    1.095794439315796,
+    0.45725470781326294
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6840,
+  "materials": 1,
+  "azimuth": 12,
+  "elevation": 5,
+  "card": "classmate.png",
+  "status": "draft",
+  "sha256": {
+    "classmate.glb": "11ed85a5c13331babee9e71eb11591633f553baf11e69759a2ee457bf5675f8f",
+    "classmate.png": "f66bb02be38c286e54308ea319391ce14c9f0fea1f177c0fce45913b78baf714"
+  }
+}

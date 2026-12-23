@@ -1,0 +1,20 @@
+{
+  "file": "sister.glb",
+  "bytes": 245564,
+  "glbXYZmetres": [
+    0.642558217048645,
+    1.4147677421569824,
+    0.6132304668426514
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6616,
+  "materials": 1,
+  "azimuth": 12,
+  "elevation": 5,
+  "card": "sister.png",
+  "status": "draft",
+  "sha256": {
+    "sister.glb": "51917303c1ba4832a1b8c47ced6b17cfefa62577576e4d54a67256a5444223c1",
+    "sister.png": "c3b074aa4280e67e1f1066eb6946a836f7d773d2c17492ea5167d501be90e51d"
+  }
+}

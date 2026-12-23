@@ -1,0 +1,20 @@
+{
+  "file": "03-teacher.glb",
+  "bytes": 312296,
+  "glbXYZmetres": [
+    1.7400351762771606,
+    1.6078306436538696,
+    0.578227162361145
+  ],
+  "floorMetres": 0.0,
+  "triangles": 8276,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "03-teacher.png",
+  "status": "draft",
+  "sha256": {
+    "03-teacher.glb": "5ce8e76102d44686223b0278bf799f5e3b1b53e5c4f940c10f4be24ceb2599fe",
+    "03-teacher.png": "346c030771c5e344dde4496d6af0af3a2f993b4a1dc24dace195f8aea5288f23"
+  }
+}

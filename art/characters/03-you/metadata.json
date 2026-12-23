@@ -1,0 +1,20 @@
+{
+  "file": "03-you.glb",
+  "bytes": 501388,
+  "glbXYZmetres": [
+    1.3641517162322998,
+    1.1911900043487549,
+    0.49792754650115967
+  ],
+  "floorMetres": 0.0,
+  "triangles": 13530,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "03-you.png",
+  "status": "draft",
+  "sha256": {
+    "03-you.glb": "6591be451fa9bc57593eefc63b7ffeca9370a6455924e2132a8a3b0391fa543c",
+    "03-you.png": "ce93a816466b4f67d1f578f514770feac357ba26f6ec4ffcecba7af5dbb6621e"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "file": "04-want.glb",
+  "bytes": 360384,
+  "glbXYZmetres": [
+    1.095245122909546,
+    1.1890604496002197,
+    0.6113735437393188
+  ],
+  "floorMetres": 0.0,
+  "triangles": 7934,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "04-want.png",
+  "status": "draft",
+  "sha256": {
+    "04-want.glb": "b2d6307a525f7f0849473d1bf17051573c6df252533d941471cd06e666676560",
+    "04-want.png": "4c7ce41c461b79aa8d0180520dba5d602af4a51ed2ba03efef27e057d74aea0d"
+  }
+}
