@@ -28,7 +28,7 @@ describe('authored catalog (Week 1 draft)', () => {
     const issues = validateContent(CONTENT, { fileExists: inPublic });
     expect(issues.filter((i) => i.level === 'error')).toEqual([]);
     const pending = issues.filter((i) => i.level === 'pending');
-    expect(pending.filter((i) => i.code !== 'NOT_APPROVED').map((i) => i.where)).toEqual(MISSING);
+    expect(pending.filter((i) => i.code !== 'NOT_APPROVED').map((i) => i.id)).toEqual(MISSING);
   });
 
   it('fails release validation while content is unreviewed', () => {
