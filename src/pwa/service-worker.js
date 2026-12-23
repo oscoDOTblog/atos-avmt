@@ -6,6 +6,8 @@
 // - Install: precache the versioned 2D shell.
 // - Activate: delete older shell caches, take control of open pages.
 // - Navigations: network first, falling back to the cached shell offline.
+//   The gallery is not cached; offline it gets a page that says so. The shell
+//   would be blank there, since its relative URLs do not resolve in gallery/.
 // - Other same-origin GETs: cache first for precached files, else network.
 // - A waiting update activates only when the page asks (SKIP_WAITING).
 
@@ -14,6 +16,8 @@ const PRECACHE = __AVMT_SW_PRECACHE__;
 const PREFIX = 'avmt-shell-';
 const CACHE = PREFIX + VERSION;
 const SHELL = new URL('index.html', self.registration.scope).href;
+const GALLERY = new URL('gallery', self.registration.scope).href;
+const GALLERY_OFFLINE = new URL('gallery-offline.html', self.registration.scope).href;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -45,9 +49,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    const offline = request.url.startsWith(GALLERY) ? GALLERY_OFFLINE : SHELL;
     event.respondWith(
       fetch(request).catch(() =>
-        caches.open(CACHE).then((cache) => cache.match(SHELL)).then((response) => response || Response.error()),
+        caches.open(CACHE).then((cache) => cache.match(offline)).then((response) => response || Response.error()),
       ),
     );
     return;

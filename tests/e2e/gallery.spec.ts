@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createServer, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { expect, test } from '@playwright/test';
 import { skipWelcome } from './helpers';
 
@@ -38,4 +41,111 @@ test('Gallery is separate from startup and opens each interactive collection on 
   }
   await page.locator('#home').click();
   await expect(page.getByTestId('home-screen')).toBeVisible();
+});
+
+test('offline, a collection says it needs internet and opens once connected', async ({ page, context }) => {
+  await skipWelcome(page);
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+  await page.getByTestId('home-gallery').click();
+  await expect(page.locator('article')).toHaveCount(3);
+
+  await context.setOffline(true);
+  await page.locator('article.objects .open').click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('The gallery needs internet');
+  await expect(page.locator('#home')).toHaveAttribute('href', '../');
+  await context.setOffline(false);
+  await expect(page.locator('#view')).toHaveAttribute('data-shown', 'horse');
+
+  await context.setOffline(true);
+  await page.goto('/gallery.html');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('The gallery needs internet');
+  await page.locator('#home').click();
+  await expect(page.getByTestId('home-screen')).toBeVisible();
+  await context.setOffline(false);
+});
+
+test('a collection shows how much has arrived, and offers another try when it is cut off', async ({ page }) => {
+  const html = readFileSync('dist/gallery/AVMT-Motion.html');
+  let open: ServerResponse | undefined;
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': html.length });
+    response.write(html.subarray(0, html.length / 2));
+    open = response;
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+  try {
+    await page.goto(url, { waitUntil: 'commit' });
+    await expect(page.locator('#status')).toHaveText('Loading Motion studies…');
+    await expect.poll(() => page.locator('#progress').evaluate((bar) => (bar as HTMLProgressElement).value)).toBeGreaterThan(0.3);
+    await expect(page.locator('#amount')).toContainText(/^[4-7]\.\d of 1[34]\.\d MB$/);
+    await expect(page.locator('nav')).toBeHidden();
+    await expect(page.locator('#back')).toBeVisible();
+    open?.end(html.subarray(html.length / 2));
+    await expect(page.locator('#view')).toHaveAttribute('data-shown', 'pick-up');
+    await expect(page.locator('#loading')).toBeHidden();
+
+    await page.goto(url, { waitUntil: 'commit' });
+    await expect(page.locator('#status')).toContainText('Loading');
+    open?.destroy();
+    await expect(page.locator('#status')).toHaveText('Loading has stopped. Check your connection.', { timeout: 15_000 });
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  } finally {
+    open?.destroy();
+    server.close();
+  }
+});
+
+test('a link opens one model, and the address follows the selection', async ({ page }) => {
+  await page.goto('/gallery/AVMT-Cast.html#mother');
+  const view = page.locator('#view');
+  await expect(view).toHaveAttribute('data-shown', 'mother');
+  await page.locator('#next').click();
+  await expect(view).toHaveAttribute('data-shown', 'classmate');
+  await expect(page).toHaveURL(/#classmate$/);
+  await page.locator('#link').click();
+  await expect(page.locator('#hint')).toHaveText(/Link copied|#classmate$/);
+  await page.evaluate(() => { location.hash = '#teacher'; });
+  await expect(view).toHaveAttribute('data-shown', 'teacher');
+  // An unknown name opens the first model.
+  await page.goto('/gallery/AVMT-Motion.html#nothing');
+  await expect(view).toHaveAttribute('data-shown', 'pick-up');
+});
+
+test('search and categories narrow the list, and the arrows stay inside it', async ({ page }) => {
+  await page.goto('/gallery/AVMT-3D-viewer.html');
+  const view = page.locator('#view');
+  const tiles = page.locator('.tile:visible');
+  await expect(view).toHaveAttribute('data-shown', 'horse');
+  for (const [text, count] of [['mian', 2], ['miàn bāo', 1], ['桌', 1], ['food', 0], ['TEAPOT', 1]] as const) {
+    await page.locator('#search').fill(text);
+    await expect(tiles, text).toHaveCount(count);
+  }
+  await page.locator('#search').fill('zzz');
+  await expect(page.locator('#none')).toBeVisible();
+  await expect(page.locator('#next')).toBeDisabled();
+  await page.locator('#search').fill('');
+  await expect(tiles).toHaveCount(30);
+  await page.locator('#group').selectOption('Tableware');
+  await expect(tiles).toHaveCount(5);
+  await page.locator('#next').click();
+  await expect(view).toHaveAttribute('data-shown', 'cup');
+  await page.locator('#prev').click();
+  await expect(view).toHaveAttribute('data-shown', 'teapot');
+});
+
+test('full screen leaves only the model and its controls', async ({ page }) => {
+  await page.goto('/gallery/AVMT-3D-viewer.html');
+  const view = page.locator('#view');
+  await expect(view).toHaveAttribute('data-shown', 'horse');
+  const before = (await view.boundingBox())!.height;
+  await page.getByRole('button', { name: 'Full screen' }).click();
+  await expect(page.locator('aside')).toBeHidden();
+  await expect(page.locator('header')).toBeHidden();
+  await expect.poll(async () => (await view.boundingBox())!.height).toBeGreaterThan(before);
+  await page.locator('#next').click();
+  await expect(view).toHaveAttribute('data-shown', 'bird');
+  await page.getByRole('button', { name: 'Exit full screen' }).click();
+  await expect(page.locator('aside')).toBeVisible();
 });

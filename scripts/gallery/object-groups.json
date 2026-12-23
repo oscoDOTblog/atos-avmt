@@ -1,0 +1,6 @@
+{
+  "Nature": ["horse", "bird", "mountain", "tree", "fire", "rain", "moon", "sun", "shell"],
+  "Home and tools": ["door", "table", "lantern", "clothing", "silk", "knife", "bow", "basket"],
+  "Food and drink": ["rice", "bread", "milk", "egg", "orange", "dumpling", "noodles", "peach"],
+  "Tableware": ["cup", "bottle", "bowl", "chopsticks", "teapot"]
+}

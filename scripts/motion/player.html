@@ -4,6 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AVMT · COLLECTION_TITLE</title>
 <style>
+[hidden]{display:none!important}
+#loading{display:none}html.loading #loading{display:grid;align-content:center;justify-items:center;gap:12px;flex:1;width:100%;text-align:center}
+html.loading :is(#view,#bar,nav,.actions,#hint,aside,#save,.strip){display:none}
+#progress{width:min(280px,70%);height:8px;accent-color:#a84329}
 *{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:#183e38;font:14px system-ui,sans-serif}
 header,nav,.actions,.bar,.strip{display:flex;align-items:center;gap:12px}
 header{height:68px;padding:0 3%;border-bottom:1px solid #d9d6cc}
@@ -23,7 +27,11 @@ button:hover,.file:hover{background:#eae2d3}button:disabled{opacity:.45;cursor:d
 #play{width:101px}#scrub{flex:1;min-width:68px;accent-color:#ac472b}#time{font-variant-numeric:tabular-nums}
 #bar{max-width:630px;margin:8px 0 16px}nav,.actions{justify-content:center;flex-wrap:wrap;gap:8px}
 .actions{margin:12px 0 0;font-size:12px}.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-#hint{margin-top:8px;color:#536961;font-size:12px;text-align:center}aside{overflow:auto;border-left:1px solid #d9d6cc;padding:18px}
+#hint{margin-top:8px;color:#536961;font-size:12px;text-align:center}aside{overflow:auto;border-left:1px solid #d9d6cc;padding:0 18px 18px}
+.find{position:sticky;top:0;display:grid;gap:8px;padding:18px 0 12px;background:#f7f4ed;z-index:1}
+.find :is(input,select){width:100%;min-width:0;font:inherit;color:inherit;background:#fffdf7;border:1px solid #c3c8bd;border-radius:9px;padding:9px 12px}
+.find :focus-visible{outline:3px solid #c36d36}#none{color:#536961;margin:12px 0}
+html.full :is(header,aside,.actions,#hint){display:none}html.full main{grid-template:100% / 100%;height:100dvh}
 h2{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;margin:6px 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
 .tile{display:flex;align-items:center;gap:5px;padding:7px 3px;border-color:transparent;text-align:left;min-width:0}
@@ -31,9 +39,10 @@ h2{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;margin:6px 0 12p
 .tile[aria-pressed=true]{background:#f8e7d8;border-color:#b35034}
 #still{display:flex;gap:4px;align-items:center;cursor:pointer;letter-spacing:0;text-transform:none}#freeze{accent-color:#a84329}
 @media(max-width:780px){header{height:54px;gap:8px}header b{font-size:18px}header strong{font-size:10px;letter-spacing:1px}
-main{height:calc(100dvh - 54px);grid-template-columns:100%;grid-template-rows:minmax(460px,1fr) 114px}
-aside{display:flex;gap:7px;overflow:auto;padding:8px;border-top:1px solid #d9d6cc}
-aside h2{display:none}.grid{display:contents}.tile{flex:0 0 132px}.tile img{width:62px}
+main{height:calc(100dvh - 54px);grid-template-columns:100%;grid-template-rows:minmax(460px,1fr) 158px}
+aside{display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:8px;border:0;border-top:1px solid #d9d6cc}
+.find{display:flex;padding:0}.find select{width:42%}.find :is(input,select){font-size:16px;padding:5px 9px}#none{margin:4px}
+#results{display:flex;gap:7px;overflow:auto}aside h2{display:none}.group,.grid{display:contents}.tile{flex:0 0 132px}.tile img{width:62px}
 #panel{padding:10px 4%}#bar{margin:0 0 8px}.actions{margin-top:7px}a,button,.file{padding:7px 9px}
 #hint{font-size:10px;margin-top:5px}#gloss{margin-top:2px}#play{width:82px}}
 header strong{text-transform:uppercase}
@@ -41,20 +50,62 @@ header strong{text-transform:uppercase}
 html:not([data-kind="motion"]) :is(#still,#bar,#play,#speed,.file,#mute){display:none}
 @media(max-width:520px){header strong{display:none}header a{white-space:nowrap}#panel{min-width:0}}
 </style>
+<script>
+// Runs before the artwork below has arrived.
+document.documentElement.classList.add('loading')
+{
+  const total = TOTAL_LENGTH, patience = 10000, mb = n => (n / 1e6).toFixed(1)
+  const el = id => document.getElementById(id)
+  let seen = 0, whole = 0, got = 0, since = performance.now()
+  const failed = text => {
+    el('status').textContent = text
+    el('again').hidden = false
+  }
+  const count = () => {
+    const items = document.getElementsByClassName('item')
+    if (!el('again')) return
+    // The last one is still arriving.
+    for (; seen < items.length - 1; seen++) whole += items[seen].textContent.length
+    const now = whole + (items[seen]?.textContent.length ?? 0)
+    if (now > got) {
+      if (!el('again').hidden) el('status').textContent = 'Loading COLLECTION_TITLE…'
+      el('again').hidden = true
+      got = now
+      since = performance.now()
+    } else if (performance.now() - since > patience) failed('Loading has stopped. Check your connection.')
+    el('progress').value = got / total
+    el('amount').textContent = mb(got) + ' of ' + mb(total) + ' MB'
+  }
+  // Browsers do not say when a page is cut off, so a download that stands still counts as one.
+  const timer = setInterval(count, 150)
+  addEventListener('DOMContentLoaded', () => {
+    clearInterval(timer)
+    if (document.documentElement.classList.contains('loading')) failed('This collection did not load completely.')
+  })
+}
+</script>
 <header><a id="back" href="../gallery.html" hidden>← 图集 / Gallery</a><b lang="zh">SEAL</b><strong>COLLECTION_TITLE</strong><a id="save">Save GLB</a></header>
+<script>
+// A saved copy has no gallery to go back to.
+if(location.protocol!=='file:' || location.pathname.includes('/gallery/AVMT-'))document.getElementById('back').hidden=false
+</script>
 <main>
 <section id="panel">
 <div class="strip"><span id="counter"></span><label id="still"><input type="checkbox" id="freeze"> Still frame</label></div>
 <h1><span id="hanzi" lang="zh"></span><i id="pin"></i></h1><div id="gloss"></div>
+<div id="loading"><span id="status" role="status">Loading COLLECTION_TITLE…</span><progress id="progress" max="1" value="0" aria-label="Loading COLLECTION_TITLE"></progress><span id="amount"></span><button id="again" onclick="location.reload()" hidden>Try again</button></div>
 <div id="view"></div>
 <div class="bar" id="bar"><span id="time"></span><input aria-label="Clip time" type="range" min="0" max="2" step="0.001" id="scrub"><span>2.00 s</span></div>
 <nav><button id="prev" aria-label="Previous item">←</button><button id="play">Play</button><button id="next" aria-label="Next item">→</button>
-<button id="reset">Reset view</button><button id="speed">1×</button></nav>
-<div class="actions"><button id="hide">Hide words</button><label class="file">Add narration<input type="file" id="voice" accept="audio/*"></label><button id="mute" disabled>Silent</button></div>
+<button id="reset">Reset view</button><button id="full" aria-pressed="false">Full screen</button><button id="speed">1×</button></nav>
+<div class="actions"><button id="hide">Hide words</button><button id="link" hidden>Copy link</button><label class="file">Add narration<input type="file" id="voice" accept="audio/*"></label><button id="mute" disabled>Silent</button></div>
 <div id="hint" role="status">Drag to rotate · Scroll or pinch to zoom</div>
 </section>
-<aside id="library" aria-label="COLLECTION_TITLE"></aside>
+<aside aria-label="COLLECTION_TITLE">
+<div class="find" role="search"><input id="search" type="search" placeholder="Search" aria-label="Search COLLECTION_TITLE" autocomplete="off"><select id="group" aria-label="Category"><option value="">All</option></select></div>
+<p id="none" role="status" hidden>No matches.</p><div id="results"></div>
+</aside>
 </main>
-<script id="assets" type="application/json">DATA_HERE</script>
+DATA_HERE
 <script>CODE_HERE</script>
 </html>

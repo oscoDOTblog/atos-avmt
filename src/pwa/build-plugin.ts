@@ -12,6 +12,7 @@ import type { Plugin } from 'vite';
 /** Public (non-hashed) files required by the 2D shell. */
 export const SHELL_PUBLIC_FILES = [
   'index.html',
+  'gallery-offline.html',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
