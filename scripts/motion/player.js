@@ -7,16 +7,18 @@ const el=id=>document.getElementById(id)
 const data=JSON.parse(el('assets').textContent)
 const view=el('view'),still=el('freeze'),scrub=el('scrub'),buttons=[]
 const speech=new Audio()
-const groups={0:'Everyday actions',8:'Conversation',11:'Family'}
+const kind=document.documentElement.dataset.kind
+const motion=kind==='motion'
+if(location.protocol!=='file:' || location.pathname.includes('/gallery/AVMT-'))el('back').hidden=false
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,30)
 let current=0,token=0,hide=false,speed=1,seconds=0,running=false,muted=false
 let renderer,controls,model,mixer,action,last,raf
 still.checked=matchMedia('(prefers-reduced-motion: reduce)').matches
 let grid
 data.forEach((d,i)=>{
-  if(groups[i]){
+  if(d.group!==data[i-1]?.group){
     const title=document.createElement('h2')
-    title.textContent=groups[i]
+    title.textContent=d.group
     grid=document.createElement('div')
     grid.className='grid'
     el('library').append(title,grid)
@@ -37,7 +39,7 @@ function fit(){
   const w=view.clientWidth,h=view.clientHeight
   if(!w||!h)return
   renderer.setSize(w,h)
-  const s=data[current].span/2
+  const s=(data[current].span ?? 1.3)/2
   cam.right=s*Math.max(1,w/h)
   cam.left=-cam.right
   cam.top=s*Math.max(1,h/w)
@@ -49,7 +51,8 @@ function reset(){
   if(!controls)return
   const d=data[current],a=d.az*Math.PI/180
   controls.target.fromArray(d.center)
-  cam.position.copy(controls.target).add(new T.Vector3(Math.sin(a)*6,.65,Math.cos(a)*6))
+  const elevation=motion?Math.atan(.65/6):d.elevation*Math.PI/180
+  cam.position.copy(controls.target).add(new T.Vector3().setFromSphericalCoords(6,Math.PI/2-elevation,a))
   cam.zoom=1
   controls.update()
   fit()
@@ -72,16 +75,20 @@ try{
 }catch{
   renderer=null
   still.checked=still.disabled=el('reset').disabled=true
-  el('hint').textContent='WebGL unavailable · Showing end frames'
+  el('hint').textContent='WebGL unavailable · Showing matching cards'
 }
 function wording(){
   const d=data[current]
   el('hanzi').textContent=hide?'':d.hanzi
-  el('pin').textContent=hide?'':d.pinyin
+  el('pin').textContent=hide?'':d.pinyin ?? d.group
   el('gloss').textContent=hide?'':d.en
   el('hide').textContent=hide?'Show words':'Hide words'
   buttons.forEach((b,i)=>{
-    b.lastChild.innerHTML=hide?'#'+(i+1):'<strong lang="zh">'+data[i].hanzi+'</strong>'+data[i].en
+    const label=document.createElement('strong')
+    label.lang='zh'
+    label.textContent=data[i].hanzi
+    if(hide)b.lastChild.textContent='#'+(i+1)
+    else b.lastChild.replaceChildren(label,data[i].en)
     b.setAttribute('aria-pressed',String(current===i))
   })
 }
@@ -163,6 +170,14 @@ async function select(i){
   view.style.backgroundImage=''
   model=g.scene
   scene.add(model)
+  if(!motion){
+    const bounds=new T.Box3().setFromObject(model,true)
+    d.center=bounds.getCenter(new T.Vector3()).toArray()
+    d.span=Math.max(...bounds.getSize(new T.Vector3()).toArray())*(kind==='cast'?1.23:1.31)
+    reset()
+    view.dataset.shown=d.id
+    return
+  }
   mixer=new T.AnimationMixer(model)
   action=mixer.clipAction(g.animations[0])
   action.setLoop(T.LoopOnce,1)

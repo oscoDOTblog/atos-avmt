@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三维图集 / 3D Gallery · A Very Mandarin Time</title>
+  <style>
+    * { box-sizing: border-box }
+    body { background: #f8f5ee; color: #193f38; margin: 0; font: 16px/1.5 system-ui, sans-serif }
+    header, main { width: min(1120px, 90%); margin: auto }
+    header, .meta { display: flex; justify-content: space-between; align-items: center }
+    header { padding: 20px 0; border-bottom: 1px solid #d9d5c9; font-size: 14px }
+    header strong { letter-spacing: .18em }
+    header b { display: inline-block; background: #a84329; color: white; border-radius: 5px; font: 23px serif; padding: 6px 9px; margin-right: 10px }
+    a { color: inherit; text-decoration: none }
+    a:focus-visible { outline: 3px solid #b9532d; outline-offset: 3px }
+    a:hover { color: #9a3f26 }
+    h1, h2 { margin: 0; font: 400 clamp(34px, 5vw, 62px)/1.2 Georgia, serif }
+    h1 { margin-top: clamp(28px, 5vw, 68px) }
+    h1 span, h2 span { color: #a84329; margin-right: .22em }
+    p { margin: 12px 0 32px; color: #52685e }
+    section { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.3vw, 32px); margin-bottom: 50px }
+    article { border: 1px solid #dedacd; border-radius: 18px; background: #fffdf7; overflow: hidden }
+    article:focus-within { outline: 3px solid #b9532d }
+    .open { display: block; padding: 0 20px 12px }
+    .art { margin: 0 -20px; aspect-ratio: 1.25; display: grid; place-items: center; background: radial-gradient(#fff9e8, #eee1c6) }
+    .cast .art { background: radial-gradient(#f6f8ec, #dae7d9) }
+    .motion .art { background: radial-gradient(#fff7eb, #f2dacb) }
+    img { width: 78%; display: block; filter: drop-shadow(0 10px 10px #55351f1a) }
+    h2 { margin: 20px 0 6px; font-size: clamp(19px, 1.9vw, 26px) }
+    .meta { font-size: 14px; color: #536961 }
+    .meta span { color: #a84329; font-size: 24px }
+    .download { display: block; border-top: 1px solid #e4e1d8; padding: 15px 20px; font-size: 13px }
+    .download:hover { background: #f6efe2 }
+    .download:focus-visible { outline-offset: -4px }
+    @media (max-width: 850px) {
+      section { grid-template-columns: 1fr }
+      .open { display: grid; grid-template-columns: 35% 1fr; column-gap: 16px; padding: 0 14px 0 0 }
+      .art { grid-row: span 2; margin: 0; aspect-ratio: auto; min-height: 120px }
+      h2 { align-self: end; margin: 12px 0 0 }
+      .meta { align-self: start; margin-bottom: 10px }
+      .download { text-align: center }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong><b lang="zh-Hans">图</b> AVMT</strong>
+    <a id="home" href="./">← <span lang="zh-Hans">主页</span> / Home</a>
+  </header>
+  <main>
+    <h1><span lang="zh-Hans">三维图集</span> 3D Gallery</h1>
+    <p>Open a collection to explore in 3D, or save its HTML file to view offline.</p>
+    <section aria-label="Collections">
+      <!-- collections -->
+    </section>
+  </main>
+  <script>
+    if (location.protocol === 'file:') document.getElementById('home').hidden = true
+  </script>
+</body>
+</html>

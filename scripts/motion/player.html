@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-kind="COLLECTION_ID">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AVMT · Motion studies</title>
+<title>AVMT · COLLECTION_TITLE</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:#183e38;font:14px system-ui,sans-serif}
 header,nav,.actions,.bar,.strip{display:flex;align-items:center;gap:12px}
@@ -36,20 +36,24 @@ aside{display:flex;gap:7px;overflow:auto;padding:8px;border-top:1px solid #d9d6c
 aside h2{display:none}.grid{display:contents}.tile{flex:0 0 132px}.tile img{width:62px}
 #panel{padding:10px 4%}#bar{margin:0 0 8px}.actions{margin-top:7px}a,button,.file{padding:7px 9px}
 #hint{font-size:10px;margin-top:5px}#gloss{margin-top:2px}#play{width:82px}}
+header strong{text-transform:uppercase}
+#back{margin:0;color:inherit;background:transparent;border:none;padding:9px 0;font-size:13px}
+html:not([data-kind="motion"]) :is(#still,#bar,#play,#speed,.file,#mute){display:none}
+@media(max-width:520px){header strong{display:none}header a{white-space:nowrap}#panel{min-width:0}}
 </style>
-<header><b lang="zh">动</b><strong>AVMT &nbsp; / &nbsp; MOTION STUDIES</strong><a id="save">Save GLB</a></header>
+<header><a id="back" href="../gallery.html" hidden>← 图集 / Gallery</a><b lang="zh">SEAL</b><strong>COLLECTION_TITLE</strong><a id="save">Save GLB</a></header>
 <main>
 <section id="panel">
 <div class="strip"><span id="counter"></span><label id="still"><input type="checkbox" id="freeze"> Still frame</label></div>
 <h1><span id="hanzi" lang="zh"></span><i id="pin"></i></h1><div id="gloss"></div>
 <div id="view"></div>
 <div class="bar" id="bar"><span id="time"></span><input aria-label="Clip time" type="range" min="0" max="2" step="0.001" id="scrub"><span>2.00 s</span></div>
-<nav><button id="prev" aria-label="Previous clip">←</button><button id="play">Play</button><button id="next" aria-label="Next clip">→</button>
+<nav><button id="prev" aria-label="Previous item">←</button><button id="play">Play</button><button id="next" aria-label="Next item">→</button>
 <button id="reset">Reset view</button><button id="speed">1×</button></nav>
 <div class="actions"><button id="hide">Hide words</button><label class="file">Add narration<input type="file" id="voice" accept="audio/*"></label><button id="mute" disabled>Silent</button></div>
 <div id="hint" role="status">Drag to rotate · Scroll or pinch to zoom</div>
 </section>
-<aside id="library" aria-label="Motion library"></aside>
+<aside id="library" aria-label="COLLECTION_TITLE"></aside>
 </main>
 <script id="assets" type="application/json">DATA_HERE</script>
 <script>CODE_HERE</script>
