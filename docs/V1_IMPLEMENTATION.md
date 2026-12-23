@@ -178,11 +178,11 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 ### M5 — Full beginner content and activity library (Phase 7)
 
 - [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market, Radical Finder and the Head Count mode of Number Rush on both clients ([ADR 0010](adr/0010-brain-training-activities.md)).
-- [ ] Author Days 4–14 and the guided family pack (105 words), 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. Days 10 and 13, the patterns and the characters follow [ADR 0019](adr/0019-textbook-alignment.md). *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; unreviewed)*
+- [ ] Author Days 4–14 and the guided family pack (105 words), 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. Days 10 and 13, the patterns and the characters follow [ADR 0019](adr/0019-textbook-alignment.md). *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; Days 9–14 drafted 2026-12-22 with 38 words and 8 characters to write, from existing activities, [ADR 0024](adr/0024-week-2-lessons.md), [evidence](test-results/2026-12-22-week-2.md); still open: the family pack, the patterns, 31 characters, the Week 2 clips; unreviewed)*
 - [ ] Before writing all 20 patterns, build one (我是…。 / 你是…吗？) as a wordless scene and try it with a beginner ([ADR 0019](adr/0019-textbook-alignment.md)).
 - [ ] Author the textbook packs in book order (§1.3), starting with Lessons 1–2. Not required for the V1 gate.
 - [ ] Add the side forms 讠 (言) and ⻊ (足) before Radical Finder.
-- [ ] Draw people: 老师, 学生 and the family. No existing picture or model shows them.
+- [ ] Draw people: 老师, 学生 and the family. *(老师 and 学生 done, ADR 0024; the family is in draft pull request #6)*
 - [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
 - [ ] Build mode-specific offline packs and install/remove/recovery flow.
 

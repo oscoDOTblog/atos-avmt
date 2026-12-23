@@ -309,8 +309,15 @@ onBeforeUnmount(() => {
 }
 
 .writing__sound {
+  flex: none;
   width: 72px;
   height: 72px;
+}
+
+/* A row fits its content, so an object needs its own width here. */
+.writing__prompt :deep(.visual--turnable) {
+  flex: none;
+  width: 132px;
 }
 
 .writing :deep(.pad) {

@@ -133,7 +133,10 @@ export type Category =
   | 'object'
   | 'animal'
   | 'furniture'
-  | 'number';
+  | 'number'
+  | 'color'
+  | 'measure'
+  | 'social';
 
 export interface VocabularyItem {
   id: string;
@@ -183,6 +186,8 @@ export interface LessonStep {
   variant: string;
   difficulty?: Difficulty;
   questionCount?: number;
+  /** Choose-one steps: wrong answers come only from this step's own words (左 against 右, one colour against another). */
+  contrast?: true;
 }
 
 export interface Lesson {

@@ -9,9 +9,9 @@ import type { BilingualText } from './routes.js';
 import { completedSteps, emptyLessonProgress, type LessonProgress, type LessonStatus, lessonStatus } from '../core/curriculum/lesson-progress.js';
 import type { OnboardingStatus } from '../shared/storage/onboarding.js';
 
-const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四'];
 
-/** "第一天" for day 1 (Arabic numerals past ten). */
+/** "第一天" for day 1 (Arabic numerals past fourteen). */
 export const dayZh = (day: number): string => `第${DAY_ZH[day] ?? day}天`;
 
 /** A lesson's card title: 第一天 · 你好 / Day 1. */
@@ -96,7 +96,7 @@ export const COPY = {
   menu: { zh: '菜单', en: 'Menu' },
   foundations: { zh: '入门学习', en: 'Foundations' },
   allLessons: { zh: '所有课程', en: 'All lessons' },
-  homeDraft: { zh: '第一周，第一到八天（草稿）。', en: 'Week 1, Days 1-8 (draft).' },
+  homeDraft: { zh: '第一周和第二周，第一到十四天（草稿）。', en: 'Weeks 1 and 2, Days 1-14 (draft).' },
   draftNotice: { zh: '草稿内容：尚未审核。', en: 'Draft content: not yet reviewed.' },
   spatial: { zh: '空间学习', en: 'Spatial Training' },
   arTutorial: { zh: '空间教程', en: 'AR tutorial' },

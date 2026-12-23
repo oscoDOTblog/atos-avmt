@@ -38,6 +38,6 @@ python3 scripts/objects/studies.py bird teapot
 
 ## Scope and checks
 
-These are AVMT-original draft assets. Thirteen are used in Week 1 (日月火木雨马鸟 on Day 5, 门刀弓衣贝糸 on Day 6), copied by `scripts/objects/adopt.py`. After rebuilding one of those, run that script again. Keep the other 17 outside the shipping catalog until a lesson uses their words. No animation, collision meshes or grab sockets are included. The original eight lesson models are unchanged.
+These are AVMT-original draft assets. Thirteen are used in Week 1 (日月火木雨马鸟 on Day 5, 门刀弓衣贝糸 on Day 6) and nine in Week 2 (桌子 and 山 on Day 9; 米饭, 面包, 牛奶, 鸡蛋, 橙子, 杯 and 瓶 on Day 12), copied by `scripts/objects/adopt.py`. After rebuilding one of those, run that script again. Keep the other 8 outside the shipping catalog until a lesson uses their words. No animation, collision meshes or grab sockets are included. The original eight lesson models are unchanged.
 
 Each GLB was rendered individually from two sides in Chromium with the project's Three.js revision 185. The 30 meshes range from 168 to 4,856 triangles and 1 to 8 draw calls per model under that lighting. The palette check matched revision 2. Check recognition with a beginner and test on Quest before release. See [ADR 0015](../../docs/adr/0015-original-vocabulary-objects.md).

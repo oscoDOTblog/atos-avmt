@@ -161,7 +161,9 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
       activityId: step.activityId,
       purpose: step.purpose,
       mode: context.mode,
-      eligibleConceptIds: FACTS.filter((f) => known.has(conceptSkillKey({ conceptId: f.id, skill }))).map((f) => f.id),
+      eligibleConceptIds: FACTS.filter(
+        (f) => known.has(conceptSkillKey({ conceptId: f.id, skill })) && (!step.contrast || step.practices.some((r) => r.conceptId === f.id)),
+      ).map((f) => f.id),
       targetConceptIds: step.practices.map((r) => r.conceptId),
       difficulty: step.difficulty ?? 0,
       questionCount: step.questionCount ?? 5,

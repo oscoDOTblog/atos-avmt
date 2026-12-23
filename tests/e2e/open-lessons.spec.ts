@@ -54,7 +54,7 @@ test('starting at Day 5 introduces the review words first, then asks only those'
   await expect(page.getByTestId('home-progress')).toContainText('1');
   await navigate(page, 'progress');
   await expect(page.getByTestId('progress-empty')).toHaveCount(0);
-  await expect(page.locator('[data-testid^="progress-lesson-"]')).toHaveCount(8);
+  await expect(page.locator('[data-testid^="progress-lesson-"]')).toHaveCount(14);
   await expect(page.getByTestId('progress-lesson-5')).toContainText('1 / 7');
   await expect(page.getByTestId('progress-lesson-1')).toHaveAttribute('data-status', 'not-started');
 });

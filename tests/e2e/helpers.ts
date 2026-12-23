@@ -145,7 +145,7 @@ export async function storeLessons(page: Page, records: StoredLesson[]): Promise
 }
 
 /**
- * A learner who has met every Week 1 word and character but completed no
+ * A learner who has met every word and character but completed no
  * step, so any step can be opened by itself without an introduction (ADR 0020).
  */
 export async function meetWeek1(page: Page): Promise<void> {
