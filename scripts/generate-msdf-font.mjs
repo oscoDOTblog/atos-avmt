@@ -47,9 +47,13 @@ try {
   const [info] = Object.values(weights);
   const [dataUri] = info.pages;
   const png = Buffer.from(dataUri.slice(dataUri.indexOf(',') + 1), 'base64');
-  writeFileSync(join(root, 'public/fonts', PAGE_OUT), png);
   const missing = [...new Set(result.charset)].filter((ch) => !info.chars.some((c) => c.char === ch));
   if (missing.length > 0) throw new Error(`atlas is missing ${missing.join('')} (texture too small?)`);
+  // The packer lists glyphs that do not fit, placed past the edge.
+  const { scaleW, scaleH } = info.common;
+  const outside = info.chars.filter((c) => c.x + c.width > scaleW || c.y + c.height > scaleH);
+  if (outside.length > 0) throw new Error(`${outside.length} glyphs do not fit: raise ATLAS_OPTIONS.textureSize`);
+  writeFileSync(join(root, 'public/fonts', PAGE_OUT), png);
   writeFileSync(join(root, JSON_OUT), `${JSON.stringify({ ...info, pages: [PAGE_OUT] })}\n`);
   console.log(`Wrote ${JSON_OUT} (${info.chars.length} glyphs) and public/fonts/${PAGE_OUT} (${(png.length / 1024).toFixed(1)} KiB)`);
 } finally {

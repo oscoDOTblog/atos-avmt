@@ -60,11 +60,19 @@ describe('Chinese glyph coverage', () => {
   });
 
   it('the prebuilt AR atlas has every glyph of the AR charset', () => {
-    const atlas = JSON.parse(readFileSync(join(root, 'public', ATLAS_JSON), 'utf8')) as { pages: string[]; chars: { char: string }[] };
+    const atlas = JSON.parse(readFileSync(join(root, 'public', ATLAS_JSON), 'utf8')) as {
+      pages: string[];
+      common: { scaleW: number; scaleH: number };
+      chars: { char: string; x: number; y: number; width: number; height: number }[];
+    };
     const glyphs = new Set(atlas.chars.map((c) => c.char));
     const missing = [...new Set(AR_CHARSET)].filter((ch) => !glyphs.has(ch));
     expect(missing, 'run `npm run font:msdf`').toEqual([]);
     expect(atlas.pages).toEqual([ATLAS_PAGE]);
-    expect(statSync(join(root, 'public/fonts', ATLAS_PAGE)).size).toBeGreaterThan(0);
+    // The packer lists glyphs that did not fit, placed past the edge, where they draw as blank blocks.
+    const png = readFileSync(join(root, 'public/fonts', ATLAS_PAGE));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([atlas.common.scaleW, atlas.common.scaleH]);
+    const outside = atlas.chars.filter((c) => c.x + c.width > atlas.common.scaleW || c.y + c.height > atlas.common.scaleH);
+    expect(outside.map((c) => c.char), 'raise ATLAS_OPTIONS.textureSize').toEqual([]);
   });
 });

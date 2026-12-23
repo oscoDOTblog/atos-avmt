@@ -41,6 +41,10 @@ only), so it cannot supply Chinese glyphs.
 - Runtime MSDF generation downloads a ~456 kB worker + WASM and costs startup time on Quest
   (not measured). **Resolved 2026-12-03 ([ADR 0009](0009-spatial-layout-and-font-loading.md)):**
   `npm run font:msdf` pre-generates the atlas (`public/fonts/avmt-sc-msdf.json` + `.png`).
+- The atlas has a fixed size, and the generator does not complain when glyphs no longer fit: it lists
+  them past the edge, and they draw as blank blocks. Week 2 did this to 53 glyphs. **Resolved
+  2026-12-23:** the atlas is 1024×2048, and `font:msdf` and `glyph-coverage.test.ts` fail when a glyph
+  lies outside it.
 - First panel layout happens before the atlas exists (editor preview never gets it), which
   logs "Missing glyph info" warnings. **Resolved at runtime (ADR 0009):** Chinese text stays
   hidden until the atlas is ready. The editor preview still lacks the glyphs, and the build's

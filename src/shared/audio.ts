@@ -25,6 +25,8 @@ export class AudioService {
   private context: AudioContext | null = null;
   private readonly gains = new Map<AudioChannel, GainNode>();
   private readonly current = new Map<AudioChannel, AudioBufferSourceNode>();
+  /** The clip each channel is loading. Stopping, or a newer clip, removes it, so it never starts late. */
+  private readonly loading = new Map<AudioChannel, object>();
   private readonly endHandlers = new Map<AudioBufferSourceNode, () => void>();
   private readonly buffers = new Map<string, Promise<AudioBuffer>>();
   private volumes: AudioVolumes = { masterVolume: 1, effectsVolume: 1, voiceVolume: 1 };
@@ -69,10 +71,14 @@ export class AudioService {
   private async start(url: string, channel: AudioChannel, onEnd?: () => void): Promise<void> {
     const context = this.ensureContext();
     this.stopChannel(channel);
+    const request = {};
+    const dropped = () => this.loading.get(channel) !== request;
+    this.loading.set(channel, request);
     this.onState('loading');
     try {
       if (context.state === 'suspended') await context.resume();
       const buffer = await this.load(context, url);
+      if (dropped()) return onEnd?.();
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.connect(this.gain(context, channel));
@@ -81,14 +87,17 @@ export class AudioService {
         this.finish(source);
         if (this.current.get(channel) === source) {
           this.current.delete(channel);
-          if (this.current.size === 0) this.onState('idle');
+          if (!this.busy) this.onState('idle');
         }
       };
       this.current.set(channel, source);
       source.start();
+      this.loading.delete(channel);
       this.onState('playing');
     } catch (error) {
       this.buffers.delete(url);
+      if (dropped()) return onEnd?.();
+      this.stopChannel(channel);
       this.onState('error');
       throw error;
     }
@@ -96,11 +105,13 @@ export class AudioService {
 
   /** Stops one channel, or every channel when none is given. */
   stop(channel?: AudioChannel): void {
-    const playing = this.current.size > 0;
-    for (const playingChannel of [...this.current.keys()]) {
-      if (!channel || channel === playingChannel) this.stopChannel(playingChannel);
-    }
-    if (playing && this.current.size === 0) this.onState('idle');
+    const busy = this.busy;
+    for (const each of channel ? [channel] : [...this.current.keys(), ...this.loading.keys()]) this.stopChannel(each);
+    if (busy && !this.busy) this.onState('idle');
+  }
+
+  private get busy(): boolean {
+    return this.current.size > 0 || this.loading.size > 0;
   }
 
   /** Interruption: stop playback and suspend the context until the next play. */
@@ -119,6 +130,7 @@ export class AudioService {
   }
 
   private stopChannel(channel: AudioChannel): void {
+    this.loading.delete(channel);
     const source = this.current.get(channel);
     this.current.delete(channel);
     if (!source) return;
