@@ -1,4 +1,4 @@
-// Week 1 vocabulary, Days 1–8 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7 use
+// Vocabulary of Weeks 1 and 2, Days 1–14 (docs/CONTENT_GUIDE.md §1.1–1.2; Days 4–7 use
 // characters from the owner's dtp-manny V1 set, ADR 0008). Draft until the
 // owner's language review. `devGloss` is developer-only and stripped from
 // every exercise view.
@@ -88,7 +88,42 @@ function vocab(e: Entry): VocabularyItem {
   };
 }
 
+interface SceneEntry {
+  key: string;
+  hanzi: string;
+  pinyin: string;
+  category: Category;
+  gloss: string;
+  writable?: boolean;
+  confusable?: string[];
+  /** A card alone, with no model to turn: colours, and left against right. */
+  flat?: boolean;
+  note?: string;
+}
+
+/** A Week 2 word: an original model with its card, or a card alone (ADR 0024). */
+function scene(e: SceneEntry): VocabularyItem {
+  const skills: Skill[] = [...OBJECT_SKILLS];
+  if (e.writable) skills.push('writing');
+  return {
+    id: `vocab.${e.key}`,
+    hanzi: e.hanzi,
+    pinyin: e.pinyin,
+    category: e.category,
+    characterIds: [...e.hanzi].map((c) => `char.${c}`),
+    audioId: `audio.${e.key}`,
+    ...(e.flat ? {} : { modelId: `model.${e.key}` }),
+    cardId: `image.card.${e.key}`,
+    ...(e.confusable ? { confusableWith: e.confusable.map((k) => `vocab.${k}`) } : {}),
+    skills,
+    tags: ['week-2'],
+    devGloss: e.gloss,
+    review: e.note ? { ...DRAFT, notes: e.note } : DRAFT,
+  };
+}
+
 const NUMBERS: [string, string, string, number][] = [
+  ['zero', '零', 'líng', 0],
   ['one', '一', 'yī', 1],
   ['two', '二', 'èr', 2],
   ['three', '三', 'sān', 3],
@@ -162,8 +197,53 @@ export const VOCABULARY: readonly VocabularyItem[] = [
   manny({ key: 'tiny', hanzi: '幺', pinyin: 'yāo', category: 'descriptor', gloss: 'tiny', confusable: ['big', 'small', 'inch'], note: 'Radical only.' }),
   manny({ key: 'inch', hanzi: '寸', pinyin: 'cùn', category: 'descriptor', gloss: 'inch', confusable: ['big', 'small', 'tiny'], note: 'Picture is a ruler showing a short span.' }),
   manny({ key: 'enclosure', hanzi: '囗', pinyin: 'wéi', category: 'place', gloss: 'enclosure', confusable: ['mouth'], note: 'Radical only; looks like 口. Check how the clip reads 囗.' }),
-  // Numbers: 一二三 on Day 1, 四–十 on Day 3.
+  // Numbers: 一二三 on Day 1, 零 and 四–十 on Day 3.
   ...NUMBERS.map(([key, hanzi, pinyin, quantity]) =>
     vocab({ key, hanzi, pinyin, category: 'number', gloss: key, quantity, writable: WRITABLE_NUMBERS.has(hanzi), tags: ['number'] }),
   ),
+  // Week 2. A scene that shows an apple, a table or a door is never offered
+  // against that object: hearing 苹果, a child holding an apple would also fit.
+  // Day 9: places
+  scene({ key: 'above', hanzi: '上', pinyin: 'shàng', category: 'place', gloss: 'above, on', writable: true, confusable: ['apple', 'table'] }),
+  scene({ key: 'below', hanzi: '下', pinyin: 'xià', category: 'place', gloss: 'below, under', writable: true, confusable: ['apple', 'table'] }),
+  scene({ key: 'left', hanzi: '左', pinyin: 'zuǒ', category: 'place', gloss: 'left', flat: true, confusable: ['apple', 'table'], note: "Left and right are the learner's own; the card must not be mirrored." }),
+  scene({ key: 'right', hanzi: '右', pinyin: 'yòu', category: 'place', gloss: 'right', flat: true, confusable: ['apple', 'table', 'right-hand'], note: 'Homophone of 又 (yòu); they are never offered together.' }),
+  scene({ key: 'table', hanzi: '桌子', pinyin: 'zhuōzi', category: 'furniture', gloss: 'table' }),
+  scene({ key: 'mountain', hanzi: '山', pinyin: 'shān', category: 'nature', gloss: 'mountain', writable: true }),
+  // Day 10: actions
+  scene({ key: 'eating', hanzi: '吃', pinyin: 'chī', category: 'action', gloss: 'eat', writable: true, confusable: ['bread', 'eat'], note: 'The boy eats bread.' }),
+  scene({ key: 'drinking', hanzi: '喝', pinyin: 'hē', category: 'action', gloss: 'drink', confusable: ['cup', 'tea', 'water'] }),
+  scene({ key: 'look', hanzi: '看', pinyin: 'kàn', category: 'action', gloss: 'look', confusable: ['eye'] }),
+  scene({ key: 'listen', hanzi: '听', pinyin: 'tīng', category: 'action', gloss: 'listen', confusable: ['ear'] }),
+  scene({ key: 'take', hanzi: '拿', pinyin: 'ná', category: 'action', gloss: 'take, hold', confusable: ['put', 'apple', 'hand'], note: 'A still picture: 拿 and 放 look alike and are never offered together.' }),
+  scene({ key: 'put', hanzi: '放', pinyin: 'fàng', category: 'action', gloss: 'put', confusable: ['take', 'apple', 'hand'] }),
+  scene({ key: 'open', hanzi: '开', pinyin: 'kāi', category: 'action', gloss: 'open', confusable: ['door'] }),
+  scene({ key: 'close', hanzi: '关', pinyin: 'guān', category: 'action', gloss: 'close', confusable: ['door'] }),
+  // Day 11: colours, each a splash of paint
+  scene({ key: 'red', hanzi: '红色', pinyin: 'hóngsè', category: 'color', gloss: 'red', flat: true }),
+  scene({ key: 'blue', hanzi: '蓝色', pinyin: 'lánsè', category: 'color', gloss: 'blue', flat: true }),
+  scene({ key: 'green', hanzi: '绿色', pinyin: 'lǜsè', category: 'color', gloss: 'green', flat: true }),
+  scene({ key: 'yellow', hanzi: '黄色', pinyin: 'huángsè', category: 'color', gloss: 'yellow', flat: true }),
+  scene({ key: 'black', hanzi: '黑色', pinyin: 'hēisè', category: 'color', gloss: 'black', flat: true }),
+  scene({ key: 'white', hanzi: '白色', pinyin: 'báisè', category: 'color', gloss: 'white', flat: true }),
+  // Day 12: food, then measure words shown with what they count
+  scene({ key: 'rice', hanzi: '米饭', pinyin: 'mǐfàn', category: 'food', gloss: 'cooked rice', confusable: ['white'] }),
+  scene({ key: 'bread', hanzi: '面包', pinyin: 'miànbāo', category: 'food', gloss: 'bread' }),
+  scene({ key: 'milk', hanzi: '牛奶', pinyin: 'niúnǎi', category: 'drink', gloss: 'milk', confusable: ['white'] }),
+  scene({ key: 'egg', hanzi: '鸡蛋', pinyin: 'jīdàn', category: 'food', gloss: 'egg' }),
+  scene({ key: 'orange', hanzi: '橙子', pinyin: 'chéngzi', category: 'food', gloss: 'orange (fruit)' }),
+  scene({ key: 'piece', hanzi: '个', pinyin: 'gè', category: 'measure', gloss: 'measure word: one item', writable: true, confusable: ['apple', 'red'], note: 'Shown as one apple. A single picture cannot carry the grammar: check with a beginner.' }),
+  scene({ key: 'cup', hanzi: '杯', pinyin: 'bēi', category: 'measure', gloss: 'measure word: cup of', confusable: ['tea', 'pair', 'shell', 'white'], note: 'Near-homophone of 贝 (bèi).' }),
+  scene({ key: 'bottle', hanzi: '瓶', pinyin: 'píng', category: 'measure', gloss: 'measure word: bottle of', confusable: ['green'] }),
+  scene({ key: 'volume', hanzi: '本', pinyin: 'běn', category: 'measure', gloss: 'measure word: book', writable: true, confusable: ['book', 'blue'] }),
+  scene({ key: 'pair', hanzi: '两', pinyin: 'liǎng', category: 'measure', gloss: 'two (of something)', confusable: ['tea', 'cup', 'two'], note: 'Two before a measure word (两杯); 二 is the counting number.' }),
+  // Day 13: people and wishes
+  scene({ key: 'me', hanzi: '我', pinyin: 'wǒ', category: 'person', gloss: 'I, me', writable: true, confusable: ['you', 'child', 'person'], note: 'The boy points to himself. 我 and 你 look alike and are never offered together.' }),
+  scene({ key: 'you', hanzi: '你', pinyin: 'nǐ', category: 'person', gloss: 'you', writable: true, confusable: ['me', 'child', 'person', 'woman'], note: 'The boy gestures to the girl.' }),
+  scene({ key: 'teacher', hanzi: '老师', pinyin: 'lǎoshī', category: 'person', gloss: 'teacher', confusable: ['person', 'woman'] }),
+  scene({ key: 'student', hanzi: '学生', pinyin: 'xuésheng', category: 'person', gloss: 'student', confusable: ['person', 'child', 'book'] }),
+  scene({ key: 'want', hanzi: '要', pinyin: 'yào', category: 'action', gloss: 'want', confusable: ['apple', 'take', 'like'] }),
+  scene({ key: 'like', hanzi: '喜欢', pinyin: 'xǐhuan', category: 'action', gloss: 'like', confusable: ['apple', 'take', 'want', 'heart'] }),
+  scene({ key: 'thanks', hanzi: '谢谢', pinyin: 'xièxie', category: 'social', gloss: 'thank you', note: 'Could also read as giving a present.' }),
+  scene({ key: 'goodbye', hanzi: '再见', pinyin: 'zàijiàn', category: 'social', gloss: 'goodbye', confusable: ['hello'], note: 'Must read as leaving, not greeting.' }),
 ];

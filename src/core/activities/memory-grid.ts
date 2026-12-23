@@ -6,8 +6,8 @@
 //
 // A run is a few rounds. Each round shows a layout for a fixed study time
 // (the learner may hide it sooner), then hides it and asks for the items one
-// at a time. A wrong cell shows where the item was; the learner taps that
-// cell to go on (correction), and the answer counts as wrong. A peek shows
+// at a time. A wrong cell shows where the item was until the learner goes on
+// (correction, ADR 0023), and the answer counts as wrong. A peek shows
 // the layout again briefly and makes the answer assisted. Found items stay
 // visible. The first round can start with a demonstration that produces no
 // evidence.
@@ -157,7 +157,7 @@ export type MemoryGridAction =
   | { type: 'select'; cell: number; inputKind: InputKind; atMs: number }
   | { type: 'hint'; kind: MemoryHintKind; atMs: number }
   | { type: 'skip'; atMs: number }
-  /** Next round after the round's feedback. */
+  /** On from a shown answer (correction), or to the next round after its feedback. */
   | { type: 'continue'; atMs: number };
 
 export type MemoryGridStart = { ok: true; state: MemoryGridState } | { ok: false; reason: string };
@@ -262,9 +262,6 @@ function select(state: MemoryGridState, cell: number, inputKind: InputKind): Mem
   const round = currentRound(state);
   if (cell < 0 || cell >= round.cells.length || state.found.includes(cell)) return state;
   const target = cellOf(state, round.targets[state.step]);
-  if (state.phase === 'correction') {
-    return cell === target ? advance(state, [...state.found, cell]) : state;
-  }
   if (cell === target) {
     return advance({ ...state, evidence: [...state.evidence, evidenceFor(state, true, inputKind)] }, [...state.found, cell]);
   }
@@ -289,7 +286,7 @@ export function reduceMemoryGrid(state: MemoryGridState, action: MemoryGridActio
     case 'hide':
       return state.phase === 'study' ? { ...timed, phase: 'recall', answerableAtMs: timed.clock.activeMs } : state;
     case 'select': {
-      if (state.phase !== 'recall' && state.phase !== 'correction') return state;
+      if (state.phase !== 'recall') return state;
       const next = select(timed, action.cell, action.inputKind);
       return next === timed ? state : next;
     }
@@ -303,6 +300,7 @@ export function reduceMemoryGrid(state: MemoryGridState, action: MemoryGridActio
       return advance({ ...timed, skippedQuestionIds: [...state.skippedQuestionIds, memoryQuestionId(state)] }, [...state.found, cell]);
     }
     case 'continue': {
+      if (state.phase === 'correction') return advance(timed, [...state.found, cellOf(state, currentRound(state).targets[state.step])]);
       if (state.phase !== 'feedback') return state;
       const round = state.round + 1;
       if (round >= state.rounds.length) return finish(timed, 'completed');

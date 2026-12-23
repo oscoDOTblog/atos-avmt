@@ -8,8 +8,8 @@ Working reference of objects and props in AVMT that need or can use 3D models (`
 
 **Status as of 2026-12-22.** All models are AVMT originals ([ADR 0015](adr/0015-original-vocabulary-objects.md)) and still draft until reviewed.
 
-- `[x]` used in lessons: `public/assets/models/<key>.glb` with a matching card (21 models).
-- `[~]` built as a study in [art/vocabulary](../art/vocabulary/README.md), waiting for a lesson that uses the word (17 models).
+- `[x]` used in lessons: `public/assets/models/<key>.glb` with a matching card (30 objects and 21 people and scenes).
+- `[~]` built as a study in [art/vocabulary](../art/vocabulary/README.md), waiting for a lesson that uses the word (8 models).
 - `[ ]` not built.
 
 ---
@@ -31,21 +31,21 @@ These 8 concepts from Days 1–2 have a model and a card rendered from it. If th
 
 ---
 
-## 2. Priority 2 — Planned Days 9–12 Concrete Objects (7 core + 2 measure-word props, M5)
+## 2. Priority 2 — Days 9–12 Concrete Objects (7 core + 2 measure-word props)
 
-All nine are built as studies. The words are not yet authored in `vocabulary.ts`; they are planned in [CONTENT_GUIDE.md §1.1](CONTENT_GUIDE.md#11-foundations-content-plan). These are directly used in spatial demonstrations and Mandarin Market.
+All nine are used in Week 2 ([ADR 0024](adr/0024-week-2-lessons.md)), and later in Mandarin Market. The people and scenes of Days 9–13 (上下, the eight actions, 个本两, people and wishes) come from `art/characters/` in pull request #6. 左 and 右 use its cards only, because turning the model would swap them.
 
 | Status | Suggested Key | Hanzi (Pinyin) | Gloss | Day | Used In / Design Notes |
 |---|---|---|---|---|---|
-| [~] | `table` | 桌子 (`zhuōzi`) | table / desk | 9 | Physical object + spatial contrasts (`…在桌子上`, 上/下/左/右). Distinct from 椅子 (chair). |
-| [~] | `mountain` | 山 (`shān`) | mountain | 9 | Stylized multi-peak mountain prop. |
-| [~] | `rice` | 米饭 (`mǐfàn`) | cooked rice | 12 | Bowl mounded with white rice; used in Mandarin Market. |
-| [~] | `bread` | 面包 (`miànbāo`) | bread | 12 | Loaf or slice of bread; used in Mandarin Market. |
-| [~] | `milk` | 牛奶 (`niúnǎi`) | milk | 12 | Milk carton or white bottle; clearly distinct from 水 (water) and 茶 (tea). |
-| [~] | `egg` | 鸡蛋 (`jīdàn`) | egg | 12 | Single egg or small nest/carton; distinct silhouette. |
-| [~] | `orange` | 橙子 (`chéngzi`) | orange | 12 | Textured orange citrus; distinct in color and silhouette from 苹果 (apple). |
-| [~] | `cup` *(optional)* | 杯 (`bēi`) | cup / glass | 12 | Measure-word prop for `两杯…` in Mandarin Market (distinct from 水/茶 alone). |
-| [~] | `bottle` *(optional)* | 瓶 (`píng`) | bottle | 12 | Measure-word prop for `一瓶…` in Mandarin Market. |
+| [x] | `table` | 桌子 (`zhuōzi`) | table / desk | 9 | Physical object + spatial contrasts (`…在桌子上`, 上/下/左/右). Distinct from 椅子 (chair). |
+| [x] | `mountain` | 山 (`shān`) | mountain | 9 | Stylized multi-peak mountain prop. |
+| [x] | `rice` | 米饭 (`mǐfàn`) | cooked rice | 12 | Bowl mounded with white rice; used in Mandarin Market. |
+| [x] | `bread` | 面包 (`miànbāo`) | bread | 12 | Loaf or slice of bread; used in Mandarin Market. |
+| [x] | `milk` | 牛奶 (`niúnǎi`) | milk | 12 | Milk carton or white bottle; clearly distinct from 水 (water) and 茶 (tea). |
+| [x] | `egg` | 鸡蛋 (`jīdàn`) | egg | 12 | Single egg or small nest/carton; distinct silhouette. |
+| [x] | `orange` | 橙子 (`chéngzi`) | orange | 12 | Textured orange citrus; distinct in color and silhouette from 苹果 (apple). |
+| [x] | `cup` *(optional)* | 杯 (`bēi`) | cup / glass | 12 | Measure-word prop for `两杯…` in Mandarin Market (distinct from 水/茶 alone). |
+| [x] | `bottle` *(optional)* | 瓶 (`píng`) | bottle | 12 | Measure-word prop for `一瓶…` in Mandarin Market. |
 
 ---
 
@@ -129,4 +129,4 @@ When creating or sourcing models, follow the constraints enforced by [validate.t
    - Meters, Y-up, front facing `+Z` (toward viewer), centered pivot near bottom/center so props fit cleanly on workstation spawn points (`LeftSpawnPoint`, `CenterSpawnPoint`, `RightSpawnPoint` in `main.iwsdk.scene.json`).
    - No embedded English text or labels on textures.
    - 2D and AR must show the same referent (either render 2D thumbnails from the `.glb` models or match silhouettes closely).
-5. **Runtime status note:** 2D shows the rendered cards. AR loads the matching `.glb` lazily for picture prompts and choices, and keeps memory grids and captioned pictures flat ([ADR 0015](adr/0015-original-vocabulary-objects.md)). This is checked in the emulator only; Quest checks are still open.
+5. **Runtime status note:** 2D shows the live model wherever a picture stands alone, to turn by dragging, with the rendered card as its fallback ([ADR 0021](adr/0021-2d-object-viewer.md)). AR loads the matching `.glb` lazily for picture prompts and choices, and keeps memory grids and captioned pictures flat ([ADR 0015](adr/0015-original-vocabulary-objects.md)). This is checked in the emulator only; Quest checks are still open.

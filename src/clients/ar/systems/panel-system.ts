@@ -16,7 +16,7 @@ import {
   VisibilityState,
 } from '@iwsdk/core';
 import type { ArClientContext } from '../../../app/ar-context.js';
-import { ACTIVITY_LABELS, contentRegistry, isPlayable, LESSONS } from '../../../app/lesson-runs.js';
+import { ACTIVITY_LABELS, contentRegistry, earlyIntroductions, isPlayable, LESSONS } from '../../../app/lesson-runs.js';
 import { ROUTES, type BilingualText, type RouteDef, type RouteId } from '../../../app/routes.js';
 import {
   COPY,
@@ -25,6 +25,7 @@ import {
   lessonTitle,
   nextLesson,
   resumeLabel,
+  startedLessons,
   stepPreview,
   TUTORIAL_STATUS,
   tutorialAction,
@@ -339,7 +340,6 @@ export class PanelSystem extends createSystem({}) {
     this.setText('settings-spatial-title', this.label(COPY.spatialMode));
     this.setText('scale-name', AR_COPY.size.zh);
     this.setText('height-name', AR_COPY.height.zh);
-    this.setText('progress-empty', panelText(`${COPY.progressEmpty.zh} ${COPY.progressEmpty.en}`));
     this.setText('progress-device-title', this.label(AR_COPY.thisDevice));
     this.setText('progress-local', panelText(`${COPY.progressLocal.zh} ${COPY.progressLocal.en}`));
     this.setText('btn-locked-home-label', this.label(COPY.backHome));
@@ -521,6 +521,14 @@ export class PanelSystem extends createSystem({}) {
   }
 
   private renderProgress(): void {
+    const context = this.context;
+    const lessons = context ? startedLessons((id) => context.lessonProgress(id)) : [];
+    this.setText(
+      'progress-empty',
+      lessons.length === 0
+        ? panelText(`${COPY.progressEmpty.zh} ${COPY.progressEmpty.en}`)
+        : lessons.map(({ lesson, done, total }) => `${this.label(lessonTitle(lesson))}: ${done} / ${total}`).join('   ·   '),
+    );
     const status = this.context?.tutorial().status ?? 'not-started';
     this.setText('progress-ar', panelText(`${COPY.arTutorial.zh} / ${COPY.arTutorial.en}: ${TUTORIAL_STATUS[status].zh} / ${TUTORIAL_STATUS[status].en}`));
   }
@@ -681,7 +689,9 @@ export class PanelSystem extends createSystem({}) {
     if (this.resultRecorded || !step || !context || !lesson) return;
     this.resultRecorded = true;
     const before = lessonStatus(lesson, context.lessonProgress(lesson.id));
-    context.completeStep(lesson, step.stepId);
+    const authored = lesson.steps.find((s) => s.id === step.stepId);
+    const introduced = this.activities?.view()?.result?.introduced ?? [];
+    context.completeStep(lesson, step.stepId, authored ? earlyIntroductions(authored, introduced) : []);
     this.lessonFinished = before !== 'completed' && lessonStatus(lesson, context.lessonProgress(lesson.id)) === 'completed';
   }
 

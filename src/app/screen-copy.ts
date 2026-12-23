@@ -4,14 +4,14 @@
 // English second; no English inside an activity's exercise area.
 
 import type { Lesson, LessonStep } from '../content/schema.js';
-import { contentRegistry, stepConcepts } from './lesson-runs.js';
+import { contentRegistry, LESSONS, stepConcepts } from './lesson-runs.js';
 import type { BilingualText } from './routes.js';
-import { emptyLessonProgress, type LessonProgress, type LessonStatus, lessonStatus } from '../core/curriculum/lesson-progress.js';
+import { completedSteps, emptyLessonProgress, type LessonProgress, type LessonStatus, lessonStatus } from '../core/curriculum/lesson-progress.js';
 import type { OnboardingStatus } from '../shared/storage/onboarding.js';
 
-const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四'];
 
-/** "第一天" for day 1 (Arabic numerals past ten). */
+/** "第一天" for day 1 (Arabic numerals past fourteen). */
 export const dayZh = (day: number): string => `第${DAY_ZH[day] ?? day}天`;
 
 /** A lesson's card title: 第一天 · 你好 / Day 1. */
@@ -30,17 +30,42 @@ export const stepPreview = (step: LessonStep): string =>
     .map((id) => contentRegistry.exercise(id).hanzi)
     .join(' ');
 
-/** The first lesson, in day order, that is not completed (Home's primary action). */
+/**
+ * Home's primary action (ADR 0020): the lesson the learner used last, or the
+ * next unfinished one after it once that is completed. A new learner starts at
+ * the first lesson. Null when every lesson is completed.
+ */
 export function nextLesson(
   lessons: readonly Lesson[],
   progressOf: (lessonId: string) => LessonProgress | undefined,
 ): { lesson: Lesson; status: LessonStatus } | null {
-  for (const lesson of lessons) {
-    const status = lessonStatus(lesson, progressOf(lesson.id) ?? emptyLessonProgress(lesson.id));
-    if (status !== 'completed') return { lesson, status };
-  }
-  return null;
+  let last = 0;
+  let lastUsed = -Infinity;
+  const entries = lessons.map((lesson, i) => {
+    const progress = progressOf(lesson.id) ?? emptyLessonProgress(lesson.id);
+    const used = progress.updatedAt === null ? -Infinity : Date.parse(progress.updatedAt);
+    if (used > lastUsed) [last, lastUsed] = [i, used];
+    return { lesson, status: lessonStatus(lesson, progress) };
+  });
+  return [...entries.slice(last), ...entries.slice(0, last)].find((entry) => entry.status !== 'completed') ?? null;
 }
+
+export interface LessonSummary {
+  lesson: Lesson;
+  status: LessonStatus;
+  done: number;
+  total: number;
+}
+
+/** Every lesson with its saved state, in day order (Progress). */
+export const lessonSummaries = (progressOf: (lessonId: string) => LessonProgress | undefined): LessonSummary[] =>
+  LESSONS.map((lesson) => {
+    const progress = progressOf(lesson.id) ?? emptyLessonProgress(lesson.id);
+    return { lesson, status: lessonStatus(lesson, progress), done: completedSteps(lesson, progress), total: lesson.steps.length };
+  });
+
+export const startedLessons = (progressOf: (lessonId: string) => LessonProgress | undefined): LessonSummary[] =>
+  lessonSummaries(progressOf).filter((entry) => entry.status !== 'not-started');
 
 /** "继续第一天 / Resume Day 1" or "开始第一天 / Start Day 1". */
 export function resumeLabel(next: { lesson: Lesson; status: LessonStatus }): BilingualText {
@@ -71,7 +96,7 @@ export const COPY = {
   menu: { zh: '菜单', en: 'Menu' },
   foundations: { zh: '入门学习', en: 'Foundations' },
   allLessons: { zh: '所有课程', en: 'All lessons' },
-  homeDraft: { zh: '第一周，第一到八天（草稿）。', en: 'Week 1, Days 1-8 (draft).' },
+  homeDraft: { zh: '第一周和第二周，第一到十四天（草稿）。', en: 'Weeks 1 and 2, Days 1-14 (draft).' },
   draftNotice: { zh: '草稿内容：尚未审核。', en: 'Draft content: not yet reviewed.' },
   spatial: { zh: '空间学习', en: 'Spatial Training' },
   arTutorial: { zh: '空间教程', en: 'AR tutorial' },

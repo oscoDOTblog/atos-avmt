@@ -2,16 +2,19 @@
 // 入门学习 / Foundations (docs/V1_IMPLEMENTATION.md §2.2). The draft Week 1
 // (Days 1–8) lessons. A lesson is played as its steps in order (Start,
 // Resume or Replay); each step can also be played on its own. A completed
-// step is saved as the lesson's checkpoint (ADR 0013). Lessons are not
-// locked while the content is draft.
+// step is saved as the lesson's checkpoint (ADR 0013). Every lesson is open;
+// words a learner has not met are introduced before the step that asks about
+// them (ADR 0020).
 import { computed, nextTick, onMounted, ref, shallowRef } from 'vue';
 import {
   ACTIVITY_LABELS,
   LESSONS,
   contentRegistry,
+  earlyIntroductions,
   isPlayable,
   localDate,
-  planRun,
+  metConcepts,
+  planStep,
   type PlannedRun,
 } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
@@ -41,6 +44,8 @@ interface Active {
   lesson: Lesson;
   step: LessonStep;
   run: PlannedRun;
+  /** While unmet words are introduced: the step's own run, which follows. */
+  then: PlannedRun | null;
   key: string;
   /** In a lesson run: the steps still to play after this one. */
   queue: string[] | null;
@@ -80,27 +85,38 @@ function nextStep(): void {
 function start(lesson: Lesson, step: LessonStep, queue: string[] | null = null): void {
   const key = stepKey(lesson.id, step.id);
   const attempt = recordStart(key);
-  const run = planRun(lesson, step, {
+  const context = {
     profileId: dataState.value.profile?.id ?? 'temporary',
     localDate: localDate(new Date()),
     attempt,
     mode: '2d',
-  });
+  } as const;
+  const { introduction, run } = planStep(lesson, step, context, metConcepts((id) => dataState.value.lessons[id]));
   result.value = null;
   lessonFinished.value = false;
   runNumber.value++;
-  active.value = { lesson, step, run, key, queue };
+  active.value = introduction
+    ? { lesson, step, run: { kind: 'discovery', config: introduction }, then: run, key, queue }
+    : { lesson, step, run, then: null, key, queue };
   void focusHeading();
 }
 
 function finished(outcome: ActivityResult | null): void {
   const current = active.value;
   if (!current) return;
+  if (current.then && outcome?.status === 'completed') {
+    // The words are introduced: save that and go straight on to the step.
+    void data.recordIntroduced(current.lesson.id, earlyIntroductions(current.step, outcome.introduced));
+    active.value = { ...current, run: current.then, then: null };
+    runNumber.value++;
+    void focusHeading();
+    return;
+  }
   if (outcome) recordResult(current.key, outcome);
   if (outcome?.status === 'completed') {
     const before = statusOf(current.lesson);
     // Updates the checkpoint at once; the save itself finishes in the background.
-    void data.completeStep(current.lesson, current.step.id);
+    void data.completeStep(current.lesson, current.step.id, earlyIntroductions(current.step, outcome.introduced));
     lessonFinished.value = before !== 'completed' && statusOf(current.lesson) === 'completed';
     result.value = outcome;
   } else {
@@ -186,7 +202,7 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
 
     <template v-else>
       <h1 ref="heading" tabindex="-1" class="activity-title">
-        <Bi :text="ACTIVITY_LABELS[active.step.activityId]" />
+        <Bi :text="ACTIVITY_LABELS[active.then ? 'object-discovery' : active.step.activityId]" />
       </h1>
 
       <div v-if="result" class="card result" data-testid="activity-result" :data-status="result.status">
@@ -213,7 +229,7 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
 
       <template v-else>
         <SelectionActivity v-if="active.run.kind === 'selection'" :key="`s${runNumber}`" :config="active.run.config" @finished="finished" />
-        <DiscoveryActivity v-else-if="active.run.kind === 'discovery'" :key="`d${runNumber}`" :config="active.run.config" @finished="finished" />
+        <DiscoveryActivity v-else-if="active.run.kind === 'discovery'" :key="`d${runNumber}`" :config="active.run.config" :traces="active.run.traces" @finished="finished" />
         <WritingActivity v-else-if="active.run.kind === 'writing'" :key="`w${runNumber}`" :plan="active.run" @finished="finished" />
         <MemoryActivity v-else-if="active.run.kind === 'memory'" :key="`m${runNumber}`" :config="active.run.config" @finished="finished" />
       </template>

@@ -51,7 +51,17 @@ describe('import boundaries', () => {
   });
 
   it('the web client never imports the AR client or the XR engine', () => {
-    expect(violations('clients/web', /clients\/ar|\.\.\/ar\/|^(three|@iwsdk\/|virtual:iwsdk)/)).toEqual([]);
+    // Three.js alone is allowed in the 3D object viewer (ADR 0021).
+    const viewer = 'clients/web/viewer/object-viewer.ts';
+    const found = violations('clients/web', /clients\/ar|\.\.\/ar\/|^(three|@iwsdk\/|virtual:iwsdk)/);
+    expect(found.filter((line) => !line.startsWith(`${viewer} -> three`))).toEqual([]);
+  });
+
+  it('the 3D object viewer is only ever loaded dynamically', () => {
+    const importers = files(src).filter((path) => /object-viewer\.js/.test(readFileSync(path, 'utf8')));
+    expect(importers.map((path) => relative(src, path))).toEqual(['clients/web/viewer/ObjectStage.vue', 'clients/web/viewer/ObjectView.vue']);
+    const lines = importers.flatMap((path) => readFileSync(path, 'utf8').split('\n')).filter((line) => line.includes('object-viewer.js'));
+    expect(lines.every((line) => /^import type /.test(line) || /await import\(/.test(line)), lines.join('\n')).toBe(true);
   });
 
   it('the AR client never imports the web client', () => {

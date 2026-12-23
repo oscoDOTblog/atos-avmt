@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { findStep, planRun } from '../../src/app/lesson-runs';
+import { findStep, LESSONS, planRun, planTrace } from '../../src/app/lesson-runs';
 import {
   AUTO_HINT_AFTER,
   currentItem,
@@ -50,6 +50,13 @@ function writeAll(state: StrokeMasterState): StrokeMasterState {
 }
 
 describe('Stroke Master: learn steps', () => {
+  it('with traceOnly, ends after the trace and leaves recall for later (ADR 0022)', () => {
+    let s = startStrokeMaster({ ...config(true), traceOnly: true, items: [ITEMS[0]] }, at());
+    s = act(writeAll(act(s, { type: 'watched' })), { type: 'continue' });
+    expect(s.result).toMatchObject({ status: 'completed', introduced: [{ conceptId: ITEMS[0].conceptId, skill: 'writing' }] });
+    expect(s.result?.evidence).toEqual([expect.objectContaining({ assisted: true })]);
+  });
+
   it('observes, traces (assisted, introduces writing), then recalls (independent)', () => {
     let s = startStrokeMaster(config(true), at());
     expect(s.phase).toBe('observe');
@@ -183,17 +190,38 @@ describe('Stroke Master: recall and hints', () => {
 describe('writing run plans', () => {
   const context = { profileId: 'p', localDate: '2026-12-03', attempt: 0, mode: '2d' as const };
 
-  it('plans Day 1 writing as guided 一二三 with stroke data', () => {
+  it('plans Day 1 writing as 一二三 from memory, with stroke data', () => {
     const found = findStep('lesson.foundations-01', 'd1-write')!;
     const run = planRun(found.lesson, found.step, context);
     expect(run.kind).toBe('writing');
     if (run.kind !== 'writing') return;
-    expect(run.config).toMatchObject({ guided: true, purpose: 'learn', introduces: ['writing'] });
+    expect(run.config).toMatchObject({ guided: false, purpose: 'practice', introduces: [] });
     expect(run.characters.map((c) => c.conceptId)).toEqual(['vocab.one', 'vocab.two', 'vocab.three']);
     for (const c of run.characters) {
       const data: unknown = JSON.parse(readFileSync(join('public', c.strokes), 'utf8'));
       expect(isCharacterStrokes(data)).toBe(true);
     }
+  });
+
+  it('traces every writable character in the step that introduces its word, before it is asked from memory (ADR 0022)', () => {
+    const traced: string[] = [];
+    for (const lesson of LESSONS) {
+      for (const step of lesson.steps) {
+        const run = planRun(lesson, step, context);
+        if (run.kind === 'writing') for (const c of run.characters) expect(traced, step.id).toContain(c.conceptId);
+        if (run.kind !== 'discovery') continue;
+        expect(run.config.introduces).not.toContain('writing');
+        expect(run.traces?.map((t) => t.conceptId)).toEqual(run.config.traces);
+        for (const { conceptId } of run.traces ?? []) {
+          expect(run.config.conceptIds).toContain(conceptId);
+          const trace = planTrace(run.config, run.traces!, conceptId);
+          expect(trace).toMatchObject({ characters: [{ conceptId }], config: { guided: true, traceOnly: true, introduces: ['writing'] } });
+          traced.push(conceptId);
+        }
+      }
+    }
+    expect(traced).toHaveLength(19);
+    expect(new Set(traced).size).toBe(19);
   });
 
   it('plans the Day 8 writing review as recall of all 11 writable characters', () => {

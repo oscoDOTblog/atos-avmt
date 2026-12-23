@@ -4,7 +4,7 @@
 // audio prompts take the deterministic "audio unavailable" path (pinyin
 // fallback, answers counted as assisted). Simulated input only.
 import { expect, test, type Page } from '@playwright/test';
-import { navigate, skipWelcome } from './helpers';
+import { meetWeek1, navigate, nextWord, skipWelcome } from './helpers';
 
 const GLOSSES = ['hello', 'apple', 'water', 'book', 'cat', 'dog', 'tea', 'banana', 'chair', 'three', 'person', 'mouth', 'radical'];
 
@@ -17,6 +17,7 @@ test.beforeEach(async ({ page }) => {
     if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
   });
   await skipWelcome(page);
+  await meetWeek1(page);
   await navigate(page, 'foundations');
   await expect(page.getByTestId('foundations-screen')).toBeVisible();
 });
@@ -40,16 +41,14 @@ async function answer(page: Page, correct: boolean): Promise<void> {
 
 /** Plays a selection step to the end; the first `wrong` questions start with a miss. */
 async function playSelection(page: Page, questions: number, wrong = 0): Promise<void> {
-  if (await page.getByTestId('activity-demo').isVisible()) {
-    await expectNoEnglish(page, 'selection-activity');
-    await page.getByTestId('activity-start').click();
-  }
+  // Every activity starts with a real question (ADR 0023).
+  await expect(page.getByTestId('activity-demo')).toHaveCount(0);
   for (let i = 0; i < questions; i++) {
     if (i < wrong) {
       await answer(page, false);
       await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'correction');
       await expect(page.locator('.option--wrong .option__mark--no')).toHaveCount(1);
-      await page.locator('.option--correct').click();
+      await expect(page.locator('.option--correct')).toHaveCount(1);
     } else {
       await answer(page, true);
     }
@@ -60,11 +59,12 @@ async function playSelection(page: Page, questions: number, wrong = 0): Promise<
   await expect(page.getByTestId('activity-result')).toBeVisible();
 }
 
-test('Foundations lists Week 1 (Days 1–8) with every step playable in 2D', async ({ page }) => {
+test('Foundations lists Weeks 1 and 2 (Days 1–14) with every step playable in 2D', async ({ page }) => {
   await expect(page.getByTestId('draft-notice')).toBeVisible();
-  for (const day of [1, 2, 3, 4, 5, 6, 7, 8]) await expect(page.getByTestId(`lesson-${day}`)).toBeVisible();
+  for (let day = 1; day <= 14; day++) await expect(page.getByTestId(`lesson-${day}`)).toBeVisible();
   await expect(page.getByTestId('step-d4-learn-a')).toBeEnabled();
   await expect(page.getByTestId('step-d8-smash-b')).toBeEnabled();
+  await expect(page.getByTestId('step-d14-write')).toBeEnabled();
   await expect(page.getByTestId('step-d1-objects')).toBeEnabled();
   // M3: Stroke Master, Memory Chamber and Number Order are playable.
   for (const step of ['d1-write', 'd7-write', 'd8-write', 'd2-memory', 'd3-number-order']) await expect(page.getByTestId(`step-${step}`)).toBeEnabled();
@@ -129,7 +129,7 @@ test('Day 5 discovery shows the rendered object, and the old picture if it canno
   await expect(picture).toHaveAttribute('src', /assets\/cards\/sun\.png$/);
   await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(256);
   await page.route('**/assets/cards/moon.png', (route) => route.abort());
-  await page.getByTestId('discovery-next').click();
+  await nextWord(page);
   await expect(picture).toHaveAttribute('src', /assets\/images\/moon\.webp$/);
 });
 
@@ -141,16 +141,16 @@ test('Day 4 discovery shows the dtp-manny picture and the radical variant form',
   await expect(picture).toHaveAttribute('src', /assets\/images\/person\.webp$/);
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
   await expectNoEnglish(page, 'discovery-activity');
-  await page.getByTestId('discovery-next').click();
+  await nextWord(page);
   await expect(page.getByTestId('discovery-hanzi')).toHaveText('口');
   await expect(page.getByTestId('discovery-variants')).toHaveCount(0);
 });
 
-test('Sound Hunt: demo, correction after a miss, independent score excludes assisted answers', async ({ page }) => {
+test('Sound Hunt: no demo, correction after a miss, independent score excludes assisted answers', async ({ page }) => {
   await page.getByTestId('step-d1-sound-hunt').click();
-  await expect(page.getByTestId('activity-demo')).toBeVisible();
-  await expect(page.locator('.option--demo')).toHaveCount(1);
-  await page.getByTestId('activity-start').click();
+  // It starts with a real question, not a demonstration.
+  await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
+  await expect(page.getByTestId('activity-demo')).toHaveCount(0);
   // No voice: the prompt falls back to pinyin and the answer counts as assisted.
   await expect(page.getByTestId('prompt-fallback')).toBeVisible();
   await playSelection(page, 6, 1);
@@ -159,7 +159,6 @@ test('Sound Hunt: demo, correction after a miss, independent score excludes assi
 
 test('Character Smash uses Hanzi options; picture prompts give independent evidence', async ({ page }) => {
   await page.getByTestId('step-d1-character-smash').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('activity-option').first().locator('.option__hanzi')).toBeVisible();
   const kinds = new Set<string>();
   let independent = 0;
@@ -177,7 +176,6 @@ test('Character Smash uses Hanzi options; picture prompts give independent evide
 
 test('Number Rush shows quantities or audio and written numbers 1–3', async ({ page }) => {
   await page.getByTestId('step-d1-number-rush').click();
-  await page.getByTestId('activity-start').click();
   for (let i = 0; i < 6; i++) {
     await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
     const prompt = page.getByTestId('activity-prompt');
@@ -226,7 +224,6 @@ test('pinyin stays hidden until the pinyin hint; hinted answers are assisted (AD
 
   // Sound Hunt: the hinted first answer is assisted; the rest are independent.
   await page.getByTestId('step-d1-sound-hunt').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
   await expect(page.getByTestId('prompt-fallback')).toHaveCount(0);
   await page.getByTestId('activity-pinyin').click();
@@ -243,7 +240,6 @@ test('pinyin stays hidden until the pinyin hint; hinted answers are assisted (AD
 
 test('Character Smash shows option pinyin only after the pinyin hint', async ({ page }) => {
   await page.getByTestId('step-d1-character-smash').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
   await expect(page.getByTestId('option-pinyin')).toHaveCount(0);
   await page.getByTestId('activity-pinyin').click();
@@ -256,7 +252,6 @@ test('Character Smash shows option pinyin only after the pinyin hint', async ({ 
 
 test('hint hides distractors; pause blocks input; exit asks first and returns to the list', async ({ page }) => {
   await page.getByTestId('step-d2-sound-hunt').click();
-  await page.getByTestId('activity-start').click();
   await expect(page.getByTestId('selection-activity')).toHaveAttribute('data-phase', 'answering');
   await expect(page.locator('.option:not(.option--hidden)')).toHaveCount(4);
   await page.getByTestId('activity-hint').click();
@@ -300,7 +295,7 @@ test('a missing render falls back to the original picture or emoji', async ({ pa
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
 });
 
-test('Day 2 uses all five matching cards without requesting 3D assets', async ({ page }) => {
+test('Day 2 uses all five matching cards; each word loads its own model once (ADR 0021)', async ({ page }) => {
   const models: string[] = [];
   page.on('request', (r) => { if (r.url().endsWith('.glb')) models.push(r.url()); });
   await page.getByTestId('step-d2-objects').click();
@@ -308,7 +303,8 @@ test('Day 2 uses all five matching cards without requesting 3D assets', async ({
   for (const key of ['cat', 'dog', 'tea', 'banana', 'chair']) {
     await expect(picture).toHaveJSProperty('src', new URL(`/assets/cards/${key}.png`, page.url()).href);
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(256);
+    await expect(page.getByTestId('object-stage').getByTestId('object-view')).toHaveAttribute('data-ready', 'true');
     await page.getByTestId('discovery-next').click();
   }
-  expect(models).toEqual([]);
+  expect(models.map((url) => new URL(url).pathname)).toEqual(['cat', 'dog', 'tea', 'banana', 'chair'].map((key) => `/assets/models/${key}.glb`));
 });

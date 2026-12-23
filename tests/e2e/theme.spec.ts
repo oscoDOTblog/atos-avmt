@@ -3,7 +3,7 @@
 // element meets WCAG AA contrast (4.5:1) against its rendered background in
 // both schemes. Simulated browser only; real-display review is still manual.
 import { expect, test, type Page } from '@playwright/test';
-import { navigate, SAVE_DEBOUNCE_MS, skipWelcome } from './helpers';
+import { meetWeek1, navigate, SAVE_DEBOUNCE_MS, skipWelcome } from './helpers';
 
 interface ContrastFailure {
   text: string;
@@ -151,6 +151,7 @@ for (const scheme of SCHEMES) {
       });
       test.setTimeout(60_000);
       await skipWelcome(page);
+      await meetWeek1(page);
       await chooseScheme(page, scheme);
       await page.getByTestId(`appearance-${mode}`).check();
       await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
@@ -161,7 +162,7 @@ for (const scheme of SCHEMES) {
         if (route === 'tutorial') await page.getByTestId('tutorial-begin').click();
         results[route] = await lowContrast(page);
       }
-      // Activity states (M2): discovery card, demo, correction and feedback.
+      // Activity states (M2): discovery card, question, correction and feedback.
       await navigate(page, 'foundations');
       await page.getByTestId('step-d1-objects').click();
       await expect(page.locator('[data-inspected="true"]')).toBeVisible();
@@ -170,8 +171,6 @@ for (const scheme of SCHEMES) {
       results['exit-confirm'] = await lowContrast(page);
       await page.getByTestId('exit-leave').click();
       await page.getByTestId('step-d1-character-smash').click();
-      results['smash-demo'] = await lowContrast(page);
-      await page.getByTestId('activity-start').click();
       const activity = page.getByTestId('selection-activity');
       await expect(activity).toHaveAttribute('data-phase', 'answering');
       await page.getByTestId('activity-pinyin').click(); // option pinyin is checked too (ADR 0007)
@@ -179,8 +178,11 @@ for (const scheme of SCHEMES) {
       await page.locator(`.option:not([data-concept="${target}"])`).first().click();
       await expect(activity).toHaveAttribute('data-phase', 'correction');
       results['smash-correction'] = await lowContrast(page);
-      await page.locator('.option--correct').click();
-      await expect(page.getByTestId('activity-feedback')).toBeVisible();
+      await page.getByTestId('activity-continue').click();
+      await expect(activity).toHaveAttribute('data-phase', 'answering');
+      const next = await page.getByTestId('activity-prompt').getAttribute('data-concept');
+      await page.locator(`.option[data-concept="${next}"]`).click();
+      await expect(activity).toHaveAttribute('data-phase', 'feedback');
       results['smash-feedback'] = await lowContrast(page);
       await page.getByTestId('activity-pause').click();
       results.paused = await lowContrast(page);

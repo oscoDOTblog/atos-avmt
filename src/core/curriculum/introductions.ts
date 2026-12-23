@@ -1,9 +1,11 @@
 // What a learner has been introduced to before each lesson step
 // (docs/CONTENT_GUIDE.md §2.1, §4.2): everything introduced by the lesson's
-// transitive prerequisites plus earlier steps of the same lesson. Used by the
-// content validator and to build activity eligibility until learner progress
-// is persisted (M4).
+// transitive prerequisites plus earlier steps of the same lesson. That is the
+// authored plan, used by the content validator and as the upper limit of what a
+// step may use. Lessons are open in any order (ADR 0020), so what one learner
+// has actually met comes from their saved progress.
 import { conceptSkillKey, type ConceptSkillRef } from '../learning.js';
+import type { LessonProgress } from './lesson-progress.js';
 
 export interface LessonOutline {
   id: string;
@@ -38,4 +40,21 @@ export function knownBeforeSteps(lessons: readonly LessonOutline[]): Map<string,
     knownAfter.set(lesson.id, known);
   }
   return before;
+}
+
+/** The concept-skill keys this learner has been introduced to, in any lesson order. */
+export function metByLearner(
+  lessons: readonly LessonOutline[],
+  progressOf: (lessonId: string) => Readonly<LessonProgress> | undefined,
+): Set<string> {
+  const met = new Set<string>();
+  for (const lesson of lessons) {
+    const progress = progressOf(lesson.id);
+    if (!progress) continue;
+    for (const step of lesson.steps) {
+      if (progress.completedStepIds.includes(step.id)) step.introduces.forEach((ref) => met.add(conceptSkillKey(ref)));
+    }
+    progress.introduced?.forEach((key) => met.add(key));
+  }
+  return met;
 }

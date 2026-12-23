@@ -25,7 +25,8 @@ import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
 import ConceptVisual from './ConceptVisual.vue';
 
-const props = defineProps<{ plan: WritingPlan }>();
+/** `within`: this trace is part of another activity, whose progress it shows (ADR 0022). */
+const props = defineProps<{ plan: WritingPlan; within?: { current: number; total: number } }>();
 const emit = defineEmits<{ finished: [result: ActivityResult | null] }>();
 const { prompts, audio, assetUrl, dataState } = useWeb();
 
@@ -174,7 +175,9 @@ onMounted(async () => {
     state.value = startStrokeMaster({ ...props.plan.config, surface: 'screen', items }, now());
   } catch (error) {
     console.error('[AVMT] stroke data', error);
-    failed.value = true;
+    // Inside another activity the learner simply moves on.
+    if (props.within) emit('finished', null);
+    else failed.value = true;
   }
 });
 
@@ -197,8 +200,8 @@ onBeforeUnmount(() => {
   <p v-else-if="!state" class="card muted" data-testid="writing-loading">加载中… / Loading…</p>
   <ActivityFrame
     v-else-if="item && concept"
-    :current="state.index + 1"
-    :total="state.order.length"
+    :current="within?.current ?? state.index + 1"
+    :total="within?.total ?? state.order.length"
     :paused="paused"
     can-replay
     :can-hint="phase === 'recall' && !state.hints.includes('outline')"
@@ -214,7 +217,7 @@ onBeforeUnmount(() => {
   >
     <div class="writing" :data-phase="phase" :data-accepted="accepted" :data-concept="item.conceptId" :data-character="item.template.character" data-testid="writing-activity">
       <div class="writing__prompt" data-testid="writing-prompt">
-        <ConceptVisual :concept="concept" />
+        <ConceptVisual turnable :concept="concept" />
         <button
           type="button"
           class="prompt__sound writing__sound"
@@ -306,8 +309,15 @@ onBeforeUnmount(() => {
 }
 
 .writing__sound {
+  flex: none;
   width: 72px;
   height: 72px;
+}
+
+/* A row fits its content, so an object needs its own width here. */
+.writing__prompt :deep(.visual--turnable) {
+  flex: none;
+  width: 132px;
 }
 
 .writing :deep(.pad) {

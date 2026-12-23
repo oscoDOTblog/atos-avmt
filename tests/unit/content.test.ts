@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import cards from '../../src/content/data/card-manifest.json';
 import objects from '../../src/content/data/object-manifest.json';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,15 +19,18 @@ const vocab = (s: ContentSource, id: string) => s.vocabulary.find((v) => v.id ==
 const asset = (s: ContentSource, id: string) => s.assets.find((a) => a.id === id) as AssetRecord;
 const lesson = (s: ContentSource, day: number) => s.lessons.find((l) => l.day === day) as Lesson;
 
+const WEEK2 = CONTENT.vocabulary.filter((v) => v.tags.includes('week-2')).map((v) => v.id.slice('vocab.'.length));
 const inPublic = (path: string) => existsSync(join(process.cwd(), 'public', path));
 
-describe('authored catalog (Week 1 draft)', () => {
-  it('has no errors and no missing assets; draft items are pending', () => {
+describe('authored catalog (Weeks 1 and 2, draft)', () => {
+  // 零 and the Week 2 words wait for their clips (`npm run content:audio` on the owner's machine). Once they are there, empty this list.
+  const MISSING = ['zero', ...WEEK2].map((key) => `audio.${key}`);
+
+  it('has no errors and only the known missing assets; draft items are pending', () => {
     const issues = validateContent(CONTENT, { fileExists: inPublic });
     expect(issues.filter((i) => i.level === 'error')).toEqual([]);
-    expect(new Set(issues.filter((i) => i.level === 'pending').map((i) => i.code))).toEqual(
-      new Set(['NOT_APPROVED']),
-    );
+    const pending = issues.filter((i) => i.level === 'pending');
+    expect(pending.filter((i) => i.code !== 'NOT_APPROVED').map((i) => i.id).sort()).toEqual([...MISSING].sort());
   });
 
   it('fails release validation while content is unreviewed', () => {
@@ -36,8 +40,10 @@ describe('authored catalog (Week 1 draft)', () => {
   it('covers the Week 1 plan', () => {
     const hanzi = CONTENT.vocabulary.map((v) => v.hanzi);
     for (const word of ['你好', '苹果', '水', '书', '一', '二', '三', '猫', '狗', '茶', '香蕉', '椅子', '四', '五', '六', '七', '八', '九', '十']) expect(hanzi).toContain(word);
-    expect(CONTENT.lessons.map((l) => l.day).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(CONTENT.characters.filter((c) => c.writingEnabled).map((c) => c.hanzi)).toEqual(['一', '二', '三', '十', '人', '口', '日', '月', '木', '大', '小']);
+    expect(CONTENT.lessons.map((l) => l.day).sort()).toEqual(expect.arrayContaining([1, 2, 3, 4, 5, 6, 7, 8]));
+    const writable = CONTENT.characters.filter((c) => c.writingEnabled).map((c) => c.hanzi);
+    expect(writable).toEqual(expect.arrayContaining(['一', '二', '三', '十', '人', '口', '日', '月', '木', '大', '小']));
+    expect(writable).toHaveLength(19);
   });
 
   it('includes every dtp-manny V1 card with its picture and variant forms', () => {
@@ -70,8 +76,39 @@ describe('authored catalog (Week 1 draft)', () => {
     expect(new Set(asked)).toEqual(new Set(week1));
     const writing = review.steps.find((s) => s.activityId === 'stroke-master');
     expect(writing?.practices.map((r) => r.conceptId).sort()).toEqual(
-      CONTENT.vocabulary.filter((v) => v.skills.includes('writing')).map((v) => v.id).sort(),
+      CONTENT.vocabulary.filter((v) => v.skills.includes('writing') && !v.tags.includes('week-2')).map((v) => v.id).sort(),
     );
+  });
+
+  it('covers the Week 2 plan, and Day 14 reviews each of its concepts once (ADR 0024)', () => {
+    expect(CONTENT.lessons.map((l) => l.day)).toEqual([...Array(14).keys()].map((i) => i + 1));
+    const words = CONTENT.vocabulary.filter((v) => v.tags.includes('week-2'));
+    expect(words.map((v) => v.hanzi).join(' ')).toBe(
+      '上 下 左 右 桌子 山 吃 喝 看 听 拿 放 开 关 红色 蓝色 绿色 黄色 黑色 白色 米饭 面包 牛奶 鸡蛋 橙子 个 杯 瓶 本 两 我 你 老师 学生 要 喜欢 谢谢 再见',
+    );
+    const introduced = CONTENT.lessons.filter((l) => l.day >= 9).flatMap((l) => l.steps.flatMap((s) => s.introduces.filter((r) => r.skill === 'listening').map((r) => r.conceptId)));
+    expect([...introduced].sort()).toEqual(words.map((v) => v.id).sort());
+    const review = lesson(CONTENT as ContentSource, 14);
+    expect(review.steps.every((s) => s.introduces.length === 0 && s.purpose === 'review')).toBe(true);
+    const scored = review.steps.filter((s) => s.activityId !== 'stroke-master');
+    for (const step of scored) expect(step.questionCount, step.id).toBe(step.practices.length);
+    expect(scored.flatMap((s) => s.practices.map((r) => r.conceptId)).sort()).toEqual(words.map((v) => v.id).sort());
+    const writing = review.steps.find((s) => s.activityId === 'stroke-master');
+    expect(writing?.practices.map((r) => r.conceptId).sort()).toEqual(words.filter((v) => v.skills.includes('writing')).map((v) => v.id).sort());
+  });
+
+  it('keeps left and right, and the colours, as cards that cannot be turned', () => {
+    const view = createRegistry(CONTENT);
+    for (const key of ['left', 'right', 'red', 'blue', 'green', 'yellow', 'black', 'white']) {
+      expect(view.exercise(`vocab.${key}`)).toMatchObject({ image: `/assets/cards/${key}.png` });
+      expect(view.exercise(`vocab.${key}`).model, key).toBeUndefined();
+      const bytes = readFileSync(join(process.cwd(), 'public/assets/cards', `${key}.png`));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(cards[key as keyof typeof cards].cardSha256);
+    }
+  });
+
+  it('gives every new word a step at most eight long, which the AR panel can show', () => {
+    for (const l of CONTENT.lessons) expect(l.steps.length, l.id).toBeLessThanOrEqual(8);
   });
 
   it('never offers confusable concepts as each other\'s options', () => {
@@ -84,7 +121,9 @@ describe('authored catalog (Week 1 draft)', () => {
         if (!(SELECTION_ACTIVITIES as readonly string[]).includes(step.activityId)) continue;
         const activityId = step.activityId as SelectionActivityId;
         const skill = SELECTION_RULES[activityId].skill;
-        const eligible = facts.filter((f) => known.get(stepKey(lesson.id, step.id))?.has(conceptSkillKey({ conceptId: f.id, skill }))).map((f) => f.id);
+        const eligible = facts
+          .filter((f) => known.get(stepKey(lesson.id, step.id))?.has(conceptSkillKey({ conceptId: f.id, skill })) && (!step.contrast || step.practices.some((r) => r.conceptId === f.id)))
+          .map((f) => f.id);
         for (const seed of [1, 2, 3, 4, 5]) {
           const run = generateSelectionQuestions(
             { runId: 't', seed, activityId, purpose: step.purpose, mode: '2d', eligibleConceptIds: eligible, targetConceptIds: step.practices.map((r) => r.conceptId), difficulty: step.difficulty ?? 0, questionCount: step.questionCount ?? 5, demo: true },
@@ -129,6 +168,7 @@ describe('validator rules', () => {
     const s = clone();
     delete vocab(s, 'vocab.cat').modelId;
     delete vocab(s, 'vocab.cat').imageId;
+    delete vocab(s, 'vocab.cat').cardId;
     expect(codes(s)).toContain('NO_VISUAL');
   });
 
@@ -201,7 +241,7 @@ describe('content registry views', () => {
     for (const v of CONTENT.vocabulary) {
       const view = registry.exercise(v.id);
       const present = (id?: string) => CONTENT.assets.find((a) => a.id === id)?.status === 'present';
-      const extra = v.quantity ? ['quantity'] : present(v.cardId) || present(v.imageId) ? ['image'] : present(v.demonstrationId) ? ['demonstration'] : ['placeholder'];
+      const extra = v.quantity !== undefined ? ['quantity'] : present(v.cardId) || present(v.imageId) ? ['image'] : present(v.demonstrationId) ? ['demonstration'] : ['placeholder'];
       if (present(v.cardId) && present(v.imageId)) extra.push('fallbackImage');
       if (present(v.modelId)) extra.push('model');
       if (present(v.audioId)) extra.push('audio');
@@ -235,10 +275,11 @@ describe('content registry views', () => {
 
   it('ships adopted studies unchanged from art/vocabulary, with the old picture as fallback', () => {
     const adopted = ['sun', 'moon', 'fire', 'tree', 'rain', 'horse', 'bird', 'door', 'knife', 'bow', 'clothing', 'shell', 'silk'];
+    const week2 = ['table', 'mountain', 'rice', 'bread', 'milk', 'egg', 'orange', 'cup', 'bottle'];
     const read = (path: string) => readFileSync(join(process.cwd(), path));
-    for (const key of adopted) {
+    for (const key of [...adopted, ...week2]) {
       const view = registry.exercise(`vocab.${key}`);
-      expect(view.fallbackImage).toBe(`/assets/images/${key}.webp`);
+      expect(view.fallbackImage).toBe(adopted.includes(key) ? `/assets/images/${key}.webp` : undefined);
       expect(read(`public${view.model}`).equals(read(`art/vocabulary/${key}/${key}.glb`)), key).toBe(true);
       expect(read(`public${view.image}`).equals(read(`art/vocabulary/${key}/${key}.png`)), key).toBe(true);
     }

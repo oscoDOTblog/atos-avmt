@@ -2,6 +2,7 @@
 
 - **Status:** Accepted, 2026-12-04. Decision 5 (no locks yet) is the owner's decision of 2026-12-04.
 - **Milestone:** M3
+- **Changed by:** [ADR 0020](0020-open-lesson-order.md), which replaces decisions 5 and 6
 
 ## Context
 

@@ -21,12 +21,12 @@ IWSDK 1.1.0, Vite 7, Vue 3.5. `src/index.ts` = composition root: creates
 `AudioService` and the AR session controller, mounts the Vue client and passes an
 `ArClientContext` to the lazy AR chunk (`src/clients/ar/mount.ts`). AR systems:
 `WorkstationSystem` (placement, resize, grab ownership), `ActivitySystem`
-(M2 activity cards below the panel) and `PanelSystem` (navigation, tutorial,
+(activity cards centred above the panel) and `PanelSystem` (navigation, tutorial,
 Foundations step list and activity controls). Pure rules in `src/core/` (activities: seeded
 selection generator/reducer, Object Discovery; writing: input contract and
 stroke evaluator) and `src/app/`; content catalog,
 registry and validator in `src/content/` (core contracts only); browser
-adapters (IndexedDB `avmt-local` v2, Web Audio) in `src/shared/`, service
+adapters (IndexedDB `avmt-local` v3, Web Audio) in `src/shared/`, service
 worker in `src/pwa/`.
 
 ## Decisions and constraints
@@ -68,7 +68,7 @@ Roadmap (ADR 0010, owner decision 2026-12-03): V1 adds Number Order (M3), Radica
 and a Head Count mode of Number Rush (M5), and a daily routine (stamps, unlocks, records) in M4.
 Speech stays out of V1. Weekly skill check in M6: three fixed activities, separate results, no combined score.
 M3 active from 2026-12-03 (owner decision, ADR 0011); M2 paused with its gate open; 21 draft model/card pairs are present
-(ADR 0015; 13 of the studies in `art/vocabulary/` adopted for Days 5–6 on 2026-12-22 with `scripts/objects/adopt.py`, 17 not in lessons). The 你好 demonstration (ADR 0017) and `content:build` (ADR 0018) were added 2026-12-22;
+(ADR 0015; 13 of the studies in `art/vocabulary/` adopted for Days 5–6 on 2026-12-22 with `scripts/objects/adopt.py`; nine more, and 21 people and scenes from pull request #6 by `adopt_cast.py`, for Week 2, ADR 0024; 8 not in lessons). The 你好 demonstration (ADR 0017) and `content:build` (ADR 0018) were added 2026-12-22;
 owner review, Quest and novice evidence remain open (ADR 0011 decision 1). M3 slice 1: `npm run content:strokes` imports pinned
 hanzi-writer-data 2.0.1 (Arphic PL, owner-approved 2026-12-03) for the 11 writable characters;
 `src/core/writing/evaluate.ts` checks strokes in writing-surface coordinates (glyph inset 6%), synthetic fixtures only.
@@ -80,13 +80,19 @@ M3 slice 4 (ADR 0012): memory-grid engine (`src/core/activities/memory-grid.ts`)
 and Number Order (new step `d3-number-order`; numbers gain `visual-recall`, owner review); 2D `MemoryActivity.vue`,
 AR on the option cards (`gridSlots`); every Week 1 step playable in both modes; IWER only.
 M3 slice 5 (ADR 0013): lessons play their steps in order (Start / Resume / Replay, Next step); the checkpoint is
-the set of completed steps in the new `lessonProgress` store (DB v3), shared by 2D and AR; Home resumes the next
-lesson; resume inside an activity is M4; lessons are not locked yet (owner decision 2026-12-04).
+the set of completed steps in the new `lessonProgress` store (DB v3), shared by 2D and AR; resume inside
+an activity is M4.
 AR design parity (ADR 0014, owner decision 2026-12-04): the AR panel mirrors the 2D screens (Home, menu, Foundations,
 activity frame, Settings, Progress) from shared tokens (`src/shared/ui/theme-tokens.ts`, tested against theme.css) and shared
 copy (`src/app/screen-copy.ts`); colour scheme and appearance moved to `settings/shared` (migrated); panel 550 units at
 scale 0.2 (1.1 m), targets 45 units (9 cm); the panel generator is not in the repo, edit `public/ui/avmt-workstation.uikitml`
 directly. IWER only.
+Open lesson order (ADR 0019 decision 9, ADR 0020, 2026-12-22): lessons are never locked; `planStep` (`src/app/lesson-runs.ts`)
+introduces words the learner has not met before asking about them; Home resumes the lesson used last. IWER only.
+2D object viewer (ADR 0021, 2026-12-22): words with a model show it live, to turn by dragging, in discovery, questions and memory games; `src/clients/web/viewer/object-viewer.ts`
+is the only web file that imports `three`, always loaded dynamically.
+Writable characters are traced as their word is met in Object Discovery, then asked from memory at the end of the lesson (ADR 0022).
+2D Settings can reset settings, learning progress, or everything.
 
 ## Verification
 
@@ -105,6 +111,8 @@ writing fixtures, A06 synthetic only), E2E 123 passed/1 skipped. Slice 2: 218 un
 tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
 (memory grid): see docs/test-results/2026-12-03-m3.md. AR design parity: 258 unit tests, E2E 137 passed/1 skipped, IWER walkthrough; no Quest.
 2026-12-22 你好 demonstration and content packs: 273 unit tests, E2E 147 passed/1 skipped, demonstration checked in IWER; no Quest.
+
+2026-12-22 Week 2 (Days 9–14, ADR 0024): docs/test-results/2026-12-22-week-2.md; IWER only, no clips yet.
 
 ## Next actions
 

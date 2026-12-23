@@ -39,6 +39,9 @@ export default defineConfig({
     exclude: ['@babylonjs/havok'],
     include: [
       'three',
+      // The 2D object viewer loads on demand; bundling these up front avoids a reload in dev.
+      'three/addons/controls/OrbitControls.js',
+      'three/addons/loaders/GLTFLoader.js',
       '@pmndrs/uikit',
       '@pmndrs/uikit-horizon',
       '@pmndrs/uikit-lucide',

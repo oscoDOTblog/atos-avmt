@@ -83,6 +83,13 @@ export default tseslint.config(
     },
   },
   {
+    // The one web file that draws 3D, loaded on demand (ADR 0021). Never the XR engine.
+    files: ['src/clients/web/viewer/object-viewer.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['@iwsdk/*', '@pmndrs/*', 'virtual:*', '**/clients/ar/**', '../ar/**'] }],
+    },
+  },
+  {
     files: ['src/clients/ar/**'],
     rules: {
       'no-restricted-imports': ['error', { patterns: ['vue', '**/clients/web/**', '../web/**'] }],

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // 主页 / Home (docs/V1_IMPLEMENTATION.md §2.2). The primary action starts or
-// resumes the next unfinished Foundations lesson (ADR 0013); progress shows
-// no invented numbers.
+// resumes the Foundations lesson used last (ADR 0020); progress shows no
+// invented numbers.
 import { computed } from 'vue';
 import { LESSONS } from '../../../app/lesson-runs.js';
-import { bi, COPY, nextLesson as findNextLesson, resumeLabel as labelFor, tutorialAction as actionFor } from '../../../app/screen-copy.js';
+import { bi, COPY, nextLesson as findNextLesson, resumeLabel as labelFor, startedLessons, tutorialAction as actionFor } from '../../../app/screen-copy.js';
 import SpatialCard from '../components/SpatialCard.vue';
 import { useWeb } from '../context.js';
 import { TUTORIAL_STATUS_LABEL } from '../labels.js';
@@ -12,7 +12,7 @@ import { lessonRequest } from './lesson-intent.js';
 
 const { router, dataState } = useWeb();
 const tutorial = computed(() => dataState.value.onboarding['2d']);
-/** The first lesson, in day order, that is not completed. */
+/** The lesson used last, or the next unfinished one after it. */
 const nextLesson = computed(() => findNextLesson(LESSONS, (id) => dataState.value.lessons[id]));
 const resumeLabel = computed(() => (nextLesson.value ? bi(labelFor(nextLesson.value)) : ''));
 
@@ -21,6 +21,7 @@ function resume(): void {
   lessonRequest.value = nextLesson.value.lesson.id;
   router.navigate('foundations');
 }
+const started = computed(() => startedLessons((id) => dataState.value.lessons[id]).length);
 const tutorialAction = computed(() => bi(actionFor(tutorial.value.status)));
 </script>
 
@@ -72,7 +73,13 @@ const tutorialAction = computed(() => bi(actionFor(tutorial.value.status)));
 
     <section class="card" aria-labelledby="progress-title">
       <h2 id="progress-title"><span class="zh">学习进度</span> / Progress</h2>
-      <p data-testid="home-progress">还没有学习记录。 / No learning records yet.</p>
+      <p v-if="started === 0" data-testid="home-progress">还没有学习记录。 / No learning records yet.</p>
+      <template v-else>
+        <p data-testid="home-progress">已学习 {{ started }} 课 / Lessons started: {{ started }}</p>
+        <div class="row">
+          <button type="button" @click="router.navigate('progress')">查看进度 / View progress</button>
+        </div>
+      </template>
     </section>
   </section>
 </template>

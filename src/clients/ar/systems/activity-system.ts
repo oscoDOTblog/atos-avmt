@@ -38,11 +38,16 @@ import type { ArClientContext } from '../../../app/ar-context.js';
 import {
   conceptFacts,
   contentRegistry,
+  earlyIntroductions,
   findStep,
   localDate,
-  planRun,
+  metConcepts,
+  planStep,
+  planTrace,
+  type PlannedRun,
   type WritingPlan,
 } from '../../../app/lesson-runs.js';
+import type { Lesson, LessonStep } from '../../../content/schema.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import type { ActivityId } from '../../../core/activities/definitions.js';
 import {
@@ -219,9 +224,16 @@ interface MemoryRun {
   state: MemoryGridState;
 }
 
+interface DiscoveryRun {
+  kind: 'discovery';
+  state: DiscoveryState;
+  /** Stroke data of the words traced as they are met (ADR 0022). */
+  traces?: WritingPlan['characters'];
+}
+
 type Run =
   | { kind: 'selection'; state: SelectionState }
-  | { kind: 'discovery'; state: DiscoveryState }
+  | DiscoveryRun
   | WritingRun
   | MemoryRun;
 
@@ -254,6 +266,10 @@ export class ActivitySystem extends createSystem({
   private run: Run | null = null;
   private result: ActivityResult | null = null;
   private activityId: ActivityId | null = null;
+  /** The discovery that waits while its current word is traced (ADR 0022). */
+  private waiting: DiscoveryRun | null = null;
+  /** While unmet words are introduced: the step and its own run, which follows (ADR 0020). */
+  private following: { lesson: Lesson; step: LessonStep; planned: PlannedRun } | null = null;
   private promptToken = 0;
   private promptMissing = false;
   /** Discovery pinyin for the current item (free: discovery is not scored). */
@@ -380,34 +396,45 @@ export class ActivitySystem extends createSystem({
     if (!found || !context) return false;
     const key = stepKey(lessonId, stepId);
     const attempt = attempts.get(key) ?? 0;
-    const planned = planRun(found.lesson, found.step, {
-      profileId: context.profileId(),
-      localDate: localDate(new Date()),
-      attempt,
-      mode: 'ar',
-    });
+    const { introduction, run: planned } = planStep(
+      found.lesson,
+      found.step,
+      { profileId: context.profileId(), localDate: localDate(new Date()), attempt, mode: 'ar' },
+      metConcepts((id) => context.lessonProgress(id)),
+    );
+    // Checked before the introduction, so it never leads to a step that cannot run.
+    const run = this.createRun(planned);
+    if (!run) return false;
+    attempts.set(key, attempt + 1);
+    if (introduction) {
+      this.beginRun({ kind: 'discovery', state: startDiscovery(introduction, performance.now()) }, 'object-discovery');
+      this.following = { ...found, planned };
+    } else {
+      this.beginRun(run, found.step.activityId);
+    }
+    return true;
+  }
+
+  private createRun(planned: PlannedRun): Run | null {
     const now = performance.now();
-    let run: Run;
     if (planned.kind === 'selection') {
       const started = startSelection(planned.config, conceptFacts(), now);
-      if (!started.ok) return false;
-      run = { kind: 'selection', state: started.state };
-    } else if (planned.kind === 'discovery') {
-      run = { kind: 'discovery', state: startDiscovery(planned.config, now) };
-    } else if (planned.kind === 'writing') {
-      run = { kind: 'writing', plan: planned, state: null, prepared: [] };
-    } else if (planned.kind === 'memory') {
-      const started = startMemoryGrid(planned.config, conceptFacts(), now);
-      if (!started.ok) return false;
-      run = { kind: 'memory', state: started.state };
-    } else {
-      return false;
+      return started.ok ? { kind: 'selection', state: started.state } : null;
     }
-    attempts.set(key, attempt + 1);
+    if (planned.kind === 'discovery') return { kind: 'discovery', state: startDiscovery(planned.config, now), traces: planned.traces };
+    if (planned.kind === 'writing') return { kind: 'writing', plan: planned, state: null, prepared: [] };
+    if (planned.kind === 'memory') {
+      const started = startMemoryGrid(planned.config, conceptFacts(), now);
+      return started.ok ? { kind: 'memory', state: started.state } : null;
+    }
+    return null;
+  }
+
+  private beginRun(run: Run, activityId: ActivityId): void {
     this.endRun();
     this.run = run;
     this.result = null;
-    this.activityId = found.step.activityId;
+    this.activityId = activityId;
     this.lastKey = '';
     this.promptMissing = false;
     this.discoveryPinyin = false;
@@ -415,7 +442,6 @@ export class ActivitySystem extends createSystem({
     this.stage.visible = true;
     if (run.kind === 'writing') void this.loadWriting(run);
     this.afterChange();
-    return true;
   }
 
   command(command: ActivityCommand): void {
@@ -524,11 +550,11 @@ export class ActivitySystem extends createSystem({
       paused: s.clock.paused,
       inspected: false,
       canStart: live && s.phase === 'demo',
-      canContinue: live && s.phase === 'feedback',
+      canContinue: live && (s.phase === 'feedback' || s.phase === 'correction'),
       canReplay: live && this.canReplay(s),
       canHint: live && s.phase === 'answering' && !s.hints.includes('visual') && (q?.options.length ?? 0) > 2,
       canPinyin: live && !s.pinyinShown,
-      canSkip: live && s.phase !== 'demo' && s.phase !== 'feedback',
+      canSkip: live && (s.phase === 'presenting' || s.phase === 'answering'),
       canPrevious: false,
       canNext: false,
       canUndo: false,
@@ -593,7 +619,7 @@ export class ActivitySystem extends createSystem({
     const s = run.state;
     const q = currentQuestion(s);
     const conceptId = q?.options[index];
-    if (!q || !conceptId || (s.phase !== 'answering' && s.phase !== 'correction')) return;
+    if (!q || !conceptId || s.phase !== 'answering') return;
     this.dispatchSelection({ type: 'select', conceptId, inputKind: this.lastInput, atMs: performance.now() });
     const phase = run.state.phase;
     if (run.state === s || phase === s.phase) return;
@@ -614,8 +640,42 @@ export class ActivitySystem extends createSystem({
     if (next === run.state) return;
     if (next.index !== run.state.index) this.discoveryPinyin = false;
     run.state = next;
+    const following = this.following;
+    if (following && next.result?.status === 'completed') {
+      // The words are introduced: save that and go straight on to the step.
+      this.context?.recordIntroduced(following.lesson.id, earlyIntroductions(following.step, next.result.introduced));
+      const step = this.createRun(following.planned);
+      if (step) return this.beginRun(step, following.step.activityId);
+    }
+    if (next.tracing) return this.beginTrace(run);
     if (next.complete) this.finish(next.result);
     this.afterChange();
+  }
+
+  /** Traces the word just shown on the writing board, as part of the same activity. */
+  private beginTrace(discovery: DiscoveryRun): void {
+    this.stopPrompt();
+    const { config, index } = discovery.state;
+    this.waiting = discovery;
+    const run: WritingRun = { kind: 'writing', plan: planTrace(config, discovery.traces ?? [], config.conceptIds[index]), state: null, prepared: [] };
+    this.run = run;
+    this.lastKey = '';
+    void this.loadWriting(run);
+    this.afterChange();
+  }
+
+  /** Back to the words, with what the trace recorded (null if it could not be shown). */
+  private endTrace(discovery: DiscoveryRun, result: ActivityResult | null): void {
+    this.stopPrompt();
+    this.cancelStroke();
+    this.rejectedCount = 0;
+    this.animation = null;
+    this.showBoard(false);
+    this.waiting = null;
+    this.run = discovery;
+    this.lastKey = '';
+    this.promptMissing = false;
+    this.dispatchDiscovery({ type: 'traced', result, atMs: performance.now() });
   }
 
   /** Plays the item; it counts as shown once the audio attempt is over. */
@@ -666,7 +726,7 @@ export class ActivitySystem extends createSystem({
       inspected: false,
       canStart: live && s.phase === 'demo',
       // Continue hides the layout early while studying.
-      canContinue: live && (s.phase === 'study' || s.phase === 'feedback'),
+      canContinue: live && (s.phase === 'study' || s.phase === 'feedback' || s.phase === 'correction'),
       canReplay: live && spoken && (s.phase === 'demo' || s.phase === 'recall' || s.phase === 'correction'),
       canHint: live && s.phase === 'recall' && s.hints.length === 0 && this.peekLeftMs <= 0,
       canPinyin: false,
@@ -798,7 +858,7 @@ export class ActivitySystem extends createSystem({
     }
 
     const { slots, scale } = gridSlots(round.columns, round.rows);
-    const live = !paused && (s.phase === 'recall' || s.phase === 'correction');
+    const live = !paused && s.phase === 'recall';
     for (let i = 0; i < cells.length; i++) {
       const card = cells[i];
       const id = round.cells[i];
@@ -850,7 +910,9 @@ export class ActivitySystem extends createSystem({
       this.afterChange();
     } catch (error) {
       console.error('[AVMT] stroke data', error);
-      if (this.run === run) {
+      if (this.run === run && this.waiting) {
+        this.endTrace(this.waiting, null);
+      } else if (this.run === run) {
         this.endRun();
         this.emit();
       }
@@ -864,8 +926,9 @@ export class ActivitySystem extends createSystem({
     return {
       activityId,
       phase: s ? s.phase : 'loading',
-      current: s ? s.index + 1 : 0,
-      total: s ? s.order.length : run.plan.characters.length,
+      // A trace inside Object Discovery shows the progress of the words.
+      current: this.waiting ? this.waiting.state.index + 1 : s ? s.index + 1 : 0,
+      total: this.waiting ? this.waiting.state.config.conceptIds.length : s ? s.order.length : run.plan.characters.length,
       paused: Boolean(s?.clock.paused),
       inspected: false,
       canStart: live && s?.phase === 'observe',
@@ -927,6 +990,7 @@ export class ActivitySystem extends createSystem({
     const next = reduceStrokeMaster(run.state, action);
     if (next === run.state) return;
     run.state = next;
+    if (next.phase === 'complete' && this.waiting) return this.endTrace(this.waiting, next.result ?? null);
     if (next.phase === 'complete') this.finish(next.result);
     this.afterChange();
   }
@@ -1166,6 +1230,8 @@ export class ActivitySystem extends createSystem({
     this.demonstration = null;
     this.demonstrationSeconds = Infinity;
     this.run = null;
+    this.waiting = null;
+    this.following = null;
     this.result = null;
     this.activityId = null;
     if (this.stage) this.stage.visible = false;
@@ -1381,7 +1447,7 @@ export class ActivitySystem extends createSystem({
     prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? this.frames.ok : this.frames.idle);
     this.show(prompt, true, !s.clock.paused);
     const slots = optionSlots(q.options.length);
-    const live = !s.clock.paused && (s.phase === 'answering' || s.phase === 'correction');
+    const live = !s.clock.paused && s.phase === 'answering';
     for (let i = 0; i < options.length; i++) {
       const card = options[i];
       const id = q.options[i];

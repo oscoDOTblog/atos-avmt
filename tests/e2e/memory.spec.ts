@@ -3,7 +3,7 @@
 // layout is read from the cells' data attributes, as a learner would see it
 // during study.
 import { expect, test, type Page } from '@playwright/test';
-import { navigate, skipWelcome } from './helpers';
+import { meetWeek1, navigate, skipWelcome } from './helpers';
 
 const GLOSSES = ['apple', 'water', 'book', 'cat', 'dog', 'one', 'two', 'three', 'four', 'five', 'remember', 'memory'];
 
@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }) => {
     if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
   });
   await skipWelcome(page);
+  await meetWeek1(page);
   await navigate(page, 'foundations');
 });
 
@@ -36,30 +37,24 @@ async function solveRound(page: Page): Promise<void> {
   await expect(activity(page)).toHaveAttribute('data-phase', 'feedback');
 }
 
-test('Day 2 Memory Chamber: demo, study, recall with a correction and a peek, then the result', async ({ page }) => {
+test('Day 2 Memory Chamber: study, recall with a correction and a peek, then the result', async ({ page }) => {
   await page.getByTestId('step-d2-memory').click();
-  await expect(activity(page)).toHaveAttribute('data-phase', 'demo');
-  await expect(page.getByTestId('activity-demo')).toBeVisible();
-  // The layout is visible while demonstrating: every full cell shows its picture.
-  await expect(page.locator('[data-testid="memory-cell"].cell--up')).toHaveCount(3);
-  await expect(page.locator('[data-testid="memory-cell"].option--demo')).toHaveCount(1);
-  await expectNoEnglish(page);
-
-  await page.getByTestId('activity-start').click();
   await expect(activity(page)).toHaveAttribute('data-phase', 'study');
   await expect(page.getByTestId('memory-timer')).toBeVisible();
+  await expect(page.locator('[data-testid="memory-cell"].cell--up')).toHaveCount(3);
+  await expectNoEnglish(page);
   await page.getByTestId('memory-ready').click();
   await expect(activity(page)).toHaveAttribute('data-phase', 'recall');
   await expect(page.locator('[data-testid="memory-cell"].cell--up')).toHaveCount(0);
 
-  // A wrong place is shown, then the learner taps the right one.
+  // A wrong place is shown, then Next goes on (ADR 0023).
   const target = (await activity(page).getAttribute('data-target'))!;
   await page.locator(`[data-testid="memory-cell"]:not([data-concept="${target}"])`).first().click();
   await expect(activity(page)).toHaveAttribute('data-phase', 'correction');
   await expect(page.locator('[data-testid="memory-cell"].option--wrong')).toHaveCount(1);
   await expect(cell(page, target)).toHaveClass(/option--correct/);
   await expect(page.getByTestId('activity-skip')).toHaveCount(0);
-  await cell(page, target).click();
+  await page.getByTestId('activity-continue').click();
   await expect(activity(page)).toHaveAttribute('data-phase', 'recall');
   await expect(activity(page)).toHaveAttribute('data-found', '1');
 
@@ -86,10 +81,8 @@ test('Day 2 Memory Chamber: demo, study, recall with a correction and a peek, th
 
 test('Day 3 Number Order: numbers are recalled smallest first; the study timer hides the layout', async ({ page }) => {
   await page.getByTestId('step-d3-number-order').click();
-  await expect(activity(page)).toHaveAttribute('data-phase', 'demo');
   await expect(activity(page)).toHaveAttribute('data-activity', 'number-order');
   await expect(page.getByTestId('memory-sequence').locator('li')).toHaveCount(3);
-  await page.getByTestId('activity-start').click();
   await expect(activity(page)).toHaveAttribute('data-phase', 'study');
   // No early hide: the 5 s timer ends the study.
   await expect(activity(page)).toHaveAttribute('data-phase', 'recall', { timeout: 8000 });

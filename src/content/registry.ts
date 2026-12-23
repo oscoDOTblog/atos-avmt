@@ -57,7 +57,7 @@ export function createRegistry(source: ContentSource): ContentRegistry {
         id: v.id,
         category: v.category,
         ...(v.quantity !== undefined ? { quantity: v.quantity } : {}),
-        visual: Boolean(v.imageId || v.modelId),
+        visual: Boolean(v.imageId || v.cardId || v.modelId),
         audio: assets.get(v.audioId)?.kind === 'audio',
         ...(v.confusableWith?.length ? { confusable: [...v.confusableWith] } : {}),
       })),

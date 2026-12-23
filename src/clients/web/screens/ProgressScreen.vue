@@ -1,10 +1,14 @@
 <script setup lang="ts">
-// 学习进度 / Progress placeholder: real facts only, no invented scores.
+// 学习进度 / Progress: every lesson with its saved state. Real facts only, no
+// invented scores; completed steps are not mastery (M4).
 import { computed } from 'vue';
+import { bi, COPY, lessonSummaries, lessonTitle, startedLessons, TUTORIAL_STATUS } from '../../../app/screen-copy.js';
 import { useWeb } from '../context.js';
 import { TUTORIAL_STATUS_LABEL } from '../labels.js';
 
 const { dataState } = useWeb();
+const lessons = computed(() => lessonSummaries((id) => dataState.value.lessons[id]));
+const started = computed(() => startedLessons((id) => dataState.value.lessons[id]).length > 0);
 const created = computed(() => {
   const iso = dataState.value.profile?.createdAt;
   return iso ? new Date(iso).toLocaleDateString('zh-CN') : '-';
@@ -18,10 +22,16 @@ const created = computed(() => {
       <span class="en" lang="en">Progress</span>
     </h1>
     <div class="card">
-      <p data-testid="progress-empty">
-        还没有学习记录。完成第一课后，这里会显示进度。 / No learning records yet. Progress appears here
-        after your first lesson.
-      </p>
+      <h2>{{ bi(COPY.foundations) }}</h2>
+      <p v-if="!started" data-testid="progress-empty">{{ bi(COPY.progressEmpty) }}</p>
+      <dl class="facts" data-testid="progress-lessons">
+        <template v-for="entry in lessons" :key="entry.lesson.id">
+          <dt>{{ bi(lessonTitle(entry.lesson)) }}</dt>
+          <dd :data-testid="`progress-lesson-${entry.lesson.day}`" :data-status="entry.status">
+            {{ entry.done }} / {{ entry.total }} · {{ bi(TUTORIAL_STATUS[entry.status]) }}
+          </dd>
+        </template>
+      </dl>
     </div>
     <div class="card">
       <h2><span class="zh">本设备</span> / This device</h2>

@@ -1,7 +1,7 @@
 # AVMT — V1 Implementation
 
 **Baseline:** V1 · documentation revision 1.1 · 2026-12-01  
-**Status:** Proposed implementation baseline; no implementation or hardware verification claimed.
+**Status:** Requirements baseline. Implementation status: [V1_IMPLEMENTATION.md §3](#3-implementation-milestones-and-dependency-gates). Evidence: [test-results/](test-results/).
 
 **Product:** A Very Mandarin Time (AVMT)  
 **Target release:** 1.0.0  
@@ -23,7 +23,7 @@ Ownership is by topic, not file precedence. If requirements conflict, document t
 
 ## Current milestone
 
-**Active: M3** (owner decision 2026-12-03: M2 paused with its gate still open and its missing assets deferred; see [ADR 0011](adr/0011-m3-start-and-stroke-data.md)). M1 paused with its gate still open (owner decision 2026-12-02, [ADR 0006](adr/0006-m2-content-sources.md)). M0 closed by owner decision on 2026-12-02; see [M0 closure](test-results/2026-12-02-m0-closure.md). Start at **M0** unless repository inspection demonstrates it is already complete. No checkboxes are pre-completed. Update this document's backlog only with evidence; if physical-device validation is unavailable, mark the milestone blocked/unverified and record what was actually tested. Do not start a later milestone merely because a code scaffold exists.
+**Active: M3**, with the first M4 slice (open lesson order) done (owner decision 2026-12-03: M2 paused with its gate still open and its missing assets deferred; see [ADR 0011](adr/0011-m3-start-and-stroke-data.md)). M1 paused with its gate still open (owner decision 2026-12-02, [ADR 0006](adr/0006-m2-content-sources.md)). M0 closed by owner decision on 2026-12-02; see [M0 closure](test-results/2026-12-02-m0-closure.md). Update this document's backlog only with evidence; if physical-device validation is unavailable, mark the milestone blocked/unverified and record what was actually tested. Do not start a later milestone merely because a code scaffold exists.
 
 ## 1. Product and scope
 
@@ -42,7 +42,7 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 | AR | Stationary, floating workstation always available; optional physical surface hit testing |
 | Visual style | 2D: SAO-inspired angular HUD look, amber on charcoal by default, five further colour presets plus the calm Jade preset; light, dark and Classic appearances ([ADR 0005](adr/0005-sao-color-schemes.md)). AR panel: the same presets and appearances, chosen in a shared Settings record ([ADR 0014](adr/0014-ar-design-parity.md)). Clear typography, minimal decorative distractions |
 | Audio | Build-time generated Mandarin (Amazon Polly), reviewed by the owner and bundled locally; recordings replace rejected clips |
-| Object visuals | Original AVMT models with 2D cards rendered from the exported GLBs ([ADR 0015](adr/0015-original-vocabulary-objects.md)) |
+| Object visuals | Original AVMT models with 2D cards rendered from the exported GLBs ([ADR 0015](adr/0015-original-vocabulary-objects.md)); in 2D the objects can be turned, and zoomed when a word is introduced ([ADR 0021](adr/0021-2d-object-viewer.md)) |
 
 ### 1.1 Release content inventory
 
@@ -50,7 +50,7 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 - At least 100 vocabulary items available in the release library, with no upper limit; 50 characters with validated stroke data; 20 contextual phrase/sentence patterns; approximately 30 reusable object models/illustrations.
 - Twelve activity types supported on both 2D and AR, using shared rules and mode-specific presentation: the original ten plus Number Order and Radical Finder, and a Head Count mode of Number Rush ([ADR 0010](adr/0010-brain-training-activities.md)).
 - A daily session generator, practice library, writing practice, weekly assessment, progress, settings and local backup.
-- 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. Foundations introduce 97 words and a smaller writable set; a guided family pack adds seven ([ADR 0019](adr/0019-textbook-alignment.md)). Textbook packs (§1.3) add more. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
+- 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. Foundations introduce 98 words and a smaller writable set; a guided family pack adds seven ([ADR 0019](adr/0019-textbook-alignment.md)). Textbook packs (§1.3) add more. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
 
 ### 1.2 Non-goals
 
@@ -128,7 +128,7 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 - [ ] AR workstation mounts, floating placement, optional hit-test preview/confirmation, resize/recenter, safe interaction ownership. *(implemented; IWER emulator pass; Quest A08/A10/A11 **unverified**)*
 - [x] Shared audio service, validated profile/settings repositories, transactional saving and temporary fallback. *(unit + E2E; storage v2 migration; audible output unverified, A21)*
 - [ ] Separate input tutorials, interruption handling, debug panel, 2D/AR mode switching. *(2D E2E pass; AR tutorial and 5 enter/exit cycles pass in emulator; Quest **unverified**)*
-- [ ] PWA manifest and basic offline shell, CI and automated tests; preserve SDK workflows. *(manifest, offline shell, lint and tests pass locally; CI passes on GitHub, last checked on `dev` at 7a5056b, 2026-12-22)*
+- [ ] PWA manifest and basic offline shell, CI and automated tests; preserve SDK workflows. *(manifest, offline shell, lint and tests pass locally; CI passes on GitHub)*
 
 **M1 status (2026-12-02): implemented; gate OPEN, paused by owner decision while M2 proceeds.** Automated checks and the IWER emulator run pass; Quest, tablet/stylus and phone-offline checks are pending; CI passes on GitHub. Evidence: [2026-12-02-m1.md](test-results/2026-12-02-m1.md), decisions: [ADR 0004](adr/0004-m1-application-foundation.md).
 
@@ -136,17 +136,16 @@ Implement sequential vertical slices; do not create empty future abstractions. E
 
 ### M2 — Shared content and first activities (Phases 2–3)
 
-- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, 17 clips generated 2026-12-04, ADR 0008; `content:objects` builds eight original model/card pairs (ADR 0015); `content:build` writes shared and AR packs per lesson 2026-12-22, unit tests, ADR 0018; no release build until content is approved)*
-- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips generated with Polly 2026-12-04; 21 original model/card pairs (13 for Days 5–6 added 2026-12-22, ADR 0015) and the 你好 demonstration (ADR 0017) present, so no Week 1 asset is missing; owner review pending)*
+- [ ] Implement content contracts, registry, authoring validator and build pipeline. *(contracts, registry and `content:validate` done, ADR 0006; `content:audio` Polly script and `content:images` dtp-manny picture import done 2026-12-03 with unit tests, 17 clips generated 2026-12-04, ADR 0008; `content:objects` builds eight original model/card pairs and 13 more were adopted from the studies (ADR 0015); `content:build` writes shared and AR packs per lesson 2026-12-22, unit tests, ADR 0018; no release build until content is approved)*
+- [ ] Author first three-day vocabulary, characters, review data, audio and assets; confirm licenses and language review. *(draft Days 1–3 catalog authored; Week 1: 42 of 59 clips and 43 pictures reused from dtp-manny as draft, 17 clips generated with Polly 2026-12-04; 21 original model/card pairs (13 for Days 5–6 added 2026-12-22, ADR 0015) and the 你好 demonstration (ADR 0017) present, so only the clip for 零 is missing; owner review pending)*
 - [x] Core activity state/action/result contract and deterministic question generator. *(selection activities and Object Discovery; unit tests, [2026-12-02-m2.md](test-results/2026-12-02-m2.md))*
 - [ ] Object Discovery, Sound Hunt, Character Smash, Number Rush on both clients; no English translation. *(2D uses rendered object cards, AR loads their models on demand, browser checks only, Quest evidence pending)*
 - [ ] Pinyin hint on both clients: hidden by default, revealed per question, answers after it assisted, hint kinds in evidence; retire the Show pinyin setting ([ADR 0007](adr/0007-pinyin-hint.md)). *(done 2026-12-03 in 2D, unit + E2E; AR in IWER only, no Quest evidence)*
-- [ ] Demo/correction states, replay, eligibility and skill-specific evidence. *(core, 2D and AR on the same reducers and seeds; evidence in memory only until M4; Quest not tested)*
+- [ ] Correction states (no demos, [ADR 0023](adr/0023-no-demos-and-no-forced-corrections.md)), replay, eligibility and skill-specific evidence. *(core, 2D and AR on the same reducers and seeds; evidence in memory only until M4; Quest not tested)*
 
 **M2 status (2026-12-03): implemented in both clients; gate OPEN, paused by owner decision while M3 proceeds.** Deferred to revisit before the gate ([ADR 0011](adr/0011-m3-start-and-stroke-data.md) decision 1):
-- **Missing assets:** None. (The 17 Polly clips were generated 2026-12-04; the 你好 demonstration was added 2026-12-22, [ADR 0017](adr/0017-demonstrations.md).)
+- **Missing assets:** the clip for 零, added to Day 3 on 2026-12-22 (`npm run content:audio` on the owner's machine).
 - **Not started:** owner review of all content.
-- **Open questions:** the AR Sound Hunt audio report.
 - **Gate evidence still needed:** a Quest run and a novice check.
 
 Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
@@ -158,7 +157,7 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 - [ ] Import reviewed strokes, normalized input contract and deterministic evaluator fixtures. *(2026-12-03: `content:strokes` imports pinned hanzi-writer-data 2.0.1 (Arphic PL, approved by the owner 2026-12-03; glyph review pending) for all 11 writable characters; evaluator and synthetic fixtures in unit tests; real-handwriting validation pending, [ADR 0011](adr/0011-m3-start-and-stroke-data.md))*
 - [ ] 2D stylus/finger/mouse Canvas with guide, animation, undo, clear and independent recall. *(2026-12-03: Stroke Master on the shared reducer, observe → trace → recall, per-stroke feedback, hints, undo/clear; Week 1 writing steps playable in 2D; E2E with simulated mouse strokes; physical tablet/pen not tested, [ADR 0011](adr/0011-m3-start-and-stroke-data.md))*
 - [ ] AR floating brush, optional physical surface evaluation, mode-specific tolerance tests. *(2026-12-04: Stroke Master in AR on a floating board written with the controller or hand ray, floating tolerance, unit tests for the board mapping, IWER run with controller and hand; board size departs from ARCHITECTURE §2 pending owner confirmation; physical surface not offered; Quest not tested, [ADR 0011](adr/0011-m3-start-and-stroke-data.md) decision 14)*
-- [ ] Memory Chamber as a reusable memory-grid engine, and Number Order on it ([ADR 0010](adr/0010-brain-training-activities.md)); lesson sequencing, checkpoint/resume, Days 1–3 fully authored in both modes. *(2026-12-04: memory-grid engine with Memory Chamber (Day 2) and Number Order (new Day 3 step), seeded layouts, study/peek/correction, `visual-recall` evidence; playable in 2D (E2E) and AR (IWER); every Week 1 step playable in both modes; content decisions pending owner review, [ADR 0012](adr/0012-memory-grid.md). Lesson sequencing and step-level checkpoint/resume done in both modes, saved locally ([ADR 0013](adr/0013-lesson-sequencing-and-checkpoints.md)); resume inside an activity moves to M4 with attempts; lessons not locked (owner decision); Days 1–3 content still draft and unreviewed; Quest and novice checks not done)*
+- [ ] Memory Chamber as a reusable memory-grid engine, and Number Order on it ([ADR 0010](adr/0010-brain-training-activities.md)); lesson sequencing, checkpoint/resume, Days 1–3 fully authored in both modes. *(2026-12-04: memory-grid engine with Memory Chamber (Day 2) and Number Order (new Day 3 step), seeded layouts, study/peek/correction, `visual-recall` evidence; playable in 2D (E2E) and AR (IWER); every Week 1 step playable in both modes; content decisions pending owner review, [ADR 0012](adr/0012-memory-grid.md). Lesson sequencing and step-level checkpoint/resume done in both modes, saved locally ([ADR 0013](adr/0013-lesson-sequencing-and-checkpoints.md)); resume inside an activity moves to M4 with attempts; lessons open in any order ([ADR 0020](adr/0020-open-lesson-order.md)); writable characters traced as their word is met ([ADR 0022](adr/0022-trace-words-as-they-are-met.md)); Days 1–3 content still draft and unreviewed; Quest and novice checks not done)*
 - [ ] Conduct novice playtests, tune prompt clarity, stroke tolerances and reach; record evidence and changes.
 
 *AR design parity (owner decision 2026-12-04, [ADR 0014](adr/0014-ar-design-parity.md)), not a backlog item: the AR panel now uses the 2D screens, copy, colour presets and appearances, with shared display settings and an AR Settings view. IWER emulator only; panel height and 9 cm targets need a Quest comfort check.*
@@ -171,19 +170,19 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 - [ ] Persist unique attempts/checkpoints and materialized progress; test idempotency and migrations.
 - [ ] Quick/full workouts with eligibility, reallocation, variety and pause/resume.
 - [ ] Progress screen, per-mode/input records, manual backup/restore, daily consistency.
-- [ ] Open lesson order ([ADR 0019](adr/0019-textbook-alignment.md)): Home resumes the lesson the learner used last, not the earliest unfinished one; questions treat a word as known only if this learner has met it, instead of assuming every earlier day was done; Progress lists every lesson with its saved state.
-- [ ] Daily routine ([ADR 0010](adr/0010-brain-training-activities.md)): completion stamp calendar, activities unlocking when their content is eligible (with a first-time demo), per-activity personal-best history, suggested activities for the day.
+- [x] Open lesson order ([ADR 0019](adr/0019-textbook-alignment.md), [ADR 0020](adr/0020-open-lesson-order.md)): Home resumes the lesson the learner used last, not the earliest unfinished one; questions treat a word as known only if this learner has met it, instead of assuming every earlier day was done; Progress lists every lesson with its saved state (AR: those started). *(2026-12-22, both clients; [evidence](test-results/2026-12-22-m4-open-lessons.md), IWER only; Quest not run)*
+- [ ] Daily routine ([ADR 0010](adr/0010-brain-training-activities.md)): completion stamp calendar, activities unlocking when their content is eligible, per-activity personal-best history, suggested activities for the day.
 
 **Gate:** Simulate weeks of review including missed days, errors and duplicate events; no unintroduced concepts, no double counting. Real user completes daily session on either mode, local progress retained and shared within same browser origin.
 
 ### M5 — Full beginner content and activity library (Phase 7)
 
 - [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market, Radical Finder and the Head Count mode of Number Rush on both clients ([ADR 0010](adr/0010-brain-training-activities.md)).
-- [ ] Author Days 4–14 and the guided family pack (104 words), 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. Days 10 and 13, the patterns and the characters follow [ADR 0019](adr/0019-textbook-alignment.md). *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; unreviewed)*
+- [ ] Author Days 4–14 and the guided family pack (105 words), 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. Days 10 and 13, the patterns and the characters follow [ADR 0019](adr/0019-textbook-alignment.md). *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; Days 9–14 drafted 2026-12-22 with 38 words and 8 characters to write, from existing activities, [ADR 0024](adr/0024-week-2-lessons.md), [evidence](test-results/2026-12-22-week-2.md); still open: the family pack, the patterns, 31 characters, the Week 2 clips; unreviewed)*
 - [ ] Before writing all 20 patterns, build one (我是…。 / 你是…吗？) as a wordless scene and try it with a beginner ([ADR 0019](adr/0019-textbook-alignment.md)).
 - [ ] Author the textbook packs in book order (§1.3), starting with Lessons 1–2. Not required for the V1 gate.
 - [ ] Add the side forms 讠 (言) and ⻊ (足) before Radical Finder.
-- [ ] Draw people: 老师, 学生 and the family. No existing picture or model shows them.
+- [ ] Draw people: 老师, 学生 and the family. *(老师 and 学生 done, ADR 0024; the family is in draft pull request #6)*
 - [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
 - [ ] Build mode-specific offline packs and install/remove/recovery flow.
 
@@ -219,12 +218,6 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 | Offline AR | Best-effort, advertise only if tested | M5/M6 |
 | Final visual identity and distribution | SAO default, Jade preset (owner decision 2026-12-02, ADR 0005), in both clients (owner decision 2026-12-04, ADR 0014); static HTTPS launch first | M1/M6 |
 
-No project repository inspection, implementation, hardware testing, native-speaker review or license audit has been performed in preparing this document. References in ARCHITECTURE.md and CONTENT_GUIDE.md establish candidate platform capabilities, not proof that a particular generated project integrates successfully. The design is a proposed baseline ready for implementation; the first engineering action is M0 verification, not building the entire V1 in a single agent run.
-
-## 5. First coding task
-
-> Implement M0 only from `docs/V1_IMPLEMENTATION.md`. Read root `AGENTS.md`, `docs/ARCHITECTURE.md` and `docs/TESTING.md`. Inspect the existing IWSDK starter and preserve its working manifest, asset catalogs, managed editor/runtime behavior and any existing tooling. Record actual package versions. Add minimal Vue 2D shell and lazy AR capability/entry integration with correct user-gesture handling. Create technical probes for Chinese spatial fonts, left/right input, optional hit testing, floating fallback, pen/touch Canvas, local audio and IndexedDB. Do not implement full navigation, curriculum, mastery, lessons, minigames, offline pack downloads or cloud services yet. Add tests and run applicable checks. Report changed files, commands/results, decisions and explicit Quest/tablet verification steps. Never mark physical-device checks passed unless actually performed. Stop at the M0 gate and document unresolved blockers.
-
-## 6. Documentation maintenance
+## 5. Documentation maintenance
 
 Do not create additional overlapping GAME_DESIGN, CURRICULUM, IMMERSION_RULES, PLATFORM_SUPPORT, ROADMAP or standalone phase specs for V1. Put milestone status and any approved scope changes here; content inventories live in versioned source data, not duplicated Markdown. Add short ADRs only when a consequential decision needs rationale, and add actual device/test evidence to the test report location defined in TESTING.md. Retain the generated README for actual setup/run commands and link it to this file; do not overwrite existing starter instructions with speculative commands.
