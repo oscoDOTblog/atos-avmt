@@ -51,6 +51,7 @@ export const CHARACTERS: readonly CharacterItem[] = [
   char('八', ['bā']),
   char('九', ['jiǔ']),
   char('十', ['shí'], { strokes: 2 }),
+  char('零', ['líng']),
   // Days 4–7: dtp-manny V1 radicals (子 and 水 are above).
   radical('人', 'rén', ['亻'], { strokes: 2 }),
   radical('口', 'kǒu', undefined, { strokes: 3 }),

@@ -5,6 +5,7 @@ import {
   SAVE_DEBOUNCE_MS,
   skipWelcome,
   storedRecord,
+  storeLessons,
 } from "./helpers";
 
 test("A17: profile and settings persist across reload (IndexedDB)", async ({
@@ -92,6 +93,40 @@ test("reset settings needs confirmation and keeps tutorial status", async ({
   await expect(page.getByTestId("web-tutorial-status")).toContainText(
     "Skipped",
   );
+});
+
+test("learning progress and everything can be reset, each after a confirmation", async ({ page }) => {
+  await skipWelcome(page);
+  const seed = () =>
+    storeLessons(page, [{ lessonId: "lesson.foundations-01", completedStepIds: ["d1-greeting"], completedAt: null, updatedAt: "2026-12-22T10:00:00.000Z" }]);
+  await seed();
+  await navigate(page, "settings");
+  await page.getByTestId("timer-pressure").check();
+
+  // Progress only: cancelling keeps it; settings and tutorial status stay.
+  await page.getByTestId("reset-progress").click();
+  await page.getByRole("button", { name: /取消/ }).click();
+  expect(await storedRecord(page, "lessonProgress", "lesson.foundations-01")).toBeDefined();
+  await page.getByTestId("reset-progress").click();
+  await page.getByTestId("reset-confirm").click();
+  await expect(page.getByTestId("reset-done")).toBeVisible();
+  await expect.poll(() => storedRecord(page, "lessonProgress", "lesson.foundations-01")).toBeUndefined();
+  await expect(page.getByTestId("timer-pressure")).toBeChecked();
+  await navigate(page, "progress");
+  await expect(page.getByTestId("progress-empty")).toBeVisible();
+
+  // Everything: back to the welcome screen, also after a reload.
+  await seed();
+  await navigate(page, "settings");
+  await page.getByTestId("reset-all").click();
+  await page.getByTestId("reset-confirm").click();
+  await expect(page.getByTestId("welcome-screen")).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("welcome-screen")).toBeVisible();
+  await page.getByTestId("welcome-skip").click();
+  await expect(page.getByTestId("home-resume")).toHaveText("开始第一天 / Start Day 1");
+  await navigate(page, "settings");
+  await expect(page.getByTestId("timer-pressure")).not.toBeChecked();
 });
 
 test("A24: text size and reduced motion apply to the whole app", async ({

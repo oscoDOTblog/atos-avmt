@@ -59,9 +59,8 @@ describe('import boundaries', () => {
 
   it('the 3D object viewer is only ever loaded dynamically', () => {
     const importers = files(src).filter((path) => /object-viewer\.js/.test(readFileSync(path, 'utf8')));
-    expect(importers.map((path) => relative(src, path))).toEqual(['clients/web/viewer/ObjectStage.vue']);
-    const text = readFileSync(importers[0], 'utf8');
-    const lines = text.split('\n').filter((line) => line.includes('object-viewer.js'));
+    expect(importers.map((path) => relative(src, path))).toEqual(['clients/web/viewer/ObjectStage.vue', 'clients/web/viewer/ObjectView.vue']);
+    const lines = importers.flatMap((path) => readFileSync(path, 'utf8').split('\n')).filter((line) => line.includes('object-viewer.js'));
     expect(lines.every((line) => /^import type /.test(line) || /await import\(/.test(line)), lines.join('\n')).toBe(true);
   });
 

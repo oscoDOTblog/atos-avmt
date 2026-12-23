@@ -10,6 +10,9 @@ import { meetWeek1, navigate, skipWelcome } from './helpers';
 const INSET = 0.06;
 type Point = [number, number];
 
+// The offline service worker would answer stroke requests before routing sees them.
+test.use({ serviceWorkers: 'block' });
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
@@ -51,11 +54,19 @@ async function writeCharacter(page: Page): Promise<void> {
   await expect(activity).toHaveAttribute('data-phase', 'feedback');
 }
 
-test('Day 1 writing: watch the stroke order, trace with feedback, then write from memory', async ({ page }) => {
-  await page.getByTestId('step-d1-write').click();
+test('meeting 一二三 traces each one, then the writing step asks for them from memory (ADR 0022)', async ({ page }) => {
+  await page.getByTestId('step-d1-numbers').click();
+  const discovery = page.getByTestId('discovery-activity');
   const activity = page.getByTestId('writing-activity');
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('一');
+  await expect(discovery).toHaveAttribute('data-inspected', 'true');
+  await expect(page.getByTestId('discovery-next')).toHaveAccessibleName(/写一写/);
+  await page.getByTestId('discovery-next').click();
+
   await expect(activity).toHaveAttribute('data-phase', 'observe');
   await expect(activity).toHaveAttribute('data-character', '一');
+  await expect(page.locator('.activity-title')).toContainText('认识新词');
+  await expect(page.getByTestId('activity-progress')).toHaveAttribute('aria-label', /1.*3/);
   await expect(page.getByTestId('writing-demo')).toBeVisible();
   await expect(page.getByTestId('writing-animated')).toHaveCount(1);
   const text = (await activity.innerText()).toLowerCase();
@@ -65,11 +76,9 @@ test('Day 1 writing: watch the stroke order, trace with feedback, then write fro
   await expect(page.getByTestId('writing-pinyin')).toHaveCount(0);
   await page.getByTestId('activity-pinyin').click();
   await expect(page.getByTestId('writing-pinyin')).toHaveText('yī');
-  await expect(page.getByTestId('activity-pinyin')).toHaveCount(0);
 
   await page.getByTestId('writing-start').click();
   await expect(activity).toHaveAttribute('data-phase', 'trace');
-  await expect(page.getByTestId('writing-pinyin')).toHaveText('yī');
   await expect(page.getByTestId('writing-ghost')).toHaveCount(1);
   await expect(page.getByTestId('writing-guide')).toBeVisible();
 
@@ -77,29 +86,52 @@ test('Day 1 writing: watch the stroke order, trace with feedback, then write fro
   await draw(page, medians('一')[0], true);
   await expect(page.getByTestId('writing-rejected')).toBeVisible();
   await expect(activity).toHaveAttribute('data-accepted', '0');
-  await expect(activity).toHaveAttribute('data-phase', 'trace');
-
-  await writeCharacter(page);
-  await page.getByTestId('writing-continue').click();
-  await expect(activity).toHaveAttribute('data-phase', 'recall');
-  // Writing from memory starts with pinyin hidden again.
-  await expect(page.getByTestId('writing-pinyin')).toHaveCount(0);
-  await expect(page.getByTestId('activity-pinyin')).toBeVisible();
-  await expect(page.getByTestId('writing-ghost')).toHaveCount(0);
-  await expect(page.getByTestId('writing-guide')).toHaveCount(0);
   await writeCharacter(page);
   await page.getByTestId('writing-continue').click();
 
-  for (const character of ['二', '三']) {
-    await expect(activity).toHaveAttribute('data-character', character);
-    await page.getByTestId('writing-start').click();
-    await writeCharacter(page);
-    await page.getByTestId('writing-continue').click();
+  // On to the next word; the last trace ends the step. A trace can be skipped.
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('二');
+  await expect(discovery).toHaveAttribute('data-inspected', 'true');
+  await page.getByTestId('discovery-next').click();
+  await expect(activity).toHaveAttribute('data-character', '二');
+  await page.getByTestId('activity-skip').click();
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('三');
+  await expect(discovery).toHaveAttribute('data-inspected', 'true');
+  await page.getByTestId('discovery-next').click();
+  await page.getByTestId('writing-start').click();
+  await writeCharacter(page);
+  await page.getByTestId('writing-continue').click();
+  await expect(page.getByTestId('result-learned')).toHaveText('一 二 三');
+  await page.getByTestId('result-back').click();
+
+  await page.getByTestId('step-d1-write').click();
+  for (let i = 0; i < 3; i++) {
+    await expect(activity).toHaveAttribute('data-phase', 'recall');
+    await expect(page.getByTestId('writing-ghost')).toHaveCount(0);
+    await expect(page.getByTestId('writing-guide')).toHaveCount(0);
+    await expect(page.getByTestId('activity-pinyin')).toBeVisible();
     await writeCharacter(page);
     await page.getByTestId('writing-continue').click();
   }
-  await expect(page.getByTestId('activity-result')).toBeVisible();
   await expect(page.getByTestId('result-score')).toContainText('3 / 3');
+});
+
+test('leaving during a trace leaves the word step', async ({ page }) => {
+  await page.getByTestId('step-d4-learn-a').click();
+  await expect(page.getByTestId('discovery-activity')).toHaveAttribute('data-inspected', 'true');
+  await page.getByTestId('discovery-next').click();
+  await expect(page.getByTestId('writing-activity')).toHaveAttribute('data-character', '人');
+  await page.getByTestId('activity-exit').click();
+  await page.getByTestId('exit-leave').click();
+  await expect(page.getByTestId('lesson-4')).toBeVisible();
+});
+
+test('missing stroke data does not block the words', async ({ page }) => {
+  await page.route('**/assets/strokes/*.json', (route) => route.abort());
+  await page.getByTestId('step-d4-learn-a').click();
+  await expect(page.getByTestId('discovery-activity')).toHaveAttribute('data-inspected', 'true');
+  await page.getByTestId('discovery-next').click();
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('口');
 });
 
 test('writing review: hints show the stroke guide, then the outline; undo, skip and exit', async ({ page }) => {

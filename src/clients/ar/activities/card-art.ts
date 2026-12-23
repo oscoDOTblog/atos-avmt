@@ -164,6 +164,18 @@ export function cardArtReady(art: CardArt): boolean {
 }
 
 function drawDots(ctx: CanvasRenderingContext2D, count: number): void {
+  if (count === 0) {
+    // Zero is an empty place: the ring of dots with nothing in it, as in 2D.
+    ctx.save();
+    ctx.strokeStyle = palette.mark;
+    ctx.lineWidth = CARD_PX * 0.02;
+    ctx.setLineDash([CARD_PX * 0.05, CARD_PX * 0.04]);
+    ctx.beginPath();
+    ctx.arc(CARD_PX / 2, CARD_PX / 2, CARD_PX * 0.24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   const perRow = count <= 3 ? count : count <= 6 ? 3 : 5;
   const rows = Math.ceil(count / perRow);
   const cell = Math.min(200 / perRow, 200 / rows);

@@ -15,7 +15,7 @@ import {
   type LessonSteps,
 } from '../core/curriculum/lesson-progress.js';
 import { loadLessonProgress, saveLessonProgress } from '../shared/storage/lesson-progress.js';
-import type { LocalStore, StoreName } from '../shared/storage/local-store.js';
+import { type LocalStore, STORE_NAMES, type StoreName } from '../shared/storage/local-store.js';
 import {
   loadOnboarding,
   NOT_STARTED,
@@ -231,11 +231,7 @@ export class LocalData {
   async resetSettings(): Promise<boolean> {
     clearTimeout(this.timer);
     const settings = defaultSettings();
-    const invalid = this.state.invalid.filter((name) => name !== 'settings');
-    this.set({ settings, dirty: false, invalid });
-    if (this.state.status === 'invalid' && invalid.length === 0 && this.store) {
-      this.set({ status: this.store.persistent ? 'saved' : 'temporary' });
-    }
+    this.set({ settings, dirty: false, ...this.recovered(['settings']) });
     const store = this.writableStore('settings');
     if (!store) return false;
     try {
@@ -249,11 +245,64 @@ export class LocalData {
     }
   }
 
+  /**
+   * Explicit, user-confirmed reset of all learning progress. Settings and
+   * tutorial status stay. Also the recovery path for an invalid lesson record.
+   */
+  async resetProgress(): Promise<boolean> {
+    if (!this.store) return false;
+    try {
+      await this.store.clear(['lessonProgress']);
+    } catch (error) {
+      console.error('[AVMT] progress reset failed', error);
+      return false;
+    }
+    this.set({ lessons: {}, ...this.recovered(['lessonProgress']) });
+    return true;
+  }
+
+  /**
+   * Explicit, user-confirmed factory reset: progress, settings, tutorial
+   * status and profile, as on a first launch. Recovers any invalid record.
+   */
+  async factoryReset(): Promise<boolean> {
+    const { store } = this;
+    if (!store) return false;
+    // No settings write may land after the clear.
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    await this.pending;
+    try {
+      await store.clear(STORE_NAMES);
+      const profile = await loadOrCreateProfile(store, this.deps);
+      this.set({
+        profile,
+        settings: defaultSettings(),
+        onboarding: { '2d': { ...NOT_STARTED }, ar: { ...NOT_STARTED } },
+        lessons: {},
+        dirty: false,
+        saveFailed: false,
+        ...this.recovered(STORE_NAMES),
+      });
+      return true;
+    } catch (error) {
+      console.error('[AVMT] factory reset failed', error);
+      return false;
+    }
+  }
+
   dispose(): void {
     clearTimeout(this.timer);
     this.listeners.clear();
     this.store?.close();
     this.store = null;
+  }
+
+  /** The invalid list and status once the given stores hold valid data again. */
+  private recovered(stores: readonly StoreName[]): Pick<LocalDataState, 'invalid' | 'status'> {
+    const invalid = this.state.invalid.filter((name) => !stores.includes(name));
+    const status = this.state.status === 'invalid' && invalid.length === 0 && this.store ? (this.store.persistent ? 'saved' : 'temporary') : this.state.status;
+    return { invalid, status };
   }
 
   private writableStore(name: StoreName): LocalStore | null {

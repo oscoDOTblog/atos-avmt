@@ -35,13 +35,13 @@ function lessonAssets(source: ContentSource, lesson: Lesson): { shared: Set<stri
   const ar = new Set<string>();
   const add = (set: Set<string>, ...ids: (string | undefined)[]) => ids.forEach((id) => id && set.add(id));
   for (const step of lesson.steps) {
-    for (const { conceptId } of [...step.introduces, ...step.practices]) {
+    for (const { conceptId, skill } of [...step.introduces, ...step.practices]) {
       const v = vocabulary.get(conceptId);
       if (!v) throw new RangeError(`${step.id}: unknown concept ${conceptId}`);
       // The imported picture stays: it stands in when the rendered card fails.
       add(shared, v.audioId, v.cardId, v.imageId, v.demonstrationId);
       add(ar, v.modelId);
-      if (step.activityId === 'stroke-master') add(shared, ...v.characterIds.map((id) => characters.get(id)?.strokeAssetId));
+      if (skill === 'writing') add(shared, ...v.characterIds.map((id) => characters.get(id)?.strokeAssetId));
     }
   }
   return { shared, ar };

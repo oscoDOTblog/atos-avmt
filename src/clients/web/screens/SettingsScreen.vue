@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // 设置 / Settings (docs/ARCHITECTURE.md §5). Every change is validated by the
 // local data service, saved after a short debounce and flushed on exit.
-// Reset settings is separate from learning data and needs confirmation.
+// Settings, learning progress and everything are reset separately, each after
+// a confirmation.
 import { computed, ref } from 'vue';
 import {
   HEIGHT_LIMIT_M,
@@ -16,7 +17,7 @@ import { useWeb } from '../context.js';
 import { APPEARANCE_OPTIONS, COLOR_SCHEME_OPTIONS } from '../../../shared/ui/schemes.js';
 
 
-const { data, dataState, audio, audioState, assetUrl } = useWeb();
+const { data, dataState, router, audio, audioState, assetUrl } = useWeb();
 const AUDIO_LABEL = {
   idle: '待机 / Idle',
   loading: '加载中 / Loading',
@@ -24,8 +25,39 @@ const AUDIO_LABEL = {
   error: '无法播放 / Playback failed',
 } as const;
 const settings = computed(() => dataState.value.settings);
-const confirmingReset = ref(false);
-const resetDone = ref(false);
+
+interface Reset {
+  id: 'settings' | 'progress' | 'all';
+  label: string;
+  about: string;
+  question: string;
+  run: () => Promise<boolean>;
+}
+const RESETS: readonly Reset[] = [
+  {
+    id: 'settings',
+    label: '重置设置 / Reset settings',
+    about: '恢复默认设置。学习记录和教程状态会保留。 / Restore default settings. Learning records and tutorial status are kept.',
+    question: '确定要重置吗？ / Reset all settings?',
+    run: () => data.resetSettings(),
+  },
+  {
+    id: 'progress',
+    label: '重置学习进度 / Reset learning progress',
+    about: '清除所有课程的学习记录，不能恢复。设置和教程状态会保留。 / Clear your progress in every lesson. This cannot be undone. Settings and tutorial status are kept.',
+    question: '清除所有学习进度？ / Clear all learning progress?',
+    run: () => data.resetProgress(),
+  },
+  {
+    id: 'all',
+    label: '全部重置 / Factory reset',
+    about: '清除学习进度、设置和教程状态，像第一次打开一样，不能恢复。 / Clear progress, settings and tutorial status, as if the app were new. This cannot be undone.',
+    question: '清除全部数据，重新开始？ / Clear everything and start over?',
+    run: () => data.factoryReset(),
+  },
+];
+const confirming = ref<Reset['id'] | null>(null);
+const outcome = ref<{ id: Reset['id']; ok: boolean } | null>(null);
 
 const shared = <K extends keyof SharedSettings>(key: K, value: SharedSettings[K]) =>
   data.updateSettings('shared', { [key]: value } as Partial<SharedSettings>);
@@ -43,9 +75,12 @@ function test(channel: 'effect' | 'voice'): void {
   audio.play(assetUrl('audio/chime.mp3'), channel).catch((error) => console.error('[AVMT] audio failed', error));
 }
 
-async function confirmReset(): Promise<void> {
-  confirmingReset.value = false;
-  resetDone.value = await data.resetSettings();
+async function confirmReset(reset: Reset): Promise<void> {
+  confirming.value = null;
+  const ok = await reset.run();
+  outcome.value = { id: reset.id, ok };
+  // Home shows the welcome flow again, as on a first launch.
+  if (ok && reset.id === 'all') router.navigate('home');
 }
 
 const storageLabel = computed(() => {
@@ -236,19 +271,28 @@ const storageLabel = computed(() => {
     </section>
 
     <section class="card" aria-labelledby="reset-title">
-      <h2 id="reset-title"><span class="zh">重置设置</span> / Reset settings</h2>
-      <p>恢复默认设置。学习记录和教程状态会保留。 / Restore default settings. Learning records and tutorial status are kept.</p>
-      <div v-if="!confirmingReset" class="row">
-        <button type="button" data-testid="reset-settings" @click="confirmingReset = true; resetDone = false">
-          重置设置 / Reset settings
-        </button>
-        <span v-if="resetDone" role="status" data-testid="reset-done">已重置 / Settings reset</span>
-      </div>
-      <div v-else class="row" role="alertdialog" aria-labelledby="reset-confirm-text">
-        <span id="reset-confirm-text">确定要重置吗？ / Reset all settings?</span>
-        <button type="button" class="primary" data-testid="reset-confirm" @click="confirmReset">确认 / Confirm</button>
-        <button type="button" @click="confirmingReset = false">取消 / Cancel</button>
+      <h2 id="reset-title"><span class="zh">重置</span> / Reset</h2>
+      <div v-for="reset in RESETS" :key="reset.id" class="reset" :data-testid="`reset-card-${reset.id}`">
+        <p>{{ reset.about }}</p>
+        <div v-if="confirming !== reset.id" class="row">
+          <button type="button" :data-testid="`reset-${reset.id}`" @click="confirming = reset.id; outcome = null">{{ reset.label }}</button>
+          <span v-if="outcome?.id === reset.id && outcome.ok" role="status" data-testid="reset-done">已重置 / Reset</span>
+          <span v-else-if="outcome?.id === reset.id" role="alert" data-testid="reset-failed">没有重置，请再试一次。 / Not reset. Please try again.</span>
+        </div>
+        <div v-else class="row" role="alertdialog" :aria-labelledby="`reset-confirm-${reset.id}`">
+          <span :id="`reset-confirm-${reset.id}`">{{ reset.question }}</span>
+          <button type="button" class="primary" data-testid="reset-confirm" @click="confirmReset(reset)">确认 / Confirm</button>
+          <button type="button" @click="confirming = null">取消 / Cancel</button>
+        </div>
       </div>
     </section>
   </section>
 </template>
+
+<style scoped>
+.reset + .reset {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line, currentColor);
+}
+</style>

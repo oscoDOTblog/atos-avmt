@@ -89,6 +89,7 @@ function vocab(e: Entry): VocabularyItem {
 }
 
 const NUMBERS: [string, string, string, number][] = [
+  ['zero', '零', 'líng', 0],
   ['one', '一', 'yī', 1],
   ['two', '二', 'èr', 2],
   ['three', '三', 'sān', 3],
@@ -162,7 +163,7 @@ export const VOCABULARY: readonly VocabularyItem[] = [
   manny({ key: 'tiny', hanzi: '幺', pinyin: 'yāo', category: 'descriptor', gloss: 'tiny', confusable: ['big', 'small', 'inch'], note: 'Radical only.' }),
   manny({ key: 'inch', hanzi: '寸', pinyin: 'cùn', category: 'descriptor', gloss: 'inch', confusable: ['big', 'small', 'tiny'], note: 'Picture is a ruler showing a short span.' }),
   manny({ key: 'enclosure', hanzi: '囗', pinyin: 'wéi', category: 'place', gloss: 'enclosure', confusable: ['mouth'], note: 'Radical only; looks like 口. Check how the clip reads 囗.' }),
-  // Numbers: 一二三 on Day 1, 四–十 on Day 3.
+  // Numbers: 一二三 on Day 1, 零 and 四–十 on Day 3.
   ...NUMBERS.map(([key, hanzi, pinyin, quantity]) =>
     vocab({ key, hanzi, pinyin, category: 'number', gloss: key, quantity, writable: WRITABLE_NUMBERS.has(hanzi), tags: ['number'] }),
   ),

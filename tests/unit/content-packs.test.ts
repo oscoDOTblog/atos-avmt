@@ -82,8 +82,9 @@ describe('content packs', () => {
     const source = structuredClone(CONTENT) as ContentSource;
     Object.assign(source.assets.find((a) => a.id === 'model.tea')!, { status: 'planned' });
     const partial = build(source);
-    expect(built.planned).toEqual([]);
-    expect(partial.planned).toEqual(['model.tea']);
+    const missing = built.planned; // Clips still to be generated; content.test.ts lists them.
+    expect(missing).not.toContain('model.tea');
+    expect([...partial.planned].sort()).toEqual([...missing, 'model.tea'].sort());
     expect(paths(partial.packs)).not.toContain('assets/models/tea.glb');
   });
 });

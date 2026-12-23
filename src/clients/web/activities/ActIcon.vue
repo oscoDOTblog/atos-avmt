@@ -3,7 +3,7 @@
 // (with bilingual accessible names on the buttons), never English text.
 export type IconName =
   | 'sound' | 'pause' | 'play' | 'hint' | 'skip' | 'close' | 'next' | 'previous' | 'check' | 'cross' | 'again' | 'mute'
-  | 'undo' | 'clear' | 'zoom-in' | 'zoom-out' | 'turn';
+  | 'undo' | 'clear' | 'zoom-in' | 'zoom-out' | 'turn' | 'write';
 
 defineProps<{ name: IconName; size?: number }>();
 </script>
@@ -36,6 +36,7 @@ defineProps<{ name: IconName; size?: number }>();
     </template>
     <path v-else-if="name === 'zoom-in'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 1 0 0-13M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6" />
     <path v-else-if="name === 'zoom-out'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 1 0 0-13M15.5 15.5L21 21M7.5 10.5h6" />
+    <path v-else-if="name === 'write'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4" />
     <path v-else-if="name === 'turn'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M8 15.5c-3-.6-5-1.9-5-3.5C3 9.8 7 8 12 8s9 1.8 9 4-4 4-9 4M15 12.5L11.5 16l3.5 3.5" />
     <path v-else-if="name === 'again'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
   </svg>

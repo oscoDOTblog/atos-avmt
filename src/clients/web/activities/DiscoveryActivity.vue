@@ -2,9 +2,10 @@
 // Object Discovery in 2D: each new concept is shown with its referent,
 // written form and Mandarin audio. Hearing and seeing an item marks it
 // inspected (introduction, not mastery); moving on needs the item shown.
+// A word with a writable character is traced right after it (ADR 0022).
 // Words with an original model can be turned and zoomed (ADR 0021).
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { contentRegistry } from '../../../app/lesson-runs.js';
+import { contentRegistry, planTrace, type WritingPlan } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import { reduceDiscovery, startDiscovery, type DiscoveryAction, type DiscoveryConfig } from '../../../core/activities/discovery.js';
 import { useWeb } from '../context.js';
@@ -12,8 +13,9 @@ import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
 import ObjectStage from '../viewer/ObjectStage.vue';
 import ConceptVisual from './ConceptVisual.vue';
+import WritingActivity from './WritingActivity.vue';
 
-const props = defineProps<{ config: DiscoveryConfig }>();
+const props = defineProps<{ config: DiscoveryConfig; traces?: WritingPlan['characters'] }>();
 const emit = defineEmits<{ finished: [result: ActivityResult | null] }>();
 const { prompts, assetUrl } = useWeb();
 
@@ -26,7 +28,10 @@ const paused = computed(() => state.value.clock.paused);
 /** Set once a model cannot be shown here: the rest of the run keeps to pictures. */
 const flat = ref(false);
 const model = computed(() => (flat.value ? undefined : concept.value.model));
-const last = computed(() => state.value.index === state.value.config.conceptIds.length - 1);
+const trace = computed(() => (state.value.tracing ? planTrace(props.config, props.traces ?? [], conceptId.value) : null));
+/** The next button traces this word before moving on. */
+const traceNext = computed(() => Boolean(props.config.traces?.includes(conceptId.value)) && !state.value.traced.includes(conceptId.value));
+const last = computed(() => state.value.index === state.value.config.conceptIds.length - 1 && !traceNext.value);
 /** Hidden until asked for, per item; free here because discovery is not scored (ADR 0007). */
 const showPinyin = ref(false);
 const speaking = ref(false);
@@ -68,8 +73,10 @@ watch(
   () => (showPinyin.value = false),
 );
 watch(
-  () => `${state.value.index}:${paused.value}`,
-  () => (paused.value ? stop() : void present()),
+  () => `${state.value.index}:${paused.value}:${state.value.tracing}`,
+  () => (paused.value || state.value.tracing ? stop() : void present()),
+  // After the finished trace has left the page, so its clean-up does not stop the next word.
+  { flush: 'post' },
 );
 onMounted(() => void present());
 
@@ -89,7 +96,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <WritingActivity
+    v-if="trace"
+    :key="conceptId"
+    :plan="trace"
+    :within="{ current: state.index + 1, total: config.conceptIds.length }"
+    @finished="(result) => dispatch({ type: 'traced', result, atMs: now() })"
+  />
   <ActivityFrame
+    v-else
     :current="state.index + 1"
     :total="config.conceptIds.length"
     :paused="paused"
@@ -134,11 +149,11 @@ onBeforeUnmount(() => {
           type="button"
           class="primary icon-button icon-button--wide"
           data-testid="discovery-next"
-          :aria-label="last ? '完成 / Done' : '下一个 / Next'"
+          :aria-label="traceNext ? '写一写 / Write it' : last ? '完成 / Done' : '下一个 / Next'"
           :disabled="!inspected || paused"
           @click="dispatch({ type: 'next', atMs: now() })"
         >
-          <ActIcon :name="last ? 'check' : 'next'" :size="28" />
+          <ActIcon :name="traceNext ? 'write' : last ? 'check' : 'next'" :size="28" />
         </button>
       </div>
     </div>

@@ -181,6 +181,16 @@ describe('local store', () => {
     expect(store.persistent).toBe(false);
   });
 
+  it('clears only the given stores', async () => {
+    const store = await openLocalStore(new IDBFactory());
+    await store.put('settings', 'shared', { a: 1 });
+    await store.put('lessonProgress', 'x', { b: 1 });
+    await store.clear(['lessonProgress']);
+    expect(await store.get('lessonProgress', 'x')).toBeUndefined();
+    expect(await store.get('settings', 'shared')).toEqual({ a: 1 });
+    store.close();
+  });
+
   it('leaves invalid records untouched instead of resetting them', async () => {
     const store = createMemoryStore();
     const corrupt = { id: '', createdAt: 'nope', schemaVersion: 99 };
