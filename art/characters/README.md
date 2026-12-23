@@ -1,5 +1,7 @@
 # AVMT · Cast and scene models
 
+[Review the animated vocabulary studies](../motion/README.md) for the eight actions, greetings, thanks and family introductions.
+
 Nine characters and 37 static scenes, following the [seven concept sheets](../../docs/art/character-sets/README.md). Select a thumbnail for its model, full card and measurements. Each card comes from importing the exported GLB into Blender. These drafts live outside the app.
 
 ## Family group
