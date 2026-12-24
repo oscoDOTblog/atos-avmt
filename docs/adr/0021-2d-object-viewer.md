@@ -15,6 +15,7 @@
 4. **Three.js without the XR engine.** `src/clients/web/viewer/object-viewer.ts` is the only web file that may import `three`. This is an exception to "import Three.js from `@iwsdk/core`", which would load the whole XR engine in 2D. `@iwsdk/core` re-exports the same `three` package, so the build shares one copy with spatial mode. With no IWSDK world in 2D, it uses `GLTFLoader` directly.
 5. **Loaded on demand.** The viewer is a dynamic import, so 2D still starts without Three.js or models, and the service worker does not precache them. Lint and `tests/unit/boundaries.test.ts` enforce decisions 4 and 5.
 6. **Drawn on demand, by one renderer.** Browsers allow only a few WebGL contexts, so one draws every object and copies each frame to that object's own canvas. It is released five seconds after the last object leaves. Frames render only while something moves. Reduced motion turns off the easing after a drag.
+7. **A coloured layer marks the area.** The part that turns the object has its own background, mixed from the scheme's fill colour, so it stands apart from the card or answer around it. A picture that cannot be turned has none. *(Added 2026-12-24 at the owner's request.)*
 
 ## Consequences
 

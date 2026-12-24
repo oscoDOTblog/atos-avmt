@@ -13,7 +13,9 @@ interface ContrastFailure {
 }
 
 /** Measures the contrast of each visible, enabled element with its own text. */
-function lowContrast(page: Page): Promise<ContrastFailure[]> {
+async function lowContrast(page: Page): Promise<ContrastFailure[]> {
+  // Text is measured once it has settled (ADR 0026).
+  await expect(page.locator('[data-spawn]')).toHaveCount(0);
   return page.evaluate(() => {
     const parse = (value: string): number[] => {
       const m = value.match(/rgba?\(([^)]+)\)/);

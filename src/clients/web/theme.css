@@ -1477,6 +1477,50 @@ button.option.option--wrong {
   height: 30px;
 }
 
+/* Text that decodes into place (`v-spawn`, ADR 0026). The real text keeps its
+   place unseen; the decoding line is drawn over it and is silent to screen
+   readers. Reduced motion never sets data-spawn. */
+[data-spawn] {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+  animation: spawn-in 0.42s cubic-bezier(0.22, 0.9, 0.3, 1) var(--spawn-delay, 0ms) backwards;
+}
+
+span[data-spawn] {
+  display: inline-block;
+}
+
+[data-spawn]::after {
+  content: attr(data-spawn);
+  content: attr(data-spawn) / '';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  white-space: pre;
+  color: var(--accent);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: 0 0 0.35em color-mix(in srgb, var(--accent-fill) 50%, transparent);
+  pointer-events: none;
+}
+
+/* Titles start at the left, after the HUD look's diamond. */
+h1 [data-spawn]::after {
+  justify-content: flex-start;
+}
+
+[data-look='hud'] .screen h1 .zh[data-spawn]::after {
+  padding-left: 1.02em;
+}
+
+@keyframes spawn-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+    filter: blur(5px);
+  }
+}
+
 .discovery__card {
   display: grid;
   justify-items: center;
@@ -1514,6 +1558,9 @@ button.option.option--wrong {
   width: 100%;
   aspect-ratio: 1;
   cursor: grab;
+  /* Marks the area that turns the object, apart from the card or tile around it. */
+  background: color-mix(in srgb, var(--accent-fill) 24%, var(--surface));
+  border-radius: 12px;
 }
 
 .object-view:active {
@@ -1662,6 +1709,11 @@ button.option.option--wrong {
 /* HUD look: clipped option blocks, diamond counters and marks. */
 [data-look='hud'] .discovery__card {
   background: var(--surface);
+}
+
+[data-look='hud'] .object-view {
+  border-radius: 0;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 
 [data-look='hud'] button.option {

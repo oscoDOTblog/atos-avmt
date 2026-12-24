@@ -14,6 +14,7 @@ import {
   type SelectionState,
 } from '../../../core/activities/selection.js';
 import { useWeb } from '../context.js';
+import { vSpawn } from '../text-spawn.js';
 import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
 import ConceptVisual from './ConceptVisual.vue';
@@ -197,7 +198,7 @@ const optionsLive = computed(() => phase.value === 'answering');
         >
           <ActIcon :name="promptMissing ? 'mute' : 'sound'" :size="56" />
         </button>
-        <p v-if="question.prompt.kind === 'audio' && (promptMissing || showPinyin)" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="prompt-fallback">
+        <p v-if="question.prompt.kind === 'audio' && (promptMissing || showPinyin)" v-spawn="0" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="prompt-fallback">
           {{ concept(question.prompt.conceptId).pinyin }}
         </p>
         <ConceptVisual
@@ -225,8 +226,8 @@ const optionsLive = computed(() => phase.value === 'answering');
         >
           <ConceptVisual v-if="question.optionKind === 'picture'" turnable :concept="concept(id)" />
           <span v-else class="option__text">
-            <span class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
-            <span v-if="showPinyin" class="option__pinyin pinyin" lang="zh-Latn-pinyin" data-testid="option-pinyin">{{ concept(id).pinyin }}</span>
+            <span v-spawn="i" class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
+            <span v-if="showPinyin" v-spawn="i" class="option__pinyin pinyin" lang="zh-Latn-pinyin" data-testid="option-pinyin">{{ concept(id).pinyin }}</span>
           </span>
           <span v-if="optionState(id)['option--correct']" class="option__mark option__mark--ok"><ActIcon name="check" /></span>
           <span v-else-if="optionState(id)['option--wrong']" class="option__mark option__mark--no"><ActIcon name="cross" /></span>
@@ -241,8 +242,8 @@ const optionsLive = computed(() => phase.value === 'answering');
       </div>
       <div v-else-if="phase === 'feedback' || phase === 'correction'" class="selection__feedback" data-testid="activity-feedback">
         <span v-if="phase === 'feedback'" class="selection__ok"><ActIcon name="check" :size="40" /></span>
-        <span class="hanzi" lang="zh-Hans">{{ concept(question.targetConceptId).hanzi }}</span>
-        <span v-if="showPinyin" class="pinyin" lang="zh-Latn-pinyin">{{ concept(question.targetConceptId).pinyin }}</span>
+        <span v-spawn="0" class="hanzi" lang="zh-Hans">{{ concept(question.targetConceptId).hanzi }}</span>
+        <span v-if="showPinyin" v-spawn="1" class="pinyin" lang="zh-Latn-pinyin">{{ concept(question.targetConceptId).pinyin }}</span>
         <button ref="continueButton" type="button" class="primary icon-button icon-button--wide" data-testid="activity-continue" aria-label="继续 / Continue" @click="dispatch({ type: 'continue', atMs: now() })">
           <ActIcon name="next" :size="28" />
         </button>
