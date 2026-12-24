@@ -6,8 +6,11 @@
 // world here, so models load through a plain GLTFLoader.
 //
 // Frames are drawn only while something changes.
+import { modelMotion, type ModelMotion } from '../../../shared/ui/model-motion.js';
 import {
+  AnimationMixer,
   Box3,
+  LoopOnce,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -80,7 +83,10 @@ class Shared {
   async model(url: string): Promise<Object3D> {
     let model = this.models.get(url);
     if (!model) {
-      model = new GLTFLoader().loadAsync(url).then((gltf) => gltf.scene);
+      model = new GLTFLoader().loadAsync(url).then(({ scene, animations }) => {
+        scene.animations = animations;
+        return scene;
+      });
       this.models.set(url, model);
       model.catch(() => this.models.delete(url));
     }
@@ -149,6 +155,9 @@ export class ObjectViewer {
   private start = { azimuth: 0, elevation: 0 };
   private model: Object3D | null = null;
   private frame = 0;
+  private motion: ModelMotion | undefined;
+  private paused = false;
+  private lastFrame = 0;
   private request = 0;
 
   /** Throws if the browser cannot create a WebGL context. */
@@ -186,7 +195,11 @@ export class ObjectViewer {
     this.clear();
     const scene = await this.shared.model(url);
     if (mine !== this.request) return false;
-    const sphere = new Box3().setFromObject(scene, true).getBoundingSphere(new Sphere());
+    if (scene.animations.length) {
+      this.motion = modelMotion(scene, scene.animations[0], this.options.reducedMotion, new AnimationMixer(scene), new Box3(), LoopOnce);
+      this.lastFrame = 0;
+    }
+    const sphere = (this.motion?.bounds ?? new Box3().setFromObject(scene, true)).getBoundingSphere(new Sphere());
     if (!(sphere.radius > 0)) throw new Error(`${url} is empty`);
     this.model = scene;
     this.stage.scale.setScalar(1 / sphere.radius);
@@ -196,6 +209,14 @@ export class ObjectViewer {
     this.reset();
     this.paint();
     return true;
+  }
+
+  playback(paused: boolean, replay: boolean): void {
+    this.paused = paused;
+    if (!this.motion) return;
+    if (replay) this.motion.replay();
+    this.lastFrame = 0;
+    this.draw();
   }
 
   reset(): void {
@@ -225,6 +246,9 @@ export class ObjectViewer {
   }
 
   private clear(): void {
+    this.motion?.dispose();
+    this.motion = undefined;
+    delete this.canvas.dataset.state;
     if (!this.model) return;
     this.stage.remove(this.model);
     this.model = null;
@@ -265,8 +289,16 @@ export class ObjectViewer {
   /** Draws on the next frame, and keeps going while the controls ease to a stop. */
   private readonly draw = (): void => {
     if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
+    this.frame = requestAnimationFrame((now) => {
       this.frame = 0;
+      if (this.motion) {
+        if (!this.paused && this.motion.playing) {
+          this.motion.advance(this.lastFrame ? (now - this.lastFrame) / 1000 : 0);
+          this.lastFrame = now;
+          if (this.motion.playing) this.draw();
+        }
+        this.canvas.dataset.state = this.paused ? 'paused' : this.motion.playing ? 'playing' : 'held';
+      }
       if (this.controls.enableDamping) this.controls.update();
       this.paint();
       const { theta, phi, radius } = this.current();

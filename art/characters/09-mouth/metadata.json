@@ -1,0 +1,20 @@
+{
+  "file": "09-mouth.glb",
+  "bytes": 70780,
+  "glbXYZmetres": [
+    0.12525370717048645,
+    0.06037475913763046,
+    0.01939736306667328
+  ],
+  "floorMetres": 0.0,
+  "triangles": 1208,
+  "materials": 1,
+  "azimuth": 7,
+  "elevation": 6,
+  "card": "09-mouth.png",
+  "status": "draft",
+  "sha256": {
+    "09-mouth.glb": "b00ab1d3cdb61d7d0f07e1b533772d9b1f0c7b1d6582076dc501c1a69e1d498f",
+    "09-mouth.png": "9fac063ec0a219fc4690748d70e44f4d1fb3f30b3945fe27d8ee7a837d57b4f7"
+  }
+}

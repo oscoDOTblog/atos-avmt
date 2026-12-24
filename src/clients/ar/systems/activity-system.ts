@@ -16,9 +16,15 @@
 // point is where that input's target ray meets the board. Strokes are checked
 // by the shared reducer with the floating-AR tolerance.
 
+import { MOTIONS } from '../../../content/data/motion.js';
+import { modelMotion, type ModelMotion } from '../../../shared/ui/model-motion.js';
 import { objectDisplay } from '../activities/object-display.js';
 import type { ExerciseConcept } from '../../../content/registry.js';
 import {
+  AnimationMixer,
+  AssetManager,
+  Box3,
+  LoopOnce,
   CanvasTexture,
   createSystem,
   type Entity,
@@ -207,6 +213,7 @@ interface Card {
   art: string;
   model?: Group;
   modelKey?: string;
+  motion?: ModelMotion;
   /** Option index, or -1 for the prompt card. */
   slot: number;
   /** Size relative to an option card (memory grids shrink to fit). */
@@ -700,6 +707,7 @@ export class ActivitySystem extends createSystem({
   private async presentDiscovery(): Promise<void> {
     const run = this.run;
     if (run?.kind !== 'discovery' || run.state.clock.paused) return;
+    this.cards[0]?.motion?.replay();
     this.demonstrationSeconds = prefersReducedMotion(this.context?.settings().shared.reducedMotion ?? 'system') ? Infinity : 0;
     const missing = await this.speak(run.state.config.conceptIds[run.state.index]);
     if (missing === null || this.run !== run) return;
@@ -710,7 +718,10 @@ export class ActivitySystem extends createSystem({
   /** Plays the item's demonstration on the referent card; idle once it holds its last frame. */
   private updateDiscovery(run: Extract<Run, { kind: 'discovery' }>, delta: number): void {
     const art = this.demonstration;
-    if (this.result || run.state.clock.paused || art?.kind !== 'demonstration') return;
+    if (this.result || run.state.clock.paused) return;
+    const motion = this.cards[0].motion;
+    if (motion) return motion.advance(delta);
+    if (art?.kind !== 'demonstration') return;
     const demo = loadedDemonstration(art.url);
     if (!demo || this.demonstrationSeconds > demo.seconds) return;
     this.demonstrationSeconds += delta;
@@ -1010,7 +1021,7 @@ export class ActivitySystem extends createSystem({
         const units = s.phase === 'correction' ? wanted : s.basket;
         const urls = units.map((item) => this.picture(contentRegistry.exercise(item))).flatMap((art) => (art.kind === 'image' ? [art.url] : []));
         this.place(card, slots.basket, PROMPT_SIZE_M / OPTION_SIZE_M);
-        this.paint(card, { kind: 'basket', units: urls });
+        this.paint(card, { kind: 'basket', units: urls }, s.phase === 'feedback' ? 'market' : undefined);
         card.frameMaterial.color.setHex(resolved ? this.frames.ok : this.frames.idle);
         card.faceMaterial.color.setHex(FACE_LIVE);
         this.show(card, true, live && s.basket.length > 0);
@@ -1255,6 +1266,9 @@ export class ActivitySystem extends createSystem({
 
   update(delta: number): void {
     const run = this.run;
+    if (run?.kind === 'market' && !run.state.clock.paused && !this.result) {
+      this.cards[BASKET_SLOT_INDEX + 1]?.motion?.advance(delta);
+    }
     if (run?.kind === 'memory') return this.updateMemory(run, delta);
     if (run?.kind === 'discovery') return this.updateDiscovery(run, delta);
     const s = run?.kind === 'writing' ? run.state : null;
@@ -1463,6 +1477,8 @@ export class ActivitySystem extends createSystem({
   }
 
   private clearModel(card: Card): void {
+    card.motion?.dispose();
+    card.motion = undefined;
     card.model?.removeFromParent();
     card.model = undefined;
     card.modelKey = undefined;
@@ -1472,21 +1488,41 @@ export class ActivitySystem extends createSystem({
   private displayModel(card: Card, key: string): void {
     card.modelKey = key;
     // Keep the card image visible while the GLB loads, and on a failed load.
-    void this.world.assets.instantiate(`model.${key}`).then((clone) => {
+    const animated = key.startsWith('motion.');
+    void this.world.assets.instantiate(animated ? key : `model.${key}`).then((clone) => {
       if (card.modelKey !== key || card.model) return;
       const edge = card.slot === PROMPT_SLOT_INDEX ? PROMPT_SIZE_M : OPTION_SIZE_M;
-      card.model = objectDisplay(clone, key, edge / FRAME_BORDER);
+      if (animated) {
+        const clip = AssetManager.getGLTF(key, { shared: true })?.animations[0];
+        if (!clip) throw new Error('No action for ' + key);
+        const reduced = prefersReducedMotion(this.context?.settings().shared.reducedMotion ?? 'system');
+        card.motion = modelMotion(clone, clip, reduced, new AnimationMixer(clone), new Box3(), LoopOnce);
+        const display = new Group();
+        display.name = key;
+        clone.traverse((child) => { child.raycast = () => {}; });
+        display.add(clone);
+        const bounds = card.motion.bounds;
+        const size = bounds.getSize(new Vector3());
+        const centre = bounds.getCenter(new Vector3());
+        const scale = (edge / FRAME_BORDER) * 0.75 / Math.max(size.x, size.y, size.z);
+        display.scale.setScalar(scale);
+        display.position.set(-centre.x * scale, -centre.y * scale, 0.004 - bounds.min.z * scale);
+        card.model = display;
+      } else {
+        card.model = objectDisplay(clone, key, edge / FRAME_BORDER);
+      }
       card.frame.add(card.model);
       drawCard(card.ctx, { kind: 'blank' });
       card.texture.needsUpdate = true;
     }).catch((error: unknown) => console.warn('[AVMT] keeping picture for', key, error));
   }
 
-  private paint(card: Card, art: CardArt): void {
-    const key = artKey(art);
+  private paint(card: Card, art: CardArt, introduction?: string): void {
+    const clip = introduction && MOTIONS[introduction];
+    const key = clip ? clip.key + ':' + artKey(art) : artKey(art);
     if (key === card.art) return;
     // Keep the small memory grid and captioned prompts flat. Never expose hidden answers.
-    const modelKey = art.kind === 'image' && !art.caption && this.run?.kind !== 'memory' ? art.modelKey : undefined;
+    const modelKey = clip ? `motion.${clip.key}` : art.kind === 'image' && !art.caption && this.run?.kind !== 'memory' ? art.modelKey : undefined;
     if (card.modelKey !== modelKey) {
       this.clearModel(card);
       if (modelKey) this.displayModel(card, modelKey);
@@ -1579,7 +1615,7 @@ export class ActivitySystem extends createSystem({
       this.place(prompt, slots.referent);
       const referent = this.picture(concept);
       this.demonstration = referent.kind === 'demonstration' ? referent : null;
-      this.paint(prompt, referent);
+      this.paint(prompt, referent, concept.id);
       prompt.frameMaterial.color.setHex(inspected ? this.frames.ok : this.frames.idle);
       this.show(prompt, true, !s.clock.paused);
       const written = options[0];

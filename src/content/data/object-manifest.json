@@ -42,11 +42,11 @@
     "triangles": 1192
   },
   "bottle": {
-    "azimuth": 21,
-    "cardSha256": "b9ef7635e2476bf60ac6210ac217a2b75c362a93a27a7ef04926653cd2de837e",
-    "elevation": 14,
-    "modelSha256": "f3c478843ff2fafd5cc1fad5a9ea1a9a5f25b19dad100e3d62116c0fe17eb54c",
-    "triangles": 512
+    "azimuth": 9,
+    "cardSha256": "98726b2fa97b4fc37517be1d23a54132a558583cb509316067fee55ea93b9ddf",
+    "elevation": 21,
+    "modelSha256": "d2aa2cf87e790b3ec6942fa0e80d9ceb6db87ef7408b487115b4aa4c58c88f15",
+    "triangles": 1476
   },
   "bow": {
     "azimuth": 13,
@@ -76,6 +76,13 @@
     "modelSha256": "05fdd39ca7f6cc4ebd5594ea8e3e9fe951e77f0161a82f12592d5666b34906a7",
     "triangles": 1652
   },
+  "child": {
+    "azimuth": 11,
+    "cardSha256": "5c8e06870c7048c1be141d3fe964fb937a16bd7fd313893a23751b8614374a35",
+    "elevation": 6,
+    "modelSha256": "723c8c64ae78c47573bf3f84c6a1967c9ba8066db60d9c8cf7461ede1b33ddfd",
+    "triangles": 6690
+  },
   "close": {
     "azimuth": 0,
     "cardSha256": "be346e170843402744762f31a8cfa11e0a435ff8de3880d4b4555386be7972cd",
@@ -91,11 +98,18 @@
     "triangles": 1444
   },
   "cup": {
-    "azimuth": 16,
-    "cardSha256": "baaefbd65dac9fd5ae87760a7151c488d45c0aa4fa8f6db1a728ef821f584fab",
-    "elevation": 23,
-    "modelSha256": "3fba3e8faa96261eac35545e7e50f863a932974a19251a1d3d31daab72ad7b20",
-    "triangles": 904
+    "azimuth": 9,
+    "cardSha256": "4c69febab0b25c6af390b40d38c735d97a6c2891b520a0fd14dc1f134c6ca608",
+    "elevation": 25,
+    "modelSha256": "55da3812c8365a305419cee17485647d8859691a7f202b7aba448a73ba06714d",
+    "triangles": 996
+  },
+  "dagger-axe": {
+    "azimuth": 7,
+    "cardSha256": "938756bef3cdc5a6c0b22dcc8fb27407be3760be498ce8324423e9d17c8a18bb",
+    "elevation": 6,
+    "modelSha256": "a69cfa57901b2e1825f277c4dc5075ef7c16fcd9c3d71116ada9a114392ba15d",
+    "triangles": 1536
   },
   "dog": {
     "azimuth": 25,
@@ -118,6 +132,27 @@
     "modelSha256": "31bf002f0828234a5be8c59538df97851b06d7e3307dec85769e4b1b8097fdc5",
     "triangles": 6450
   },
+  "ear": {
+    "azimuth": 7,
+    "cardSha256": "13e0b43d323868044fae002af941db3556b0e30ea4669a9193f8ca39f244a13b",
+    "elevation": 6,
+    "modelSha256": "9446b43baa6204634c8e16bc043adc71968010797e52c220ac0096361eef9307",
+    "triangles": 1164
+  },
+  "earth": {
+    "azimuth": 19,
+    "cardSha256": "30f1629c03ae1baf762cf9608646f24456ac180cfb59490b6b2b407cc76e9916",
+    "elevation": 19,
+    "modelSha256": "2ba4675dfb1d57746e5a5922157160302e15239c0a6ec00ea29506725a64de6d",
+    "triangles": 4920
+  },
+  "eat": {
+    "azimuth": 17,
+    "cardSha256": "3eb92996b447e00217d6ae3f84373bf39556727e7a45cd7fd28d13573c706f4e",
+    "elevation": 12,
+    "modelSha256": "a1ebccd613d12917552f95c2040824319584967e5de6f00cfc896bf402e0e7d9",
+    "triangles": 2716
+  },
   "eating": {
     "azimuth": 0,
     "cardSha256": "ecbd006627726c1e6b2c84ddf9e99e5c39257086c396c6c0893d6dd8b694c82c",
@@ -132,6 +167,20 @@
     "modelSha256": "2c9a884b113960dbf99ebfe312d15d8d43a5408a0006fd659d0f55e9c776ef5d",
     "triangles": 464
   },
+  "eye": {
+    "azimuth": 7,
+    "cardSha256": "d19e3d005cb14d85fa09049d832129970c61106b5898083bae7b7ec124c35ec7",
+    "elevation": 6,
+    "modelSha256": "628d7d4c380f6b3ebce5a387a88b0f297cff664c75a156eac6d21df82701b8f3",
+    "triangles": 1832
+  },
+  "field": {
+    "azimuth": 11,
+    "cardSha256": "0210a80c901b195911d6eea0afde3bc22e2f8cbf0e39d187cd4be1bc69423550",
+    "elevation": 43,
+    "modelSha256": "a9cf933fc15b3a392ca36a5d1e1a45282960298a90466494460f06054e12ee7a",
+    "triangles": 3612
+  },
   "fire": {
     "azimuth": 8,
     "cardSha256": "699fa1a1c876eb72e1ea0a6703c4f2ceee926b492309c42d2ced25b04feb0b54",
@@ -139,12 +188,40 @@
     "modelSha256": "24f9e8bf37853df36c6ecc0732e2c3228c6119e910e9009d4447c86467d4852b",
     "triangles": 816
   },
+  "foot": {
+    "azimuth": 45,
+    "cardSha256": "4d1dfc0fe48a9d2bdf12b7ca73ba60db769fa0f7e2659a1af68c586e8b5f6110",
+    "elevation": 28,
+    "modelSha256": "d801db6bd5f97484505623bfd2215cc32dc8c7b494a843fd4c00bbe10e5c25c8",
+    "triangles": 984
+  },
+  "gold": {
+    "azimuth": 17,
+    "cardSha256": "93d3c7196c0a3ca2b4a623f11b4c0a13006ea87b74fb36cb8030b024b0662319",
+    "elevation": 22,
+    "modelSha256": "575a2b4f7075c42ffd9b165d4f4ebedef6753d6b7ff82884f1430961c45cf0ef",
+    "triangles": 744
+  },
   "goodbye": {
     "azimuth": 0,
     "cardSha256": "43f09bd5090c14f169ae8f5a64ead9ff719af88270d4b1b146c284ff40749746",
     "elevation": 5,
     "modelSha256": "382afe0e93359fe4c86ba431fa32a783ec3f5de98ecc75fafef672056f1ed90a",
     "triangles": 13118
+  },
+  "hand": {
+    "azimuth": 7,
+    "cardSha256": "88f8343c91af1d82b1c58a7f8bfe275dac9e6360c35b0c5a50306adec20e435d",
+    "elevation": 6,
+    "modelSha256": "1c6dc6ac4a891f595f3e0d6888267ca55395df0d7c5ae59798eba6fd999030ef",
+    "triangles": 1220
+  },
+  "heart": {
+    "azimuth": 7,
+    "cardSha256": "074e143e1ee870fd9f17288653dc020138d80c17b0b4f733826b3c56d964dcd9",
+    "elevation": 6,
+    "modelSha256": "b12e7b06417bb484a37843e3048453a71fcbab4df807c0f99ed6ece83e288911",
+    "triangles": 556
   },
   "horse": {
     "azimuth": -21,
@@ -209,6 +286,13 @@
     "modelSha256": "cce8ecfbb57827ff612c17045d0199e05b5ae81865f0c08019b782b257c91d2d",
     "triangles": 624
   },
+  "mouth": {
+    "azimuth": 7,
+    "cardSha256": "9fac063ec0a219fc4690748d70e44f4d1fb3f30b3945fe27d8ee7a837d57b4f7",
+    "elevation": 6,
+    "modelSha256": "b00ab1d3cdb61d7d0f07e1b533772d9b1f0c7b1d6582076dc501c1a69e1d498f",
+    "triangles": 1208
+  },
   "open": {
     "azimuth": 0,
     "cardSha256": "9ab5d1baa9ae7ded134c5934791c9bef9ec5aa61ac8792279182e987c86013db",
@@ -229,6 +313,13 @@
     "elevation": 23,
     "modelSha256": "175aa4a4a8b353b517bfd4b828329713ceeaf5d2349968db753920bef029bd43",
     "triangles": 1992
+  },
+  "person": {
+    "azimuth": 11,
+    "cardSha256": "da76612b55f2a21b15385b1fb7d090b307ddc182f809e0e662e94f49c222b13f",
+    "elevation": 6,
+    "modelSha256": "3346151ac186955609393fb4fb8fd1abcf28390eb9a52650829da0b3f5bb7fd0",
+    "triangles": 6120
   },
   "piece": {
     "azimuth": 13,
@@ -265,6 +356,13 @@
     "modelSha256": "6fcf7a8d125dacf7c66bc95b1f43261ff695558d8f6520979e7b3012fc169f9b",
     "triangles": 3448
   },
+  "short-tailed-bird": {
+    "azimuth": 23,
+    "cardSha256": "820a663ad5e8993bc6688833eeb51b65acb682894d8b3741269e75f688b234b4",
+    "elevation": 11,
+    "modelSha256": "909e32049e52c83487c56657a0cfbe7420a694355335f91bb5503af9fe92ab4c",
+    "triangles": 4604
+  },
   "silk": {
     "azimuth": 14,
     "cardSha256": "28f11e6115edcea04629ef8732a28c6901e338011861bb04ce7170df3c582de9",
@@ -285,6 +383,13 @@
     "elevation": 6,
     "modelSha256": "44296c0b0bbd7c2f4e14a4196b04667638be2978d5ce9c6df452957a08f5346a",
     "triangles": 792
+  },
+  "sunset": {
+    "azimuth": 10,
+    "cardSha256": "4d3166d062fc5a604476df2727b5b8ab4d0b43df4a5ecabd0729098cce041fce",
+    "elevation": 7,
+    "modelSha256": "4a471e9c48d43e96f3ad0bcbfe36a40b67723cfe7728fd541072f77dfe4555bd",
+    "triangles": 1124
   },
   "table": {
     "azimuth": 32,
@@ -348,6 +453,13 @@
     "elevation": 19,
     "modelSha256": "4cfcd1bc6dd055c907061d500a2f0899817f837dea8c5bef930dc40aba0f6795",
     "triangles": 1768
+  },
+  "woman": {
+    "azimuth": 11,
+    "cardSha256": "c81276016f2e882d37653c3f51b05f1e553b32e3fb3b093003a576412aad2bb8",
+    "elevation": 6,
+    "modelSha256": "117a08ff4c96d89bdf7c86ea0efd754245dc3cae8b25b9fa2a167e01aefb6b98",
+    "triangles": 6588
   },
   "you": {
     "azimuth": 0,

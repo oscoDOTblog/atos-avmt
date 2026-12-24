@@ -3,6 +3,7 @@
 // machine; a clip is present once `audio-manifest.json` records it for the
 // asset's current text, and stays draft until the owner reviews it. Object
 // models and cards are built together offline (ADR 0015).
+import { MOTIONS, motionPath } from './motion.js';
 import CARDS from './card-manifest.json';
 import OBJECTS from './object-manifest.json';
 import type { AssetRecord, AudioClipRecord, ImportedImageRecord, StrokeDataRecord } from '../schema.js';
@@ -126,4 +127,14 @@ const strokes = CHARACTERS.filter((c) => c.strokeAssetId).map<AssetRecord>((c) =
   };
 });
 
-export const ASSETS: readonly AssetRecord[] = [...speech, ...images, ...objects, ...cards, ...demonstrations, ...strokes];
+const motions = Object.values(MOTIONS).map<AssetRecord>(({ key }) => ({
+  id: `model.motion-${key}`, kind: 'model', path: motionPath(key), status: 'present',
+  licenseId: 'AVMT-original', source: { provider: 'avmt', title: 'AVMT action studies' }, review: DRAFT,
+}));
+
+const marketPictures = ['stall', 'vendor', 'basket'].map<AssetRecord>((key) => ({
+  id: `image.market-${key}`, kind: 'image', path: `assets/market/${key}.png`, status: 'present',
+  licenseId: 'AVMT-original', source: { provider: 'avmt', title: 'Mandarin Market' }, review: DRAFT,
+}));
+
+export const ASSETS: readonly AssetRecord[] = [...marketPictures, ...motions, ...speech, ...images, ...objects, ...cards, ...demonstrations, ...strokes];

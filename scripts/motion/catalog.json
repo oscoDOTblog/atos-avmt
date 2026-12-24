@@ -16,5 +16,18 @@
   "brother": ["哥哥", "gēge", "Older brother"],
   "sister": ["姐姐", "jiějie", "Older sister"],
   "little-brother": ["弟弟", "dìdi", "Younger brother"],
-  "little-sister": ["妹妹", "mèimei", "Younger sister"]
+  "little-sister": ["妹妹", "mèimei", "Younger sister"],
+  "me": ["我", "wǒ", "Me"],
+  "you": ["你", "nǐ", "You"],
+  "teacher": ["老师", "lǎoshī", "Teacher"],
+  "student": ["学生", "xuésheng", "Student"],
+  "want": ["要", "yào", "Want"],
+  "like": ["喜欢", "xǐhuan", "Like"],
+  "walk": ["走", "zǒu", "Walk"],
+  "power": ["力", "lì", "Strength"],
+  "speech": ["言", "yán", "Speech"],
+  "work": ["工", "gōng", "Work"],
+  "right-hand": ["又", "yòu", "Again"],
+  "show": ["示", "shì", "Show"],
+  "handover": ["交给", "jiāogěi", "Hand over the basket"]
 }

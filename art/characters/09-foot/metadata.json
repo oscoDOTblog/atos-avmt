@@ -1,0 +1,20 @@
+{
+  "file": "09-foot.glb",
+  "bytes": 27952,
+  "glbXYZmetres": [
+    0.1269730031490326,
+    0.12029709666967392,
+    0.2379358410835266
+  ],
+  "floorMetres": 0.0,
+  "triangles": 984,
+  "materials": 1,
+  "azimuth": 45,
+  "elevation": 28,
+  "card": "09-foot.png",
+  "status": "draft",
+  "sha256": {
+    "09-foot.glb": "d801db6bd5f97484505623bfd2215cc32dc8c7b494a843fd4c00bbe10e5c25c8",
+    "09-foot.png": "4d1dfc0fe48a9d2bdf12b7ca73ba60db769fa0f7e2659a1af68c586e8b5f6110"
+  }
+}

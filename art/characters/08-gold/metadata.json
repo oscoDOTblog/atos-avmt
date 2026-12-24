@@ -1,0 +1,20 @@
+{
+  "file": "08-gold.glb",
+  "bytes": 44056,
+  "glbXYZmetres": [
+    0.1490689218044281,
+    0.07884285598993301,
+    0.09110639244318008
+  ],
+  "floorMetres": 0.0,
+  "triangles": 744,
+  "materials": 1,
+  "azimuth": 17,
+  "elevation": 22,
+  "card": "08-gold.png",
+  "status": "draft",
+  "sha256": {
+    "08-gold.glb": "575a2b4f7075c42ffd9b165d4f4ebedef6753d6b7ff82884f1430961c45cf0ef",
+    "08-gold.png": "93d3c7196c0a3ca2b4a623f11b4c0a13006ea87b74fb36cb8030b024b0662319"
+  }
+}

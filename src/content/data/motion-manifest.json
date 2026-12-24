@@ -1,0 +1,98 @@
+{
+  "vocab.take": {
+    "key": "pick-up",
+    "azimuth": 7
+  },
+  "vocab.put": {
+    "key": "put-down",
+    "azimuth": 7
+  },
+  "vocab.open": {
+    "key": "open",
+    "azimuth": -23
+  },
+  "vocab.close": {
+    "key": "close",
+    "azimuth": -23
+  },
+  "vocab.eating": {
+    "key": "eat",
+    "azimuth": -22
+  },
+  "vocab.drinking": {
+    "key": "drink",
+    "azimuth": -22
+  },
+  "vocab.look": {
+    "key": "look",
+    "azimuth": 7
+  },
+  "vocab.listen": {
+    "key": "listen",
+    "azimuth": 7
+  },
+  "vocab.hello": {
+    "key": "hello",
+    "azimuth": 7
+  },
+  "vocab.goodbye": {
+    "key": "goodbye",
+    "azimuth": 7
+  },
+  "vocab.thanks": {
+    "key": "thanks",
+    "azimuth": 7
+  },
+  "vocab.me": {
+    "key": "me",
+    "azimuth": 7
+  },
+  "vocab.you": {
+    "key": "you",
+    "azimuth": 7
+  },
+  "vocab.teacher": {
+    "key": "teacher",
+    "azimuth": 7
+  },
+  "vocab.student": {
+    "key": "student",
+    "azimuth": 7
+  },
+  "vocab.want": {
+    "key": "want",
+    "azimuth": 7
+  },
+  "vocab.like": {
+    "key": "like",
+    "azimuth": 7
+  },
+  "vocab.walk": {
+    "key": "walk",
+    "azimuth": 7
+  },
+  "vocab.power": {
+    "key": "power",
+    "azimuth": 7
+  },
+  "vocab.speech": {
+    "key": "speech",
+    "azimuth": 7
+  },
+  "vocab.work": {
+    "key": "work",
+    "azimuth": 7
+  },
+  "vocab.right-hand": {
+    "key": "right-hand",
+    "azimuth": 7
+  },
+  "vocab.show": {
+    "key": "show",
+    "azimuth": 7
+  },
+  "market": {
+    "key": "handover",
+    "azimuth": 7
+  }
+}

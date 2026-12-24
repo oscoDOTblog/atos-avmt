@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { MOTIONS, motionPath } from './content/data/motion.js';
 import objects from './content/data/object-manifest.json';
 import { AssetType, defineAssets } from '@iwsdk/core';
 import {
@@ -36,6 +37,10 @@ const vocabularyModels = Object.fromEntries(Object.keys(objects).map((key) => [
 
 export default defineAssets({
   ...vocabularyModels,
+  ...Object.fromEntries(Object.values(MOTIONS).map(({ key }) => [
+    `motion.${key}`,
+    { url: publicAssetUrl(motionPath(key)), type: AssetType.GLTF, priority: 'lazy' as const },
+  ])),
   'studio-floor': createStudioFloor(),
   stage: createStage(),
   plinth: createPlinth(),

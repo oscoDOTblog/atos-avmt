@@ -26,7 +26,7 @@ The following is a seed authoring plan, not a production-complete, language-revi
 | 07 | 走言工又示 / 大小幺寸囗 | Write 大、小; writing checkpoint | Match actions and size contrasts on introduced items |
 | 08 | Week 1 review only: every Week 1 concept asked once | Sound Hunt, Character Smash and Number Rush over Days 1–7; writing review 一二三十人口日月木大小 | Recognize Week 1 items by sound and Hanzi; weak items queued for review |
 | 09 | 上、下、左、右、桌子、山 | Write 上、下、山; visual location contrasts; memory grid | Match spatial meanings; no unseen sentence test |
-| 10 | 吃、喝、看、听 / 拿、放、开、关 | Write 吃; Tone Master, two tones apart; still action scenes (animations later); select matching action | Identify actions in multiple contexts |
+| 10 | 吃、喝、看、听 / 拿、放、开、关 | Write 吃; Tone Master, two tones apart; [animated introductions](adr/0028-lesson-motion.md) and still action choices | Identify actions in multiple contexts |
 | 11 | 红色、蓝色、绿色、黄色、黑色、白色; tone contrasts | Color matching against the other colors; memory grid. Tone Master, all four tones. With M5: abbreviated color forms before conflict | Match colors with unambiguous swatches; distinguish reviewed sounds, no speaking grade |
 | 12 | 米饭、面包、牛奶、鸡蛋、橙子 / 个、杯、瓶、本; 两 in quantity context | Write 个、本; food discovery; measure words shown with what they count; Mandarin Market, plain nouns then one amount ([ADR 0027](adr/0027-mandarin-market.md)) | Identify food/drink without translation; fulfill reviewed one- and two-item orders |
 | 13 | 我、你、老师、学生 / 要、喜欢、谢谢、再见 | Write 我、你; scene/audio matching; Tone Master, two syllables and the neutral tone. With M5: simple patterns such as 我是学生 and 我要水 | Understand introduced phrases in context |

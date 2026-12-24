@@ -6,7 +6,7 @@ import ActIcon from '../activities/ActIcon.vue';
 import type { ObjectViewer } from './object-viewer.js';
 import ObjectView from './ObjectView.vue';
 
-const props = defineProps<{ model: string; paused?: boolean }>();
+const props = defineProps<{ model: string; paused?: boolean; play?: number; motionAzimuth?: number }>();
 const emit = defineEmits<{ tap: []; failed: [] }>();
 
 const view = ref<InstanceType<typeof ObjectView> | null>(null);
@@ -40,7 +40,7 @@ function onKey(event: KeyboardEvent): void {
 <template>
   <div class="object-stage" data-testid="object-stage">
     <div class="object-stage__view" role="group" tabindex="0" aria-label="转动和缩放：方向键、加号、减号 / Turn and zoom: arrow keys, plus, minus" data-testid="object-keys" @keydown="onKey">
-      <ObjectView ref="view" :model="model" @ready="ready = $event" @used="used = true" @tap="!paused && emit('tap')" @failed="emit('failed')"><slot /></ObjectView>
+      <ObjectView ref="view" :model="model" :paused="paused" :play="play" :motion-azimuth="motionAzimuth" @ready="ready = $event" @used="used = true" @tap="!paused && emit('tap')" @failed="emit('failed')"><slot /></ObjectView>
       <span v-if="ready && !used" class="object-stage__cue" data-testid="object-cue"><ActIcon name="turn" :size="32" /></span>
     </div>
     <div class="object-stage__tools" :class="{ 'object-stage__tools--off': !ready }">

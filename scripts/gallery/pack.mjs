@@ -26,14 +26,14 @@ function catalogue(kind) {
   }
   if (kind === 'cast') {
     const labels = json('scripts/gallery/cast-labels.json')
-    const groups = ['Cast', 'Family', 'Introductions', 'Classroom', 'Conversation', 'Actions', 'Position', 'Market']
+    const groups = ['Cast', 'Family', 'Introductions', 'Classroom', 'Conversation', 'Actions', 'Position', 'Market', 'Nature and tools', 'People and body', 'Mandarin Market']
     return Object.entries(json('scripts/cast/catalog.json')).map(([id, hanzi]) => {
       if (!labels[id]) throw new Error('Missing cast label for ' + id)
       return {id, hanzi, en: labels[id], group: groups[Number(id.slice(0, 2)) || 0], path: 'art/characters/' + id + '/' + id}
     })
   }
   return Object.entries(json('scripts/motion/catalog.json')).map(([id, [hanzi, pinyin, en]], i) => ({
-    id, hanzi, pinyin, en, group: i < 8 ? 'Everyday actions' : i < 11 ? 'Conversation' : 'Family', path: 'art/motion/' + id,
+    id, hanzi, pinyin, en, group: i < 8 ? 'Everyday actions' : i < 11 ? 'Conversation' : i < 18 ? 'Family' : i < 24 ? 'People and wishes' : id === 'handover' ? 'Mandarin Market' : 'Gestures', path: 'art/motion/' + id,
   }))
 }
 

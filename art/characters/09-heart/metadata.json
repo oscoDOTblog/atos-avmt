@@ -1,0 +1,20 @@
+{
+  "file": "09-heart.glb",
+  "bytes": 37812,
+  "glbXYZmetres": [
+    0.17577999830245972,
+    0.1587371528148651,
+    0.062401898205280304
+  ],
+  "floorMetres": 0.0,
+  "triangles": 556,
+  "materials": 1,
+  "azimuth": 7,
+  "elevation": 6,
+  "card": "09-heart.png",
+  "status": "draft",
+  "sha256": {
+    "09-heart.glb": "b12e7b06417bb484a37843e3048453a71fcbab4df807c0f99ed6ece83e288911",
+    "09-heart.png": "074e143e1ee870fd9f17288653dc020138d80c17b0b4f733826b3c56d964dcd9"
+  }
+}

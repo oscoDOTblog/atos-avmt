@@ -1,0 +1,20 @@
+{
+  "file": "09-woman.glb",
+  "bytes": 253208,
+  "glbXYZmetres": [
+    0.6246413588523865,
+    1.4884916543960571,
+    0.5205289125442505
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6588,
+  "materials": 1,
+  "azimuth": 11,
+  "elevation": 6,
+  "card": "09-woman.png",
+  "status": "draft",
+  "sha256": {
+    "09-woman.glb": "117a08ff4c96d89bdf7c86ea0efd754245dc3cae8b25b9fa2a167e01aefb6b98",
+    "09-woman.png": "c81276016f2e882d37653c3f51b05f1e553b32e3fb3b093003a576412aad2bb8"
+  }
+}

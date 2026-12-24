@@ -1,0 +1,20 @@
+{
+  "file": "10-bottle.glb",
+  "bytes": 83268,
+  "glbXYZmetres": [
+    0.10175193846225739,
+    0.2380734533071518,
+    0.10175193846225739
+  ],
+  "floorMetres": 0.0,
+  "triangles": 1476,
+  "materials": 1,
+  "azimuth": 9,
+  "elevation": 21,
+  "card": "10-bottle.png",
+  "status": "draft",
+  "sha256": {
+    "10-bottle.glb": "d2aa2cf87e790b3ec6942fa0e80d9ceb6db87ef7408b487115b4aa4c58c88f15",
+    "10-bottle.png": "98726b2fa97b4fc37517be1d23a54132a558583cb509316067fee55ea93b9ddf"
+  }
+}

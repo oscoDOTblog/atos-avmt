@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import catalog from '../../scripts/motion/catalog.json';
+import { MOTIONS, motionPath } from '../../src/content/data/motion';
 import cards from '../../src/content/data/card-manifest.json';
 import objects from '../../src/content/data/object-manifest.json';
 import { existsSync, readFileSync } from 'node:fs';
@@ -276,9 +278,22 @@ describe('content registry views', () => {
     }
   });
 
+  it('ships the reviewed clips with their intended concepts and only one action per GLB', () => {
+    expect(Object.keys(MOTIONS)).toHaveLength(24);
+    expect(MOTIONS['vocab.eat']).toBeUndefined(); // 饣 is a component, 吃 is the action.
+    for (const [id, { key }] of Object.entries(MOTIONS)) {
+      if (id === 'market') expect(key).toBe('handover');
+      else expect(registry.exercise(id).hanzi, id).toBe(catalog[key as keyof typeof catalog][0]);
+      const bytes = readFileSync(join('public', motionPath(key)));
+      expect(bytes.equals(readFileSync(join('art/motion', key + '.glb'))), id).toBe(true);
+      const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+      expect(gltf.animations, key).toHaveLength(1);
+    }
+  });
+
   it('ships adopted studies unchanged from art/vocabulary, with the old picture as fallback', () => {
     const adopted = ['sun', 'moon', 'fire', 'tree', 'rain', 'horse', 'bird', 'door', 'knife', 'bow', 'clothing', 'shell', 'silk'];
-    const week2 = ['table', 'mountain', 'rice', 'bread', 'milk', 'egg', 'orange', 'cup', 'bottle'];
+    const week2 = ['table', 'mountain', 'rice', 'bread', 'milk', 'egg', 'orange'];
     const read = (path: string) => readFileSync(join(process.cwd(), path));
     for (const key of [...adopted, ...week2]) {
       const view = registry.exercise(`vocab.${key}`);

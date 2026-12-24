@@ -1,0 +1,20 @@
+{
+  "file": "10-stall.glb",
+  "bytes": 283436,
+  "glbXYZmetres": [
+    1.4937560558319092,
+    1.6081962585449219,
+    0.8091028332710266
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6144,
+  "materials": 1,
+  "azimuth": 19,
+  "elevation": 11,
+  "card": "10-stall.png",
+  "status": "draft",
+  "sha256": {
+    "10-stall.glb": "905dde84167905666b17ea83518af86f0d9699ad7a69659da314035a02ab42b3",
+    "10-stall.png": "bd768fb3f87a58a84a3a7cb6d44768150e272e9acfcf0ae62190142d67e1ca56"
+  }
+}

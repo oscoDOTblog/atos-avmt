@@ -52,6 +52,7 @@ test('orders are filled, one wrong basket shows the right one, and the score cou
       await expect(market(page)).not.toHaveAttribute('data-phase', 'answering');
     } else await expect(market(page)).toHaveAttribute('data-phase', 'feedback');
     await expect(page.getByTestId('market-order')).toHaveText(/[一两三]/);
+    if (i === 1) await expect(market(page).locator('.market__vendor canvas')).toHaveAttribute('data-state', /playing|held/);
     await page.getByTestId('activity-continue').click();
   }
   await expect(page.getByTestId('activity-result')).toContainText(/[56] \/ 6/);

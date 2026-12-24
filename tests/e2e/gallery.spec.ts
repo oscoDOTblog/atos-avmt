@@ -19,8 +19,8 @@ test('Gallery is separate from startup and opens each interactive collection on 
   expect(requests).toEqual(['/gallery.html']);
   for (const [id, file, count, first, second] of [
     ['objects', 'AVMT-3D-viewer.html', 30, 'horse', 'bird'],
-    ['cast', 'AVMT-Cast.html', 46, 'father', 'brother'],
-    ['motion', 'AVMT-Motion.html', 18, 'pick-up', 'put-down'],
+    ['cast', 'AVMT-Cast.html', 64, 'father', 'brother'],
+    ['motion', 'AVMT-Motion.html', 31, 'pick-up', 'put-down'],
   ] as const) {
     const card = page.locator('article.' + id);
     await expect(card.locator('[download]')).toHaveAttribute('download', file);
@@ -79,7 +79,14 @@ test('a collection shows how much has arrived, and offers another try when it is
     await page.goto(url, { waitUntil: 'commit' });
     await expect(page.locator('#status')).toHaveText('Loading Motion studies…');
     await expect.poll(() => page.locator('#progress').evaluate((bar) => (bar as HTMLProgressElement).value)).toBeGreaterThan(0.3);
-    await expect(page.locator('#amount')).toContainText(/^[4-7]\.\d of 1[34]\.\d MB$/);
+    const amount = page.locator('#amount');
+    await expect(amount).toHaveText(/^\d+\.\d of \d+\.\d MB$/);
+    const [received, total] = (await amount.innerText()).replace(' MB', '').split(' of ').map(Number);
+    // The HTML also bundles the viewer, which is excluded from the asset counter.
+    expect(total).toBeGreaterThan(html.length / 1e6 - 1.5);
+    expect(total).toBeLessThanOrEqual(html.length / 1e6 + 0.1);
+    expect(received / total).toBeGreaterThan(0.29);
+    expect(received / total).toBeLessThan(0.55);
     await expect(page.locator('nav')).toBeHidden();
     await expect(page.locator('#back')).toBeVisible();
     open?.end(html.subarray(html.length / 2));

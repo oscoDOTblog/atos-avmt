@@ -6,6 +6,7 @@
 // prerequisites do not already bring. A question may offer anything
 // introduced earlier as a distractor, so a lesson needs its whole
 // dependency chain, not just its own words.
+import { MOTIONS } from './data/motion.js';
 import type { Mode } from '../core/learning.js';
 import type { ContentManifest, ContentPack, ContentSource, Lesson, PackFile } from './schema.js';
 
@@ -36,6 +37,10 @@ function lessonAssets(source: ContentSource, lesson: Lesson): { shared: Set<stri
   const add = (set: Set<string>, ...ids: (string | undefined)[]) => ids.forEach((id) => id && set.add(id));
   const orders = new Map(source.orders.map((o) => [o.id, o]));
   for (const step of lesson.steps) {
+    if (step.activityId === 'mandarin-market') {
+      add(shared, 'image.market-stall', 'image.market-vendor', 'image.market-basket');
+      add(ar, `model.motion-${MOTIONS.market.key}`);
+    }
     add(shared, ...(step.orders ?? []).map((id) => orders.get(id)?.audioId));
     for (const { conceptId, skill } of [...step.introduces, ...step.practices]) {
       const v = vocabulary.get(conceptId);
@@ -43,6 +48,8 @@ function lessonAssets(source: ContentSource, lesson: Lesson): { shared: Set<stri
       // The imported picture stays: it stands in when the rendered card fails.
       add(shared, v.audioId, v.cardId, v.imageId, v.demonstrationId);
       add(ar, v.modelId);
+      const motion = MOTIONS[conceptId];
+      if (motion) add(ar, `model.motion-${motion.key}`);
       if (skill === 'writing') add(shared, ...v.characterIds.map((id) => characters.get(id)?.strokeAssetId));
     }
   }

@@ -1,0 +1,20 @@
+{
+  "file": "10-cup.glb",
+  "bytes": 56832,
+  "glbXYZmetres": [
+    0.11452627927064896,
+    0.12524887919425964,
+    0.11452627927064896
+  ],
+  "floorMetres": 0.0,
+  "triangles": 996,
+  "materials": 1,
+  "azimuth": 9,
+  "elevation": 25,
+  "card": "10-cup.png",
+  "status": "draft",
+  "sha256": {
+    "10-cup.glb": "55da3812c8365a305419cee17485647d8859691a7f202b7aba448a73ba06714d",
+    "10-cup.png": "4c69febab0b25c6af390b40d38c735d97a6c2891b520a0fd14dc1f134c6ca608"
+  }
+}

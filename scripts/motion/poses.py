@@ -18,12 +18,13 @@ def pose(obj, frame, xyz, rot=None):
 
 class Speaker:
     """The moving arm uses a world-space target so a grasp remains locked."""
-    def __init__(self, mood='', mobile=False):
+    def __init__(self, mood='', mobile=False, side=1):
+        self.side=side
         self.mobile = mobile
         if mobile:
             def jacket():
                 clothes('speaker','gold','navy')
-                arm(-1,'speaker','gold','')
+                arm(-side,'speaker','gold','')
             self.body = part('Torso',jacket,(0,0,1))
             self.legs = []
             for side in (-1,1):
@@ -53,7 +54,7 @@ class Speaker:
                 pose(leg,f,xyz)
         else:
             pose(self.body,f,offset)
-        shoulder = hip+turn@Vector((.319,0,.608))
+        shoulder = hip+turn@Vector((.319*self.side,0,.608))
         elbow = solve(wrist,shoulder,pole)
         pose(self.head,f,hip+turn@Vector((0,0,1.388)),turn@head)
         pose(self.upper,f,shoulder,(elbow-shoulder).to_track_quat('Z','Y'))

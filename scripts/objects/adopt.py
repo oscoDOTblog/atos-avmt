@@ -20,7 +20,9 @@ def main():
     records = json.loads(MANIFEST.read_text())
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("keys", nargs="*")
-    keys = parser.parse_args().keys or [k for k in studies if k in records]
+    keys = parser.parse_args().keys or [k for k in studies if k in records and k not in ("cup", "bottle")]
+    if {"cup", "bottle"}.intersection(keys):
+        parser.error("Water containers now come from adopt_cast.py")
     if not set(keys) <= studies.keys():
         parser.error("Unknown key. See studies.json.")
     for key in dict.fromkeys(keys):
