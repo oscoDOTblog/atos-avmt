@@ -69,8 +69,8 @@ export type PlannedRun =
  * update. The sets differ only while an activity is built one client at a time.
  */
 const PLAYABLE: Readonly<Record<Mode, ReadonlySet<ActivityId>>> = {
-  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master', 'mandarin-market']),
-  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master', 'mandarin-market']),
+  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master', 'mandarin-market', 'color-conflict']),
+  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master', 'mandarin-market', 'color-conflict']),
 };
 export const isPlayable = (step: LessonStep, mode: Mode): boolean => PLAYABLE[mode].has(step.activityId);
 

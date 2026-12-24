@@ -153,6 +153,11 @@ export interface VocabularyItem {
   demonstrationId?: string;
   /** Numeric value of a number word. */
   quantity?: number;
+  /**
+   * Colour words: the paint on the word's card, #rrggbb. The word ends in 色,
+   * and the character before it stands for it by itself (红 for 红色).
+   */
+  ink?: string;
   /** What the prompt audio says when it differs from `hanzi` (食 for the radical 饣). */
   spokenText?: string;
   /** Concepts whose picture or sound could be taken for this one; never each other's distractors. */

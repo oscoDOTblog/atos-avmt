@@ -25,6 +25,8 @@ export interface ExerciseConcept {
   variants?: string[];
   /** Tone of each syllable, for words whose tone can be asked. */
   tones?: readonly Tone[];
+  /** Colour words: their paint, and the short form of the word (红 for 红色). */
+  ink?: { color: string; hanzi: string; pinyin: string };
   /** Text the placeholder voice speaks when it differs from `hanzi`. */
   spokenText?: string;
 }
@@ -93,6 +95,7 @@ export function createRegistry(source: ContentSource): ContentRegistry {
         ...(tones(v) ? { tones: tones(v) } : {}),
         category: v.category,
         ...(v.quantity !== undefined ? { quantity: v.quantity } : {}),
+        ...(v.ink ? { ink: true as const } : {}),
         visual: Boolean(v.imageId || v.cardId || v.modelId),
         audio: assets.get(v.audioId)?.kind === 'audio',
         ...(v.confusableWith?.length ? { confusable: [...v.confusableWith] } : {}),
@@ -105,6 +108,8 @@ export function createRegistry(source: ContentSource): ContentRegistry {
       const variants = v.characterIds.length === 1 ? characters.get(v.characterIds[0])?.variants : undefined;
       if (variants?.length) view.variants = [...variants];
       if (v.spokenText) view.spokenText = v.spokenText;
+      const [short] = v.characterIds;
+      if (v.ink) view.ink = { color: v.ink, hanzi: [...v.hanzi][0], pinyin: characters.get(short)?.pinyin[0] ?? '' };
       const spoken = tones(v);
       if (spoken) view.tones = spoken;
       const media = {

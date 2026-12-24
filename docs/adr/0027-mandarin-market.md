@@ -9,7 +9,7 @@
 2. **Orders grow.** First a plain noun (米饭), then an amount (两杯茶), then two amounts in one order (两个面包，一瓶水). Every word is one the learner has met. The app puts the text and pinyin together from those words, with 一 as it is spoken: yí gè, yì bēi.
 3. **The measure word has to matter.** Water comes in the cup and the bottle that taught 杯 and 瓶, and both stand on the stall when water is ordered with an amount. A plain 水 is never ordered, since both would be right.
 4. **Each word is judged by itself.** The noun counts as `listening`, the number and the measure word as `context`. The number is not judged when the thing itself is missing. The measure word is judged only when the stall offers another container. Putting extra things in gives no credit for the noun. The score counts whole orders.
-5. **Where it sits.** Day 12 (one amount) and Day 14 (up to two). Day 12 already had eight steps, the most the AR panel lists, so the market replaces that day's Memory Chamber round with the same food words. Memory Chamber stays on Days 2, 9 and 11.
+5. **Where it sits.** Day 12 (one amount) and Day 14 (up to two). Day 12 already had eight steps, the most the AR panel lists, so the market replaces that day's Memory Chamber round with the same food words. Memory Chamber stays on Days 2, 9 and 11 (Day 11 until ADR 0028).
 6. **Tapping, not dragging or grabbing.** The plan names dragging in 2D and grabbing in AR as well. Tap and ray press do the whole job with either controller, so those wait until the owner has tried this. There are no prices (after V1) and no physics.
 
 ## Consequences

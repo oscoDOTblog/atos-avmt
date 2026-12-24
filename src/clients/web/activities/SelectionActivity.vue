@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Sound Hunt, Character Smash, Number Rush and Tone Master in 2D. All rules, question
+// Sound Hunt, Character Smash, Number Rush, Tone Master and Color Conflict in 2D. All rules, question
 // order and evidence come from the shared core reducer; this component only
 // presents state, plays prompts and turns taps/keys into semantic actions.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
@@ -19,6 +19,7 @@ import { useWeb } from '../context.js';
 import { vSpawn } from '../text-spawn.js';
 import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
+import ColorPrompt from './ColorPrompt.vue';
 import ConceptVisual from './ConceptVisual.vue';
 import ToneShape from './ToneShape.vue';
 
@@ -99,7 +100,7 @@ watch(
 );
 onMounted(() => void present());
 
-// Replaying never reveals an answer: picture and quantity prompts only get
+// Replaying never reveals an answer: prompts that are looked at only get
 // sound once the question is resolved or being corrected.
 const canReplay = computed(
   () => question.value?.prompt.kind === 'audio' || phase.value === 'correction' || phase.value === 'feedback',
@@ -209,6 +210,7 @@ const optionsLive = computed(() => phase.value === 'answering');
         <p v-if="question.prompt.kind === 'audio' && (promptMissing || showPinyin)" v-spawn="0" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="prompt-fallback">
           {{ concept(question.prompt.conceptId).pinyin }}
         </p>
+        <ColorPrompt v-else-if="question.rule" :question="question" :pinyin="showPinyin" />
         <ConceptVisual
           v-else-if="question.prompt.kind !== 'audio'"
           size="stage"
@@ -234,8 +236,9 @@ const optionsLive = computed(() => phase.value === 'answering');
         >
           <ConceptVisual v-if="question.optionKind === 'picture'" turnable :concept="concept(id)" />
           <ToneShape v-else-if="question.optionKind === 'tone'" :tones="optionTones(id) ?? []" />
+          <!-- Color Conflict words appear at once: the animation has a colour of its own (ADR 0028). -->
           <span v-else class="option__text">
-            <span v-spawn="i" class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
+            <span v-spawn="question.rule ? undefined : i" class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
             <span v-if="showPinyin" v-spawn="i" class="option__pinyin pinyin" lang="zh-Latn-pinyin" data-testid="option-pinyin">{{ concept(id).pinyin }}</span>
           </span>
           <span v-if="optionState(id)['option--correct']" class="option__mark option__mark--ok"><ActIcon name="check" /></span>

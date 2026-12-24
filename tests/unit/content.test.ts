@@ -250,6 +250,7 @@ describe('content registry views', () => {
       if (v.characterIds.length === 1 && CONTENT.characters.find((c) => c.id === v.characterIds[0])?.variants) extra.push('variants');
       if (v.spokenText) extra.push('spokenText');
       if (v.skills.includes('tone')) extra.push('tones');
+      if (v.ink) extra.push('ink');
       expect(Object.keys(view).sort()).toEqual(['hanzi', 'id', 'pinyin', ...extra].sort());
       expect(view).not.toHaveProperty('devGloss');
       expect(view.hanzi).toMatch(/^\p{Script=Han}+$/u);
