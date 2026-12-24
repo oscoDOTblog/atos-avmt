@@ -93,3 +93,22 @@ test('A05: pen-only setting ignores finger contact', async ({ page, browserName 
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(page.getByTestId('stroke-count')).toHaveText('0');
 });
+
+test('guided character practice includes standalone glyphs and preserves the free pad', async ({ page }) => {
+  const { at } = await openWriting(page);
+  await page.mouse.move(at(0.2, 0.5).x, at(0.2, 0.5).y);
+  await page.mouse.down();
+  await page.mouse.move(at(0.8, 0.5).x, at(0.8, 0.5).y, { steps: 8 });
+  await page.mouse.up();
+  const picker = page.getByTestId('trace-picker');
+  await picker.locator('summary').click();
+  await expect(picker.getByRole('button')).toHaveCount(50);
+  await picker.getByRole('button', { name: '是', exact: true }).click();
+  await expect(page.getByTestId('writing-activity')).toHaveAttribute('data-character', '是');
+  await expect(page.getByTestId('writing-animated')).toHaveCount(9);
+  await page.getByTestId('writing-start').click();
+  await expect(page.getByTestId('writing-guide')).toBeVisible();
+  await page.getByTestId('activity-skip').click();
+  await expect(picker).toBeVisible();
+  await expect(page.getByTestId('stroke-count')).toHaveText('1');
+});

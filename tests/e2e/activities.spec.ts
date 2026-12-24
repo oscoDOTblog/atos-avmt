@@ -359,3 +359,16 @@ test('Day 2 uses all five matching cards; each word loads its own model once (AD
   }
   expect(models.map((url) => new URL(url).pathname)).toEqual(['cat', 'dog', 'tea', 'banana', 'chair'].map((key) => `/assets/models/${key}.glb`));
 });
+
+test('Family pack plays the family first, then the parents, without a Day 15 label', async ({ page }) => {
+  const family = page.getByTestId('lesson-15');
+  await expect(family).toContainText('Family pack');
+  await expect(family).not.toContainText('Day 15');
+  await page.getByTestId('step-family-home').click();
+  for (const word of ['家', '爸爸', '妈妈']) {
+    await expect(page.getByTestId('discovery-hanzi')).toHaveText(word);
+    await expect(page.getByTestId('object-view').locator('canvas')).toHaveAttribute('data-state', /playing|held/);
+    await nextWord(page);
+  }
+  await expect(page.getByTestId('result-learned')).toHaveText('家 爸爸 妈妈');
+});

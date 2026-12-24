@@ -1,0 +1,20 @@
+{
+  "file": "12-house.glb",
+  "bytes": 243088,
+  "glbXYZmetres": [
+    0.8136678338050842,
+    0.8011080026626587,
+    0.6791840195655823
+  ],
+  "floorMetres": 0.0,
+  "triangles": 3664,
+  "materials": 1,
+  "azimuth": 14,
+  "elevation": 12,
+  "card": "12-house.png",
+  "status": "draft",
+  "sha256": {
+    "12-house.glb": "7903d09851ca8d24991a16c516bd9d6ce15479a85a8de4b0b9cc77845b614ccf",
+    "12-house.png": "0d8a74f4cd75e5b5f6059d83dfd58fc3d1649db8c017116e4fbb5662d6711f5a"
+  }
+}

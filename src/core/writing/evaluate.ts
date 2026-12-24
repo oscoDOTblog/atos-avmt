@@ -224,7 +224,9 @@ export function checkStroke(drawn: Stroke, expected: readonly Point[], tolerance
     meanDeviation: forward,
     startDeviation: distance(a[0], b[0]),
     endDeviation: distance(a[a.length - 1], b[b.length - 1]),
-    lengthRatio: drawnLength / expectedLength,
+    // Compare both paths at the same sampling rate. Raw input length accumulates
+    // digitizer noise, especially on short diagonals such as the ones in 两.
+    lengthRatio: polylineLength(a) / polylineLength(b),
     coverage: b.filter((p) => distanceToPolyline(p, points) <= tolerance.meanDeviation).length / b.length,
   };
 

@@ -213,11 +213,11 @@ const WORDS: VocabularyItem[] = [
   manny({ key: 'work', hanzi: '工', pinyin: 'gōng', category: 'action', gloss: 'work', confusable: ['bow', 'person'], note: 'Picture is a carpenter at a workbench. Homophone of 弓.' }),
   manny({ key: 'right-hand', hanzi: '又', pinyin: 'yòu', category: 'action', gloss: 'right hand; again', confusable: ['hand'], note: 'Means "again" in modern use; the picture shows a repeating hand gesture.' }),
   manny({ key: 'show', hanzi: '示', pinyin: 'shì', category: 'action', gloss: 'show', confusable: ['gold', 'shell'], note: 'Abstract; picture is a gem on a pedestal.' }),
-  manny({ key: 'big', hanzi: '大', pinyin: 'dà', category: 'descriptor', gloss: 'big', writable: true, confusable: ['small', 'tiny', 'inch'], note: 'Picture contrasts a large boulder with a pebble; needs the contrast to read.' }),
-  manny({ key: 'small', hanzi: '小', pinyin: 'xiǎo', category: 'descriptor', gloss: 'small', writable: true, confusable: ['big', 'tiny', 'inch'], note: 'Picture: a seedling beside a large flowerpot; the pot dominates and may read as big.' }),
-  manny({ key: 'tiny', hanzi: '幺', pinyin: 'yāo', category: 'descriptor', gloss: 'tiny', confusable: ['big', 'small', 'inch'], note: 'Radical only.' }),
-  manny({ key: 'inch', hanzi: '寸', pinyin: 'cùn', category: 'descriptor', gloss: 'inch', confusable: ['big', 'small', 'tiny'], note: 'Picture is a ruler showing a short span.' }),
-  manny({ key: 'enclosure', hanzi: '囗', pinyin: 'wéi', category: 'place', gloss: 'enclosure', confusable: ['mouth'], note: 'Radical only; looks like 口. Check how the clip reads 囗.' }),
+  manny({ key: 'big', object: true, hanzi: '大', pinyin: 'dà', category: 'descriptor', gloss: 'big', writable: true, confusable: ['small', 'tiny', 'inch'], note: 'The gold ring selects the larger acorn.' }),
+  manny({ key: 'small', object: true, hanzi: '小', pinyin: 'xiǎo', category: 'descriptor', gloss: 'small', writable: true, confusable: ['big', 'tiny', 'inch'], note: 'The gold ring selects the smaller acorn.' }),
+  manny({ key: 'tiny', object: true, hanzi: '幺', pinyin: 'yāo', category: 'descriptor', gloss: 'tiny', confusable: ['big', 'small', 'inch'], note: 'Radical only.' }),
+  manny({ key: 'inch', object: true, hanzi: '寸', pinyin: 'cùn', category: 'descriptor', gloss: 'inch', confusable: ['big', 'small', 'tiny'], note: 'Picture is a ruler showing a short span.' }),
+  manny({ key: 'enclosure', object: true, hanzi: '囗', pinyin: 'wéi', category: 'place', gloss: 'enclosure', confusable: ['mouth'], note: 'Radical only; looks like 口. Check how the clip reads 囗.' }),
   // Numbers: 一二三 on Day 1, 零 and 四–十 on Day 3.
   ...NUMBERS.map(([key, hanzi, pinyin, quantity]) =>
     vocab({ key, hanzi, pinyin, category: 'number', gloss: key, quantity, writable: WRITABLE_NUMBERS.has(hanzi), tags: ['number'] }),
@@ -267,6 +267,13 @@ const WORDS: VocabularyItem[] = [
   scene({ key: 'like', hanzi: '喜欢', pinyin: 'xǐhuan', category: 'action', gloss: 'like', confusable: ['apple', 'take', 'want', 'heart'] }),
   scene({ key: 'thanks', hanzi: '谢谢', pinyin: 'xièxie', category: 'social', gloss: 'thank you', note: 'Could also read as giving a present.' }),
   scene({ key: 'goodbye', hanzi: '再见', pinyin: 'zàijiàn', category: 'social', gloss: 'goodbye', confusable: ['hello'], note: 'Must read as leaving, not greeting.' }),
+  vocab({ key: 'family', hanzi: '家', pinyin: 'jiā', category: 'social', gloss: 'family', visual: true, tags: ['family'] }),
+  vocab({ key: 'father', hanzi: '爸爸', pinyin: 'bàba', category: 'person', gloss: 'father', visual: true, tags: ['family'] }),
+  vocab({ key: 'mother', hanzi: '妈妈', pinyin: 'māma', category: 'person', gloss: 'mother', visual: true, tags: ['family'] }),
+  vocab({ key: 'brother', hanzi: '哥哥', pinyin: 'gēge', category: 'person', gloss: 'older brother', visual: true, tags: ['family'] }),
+  vocab({ key: 'sister', hanzi: '姐姐', pinyin: 'jiějie', category: 'person', gloss: 'older sister', visual: true, tags: ['family'] }),
+  vocab({ key: 'little-brother', hanzi: '弟弟', pinyin: 'dìdi', category: 'person', gloss: 'younger brother', visual: true, tags: ['family'] }),
+  vocab({ key: 'little-sister', hanzi: '妹妹', pinyin: 'mèimei', category: 'person', gloss: 'younger sister', visual: true, tags: ['family'] }),
 ];
 
 export const VOCABULARY: readonly VocabularyItem[] = WORDS.map(withExtraSkills);

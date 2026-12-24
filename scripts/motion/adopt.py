@@ -1,4 +1,4 @@
-"""Publish reviewed exports from the scratch build, keeping family studies in the gallery."""
+"""Publish reviewed exports from the scratch build for lessons and the gallery."""
 import hashlib
 import json
 from pathlib import Path
@@ -11,7 +11,6 @@ METRICS = ART/'measurements.json'
 CLIPS = json.loads(Path(__file__).with_name('catalog.json').read_text())
 REPORT = ROOT/'artifacts/motion-review'
 ALIASES = {'pick-up':'take','put-down':'put','eat':'eating','drink':'drinking'}
-FAMILY = {'family','father','mother','brother','sister','little-brother','little-sister'}
 
 
 def adopt():
@@ -27,7 +26,7 @@ def adopt():
     DEST.mkdir(parents=True,exist_ok=True)
     manifest={}
     for key in CLIPS:
-        if key in FAMILY:
+        if key == 'i-am-a-student':  # Wordless pilot, pending a beginner check (ADR 0019).
             continue
         source=ART/f'{key}.glb'
         info=records[key]

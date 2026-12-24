@@ -1,0 +1,20 @@
+{
+  "file": "11-tiny.glb",
+  "bytes": 119852,
+  "glbXYZmetres": [
+    0.9764295816421509,
+    0.51690274477005,
+    0.44954779744148254
+  ],
+  "floorMetres": 0.0,
+  "triangles": 4096,
+  "materials": 1,
+  "azimuth": 7,
+  "elevation": 18,
+  "card": "11-tiny.png",
+  "status": "draft",
+  "sha256": {
+    "11-tiny.glb": "f4b2c68fd2aeba05463637d9deaaa29b72d8d8eb57c7ca65b2d779ed76874cd9",
+    "11-tiny.png": "280c8fb1ef2c807ea6213244237907dda03dc1786a98c2c4ca08999d3dd2e79c"
+  }
+}

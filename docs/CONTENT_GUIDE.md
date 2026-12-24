@@ -85,6 +85,8 @@ Fifty characters, 1–10 strokes each. The 11 in Week 1 come first, then 上下�
 | People and patterns | 你好我是不爸妈家 |
 | Everyday | 书茶吃个两本要有 |
 
+In 2D, **Writing Practice → Guided tracing** offers all 50 characters in stroke-count order. These optional traces award no introductions, checkpoints or mastery. The 19 scheduled characters still use the existing trace and recall steps in both clients.
+
 ## 2. V1 minigames
 
 Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-training-activities.md)): Number Order reuses the memory grid, Radical Finder the selection generator and Head Count is a Number Rush mode. Implement reusable discovery, selection, memory, writing and placement patterns only when a second real consumer exists. No mandatory timer during discovery/guided learning. Initial benchmark variants 60–120 seconds; correctness first, speed only for familiar content. Audio replay always available in learning; assessment uses standardized replay policy. Each game must be playable without a demonstration, and after a wrong answer show the right one and let the learner go on ([ADR 0023](adr/0023-no-demos-and-no-forced-corrections.md)), keyboard/tap alternative in 2D as appropriate, and both-controller support in AR.

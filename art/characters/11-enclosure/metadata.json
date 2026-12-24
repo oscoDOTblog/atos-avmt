@@ -1,0 +1,20 @@
+{
+  "file": "11-enclosure.glb",
+  "bytes": 139140,
+  "glbXYZmetres": [
+    0.7487480044364929,
+    0.48287010192871094,
+    0.7487480044364929
+  ],
+  "floorMetres": 0.0,
+  "triangles": 1986,
+  "materials": 1,
+  "azimuth": 17,
+  "elevation": 42,
+  "card": "11-enclosure.png",
+  "status": "draft",
+  "sha256": {
+    "11-enclosure.glb": "9a8194b96d02c1d1fa786f656b68001957ac7c22d1fbe85066538647a5e0ef04",
+    "11-enclosure.png": "80f21584d4e69bd69de3711b2b0f52c091bed738a53fa18a5850cd5bdcfeee29"
+  }
+}

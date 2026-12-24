@@ -1,0 +1,20 @@
+{
+  "file": "12-brush.glb",
+  "bytes": 20036,
+  "glbXYZmetres": [
+    0.1997193843126297,
+    0.22056595981121063,
+    0.028878146782517433
+  ],
+  "floorMetres": 2.3283064365386963e-10,
+  "triangles": 524,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 4,
+  "card": "12-brush.png",
+  "status": "draft",
+  "sha256": {
+    "12-brush.glb": "668ba7541adbfc7f0e252e906a1533505ca27e91b9d4c4c463ec29face1ffee0",
+    "12-brush.png": "5a38354abc4769d75e53745b4d81950fc2edde13f33fca5a42a225e74696ab02"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "file": "12-tray.glb",
+  "bytes": 50348,
+  "glbXYZmetres": [
+    0.6958901286125183,
+    0.10832145810127258,
+    0.39756202697753906
+  ],
+  "floorMetres": 0.0,
+  "triangles": 768,
+  "materials": 1,
+  "azimuth": 19,
+  "elevation": 34,
+  "card": "12-tray.png",
+  "status": "draft",
+  "sha256": {
+    "12-tray.glb": "4c5df9860135ddb9f75e5d2fb295a224afed257596ad0a6d1916e46480cf71d7",
+    "12-tray.png": "c153cc92e97042a34a6be57a2c3bc7262a34f6265791f3f814ba324ff2154470"
+  }
+}

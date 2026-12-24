@@ -40,6 +40,9 @@ const COLOURS = [...DAY11_A, ...DAY11_B];
 const FOOD = ['rice', 'bread', 'milk', 'egg', 'orange'];
 const MEASURES = ['piece', 'cup', 'bottle', 'volume', 'pair'];
 const DAY13_A = ['me', 'you', 'teacher', 'student'];
+const FAMILY_HOME = ['family', 'father', 'mother'];
+const SIBLINGS = ['brother', 'sister', 'little-brother', 'little-sister'];
+const FAMILY = [...FAMILY_HOME, ...SIBLINGS];
 const DAY13_B = ['want', 'like', 'thanks', 'goodbye'];
 
 type StepDetails = Pick<LessonStep, 'durationTargetSeconds' | 'variant'> & Partial<Pick<LessonStep, 'difficulty' | 'questionCount' | 'contrast'>>;
@@ -348,6 +351,22 @@ export const LESSONS: readonly Lesson[] = [
       tones('d14-tones', 'review', [], ['book', 'ten', 'dog', 'two', 'milk', 'green', 'teacher', 'goodbye'], { durationTargetSeconds: 110, variant: 'tones of one and two syllables', difficulty: 1, questionCount: 8 }),
       market('d14-market', 'review', ['two-teas', 'one-bottle-water', 'apple-teas', 'bread-water', 'eggs-water', 'book-oranges'], { durationTargetSeconds: 180, variant: 'one amount, then two in one order', questionCount: 6 }),
       practise('d14-write', 'stroke-master', 'review', WRITABLE_WEEK2, { durationTargetSeconds: 200, variant: 'writing review 上下山吃个本我你' }),
+    ],
+  },
+  // The day field sorts packs after Foundations. This pack can be opened independently.
+  {
+    id: 'lesson.family',
+    version: 1,
+    day: 15,
+    titleZh: '家人',
+    prerequisiteLessonIds: [],
+    review: DRAFT,
+    steps: [
+      meet('family-home', FAMILY_HOME, [], { durationTargetSeconds: 90, variant: 'family and parents' }),
+      practise('family-parents', 'sound-hunt', 'learn', FAMILY_HOME, { durationTargetSeconds: 60, variant: 'family and parents', difficulty: 1, questionCount: 3, contrast: true }),
+      meet('family-siblings', SIBLINGS, [], { durationTargetSeconds: 120, variant: 'older and younger siblings' }),
+      practise('family-hunt', 'sound-hunt', 'learn', FAMILY, { durationTargetSeconds: 105, variant: 'relatives together', difficulty: 1, questionCount: 7, contrast: true }),
+      practise('family-read', 'character-smash', 'learn', FAMILY, { durationTargetSeconds: 105, variant: 'untimed', difficulty: 1, questionCount: 7, contrast: true }),
     ],
   },
 ];

@@ -169,7 +169,8 @@ describe('Home and Progress', () => {
   it('after a completed lesson offers the next unfinished one, then earlier ones that were skipped', () => {
     const done = (day: number, at: string) => ({ completedStepIds: all(day), completedAt: at, updatedAt: at });
     expect(nextLesson(LESSONS, progressOf({ 5: done(5, AT) }))).toMatchObject({ lesson: { day: 6 } });
-    expect(nextLesson(LESSONS, progressOf({ 14: done(14, AT) }))).toMatchObject({ lesson: { day: 1 } });
+    expect(nextLesson(LESSONS, progressOf({ 14: done(14, AT) }))).toMatchObject({ lesson: { id: 'lesson.family' } });
+    expect(nextLesson(LESSONS, progressOf({ 15: done(15, AT) }))).toMatchObject({ lesson: { day: 1 } });
     expect(nextLesson(LESSONS, progressOf(Object.fromEntries(LESSONS.map((l) => [l.day, done(l.day, AT)]))))).toBeNull();
   });
 

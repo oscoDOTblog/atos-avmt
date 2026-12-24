@@ -6,7 +6,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rig
-from gestures import build
+from gestures import build, student_intro
 from poses import door, meal, attention, conversation, introduction
 
 catalog = json.loads((HERE/'catalog.json').read_text())
@@ -16,6 +16,7 @@ if not set(actions) <= catalog.keys():
 output = rig.repo/'artifacts/motion'
 output.mkdir(parents=True,exist_ok=True)
 builders = {
+    'i-am-a-student': student_intro,
     **dict.fromkeys(['me', 'you', 'teacher', 'student', 'want', 'like', 'walk', 'power', 'speech', 'work', 'right-hand', 'show', 'handover'], build),
     'pick-up': rig.apple_action, 'put-down': rig.apple_action,
     'open': door, 'close': door, 'eat': meal, 'drink': meal,
