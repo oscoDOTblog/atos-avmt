@@ -23,8 +23,8 @@ const WEEK2 = CONTENT.vocabulary.filter((v) => v.tags.includes('week-2')).map((v
 const inPublic = (path: string) => existsSync(join(process.cwd(), 'public', path));
 
 describe('authored catalog (Weeks 1 and 2, draft)', () => {
-  // 零 and the Week 2 words wait for their clips (`npm run content:audio` on the owner's machine). Once they are there, empty this list.
-  const MISSING = ['zero', ...WEEK2].map((key) => `audio.${key}`);
+  // 零, the Week 2 words and the market orders wait for their clips (`npm run content:audio` on the owner's machine). Once they are there, empty this list.
+  const MISSING = [...['zero', ...WEEK2].map((key) => `audio.${key}`), ...CONTENT.orders.map((o) => o.audioId)];
 
   it('has no errors and only the known missing assets; draft items are pending', () => {
     const issues = validateContent(CONTENT, { fileExists: inPublic });
@@ -90,8 +90,8 @@ describe('authored catalog (Weeks 1 and 2, draft)', () => {
     expect([...introduced].sort()).toEqual(words.map((v) => v.id).sort());
     const review = lesson(CONTENT as ContentSource, 14);
     expect(review.steps.every((s) => s.introduces.length === 0 && s.purpose === 'review')).toBe(true);
-    // The tone review goes back over words of both weeks.
-    const scored = review.steps.filter((s) => s.activityId !== 'stroke-master' && s.activityId !== 'tone-master');
+    // The tone and market reviews use words of both weeks again.
+    const scored = review.steps.filter((s) => !['stroke-master', 'tone-master', 'mandarin-market'].includes(s.activityId));
     for (const step of scored) expect(step.questionCount, step.id).toBe(step.practices.length);
     expect(scored.flatMap((s) => s.practices.map((r) => r.conceptId)).sort()).toEqual(words.map((v) => v.id).sort());
     const writing = review.steps.find((s) => s.activityId === 'stroke-master');

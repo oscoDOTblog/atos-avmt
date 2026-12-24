@@ -28,6 +28,10 @@ export type CardArt =
   /** Tone Master: an answer. */
   | { kind: 'tone'; tones: readonly Tone[] }
   | { kind: 'sound'; pinyin?: string }
+  /** Mandarin Market: a filled order, one part to a line. */
+  | { kind: 'order'; hanzi: string; pinyin?: string }
+  /** Mandarin Market: picture URLs of the things in the basket. */
+  | { kind: 'basket'; units: readonly string[] }
   /** Memory grid: a hidden place (the same for full and empty cells). */
   | { kind: 'back' }
   /** Number Order: the numbers found so far, then the place for the next one. */
@@ -163,8 +167,9 @@ export function useFallbackCardFont(): void {
 export function cardArtReady(art: CardArt): boolean {
   if ('caption' in art && art.caption && !fontLoaded) return false;
   if (art.kind === 'image') return cardImageReady(art.url);
+  if (art.kind === 'basket') return art.units.every(cardImageReady);
   if (art.kind === 'demonstration') return loadedDemonstration(art.url) !== undefined;
-  if (art.kind === 'hanzi' || art.kind === 'sequence' || (art.kind === 'sound' && art.pinyin)) return fontLoaded;
+  if (art.kind === 'hanzi' || art.kind === 'order' || art.kind === 'sequence' || (art.kind === 'sound' && art.pinyin)) return fontLoaded;
   return true;
 }
 
@@ -268,6 +273,45 @@ function drawCaption(ctx: CanvasRenderingContext2D, text: string): void {
   ctx.fillText(text, CARD_PX / 2, CARD_PX - band / 2 + 2, CARD_PX - 16);
 }
 
+/** A basket with the things in it, three to a row. */
+function drawBasket(ctx: CanvasRenderingContext2D, units: readonly string[]): void {
+  const top = 78;
+  ctx.strokeStyle = palette.mark;
+  ctx.lineWidth = 7;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(10, top);
+  ctx.lineTo(CARD_PX - 10, top);
+  ctx.lineTo(CARD_PX - 20, CARD_PX - 16);
+  ctx.lineTo(20, CARD_PX - 16);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(CARD_PX / 2, top, 70, 58, 0, Math.PI, 0);
+  ctx.stroke();
+  const size = 68;
+  const rows = Math.ceil(units.length / 3);
+  units.forEach((url, i) => {
+    const image = images.get(url)?.image;
+    if (!image || !cardImageReady(url)) return;
+    const row = Math.floor(i / 3);
+    const inRow = Math.min(3, units.length - row * 3);
+    const x = CARD_PX / 2 + ((i % 3) - inRow / 2) * size;
+    ctx.drawImage(image, x, (top + CARD_PX - 16) / 2 + (row - rows / 2) * size, size, size);
+  });
+}
+
+/** Text lines around `cy`, shrunk to fit the card's width. */
+function drawLines(ctx: CanvasRenderingContext2D, lines: readonly string[], cy: number, size: number): void {
+  ctx.fillStyle = palette.ink;
+  lines.forEach((line, i) => {
+    ctx.font = `${size}px "${FONT_FAMILY}", sans-serif`;
+    const fit = Math.min(size, (size * (CARD_PX - 24)) / ctx.measureText(line).width);
+    ctx.font = `${fit}px "${FONT_FAMILY}", sans-serif`;
+    ctx.fillText(line, CARD_PX / 2, cy + (i - (lines.length - 1) / 2) * size * 1.15);
+  });
+}
+
 function drawBack(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = palette.mark;
   ctx.fillRect(0, 0, CARD_PX, CARD_PX);
@@ -357,10 +401,20 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt, seconds = 
     case 'sound':
       drawSpeaker(ctx, art.pinyin ? CARD_PX / 2 - 26 : CARD_PX / 2);
       if (art.pinyin && fontLoaded) {
-        ctx.fillStyle = palette.ink;
-        ctx.font = `40px "${FONT_FAMILY}", sans-serif`;
-        ctx.fillText(art.pinyin, CARD_PX / 2, CARD_PX - 40);
+        // An order has a line for each part.
+        const lines = art.pinyin.split(', ');
+        drawLines(ctx, lines, CARD_PX - (lines.length > 1 ? 48 : 40), lines.length > 1 ? 30 : 40);
       }
+      break;
+    case 'order': {
+      if (!fontLoaded) break;
+      const lines = art.hanzi.split('，');
+      drawLines(ctx, lines, art.pinyin ? 96 : CARD_PX / 2, 64);
+      if (art.pinyin) drawLines(ctx, art.pinyin.split(', '), CARD_PX - 54, 30);
+      break;
+    }
+    case 'basket':
+      drawBasket(ctx, art.units);
       break;
     case 'back':
       drawBack(ctx);

@@ -147,7 +147,13 @@ const TONE_WORDS = new Set(
     .concat(['chair', 'apple', 'banana', 'table', 'red', 'rice', 'egg', 'bread', 'milk', 'green', 'teacher', 'goodbye'])
     .map((key) => `vocab.${key}`),
 );
-const withTones = (v: VocabularyItem): VocabularyItem => (TONE_WORDS.has(v.id) ? { ...v, skills: [...v.skills, 'tone'] } : v);
+/** Amounts and measure words, understood inside a market order (ADR 0027). */
+const ORDER_WORDS = new Set(['one', 'pair', 'three', 'four', 'piece', 'cup', 'bottle', 'volume'].map((key) => `vocab.${key}`));
+
+const withExtraSkills = (v: VocabularyItem): VocabularyItem => {
+  const extra: Skill[] = [...(TONE_WORDS.has(v.id) ? (['tone'] as const) : []), ...(ORDER_WORDS.has(v.id) ? (['context'] as const) : [])];
+  return extra.length > 0 ? { ...v, skills: [...v.skills, ...extra] } : v;
+};
 
 const WORDS: VocabularyItem[] = [
   // Day 1. 你好 is read nǐ hǎo; spoken with third-tone sandhi (ní hǎo).
@@ -260,4 +266,4 @@ const WORDS: VocabularyItem[] = [
   scene({ key: 'goodbye', hanzi: '再见', pinyin: 'zàijiàn', category: 'social', gloss: 'goodbye', confusable: ['hello'], note: 'Must read as leaving, not greeting.' }),
 ];
 
-export const VOCABULARY: readonly VocabularyItem[] = WORDS.map(withTones);
+export const VOCABULARY: readonly VocabularyItem[] = WORDS.map(withExtraSkills);

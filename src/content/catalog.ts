@@ -5,6 +5,7 @@ import { CHARACTERS } from './data/characters.js';
 import { LESSONS } from './data/lessons.js';
 import { LICENSES } from './data/licenses.js';
 import { VOCABULARY } from './data/vocabulary.js';
+import { ORDERS, STOCK } from './data/orders.js';
 import type { ContentSource } from './schema.js';
 
 export const CONTENT: ContentSource = {
@@ -12,5 +13,7 @@ export const CONTENT: ContentSource = {
   assets: ASSETS,
   characters: CHARACTERS,
   vocabulary: VOCABULARY,
+  orders: ORDERS,
+  stock: STOCK,
   lessons: LESSONS,
 };

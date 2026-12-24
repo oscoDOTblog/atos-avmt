@@ -8,6 +8,7 @@
 // introduction and that every scored step can generate questions.
 import type { ConceptSkillRef, Skill } from '../../core/learning.js';
 import type { Lesson, LessonStep } from '../schema.js';
+import { ORDERS } from './orders.js';
 
 const DRAFT = { status: 'draft' } as const;
 const refs = (skill: Skill, ...keys: string[]): ConceptSkillRef[] => keys.map((k) => ({ conceptId: `vocab.${k}`, skill }));
@@ -75,6 +76,26 @@ const tones = (id: string, purpose: LessonStep['purpose'], first: string[], word
   practices: refs('tone', ...words),
   ...details,
 });
+
+/**
+ * Fill market orders (ADR 0027). A plain word is an order of one of that thing.
+ * What the orders are made of is what the step practises.
+ */
+const market = (id: string, purpose: LessonStep['purpose'], orders: string[], details: StepDetails): LessonStep => {
+  const ids = orders.map((key) => (ORDERS.some((o) => o.id === `order.${key}`) ? `order.${key}` : `vocab.${key}`));
+  const lines = ids.flatMap((orderId) => [...(ORDERS.find((o) => o.id === orderId)?.lines ?? [{ item: orderId, noun: orderId, quantity: 1 }])]);
+  const nouns = new Set(lines.map((l) => l.noun));
+  const amounts = new Set(lines.flatMap((l) => [l.number, l.measure]).filter((word) => word !== undefined));
+  return {
+    id,
+    activityId: 'mandarin-market',
+    purpose,
+    introduces: [],
+    practices: [...[...nouns].map((conceptId) => ({ conceptId, skill: 'listening' as const })), ...[...amounts].map((conceptId) => ({ conceptId, skill: 'context' as const }))],
+    orders: ids,
+    ...details,
+  };
+};
 
 export const LESSONS: readonly Lesson[] = [
   {
@@ -217,8 +238,9 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'd8-write', activityId: 'stroke-master', purpose: 'review', introduces: [], practices: refs('writing', ...WRITABLE), durationTargetSeconds: 180, variant: 'writing review 一二三十人口日月木大小' },
     ],
   },
-  // Week 2 (ADR 0024), with tones on Days 10, 11, 13 and 14 (ADR 0025). Colour
-  // Conflict and Mandarin Market join Days 11 and 12 when they are built (M5).
+  // Week 2 (ADR 0024), with tones on Days 10, 11, 13 and 14 (ADR 0025)
+  // and the market on Days 12 and 14 (ADR 0027). Colour Conflict joins Day 11
+  // when it is built (M5).
   {
     id: 'lesson.foundations-09',
     version: 1,
@@ -287,7 +309,7 @@ export const LESSONS: readonly Lesson[] = [
       meet('d12-learn-b', MEASURES, ['piece', 'volume'], { durationTargetSeconds: 150, variant: 'measure words with what they count; tracing 个、本' }),
       practise('d12-hunt-b', 'sound-hunt', 'learn', MEASURES, { durationTargetSeconds: 120, variant: 'measure words against each other', difficulty: 1, questionCount: 8, contrast: true }),
       practise('d12-character-smash', 'character-smash', 'learn', [...FOOD, ...MEASURES], { durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10, contrast: true }),
-      practise('d12-memory', 'memory-chamber', 'practice', FOOD, { durationTargetSeconds: 120, variant: '3x2 grid, 5 s', difficulty: 1 }),
+      market('d12-market', 'practice', ['rice', 'milk', 'one-apple', 'two-eggs', 'three-oranges', 'four-bread', 'two-teas', 'one-cup-water', 'one-bottle-water', 'two-books'], { durationTargetSeconds: 180, variant: 'bare nouns, then one amount each', questionCount: 8 }),
       practise('d12-write', 'stroke-master', 'practice', ['piece', 'volume'], { durationTargetSeconds: 100, variant: '个、本 from memory' }),
     ],
   },
@@ -324,6 +346,7 @@ export const LESSONS: readonly Lesson[] = [
       practise('d14-smash-b', 'character-smash', 'review', MEASURES, { durationTargetSeconds: 75, variant: 'review measure words', difficulty: 1, questionCount: 5, contrast: true }),
       practise('d14-hunt-c', 'sound-hunt', 'review', [...DAY13_A, ...DAY13_B], { durationTargetSeconds: 110, variant: 'review day 13', difficulty: 1, questionCount: 8 }),
       tones('d14-tones', 'review', [], ['book', 'ten', 'dog', 'two', 'milk', 'green', 'teacher', 'goodbye'], { durationTargetSeconds: 110, variant: 'tones of one and two syllables', difficulty: 1, questionCount: 8 }),
+      market('d14-market', 'review', ['two-teas', 'one-bottle-water', 'apple-teas', 'bread-water', 'eggs-water', 'book-oranges'], { durationTargetSeconds: 180, variant: 'one amount, then two in one order', questionCount: 6 }),
       practise('d14-write', 'stroke-master', 'review', WRITABLE_WEEK2, { durationTargetSeconds: 200, variant: 'writing review 上下山吃个本我你' }),
     ],
   },

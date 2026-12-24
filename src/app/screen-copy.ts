@@ -24,9 +24,9 @@ export const LESSON_ACTION: Readonly<Record<LessonStatus, BilingualText>> = {
   completed: { zh: '再学一次', en: 'Replay' },
 };
 
-/** The concepts a step practises, as Hanzi (the step button's preview). */
+/** The concepts a step practises, as Hanzi (the step button's preview); for the market, the things ordered. */
 export const stepPreview = (step: LessonStep): string =>
-  stepConcepts(step)
+  (step.orders ? step.practices.filter((r) => r.skill === 'listening').map((r) => r.conceptId) : stepConcepts(step))
     .map((id) => contentRegistry.exercise(id).hanzi)
     .join(' ');
 

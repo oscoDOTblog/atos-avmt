@@ -115,6 +115,7 @@ tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
 2026-12-22 Week 2 (Days 9–14, ADR 0024): docs/test-results/2026-12-22-week-2.md; IWER only, no clips yet.
 
 2026-12-24 Tone Master (ADR 0025): docs/test-results/2026-12-24-tone-master.md; IWER only.
+2026-12-24 Mandarin Market (ADR 0027): docs/test-results/2026-12-24-mandarin-market.md; IWER only, order clips missing.
 
 ## Next actions
 

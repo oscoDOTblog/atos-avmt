@@ -100,7 +100,7 @@ Abstract, relational, or radical-only concepts where a single standalone 3D prop
 
 | Status | Prop | Where Used | Milestone | Notes |
 |---|---|---|---|---|
-| [ ] | **Market serving tray** | `mandarin-market` (AR) | M5 | Grab-and-place drop zone where the learner places ordered items. |
+| [ ] | **Market serving tray** | `mandarin-market` (AR) | M5 | Grab-and-place drop zone where the learner places ordered items. Not needed while things are put in by ray press (ADR 0027). |
 | [~] | **Market basket / counter accent** *(optional)* | `mandarin-market` (AR) | M5 | Visual framing for the order zone (no rigid-body physics). `basket` is built as a study. |
 | [ ] | **House (`房子`)** | `number-rush` Head Count mode | M5 | Simple open-door house that figures/objects enter and exit (`ADR 0010`). |
 | [ ] | **Counting figure / token** | `number-rush` Head Count mode | M5 | Simple neutral figure (or reuses `person` / animal models) for counting in/out. |

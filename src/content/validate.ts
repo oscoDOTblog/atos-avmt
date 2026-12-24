@@ -6,6 +6,7 @@
 //           assets, missing stroke data); fails a release validation.
 // warning — worth a look, never fails.
 import { ACTIVITY_DEFINITIONS, ACTIVITY_IDS, type ActivityId } from '../core/activities/definitions.js';
+import { generateMarket, MAX_BASKET, orderUnits, type StockItem } from '../core/activities/market.js';
 import { generateMemoryRounds, isMemoryGrid, type MemoryDifficulty } from '../core/activities/memory-grid.js';
 import { generateSelectionQuestions, SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId } from '../core/activities/selection.js';
 import type { Tone } from '../core/activities/tones.js';
@@ -57,7 +58,7 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
 
   // ---- IDs ------------------------------------------------------------------
   const seen = new Set<string>();
-  for (const { id } of [...source.assets, ...source.characters, ...source.vocabulary, ...source.lessons]) {
+  for (const { id } of [...source.assets, ...source.characters, ...source.vocabulary, ...source.orders, ...source.lessons]) {
     if (seen.has(id)) add('error', 'DUPLICATE_ID', id, 'ID is used more than once');
     seen.add(id);
   }
@@ -163,7 +164,28 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
     checkReview(v.id, v.review);
   }
 
-  validateLessons(source.lessons, registry, add);
+  // ---- Market orders (ADR 0027) ------------------------------------------------
+  const sold = new Map(source.stock.map((s) => [s.item, s.noun]));
+  for (const { item, noun } of source.stock) {
+    const seen = registry.vocabulary.get(item);
+    if (!seen || !registry.vocabulary.has(noun)) add('error', 'UNKNOWN_CONCEPT', item, `stock ${item} (${noun}) does not exist`);
+    else if (!seen.imageId && !seen.cardId) add('error', 'NO_VISUAL', item, 'the stall needs a picture');
+  }
+  for (const o of source.orders) {
+    if (!o.id.startsWith('order.')) add('error', 'ID_FORMAT', o.id, 'order IDs start with order.');
+    if (orderUnits(o).length < 1 || orderUnits(o).length > MAX_BASKET) add('error', 'ORDER_SIZE', o.id, `an order has 1 to ${MAX_BASKET} things`);
+    if (new Set(o.lines.map((l) => l.noun)).size !== o.lines.length) add('error', 'ORDER_REPEATS', o.id, 'each thing is ordered once');
+    for (const line of o.lines) {
+      if (sold.get(line.item) !== line.noun) add('error', 'NOT_IN_STOCK', o.id, `the stall has no ${line.noun} shown as ${line.item}`);
+      for (const word of [line.number, line.measure]) {
+        if (!word || !registry.vocabulary.get(word)?.skills.includes('context')) add('error', 'SKILL', o.id, `${word ?? 'a missing word'} cannot be used in an order`);
+      }
+    }
+    assetOfKind(o.id, o.audioId, 'audio', o.review.status === 'approved');
+    checkReview(o.id, o.review);
+  }
+
+  validateLessons(source.lessons, registry, new Set(source.orders.map((o) => o.id)), source.stock, add);
 
   // ---- Coverage -------------------------------------------------------------
   const used = new Set(source.lessons.flatMap((l) => l.steps.flatMap((s) => [...s.introduces, ...s.practices].map((r) => r.conceptId))));
@@ -174,7 +196,7 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
 
 type Add = (level: IssueLevel, code: string, id: string, message: string) => void;
 
-function validateLessons(lessons: readonly Lesson[], registry: ReturnType<typeof createRegistry>, add: Add): void {
+function validateLessons(lessons: readonly Lesson[], registry: ReturnType<typeof createRegistry>, orders: ReadonlySet<string>, stock: readonly StockItem[], add: Add): void {
   const byId = new Map(lessons.map((l) => [l.id, l]));
   const days = new Set<number>();
   const stepIds = new Set<string>();
@@ -222,12 +244,25 @@ function validateLessons(lessons: readonly Lesson[], registry: ReturnType<typeof
       }
       for (const ref of step.practices) {
         // The tone of any word the learner can hear may be asked, once the tones have been shown (ADR 0025).
-        const needed = ref.skill === 'tone' ? { ...ref, skill: 'listening' as const } : ref;
+        // The words of an order likewise need only be known by ear (ADR 0027).
+        const needed = ref.skill === 'tone' || ref.skill === 'context' ? { ...ref, skill: 'listening' as const } : ref;
         if (!known.has(conceptSkillKey(needed))) {
           add('error', 'NOT_INTRODUCED', where, `${conceptSkillKey(needed)} is practised before it is introduced`);
         }
       }
       if (isSelection(step.activityId)) checkPlayable(step.activityId, step, known, facts, where, add);
+      if (step.activityId === 'mandarin-market') {
+        const unknown = (step.orders ?? []).filter((id) => !orders.has(id) && !registry.vocabulary.has(id));
+        if (unknown.length > 0 || !step.orders?.length) {
+          add('error', 'UNKNOWN_ORDER', where, unknown.length > 0 ? `${unknown.join(', ')} does not exist` : 'a market step needs orders');
+          continue;
+        }
+        const generated = generateMarket(
+          { runId: 'validate', seed: 1, activityId: step.activityId, purpose: step.purpose, mode: '2d', orders: step.orders.map(registry.order), stock, questionCount: step.orders.length },
+          facts,
+        );
+        if (!generated.ok) add('error', 'STEP_UNPLAYABLE', where, `cannot build orders (${generated.reason})`);
+      }
       if (isMemoryGrid(step.activityId)) {
         const generated = generateMemoryRounds(
           {

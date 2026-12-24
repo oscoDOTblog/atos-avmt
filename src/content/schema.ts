@@ -2,6 +2,7 @@
 // English text, file paths and platform. Authored as typed records so the
 // compiler checks shapes; `validate.ts` checks references and teaching rules.
 import type { ActivityId } from '../core/activities/definitions.js';
+import type { MarketLine, StockItem } from '../core/activities/market.js';
 import type { Difficulty } from '../core/activities/selection.js';
 import type { ConceptSkillRef, Mode, Purpose, Skill } from '../core/learning.js';
 
@@ -188,6 +189,8 @@ export interface LessonStep {
   questionCount?: number;
   /** Choose-one steps: wrong answers come only from this step's own words (左 against 右, one colour against another). */
   contrast?: true;
+  /** Mandarin Market: order IDs, or concept IDs for an order of the bare noun. */
+  orders?: string[];
 }
 
 export interface Lesson {
@@ -247,10 +250,24 @@ export interface ContentManifest {
   })[];
 }
 
+/** A Mandarin Market order: one or two amounts of things (ADR 0027). */
+export interface OrderItem {
+  id: string;
+  hanzi: string;
+  /** As spoken: 一 with the tone it has before the measure word. */
+  pinyin: string;
+  audioId: string;
+  lines: readonly MarketLine[];
+  review: Review;
+}
+
 export interface ContentSource {
   licenses: readonly License[];
   assets: readonly AssetRecord[];
   characters: readonly CharacterItem[];
   vocabulary: readonly VocabularyItem[];
+  orders: readonly OrderItem[];
+  /** Everything a market stall can sell. */
+  stock: readonly StockItem[];
   lessons: readonly Lesson[];
 }

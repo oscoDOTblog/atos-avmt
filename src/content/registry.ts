@@ -4,6 +4,7 @@
 import type { ConceptFacts } from '../core/activities/contract.js';
 import type { Tone } from '../core/activities/tones.js';
 import { PLACEHOLDER_EMOJI } from './data/placeholders.js';
+import type { MarketOrder } from '../core/activities/market.js';
 import type { AssetRecord, CharacterItem, ContentSource, Lesson, VocabularyItem } from './schema.js';
 
 /** What an activity view may show for a concept: Mandarin, pinyin and media. */
@@ -28,6 +29,14 @@ export interface ExerciseConcept {
   spokenText?: string;
 }
 
+/** A market order with what a view shows and plays for it. */
+export interface OrderView extends MarketOrder {
+  hanzi: string;
+  pinyin: string;
+  audio?: string;
+  spokenText?: string;
+}
+
 export interface ContentRegistry {
   readonly vocabulary: ReadonlyMap<string, VocabularyItem>;
   readonly characters: ReadonlyMap<string, CharacterItem>;
@@ -36,6 +45,8 @@ export interface ContentRegistry {
   /** Facts for the core rules. Depends on authored references, not on file presence, so seeds stay stable while assets are produced. */
   conceptFacts(): ConceptFacts[];
   exercise(conceptId: string): ExerciseConcept;
+  /** A market order by ID; a concept ID is an order of one of that thing, by its noun alone. */
+  order(id: string): OrderView;
   /** Path of the stroke data of a one-character, writable concept, once present. */
   strokes(conceptId: string): string | undefined;
 }
@@ -70,7 +81,8 @@ export function createRegistry(source: ContentSource): ContentRegistry {
   };
   const tones = (v: VocabularyItem) =>
     v.skills.includes('tone') ? wordTones(v.pinyin, v.characterIds.map((id) => characters.get(id)?.pinyin ?? [])) : undefined;
-  return {
+  const orders = byId(source.orders);
+  const registry: ContentRegistry = {
     vocabulary,
     characters,
     assets,
@@ -107,10 +119,20 @@ export function createRegistry(source: ContentSource): ContentRegistry {
       if (placeholder && !view.image && !view.demonstration) view.placeholder = placeholder;
       return view;
     },
+    order(id) {
+      const order = orders.get(id);
+      if (order) {
+        const audio = present(order.audioId);
+        return { id, lines: order.lines, hanzi: order.hanzi, pinyin: order.pinyin, ...(audio ? { audio } : {}) };
+      }
+      const { hanzi, pinyin, audio, spokenText } = registry.exercise(id);
+      return { id, lines: [{ item: id, noun: id, quantity: 1 }], hanzi, pinyin, ...(audio ? { audio } : {}), ...(spokenText ? { spokenText } : {}) };
+    },
     strokes(conceptId) {
       const v = vocabulary.get(conceptId);
       const character = v?.characterIds.length === 1 ? characters.get(v.characterIds[0]) : undefined;
       return character?.writingEnabled ? present(character.strokeAssetId) : undefined;
     },
   };
+  return registry;
 }

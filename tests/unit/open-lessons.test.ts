@@ -1,9 +1,10 @@
 // Lessons open in any order (ADR 0020): what a learner has met decides what a
 // step may ask, and Home follows the lesson used last.
 import { describe, expect, it } from 'vitest';
-import { contentRegistry, conceptFacts, earlyIntroductions, LESSONS, MAX_NEW_BEFORE_STEP, metConcepts, planRun, planStep, type RunContext, type StepPlan } from '../../src/app/lesson-runs';
+import { contentRegistry, MIN_REVIEW_WORDS, conceptFacts, earlyIntroductions, LESSONS, MAX_NEW_BEFORE_STEP, metConcepts, planRun, planStep, type RunContext, type StepPlan } from '../../src/app/lesson-runs';
 import { lessonSummaries, nextLesson, startedLessons } from '../../src/app/screen-copy';
 import type { Lesson, LessonStep } from '../../src/content/schema';
+import { generateMarket } from '../../src/core/activities/market';
 import { generateMemoryRounds } from '../../src/core/activities/memory-grid';
 import { generateSelectionQuestions, SELECTION_RULES } from '../../src/core/activities/selection';
 import { addIntroduced, completeStep, emptyLessonProgress, type LessonProgress } from '../../src/core/curriculum/lesson-progress';
@@ -62,6 +63,14 @@ function expectOnlyKnownWords(met: ReadonlySet<string>, step: LessonStep, { intr
         continue;
       }
       for (const id of q.options) expect(isKnown(id, skill), `${step.id} offers ${id}`).toBe(true);
+    }
+  } else if (run.kind === 'market') {
+    const generated = generateMarket(run.config, conceptFacts());
+    if (!generated.ok) throw new Error(`${step.id}: ${generated.reason}`);
+    expect(generated.questions.length, step.id).toBeGreaterThanOrEqual(MIN_REVIEW_WORDS);
+    for (const { order, stall } of generated.questions) {
+      const words = [...stall, ...order.lines.flatMap((l) => [l.noun, l.number, l.measure])].filter((id) => id !== undefined);
+      for (const id of words) expect(isKnown(id, 'listening'), `${step.id} uses ${id}`).toBe(true);
     }
   } else if (run.kind === 'memory') {
     expect(generateMemoryRounds(run.config, conceptFacts()).ok, step.id).toBe(true);
