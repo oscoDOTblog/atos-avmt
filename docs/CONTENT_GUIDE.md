@@ -28,9 +28,9 @@ The following is a seed authoring plan, not a production-complete, language-revi
 | 09 | 上、下、左、右、桌子、山 | Write 上、下、山; visual location contrasts; memory grid | Match spatial meanings; no unseen sentence test |
 | 10 | 吃、喝、看、听 / 拿、放、开、关 | Write 吃; Tone Master, two tones apart; still action scenes (animations later); select matching action | Identify actions in multiple contexts |
 | 11 | 红色、蓝色、绿色、黄色、黑色、白色; tone contrasts | Color matching against the other colors; memory grid. Tone Master, all four tones. With M5: abbreviated color forms before conflict | Match colors with unambiguous swatches; distinguish reviewed sounds, no speaking grade |
-| 12 | 米饭、面包、牛奶、鸡蛋、橙子 / 个、杯、瓶、本; 两 in quantity context | Write 个、本; food discovery; measure words shown with what they count. With M5: one-item market orders, then orders with quantities/measure words | Identify food/drink without translation; fulfill reviewed one- and two-item orders |
+| 12 | 米饭、面包、牛奶、鸡蛋、橙子 / 个、杯、瓶、本; 两 in quantity context | Write 个、本; food discovery; measure words shown with what they count; Mandarin Market, plain nouns then one amount ([ADR 0027](adr/0027-mandarin-market.md)) | Identify food/drink without translation; fulfill reviewed one- and two-item orders |
 | 13 | 我、你、老师、学生 / 要、喜欢、谢谢、再见 | Write 我、你; scene/audio matching; Tone Master, two syllables and the neutral tone. With M5: simple patterns such as 我是学生 and 我要水 | Understand introduced phrases in context |
-| 14 | Review only | Sound Hunt and Character Smash ask every Week 2 word once; writing review 上下山吃个本我你; Tone Master review. Workout and benchmark with M4/M6 | Completion summary, targeted review plan |
+| 14 | Review only | Sound Hunt and Character Smash ask every Week 2 word once; writing review 上下山吃个本我你; Tone Master review; Mandarin Market, up to two amounts. Workout and benchmark with M4/M6 | Completion summary, targeted review plan |
 
 Days 4–7 introduce every card of the owner's dtp-manny V1 set (39 radicals and 鸟; the numbers, 猫, 狗, 水 and 子 come earlier), ten a day in two chunks of five, with Manny's pictures and the radical variant forms shown in discovery ([ADR 0008](adr/0008-week-1-and-audio-script.md)). Many are taught as characters rather than everyday words (e.g. 目 rather than 眼睛); confusable pictures and homophones (手/又, 木/目, 大/小/幺/寸) are never each other's options. Day 8 is a review-only day for Week 1 (the first of the two review checkpoints, with Day 14); the food pack moves to Day 12, where the market orders use it with measure words.
 
@@ -100,7 +100,7 @@ Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-t
 | `tone-master` | Listen; select tone/contrast | Contour buttons | Floating contours | 2→4 options, then neutral/word context; quality-reviewed audio |
 | `color-conflict` | Identify written meaning or ink color following demonstrated rule | Colored tiles | Spatial tiles | Basic color match first, then conflict and rule switches; both rule/answer accuracy |
 | `whats-missing` | Observe set; hide one; choose missing item/word | Image grid | Object set | 3→5→7 objects; recall accuracy |
-| `mandarin-market` | Fulfill spoken quantity/item order | Tap/drag into basket | Grab/place into tray | One item, then multiple; item/quantity correctness, not physics |
+| `mandarin-market` | Fulfill spoken quantity/item order | Tap into basket (dragging later) | Ray press into basket (grabbing later) | One item, then multiple; item/quantity correctness, not physics |
 | `number-order` | Numerals flash in a grid, then hide; tap their places from smallest to largest | Grid | Spatial grid in reach | 3 → 5 → 7 known numerals; order accuracy; memory performance separate from numeral reading ([ADR 0010](adr/0010-brain-training-activities.md), [ADR 0012](adr/0012-memory-grid.md)) |
 | `radical-finder` | Choose the characters that contain an introduced radical (or its variant form) | Character tiles | Spatial tiles | 1 of 4 → 2 of 6; look-alike components only at higher levels; evidence on the radical only ([ADR 0010](adr/0010-brain-training-activities.md)) |
 

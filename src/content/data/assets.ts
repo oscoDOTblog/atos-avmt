@@ -10,6 +10,7 @@ import AUDIO_MANIFEST from './audio-manifest.json';
 import { CHARACTERS } from './characters.js';
 import IMAGE_MANIFEST from './image-manifest.json';
 import STROKE_MANIFEST from './stroke-manifest.json';
+import { ORDERS } from './orders.js';
 import { VOCABULARY } from './vocabulary.js';
 
 const CLIPS = AUDIO_MANIFEST as Readonly<Record<string, AudioClipRecord>>;
@@ -20,13 +21,13 @@ const MANNY_REPO = 'https://github.com/oscodotblog/dtp-manny/blob';
 const DRAFT = { status: 'draft' } as const;
 const key = (id: string) => id.slice(id.indexOf('.') + 1);
 
-const speech = VOCABULARY.map<AssetRecord>((v) => {
-  const path = `assets/audio/zh/${key(v.audioId)}.mp3`;
-  const clip = CLIPS[v.audioId];
-  const text = v.spokenText ?? v.hanzi;
+const spoken = [...VOCABULARY.map((v) => ({ audioId: v.audioId, text: v.spokenText ?? v.hanzi })), ...ORDERS.map((o) => ({ audioId: o.audioId, text: o.hanzi }))];
+const speech = spoken.map<AssetRecord>(({ audioId, text }) => {
+  const path = `assets/audio/zh/${key(audioId)}.mp3`;
+  const clip = CLIPS[audioId];
   const present = clip?.text === text && clip.file === path;
   return {
-    id: v.audioId,
+    id: audioId,
     kind: 'audio',
     path,
     status: present ? 'present' : 'planned',

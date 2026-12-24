@@ -96,6 +96,13 @@ export function promptSlot(): Slot {
   return { x: 0, y: CONTENT_TOP_M - PROMPT_SIZE_M / 2, z: 0 };
 }
 
+/** Mandarin Market: the order and, beside it, the basket. */
+export function marketSlots(): { order: Slot; basket: Slot } {
+  const { y, z } = promptSlot();
+  const x = (PROMPT_SIZE_M + GAP_M) / 2;
+  return { order: { x: -x, y, z }, basket: { x, y, z } };
+}
+
 /** Object Discovery, as the 2D card: the referent with its written form underneath. */
 export function discoverySlots(): { referent: Slot; written: Slot } {
   const referent = promptSlot();

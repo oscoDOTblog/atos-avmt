@@ -52,7 +52,10 @@ function selectJobs(day?: string, ids?: string): AudioJob[] {
   if (day !== undefined) {
     const lesson = CONTENT.lessons.find((l) => String(l.day) === day);
     if (!lesson) throw new Error(`no lesson for day ${day}`);
-    const audioIds = new Set(lesson.steps.flatMap(stepConcepts).map((id) => CONTENT.vocabulary.find((v) => v.id === id)?.audioId));
+    const audioIds = new Set([
+      ...lesson.steps.flatMap(stepConcepts).map((id) => CONTENT.vocabulary.find((v) => v.id === id)?.audioId),
+      ...lesson.steps.flatMap((s) => s.orders ?? []).map((id) => CONTENT.orders.find((o) => o.id === id)?.audioId),
+    ]);
     jobs = jobs.filter((j) => audioIds.has(j.id));
   }
   if (ids !== undefined) {

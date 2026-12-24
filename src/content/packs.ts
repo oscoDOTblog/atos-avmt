@@ -34,7 +34,9 @@ function lessonAssets(source: ContentSource, lesson: Lesson): { shared: Set<stri
   const shared = new Set<string>();
   const ar = new Set<string>();
   const add = (set: Set<string>, ...ids: (string | undefined)[]) => ids.forEach((id) => id && set.add(id));
+  const orders = new Map(source.orders.map((o) => [o.id, o]));
   for (const step of lesson.steps) {
+    add(shared, ...(step.orders ?? []).map((id) => orders.get(id)?.audioId));
     for (const { conceptId, skill } of [...step.introduces, ...step.practices]) {
       const v = vocabulary.get(conceptId);
       if (!v) throw new RangeError(`${step.id}: unknown concept ${conceptId}`);

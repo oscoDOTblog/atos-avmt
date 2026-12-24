@@ -85,6 +85,7 @@ import {
   type MemoryGridAction,
   type MemoryGridState,
 } from '../../../core/activities/memory-grid.js';
+import { currentOrder, orderUnits, reduceMarket, startMarket, type MarketAction, type MarketState } from '../../../core/activities/market.js';
 import type { InputKind } from '../../../core/learning.js';
 import { isCharacterStrokes, type CharacterStrokes } from '../../../core/writing/evaluate.js';
 import type { StrokePoint } from '../../../core/writing/stroke.js';
@@ -96,6 +97,7 @@ import {
   artKey,
   setCardPalette,
   cardArtReady,
+  cardImageReady,
   drawCard,
   loadCardFont,
   useFallbackCardFont,
@@ -107,6 +109,7 @@ import {
 import {
   discoverySlots,
   gridSlots,
+  marketSlots,
   MAX_GRID_CELLS,
   MAX_OPTIONS,
   OPTION_SIZE_M,
@@ -179,6 +182,8 @@ const FRAME_BORDER = 1.12;
 const HOVER_SCALE = 1.08;
 const FACE_OFFSET_M = 0.002;
 const PROMPT_SLOT_INDEX = -1;
+/** The card that shows the market basket: the first one the stall never uses. */
+const BASKET_SLOT_INDEX = MAX_OPTIONS;
 /** Longest stroke kept, in samples (about 14 s at 72 Hz); later samples are dropped. */
 const MAX_STROKE_POINTS = 1024;
 /** Samples closer than this (surface units) to the previous one are skipped. */
@@ -225,6 +230,11 @@ interface MemoryRun {
   state: MemoryGridState;
 }
 
+interface MarketRun {
+  kind: 'market';
+  state: MarketState;
+}
+
 interface DiscoveryRun {
   kind: 'discovery';
   state: DiscoveryState;
@@ -236,7 +246,8 @@ type Run =
   | { kind: 'selection'; state: SelectionState }
   | DiscoveryRun
   | WritingRun
-  | MemoryRun;
+  | MemoryRun
+  | MarketRun;
 
 interface Board {
   entity: Entity;
@@ -428,6 +439,10 @@ export class ActivitySystem extends createSystem({
       const started = startMemoryGrid(planned.config, conceptFacts(), now);
       return started.ok ? { kind: 'memory', state: started.state } : null;
     }
+    if (planned.kind === 'market') {
+      const started = startMarket(planned.config, conceptFacts(), now);
+      return started.ok ? { kind: 'market', state: started.state } : null;
+    }
     return null;
   }
 
@@ -451,6 +466,7 @@ export class ActivitySystem extends createSystem({
     const atMs = performance.now();
     if (run.kind === 'writing') return this.writingCommand(command, atMs);
     if (run.kind === 'memory') return this.memoryCommand(run, command, atMs);
+    if (run.kind === 'market') return this.marketCommand(run, command, atMs);
     if (run.kind === 'discovery') {
       switch (command) {
         case 'replay':
@@ -514,6 +530,7 @@ export class ActivitySystem extends createSystem({
     if (!run || !this.activityId) return null;
     if (run.kind === 'writing') return this.writingView(run, this.activityId);
     if (run.kind === 'memory') return this.memoryView(run, this.activityId);
+    if (run.kind === 'market') return this.marketView(run, this.activityId);
     if (run.kind === 'discovery') {
       const s = run.state;
       const current = s.config.conceptIds[s.index];
@@ -885,6 +902,131 @@ export class ActivitySystem extends createSystem({
     }
   }
 
+  // ---- market -----------------------------------------------------------------------
+
+  private marketView(run: MarketRun, activityId: ActivityId): ActivityView {
+    const s = run.state;
+    const live = s.phase !== 'complete' && !s.clock.paused;
+    const filled = live && s.phase === 'answering' && s.basket.length > 0;
+    const { stall, order } = currentOrder(s);
+    return {
+      activityId,
+      phase: s.phase,
+      current: s.index + 1,
+      total: s.questions.length,
+      paused: s.clock.paused,
+      inspected: false,
+      canStart: false,
+      // Hands the basket over, then goes on to the next order.
+      canContinue: filled || (live && (s.phase === 'feedback' || s.phase === 'correction')),
+      canReplay: live,
+      canHint: live && s.phase === 'answering' && !s.hints.includes('visual') && stall.length > order.lines.length + 1,
+      canPinyin: live && !s.pinyinShown,
+      canSkip: live && (s.phase === 'presenting' || s.phase === 'answering'),
+      canPrevious: false,
+      canNext: false,
+      canUndo: filled,
+      canClear: filled,
+      promptMissing: this.promptMissing,
+      result: s.result,
+    };
+  }
+
+  private marketCommand(run: MarketRun, command: ActivityCommand, atMs: number): void {
+    const s = run.state;
+    switch (command) {
+      case 'continue':
+        if (s.phase !== 'answering') return this.dispatchMarket({ type: 'continue', atMs });
+        this.dispatchMarket({ type: 'submit', inputKind: this.lastInput, atMs });
+        if (run.state.phase === 'feedback') this.context?.play(this.context.assetUrl('audio/chime.mp3'), 'effect');
+        if (run.state.phase !== 'answering') void this.say(contentRegistry.order(currentOrder(s).order.id));
+        return;
+      case 'undo':
+        return this.dispatchMarket({ type: 'remove', atMs });
+      case 'clear':
+        return this.dispatchMarket({ type: 'empty', atMs });
+      case 'pause':
+      case 'resume':
+        return this.dispatchMarket({ type: command, atMs });
+      case 'hint':
+        return this.dispatchMarket({ type: 'hint', kind: 'visual', atMs });
+      case 'pinyin':
+        return this.dispatchMarket({ type: 'hint', kind: 'pinyin', atMs });
+      case 'replay':
+        // While the order is first spoken it is already playing.
+        if (!s.clock.paused && s.phase !== 'presenting') void this.say(contentRegistry.order(currentOrder(s).order.id));
+        return;
+      case 'skip':
+        this.stopPrompt();
+        return this.dispatchMarket({ type: 'skip', atMs });
+      case 'exit':
+        this.stopPrompt();
+        return this.dispatchMarket({ type: 'cancel', atMs });
+      default:
+        return;
+    }
+  }
+
+  private dispatchMarket(action: MarketAction): void {
+    const run = this.run;
+    if (run?.kind !== 'market') return;
+    const next = reduceMarket(run.state, action);
+    if (next === run.state) return;
+    run.state = next;
+    if (next.phase === 'complete') this.finish(next.result);
+    this.afterChange();
+  }
+
+  private async presentOrder(): Promise<void> {
+    const run = this.run;
+    if (run?.kind !== 'market') return;
+    this.promptMissing = false;
+    const missing = await this.say(contentRegistry.order(currentOrder(run.state).order.id));
+    if (missing === null || this.run !== run) return;
+    this.promptMissing = missing;
+    this.dispatchMarket({ type: 'prompt-ready', atMs: performance.now(), degraded: missing });
+  }
+
+  private renderMarket(run: MarketRun, prompt: Card, options: readonly Card[]): void {
+    const s = run.state;
+    const { stall, order } = currentOrder(s);
+    const words = contentRegistry.order(order.id);
+    const paused = s.clock.paused;
+    const resolved = s.phase === 'feedback' || s.phase === 'correction';
+    const wanted = orderUnits(order);
+    const slots = marketSlots();
+
+    this.place(prompt, slots.order);
+    const pinyin = s.pinyinShown || this.promptMissing ? { pinyin: words.pinyin } : {};
+    this.paint(prompt, resolved ? { kind: 'order', hanzi: words.hanzi, ...pinyin } : { kind: 'sound', ...pinyin });
+    prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? this.frames.ok : this.frames.idle);
+    this.show(prompt, true, !paused);
+
+    const places = optionSlots(stall.length);
+    const live = !paused && s.phase === 'answering';
+    options.forEach((card, i) => {
+      if (i === BASKET_SLOT_INDEX) {
+        // After a wrong basket it shows what was ordered.
+        const units = s.phase === 'correction' ? wanted : s.basket;
+        const urls = units.map((item) => this.picture(contentRegistry.exercise(item))).flatMap((art) => (art.kind === 'image' ? [art.url] : []));
+        this.place(card, slots.basket, PROMPT_SIZE_M / OPTION_SIZE_M);
+        this.paint(card, { kind: 'basket', units: urls });
+        card.frameMaterial.color.setHex(resolved ? this.frames.ok : this.frames.idle);
+        card.faceMaterial.color.setHex(FACE_LIVE);
+        this.show(card, true, live && s.basket.length > 0);
+        return;
+      }
+      const item = stall[i];
+      if (!item || s.hiddenItems.includes(item)) return this.show(card, false, false);
+      this.place(card, places[i]);
+      this.paint(card, this.picture(contentRegistry.exercise(item)));
+      const wrong = s.phase === 'correction' && s.basket.includes(item) && !wanted.includes(item);
+      card.frameMaterial.color.setHex(wrong ? this.frames.wrong : resolved && wanted.includes(item) ? this.frames.ok : this.frames.idle);
+      card.faceMaterial.color.setHex(wrong ? FACE_DIM : FACE_LIVE);
+      this.show(card, true, live);
+    });
+  }
+
   // ---- writing ----------------------------------------------------------------------
 
   private async loadWriting(run: WritingRun): Promise<void> {
@@ -1162,11 +1304,14 @@ export class ActivitySystem extends createSystem({
   // ---- shared -----------------------------------------------------------------------
 
   /** Speaks a concept; resolves with whether audio was unavailable, or null if superseded. */
-  private async speak(conceptId: string): Promise<boolean | null> {
+  private speak(conceptId: string): Promise<boolean | null> {
+    return this.say(contentRegistry.exercise(conceptId));
+  }
+
+  private async say(concept: Pick<ExerciseConcept, 'audio' | 'spokenText' | 'hanzi'>): Promise<boolean | null> {
     const context = this.context;
     if (!context) return null;
     const token = ++this.promptToken;
-    const concept = contentRegistry.exercise(conceptId);
     const outcome = await context.say({ url: concept.audio ? context.assetUrl(concept.audio) : undefined, text: concept.spokenText ?? concept.hanzi });
     if (token !== this.promptToken) return null;
     return outcome === 'unavailable';
@@ -1191,6 +1336,14 @@ export class ActivitySystem extends createSystem({
         // Memory Chamber names each item when it is asked for; Number Order asks by rule.
         if (s.clock.paused) this.stopPrompt();
         else if (target && (s.phase === 'recall' || s.phase === 'demo') && s.config.activityId === 'memory-chamber') void this.speak(target);
+      }
+    } else if (run?.kind === 'market') {
+      const s = run.state;
+      const key = `${s.phase}:${s.index}:${s.clock.paused}`;
+      if (!this.result && key !== this.lastKey) {
+        this.lastKey = key;
+        if (s.clock.paused) this.stopPrompt();
+        else if (s.phase === 'presenting') void this.presentOrder();
       }
     } else if (run && !this.result) {
       const paused = run.state.clock.paused;
@@ -1224,6 +1377,7 @@ export class ActivitySystem extends createSystem({
       else if (this.run?.kind === 'discovery') this.run.state = reduceDiscovery(this.run.state, { type: 'cancel', atMs });
       else if (this.run?.kind === 'writing' && this.run.state) this.run.state = reduceStrokeMaster(this.run.state, { type: 'cancel', atMs });
       else if (this.run?.kind === 'memory') this.run.state = reduceMemoryGrid(this.run.state, { type: 'cancel', atMs });
+      else if (this.run?.kind === 'market') this.run.state = reduceMarket(this.run.state, { type: 'cancel', atMs });
     }
     this.cancelStroke();
     this.rejectedCount = 0;
@@ -1343,7 +1497,10 @@ export class ActivitySystem extends createSystem({
       // Drawn without the picture or text for now; repaint once it has loaded
       // (text: `configure` redraws every card when the font is ready).
       card.art = '';
-      if (art.kind === 'image' || art.kind === 'demonstration') {
+      if (art.kind === 'basket') {
+        const again = () => this.render();
+        for (const url of art.units) if (!cardImageReady(url)) loadCardImage(url).then(again, again);
+      } else if (art.kind === 'image' || art.kind === 'demonstration') {
         (art.kind === 'image' ? loadCardImage(art.url) : loadCardDemonstration(art.url)).then(
           () => this.render(),
           () => this.render(),
@@ -1389,6 +1546,7 @@ export class ActivitySystem extends createSystem({
     if (!run || this.result || !this.context) return;
     const [prompt, ...options] = this.cards;
     if (run.kind === 'memory') return this.renderMemory(run, prompt, options);
+    if (run.kind === 'market') return this.renderMarket(run, prompt, options);
     if (run.kind === 'writing') {
       for (const card of options) this.show(card, false, false);
       const s = run.state;
@@ -1484,6 +1642,14 @@ export class ActivitySystem extends createSystem({
     if (run.kind === 'memory') {
       if (card.slot === PROMPT_SLOT_INDEX) this.command('replay');
       else this.selectCell(card.slot);
+      return;
+    }
+    if (run.kind === 'market') {
+      // The stall fills the basket; pressing the basket takes the last thing out.
+      const atMs = performance.now();
+      if (card.slot === PROMPT_SLOT_INDEX) this.command('replay');
+      else if (card.slot === BASKET_SLOT_INDEX) this.dispatchMarket({ type: 'remove', atMs });
+      else this.dispatchMarket({ type: 'add', item: currentOrder(run.state).stall[card.slot], atMs });
       return;
     }
     if (card.slot === PROMPT_SLOT_INDEX || run.kind !== 'selection') {

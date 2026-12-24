@@ -29,6 +29,7 @@ import {
 import type { Lesson, LessonStep } from '../../../content/schema.js';
 import ActIcon from '../activities/ActIcon.vue';
 import DiscoveryActivity from '../activities/DiscoveryActivity.vue';
+import MarketActivity from '../activities/MarketActivity.vue';
 import MemoryActivity from '../activities/MemoryActivity.vue';
 import SelectionActivity from '../activities/SelectionActivity.vue';
 import WritingActivity from '../activities/WritingActivity.vue';
@@ -231,6 +232,7 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
         <SelectionActivity v-if="active.run.kind === 'selection'" :key="`s${runNumber}`" :config="active.run.config" @finished="finished" />
         <DiscoveryActivity v-else-if="active.run.kind === 'discovery'" :key="`d${runNumber}`" :config="active.run.config" :traces="active.run.traces" @finished="finished" />
         <WritingActivity v-else-if="active.run.kind === 'writing'" :key="`w${runNumber}`" :plan="active.run" @finished="finished" />
+        <MarketActivity v-else-if="active.run.kind === 'market'" :key="`k${runNumber}`" :config="active.run.config" @finished="finished" />
         <MemoryActivity v-else-if="active.run.kind === 'memory'" :key="`m${runNumber}`" :config="active.run.config" @finished="finished" />
       </template>
     </template>

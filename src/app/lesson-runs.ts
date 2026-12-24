@@ -13,6 +13,7 @@ import { knownBeforeSteps, metByLearner, stepKey } from '../core/curriculum/intr
 import type { LessonProgress } from '../core/curriculum/lesson-progress.js';
 import { ACTIVITY_DEFINITIONS, type ActivityId } from '../core/activities/definitions.js';
 import type { DiscoveryConfig } from '../core/activities/discovery.js';
+import type { MarketConfig } from '../core/activities/market.js';
 import { isMemoryGrid, type MemoryDifficulty, type MemoryGridConfig } from '../core/activities/memory-grid.js';
 import { generateSelectionQuestions, SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId, type SelectionConfig } from '../core/activities/selection.js';
 import type { StrokeMasterConfig } from '../core/activities/stroke-master.js';
@@ -60,6 +61,7 @@ export type PlannedRun =
   | { kind: 'discovery'; config: DiscoveryConfig; traces?: WritingPlan['characters'] }
   | ({ kind: 'writing' } & WritingPlan)
   | { kind: 'memory'; config: MemoryGridConfig }
+  | { kind: 'market'; config: MarketConfig }
   | { kind: 'later'; milestone: string };
 
 /**
@@ -67,8 +69,8 @@ export type PlannedRun =
  * update. The sets differ only while an activity is built one client at a time.
  */
 const PLAYABLE: Readonly<Record<Mode, ReadonlySet<ActivityId>>> = {
-  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master']),
-  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master']),
+  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master', 'mandarin-market']),
+  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master', 'mandarin-market']),
 };
 export const isPlayable = (step: LessonStep, mode: Mode): boolean => PLAYABLE[mode].has(step.activityId);
 
@@ -101,6 +103,11 @@ export function planTrace(discovery: DiscoveryConfig, traces: WritingPlan['chara
     config: { runId, seed: hashSeed(runId), purpose: 'learn', mode: discovery.mode, guided: true, traceOnly: true, introduces: ['writing'] },
   };
 }
+
+const marketOrder = (id: string) => {
+  const { lines } = contentRegistry.order(id);
+  return { id, lines };
+};
 
 export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): PlannedRun {
   const runId = `${context.profileId}:${step.id}:${context.localDate}:${context.attempt}`;
@@ -147,6 +154,22 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
         conceptIds: step.practices.filter((r) => r.skill === 'visual-recall').map((r) => r.conceptId),
         difficulty: (step.difficulty ?? 0) as MemoryDifficulty,
         demo: false,
+      },
+    };
+  }
+  if (step.activityId === 'mandarin-market') {
+    const known = KNOWN_BEFORE.get(stepKey(lesson.id, step.id)) ?? new Set<string>();
+    return {
+      kind: 'market',
+      config: {
+        runId,
+        seed: hashSeed(context.profileId, step.id, context.localDate, context.attempt),
+        activityId: step.activityId,
+        purpose: step.purpose,
+        mode: context.mode,
+        orders: (step.orders ?? []).map((id) => marketOrder(id)),
+        stock: CONTENT.stock.filter((s) => [s.item, s.noun].every((conceptId) => known.has(conceptSkillKey({ conceptId, skill: 'listening' })))),
+        questionCount: step.questionCount ?? 6,
       },
     };
   }
@@ -220,6 +243,41 @@ function chooseWords(step: LessonStep, skill: Skill, met: ReadonlySet<string>): 
   return { ask, introduce, dropped: ask.length < words.length };
 }
 
+/** Fewest orders worth opening the stall for. */
+const MIN_ORDERS = 3;
+
+/**
+ * Mandarin Market uses only words this learner has met (ADR 0027): the orders
+ * they know, then those that need the fewest new words. Someone who opens it
+ * early gets orders of the things just introduced, by their names alone.
+ */
+function planMarket(step: LessonStep, context: RunContext, met: ReadonlySet<string>, config: MarketConfig): StepPlan {
+  const introduce: string[] = [];
+  const has = (id: string) => introduce.includes(id) || met.has(conceptSkillKey({ conceptId: id, skill: 'listening' }));
+  const missing = (order: MarketConfig['orders'][number]) =>
+    [...new Set(order.lines.flatMap((l) => [l.noun, l.item, l.number, l.measure]))].filter((id): id is string => id !== undefined && !has(id));
+  let orders = config.orders.filter((order) => missing(order).length === 0);
+  if (orders.length < config.orders.length && !(step.purpose === 'review' && orders.length >= MIN_ORDERS)) {
+    for (const order of config.orders) {
+      const words = missing(order);
+      if (introduce.length + words.length <= MAX_NEW_BEFORE_STEP) introduce.push(...words);
+    }
+    orders = config.orders.filter((order) => missing(order).length === 0);
+  }
+  const plain = CONTENT.stock.filter((s) => s.item === s.noun);
+  for (const { item } of plain) {
+    if (plain.filter((s) => has(s.item)).length >= MIN_ORDERS || introduce.length >= MAX_NEW_BEFORE_STEP) break;
+    if (!has(item)) introduce.push(item);
+  }
+  for (const { item } of plain) {
+    if (orders.length >= MIN_ORDERS) break;
+    if (has(item) && !orders.some((o) => o.id === item)) orders = [...orders, marketOrder(item)];
+  }
+  const stock = CONTENT.stock.filter((s) => has(s.item) && has(s.noun) && (config.stock.some((c) => c.item === s.item) || introduce.includes(s.item)));
+  const questionCount = Math.min(config.questionCount, orders.length);
+  return { introduction: introductionFor(step, context, introduce), run: { kind: 'market', config: { ...config, orders, stock, questionCount } } };
+}
+
 /** The words that show the four tones, one each: the first Tone Master step's own. */
 const TONE_EXAMPLES: readonly string[] = LESSONS.flatMap((l) => l.steps).find((s) => s.activityId === 'tone-master')?.introduces.map((r) => r.conceptId) ?? [];
 
@@ -265,6 +323,7 @@ export function planStep(lesson: Lesson, step: LessonStep, context: RunContext, 
       run: { ...run, characters: run.characters.slice(0, MAX_NEW_BEFORE_STEP), config: { ...run.config, purpose: 'learn', guided: true, introduces: ['writing'] } },
     };
   }
+  if (run.kind === 'market') return planMarket(step, context, met, run.config);
   if (run.kind !== 'selection') return { introduction: null, run };
   if (run.config.activityId === 'tone-master') return planTones(step, context, met, run.config);
 
