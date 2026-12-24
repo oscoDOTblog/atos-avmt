@@ -60,3 +60,13 @@ test('reduced motion shows the text at once', async ({ page }) => {
   await expect(page.getByTestId('discovery-activity')).toHaveAttribute('data-inspected', 'true');
   expect(await log()).toEqual([]);
 });
+
+test('the animations toggle in Settings turns it off', async ({ page }) => {
+  const log = await open(page);
+  await navigate(page, 'settings');
+  await page.getByTestId('animations').uncheck();
+  await navigate(page, 'foundations');
+  await page.getByTestId('step-d1-objects').click();
+  await expect(page.getByTestId('discovery-activity')).toHaveAttribute('data-inspected', 'true');
+  expect(await log()).toEqual([]);
+});

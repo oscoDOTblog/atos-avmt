@@ -1,7 +1,7 @@
 // Lessons open in any order (ADR 0020): what a learner has met decides what a
 // step may ask, and Home follows the lesson used last.
 import { describe, expect, it } from 'vitest';
-import { conceptFacts, earlyIntroductions, LESSONS, MAX_NEW_BEFORE_STEP, metConcepts, planRun, planStep, type RunContext, type StepPlan } from '../../src/app/lesson-runs';
+import { contentRegistry, conceptFacts, earlyIntroductions, LESSONS, MAX_NEW_BEFORE_STEP, metConcepts, planRun, planStep, type RunContext, type StepPlan } from '../../src/app/lesson-runs';
 import { lessonSummaries, nextLesson, startedLessons } from '../../src/app/screen-copy';
 import type { Lesson, LessonStep } from '../../src/content/schema';
 import { generateMemoryRounds } from '../../src/core/activities/memory-grid';
@@ -26,7 +26,8 @@ class Learner {
     let p = this.progress[lesson.id] ?? emptyLessonProgress(lesson.id);
     if (plan.introduction) {
       const { conceptIds, introduces } = plan.introduction;
-      p = addIntroduced(p, conceptIds.flatMap((conceptId) => introduces.map((skill) => conceptSkillKey({ conceptId, skill }))), at);
+      const early = earlyIntroductions(step, conceptIds.flatMap((conceptId) => introduces.map((skill) => ({ conceptId, skill }))));
+      if (early.length > 0) p = addIntroduced(p, early, at);
     }
     p = completeStep(lesson, p, step.id, at);
     if (plan.run.kind === 'writing' && plan.run.config.guided) {
@@ -52,6 +53,14 @@ function expectOnlyKnownWords(met: ReadonlySet<string>, step: LessonStep, { intr
     if (!generated.ok) throw new Error(`${step.id}: ${generated.reason}`);
     for (const q of [...generated.questions, ...(generated.demo ? [generated.demo] : [])]) {
       expect(q.options.length, step.id).toBeGreaterThanOrEqual(2);
+      if (run.config.activityId === 'tone-master') {
+        // Its options are tones. The word is one the learner can hear, and its tones have been shown.
+        expect(isKnown(q.targetConceptId, 'listening'), `${step.id} asks ${q.targetConceptId}`).toBe(true);
+        const seen = [...[...met].filter((key) => key.endsWith('#tone')).map((key) => key.slice(0, -5)), ...(introduction?.introduces.includes('tone') ? shown : [])];
+        const tonesSeen = new Set(seen.flatMap((id) => contentRegistry.exercise(id).tones ?? []));
+        for (const tone of [1, 2, 3, 4] as const) expect(tonesSeen, `${step.id} tone ${tone}`).toContain(tone);
+        continue;
+      }
       for (const id of q.options) expect(isKnown(id, skill), `${step.id} offers ${id}`).toBe(true);
     }
   } else if (run.kind === 'memory') {
@@ -63,12 +72,16 @@ function expectOnlyKnownWords(met: ReadonlySet<string>, step: LessonStep, { intr
 }
 
 describe('open lesson order (ADR 0020)', () => {
-  it('in lesson order, every step is exactly the authored one with nothing added', () => {
+  it('in lesson order, every step is exactly the authored one, with only the tones it introduces shown first', () => {
     const learner = new Learner();
     for (const lesson of LESSONS) {
       for (const step of lesson.steps) {
         const plan = learner.play(lesson, step);
-        expect(plan, step.id).toEqual({ introduction: null, run: planRun(lesson, step, context) });
+        const shown = step.activityId === 'tone-master' ? step.introduces.map((r) => r.conceptId) : [];
+        expect(plan.introduction && { conceptIds: plan.introduction.conceptIds, introduces: plan.introduction.introduces }, step.id).toEqual(
+          shown.length > 0 ? { conceptIds: shown, introduces: ['tone'] } : null,
+        );
+        expect(plan.run, step.id).toEqual(planRun(lesson, step, context));
       }
       expect(learner.progress[lesson.id].introduced, lesson.id).toBeUndefined();
     }

@@ -437,10 +437,4 @@ button.memory__cell.cell--empty.cell--up,
   background: var(--bg);
   opacity: 0.5;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .memory__timer-bar {
-    animation: none;
-  }
-}
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Sound Hunt, Character Smash and Number Rush in 2D. All rules, question
+// Sound Hunt, Character Smash, Number Rush and Tone Master in 2D. All rules, question
 // order and evidence come from the shared core reducer; this component only
 // presents state, plays prompts and turns taps/keys into semantic actions.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
@@ -13,11 +13,14 @@ import {
   type SelectionConfig,
   type SelectionState,
 } from '../../../core/activities/selection.js';
+import { optionTones } from '../../../core/activities/tones.js';
+import { toneLabel } from '../../../shared/ui/tone-contour.js';
 import { useWeb } from '../context.js';
 import { vSpawn } from '../text-spawn.js';
 import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
 import ConceptVisual from './ConceptVisual.vue';
+import ToneShape from './ToneShape.vue';
 
 const props = defineProps<{ config: SelectionConfig }>();
 const emit = defineEmits<{ finished: [result: ActivityResult | null] }>();
@@ -37,6 +40,11 @@ const continueButton = ref<HTMLButtonElement | null>(null);
 let promptToken = 0;
 
 const concept = (id: string) => contentRegistry.exercise(id);
+const optionLabel = (id: string, index: number) => {
+  const tones = optionTones(id);
+  if (tones) return toneLabel(tones);
+  return question.value?.optionKind === 'picture' ? `选项 ${index + 1} / Option ${index + 1}` : undefined;
+};
 /** Keyboard activation sends a click with detail 0. */
 const inputKind = (event: MouseEvent) =>
   event.detail === 0 ? 'keyboard' : capabilities.penSeen ? 'pen' : capabilities.touch && !capabilities.finePointer ? 'touch' : 'mouse';
@@ -149,7 +157,7 @@ const optionState = (id: string) => {
   const s = state.value;
   const q = question.value;
   if (!s || !q) return {};
-  const target = id === q.targetConceptId;
+  const target = id === q.answer;
   return {
     'option--hidden': s.hiddenOptions.includes(id),
     'option--wrong': s.wrongOptions.includes(id),
@@ -219,12 +227,13 @@ const optionsLive = computed(() => phase.value === 'answering');
           :class="optionState(id)"
           :data-concept="id"
           data-testid="activity-option"
-          :aria-label="question.optionKind === 'picture' ? `选项 ${i + 1} / Option ${i + 1}` : undefined"
+          :aria-label="optionLabel(id, i)"
           :aria-disabled="!optionsLive || undefined"
           :disabled="state.hiddenOptions.includes(id)"
           @click="select(id, $event)"
         >
           <ConceptVisual v-if="question.optionKind === 'picture'" turnable :concept="concept(id)" />
+          <ToneShape v-else-if="question.optionKind === 'tone'" :tones="optionTones(id) ?? []" />
           <span v-else class="option__text">
             <span v-spawn="i" class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
             <span v-if="showPinyin" v-spawn="i" class="option__pinyin pinyin" lang="zh-Latn-pinyin" data-testid="option-pinyin">{{ concept(id).pinyin }}</span>

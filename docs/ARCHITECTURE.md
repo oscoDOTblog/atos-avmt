@@ -215,7 +215,7 @@ Pack install is transactional at the manifest level: fetch into temporary versio
 |---|---|---|
 | Master/effects/voice volume | 0.8 / 0.7 / 1.0 | Shared local profile |
 | Pinyin | No setting: hidden in activities, revealed per question by the pinyin hint ([ADR 0007](adr/0007-pinyin-hint.md)) | Shared |
-| Reduced motion | Follow system where available; user override | Shared |
+| Animations | On, or off where the device asks for reduced motion; one on/off toggle overrides the device, for every animation in the app | Shared |
 | Text scale | 1.0; options 1.25, 1.5 | Shared, verify AR separately |
 | Timer pressure | Off for learning; timed practice optional | Shared |
 | Pen preference | Auto detect; prefer pen while drawing | 2D |

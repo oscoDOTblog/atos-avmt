@@ -148,7 +148,7 @@ export async function storeLessons(page: Page, records: StoredLesson[]): Promise
  * A learner who has met every word and character but completed no
  * step, so any step can be opened by itself without an introduction (ADR 0020).
  */
-export async function meetWeek1(page: Page): Promise<void> {
+export async function meetWeek1(page: Page, exceptSteps: readonly string[] = []): Promise<void> {
   await storeLessons(
     page,
     LESSONS.map((lesson) => ({
@@ -156,7 +156,7 @@ export async function meetWeek1(page: Page): Promise<void> {
       completedStepIds: [],
       completedAt: null,
       updatedAt: null,
-      introduced: lesson.steps.flatMap((step) => step.introduces.map((ref) => conceptSkillKey(ref))),
+      introduced: lesson.steps.filter((step) => !exceptSteps.includes(step.id)).flatMap((step) => step.introduces.map((ref) => conceptSkillKey(ref))),
     })),
   );
   await expect(page.getByTestId("home-screen")).toBeVisible();

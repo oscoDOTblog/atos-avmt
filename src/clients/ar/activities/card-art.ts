@@ -4,6 +4,8 @@
 // pinyin and, in Object Discovery, the radical variant forms.
 import { PLACEHOLDER_EMOJI } from '../../../content/data/placeholders.js';
 import type { ExerciseConcept } from '../../../content/registry.js';
+import type { Tone } from '../../../core/activities/tones.js';
+import { drawTones } from '../../../shared/ui/tone-contour.js';
 import { drawDemonstration, loadDemonstration, loadedDemonstration } from '../../../shared/ui/demonstration-art.js';
 
 /** A picture card can carry a caption band (the pinyin hint, ADR 0007). */
@@ -21,7 +23,10 @@ export type PictureArt =
 
 export type CardArt =
   | PictureArt
-  | { kind: 'hanzi'; text: string; pinyin?: string; variants?: string }
+  /** With `tones`, their shapes are drawn under the word (ADR 0025). */
+  | { kind: 'hanzi'; text: string; pinyin?: string; variants?: string; tones?: readonly Tone[] }
+  /** Tone Master: an answer. */
+  | { kind: 'tone'; tones: readonly Tone[] }
   | { kind: 'sound'; pinyin?: string }
   /** Memory grid: a hidden place (the same for full and empty cells). */
   | { kind: 'back' }
@@ -214,6 +219,42 @@ function drawSpeaker(ctx: CanvasRenderingContext2D, cy: number): void {
   }
 }
 
+/** Pitch shapes centred on `cy`, at most `width` by `height` pixels. */
+function drawToneShapes(ctx: CanvasRenderingContext2D, tones: readonly Tone[], cy: number, width: number, height: number): void {
+  const drawing = drawTones(tones);
+  const scale = Math.min(width / drawing.width, height / drawing.height);
+  ctx.save();
+  ctx.translate(CARD_PX / 2 - (drawing.width * scale) / 2, cy - (drawing.height * scale) / 2);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = palette.ink;
+  ctx.fillStyle = palette.ink;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 5]);
+  for (const y of drawing.guides) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(drawing.width, y);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.setLineDash([]);
+  ctx.lineWidth = 8;
+  for (const points of drawing.shapes) {
+    ctx.beginPath();
+    if (points.length === 1) {
+      ctx.arc(points[0][0], points[0][1], 7, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      points.forEach(([x, y]) => ctx.lineTo(x, y));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 function drawCaption(ctx: CanvasRenderingContext2D, text: string): void {
   const band = 56;
   ctx.fillStyle = palette.caption;
@@ -293,10 +334,11 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt, seconds = 
       break;
     case 'hanzi': {
       if (!fontLoaded) break;
-      const size = art.text.length <= 1 ? 160 : art.text.length === 2 ? 104 : 72;
+      const size = (art.text.length <= 1 ? 160 : art.text.length === 2 ? 104 : 72) * (art.tones ? 0.62 : 1);
       ctx.fillStyle = palette.ink;
       ctx.font = `${size}px "${FONT_FAMILY}", sans-serif`;
-      ctx.fillText(art.text, CARD_PX / 2, art.pinyin ? CARD_PX / 2 - 22 : CARD_PX / 2 + 6);
+      ctx.fillText(art.text, CARD_PX / 2, art.tones ? 66 : art.pinyin ? CARD_PX / 2 - 22 : CARD_PX / 2 + 6);
+      if (art.tones) drawToneShapes(ctx, art.tones, art.pinyin ? 158 : 178, 200, art.pinyin ? 76 : 110);
       if (art.variants) {
         ctx.font = `44px "${FONT_FAMILY}", sans-serif`;
         ctx.textAlign = 'right';
@@ -309,6 +351,9 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt, seconds = 
       }
       break;
     }
+    case 'tone':
+      drawToneShapes(ctx, art.tones, CARD_PX / 2, 216, 150);
+      break;
     case 'sound':
       drawSpeaker(ctx, art.pinyin ? CARD_PX / 2 - 26 : CARD_PX / 2);
       if (art.pinyin && fontLoaded) {

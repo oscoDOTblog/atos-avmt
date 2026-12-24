@@ -67,8 +67,8 @@ export type PlannedRun =
  * update. The sets differ only while an activity is built one client at a time.
  */
 const PLAYABLE: Readonly<Record<Mode, ReadonlySet<ActivityId>>> = {
-  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order']),
-  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order']),
+  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master']),
+  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master']),
 };
 export const isPlayable = (step: LessonStep, mode: Mode): boolean => PLAYABLE[mode].has(step.activityId);
 
@@ -161,10 +161,10 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
       activityId: step.activityId,
       purpose: step.purpose,
       mode: context.mode,
-      eligibleConceptIds: FACTS.filter(
+      eligibleConceptIds: skill === 'tone' ? stepConcepts(step) : FACTS.filter(
         (f) => known.has(conceptSkillKey({ conceptId: f.id, skill })) && (!step.contrast || step.practices.some((r) => r.conceptId === f.id)),
       ).map((f) => f.id),
-      targetConceptIds: step.practices.map((r) => r.conceptId),
+      targetConceptIds: skill === 'tone' ? stepConcepts(step) : step.practices.map((r) => r.conceptId),
       difficulty: step.difficulty ?? 0,
       questionCount: step.questionCount ?? 5,
       // Every activity starts with its first real question (ADR 0023).
@@ -220,6 +220,32 @@ function chooseWords(step: LessonStep, skill: Skill, met: ReadonlySet<string>): 
   return { ask, introduce, dropped: ask.length < words.length };
 }
 
+/** The words that show the four tones, one each: the first Tone Master step's own. */
+const TONE_EXAMPLES: readonly string[] = LESSONS.flatMap((l) => l.steps).find((s) => s.activityId === 'tone-master')?.introduces.map((r) => r.conceptId) ?? [];
+
+/**
+ * Tone Master asks words the learner can already hear (ADR 0025). First it
+ * shows the words the step introduces, and the four tones to a learner who has
+ * not seen them, each with its tones drawn beside it.
+ */
+function planTones(step: LessonStep, context: RunContext, met: ReadonlySet<string>, config: SelectionConfig): StepPlan {
+  const has = (conceptId: string, skill: Skill) => met.has(conceptSkillKey({ conceptId, skill }));
+  const examples = TONE_EXAMPLES.every((id) => has(id, 'tone')) ? [] : TONE_EXAMPLES;
+  const show = [...new Set([...examples, ...step.introduces.map((r) => r.conceptId).filter((id) => !has(id, 'tone'))])];
+  const words = stepConcepts(step);
+  const heard = words.filter((id) => has(id, 'listening'));
+  if (!(step.purpose === 'review' && heard.length >= MIN_REVIEW_WORDS)) {
+    show.push(...words.filter((id) => !heard.includes(id) && !show.includes(id)).slice(0, Math.max(0, MAX_NEW_BEFORE_STEP - show.length)));
+  }
+  // The examples are asked too when the step has too few words this learner knows.
+  const known = words.filter((id) => heard.includes(id) || show.includes(id));
+  const ask = known.length >= MIN_REVIEW_WORDS ? known : [...new Set([...known, ...examples])];
+  const introduction = introductionFor(step, context, show);
+  if (introduction) introduction.introduces = show.every((id) => has(id, 'listening')) ? ['tone'] : [...introduction.introduces, 'tone'];
+  const questionCount = ask.length < words.length ? Math.min(config.questionCount, ask.length * (step.purpose === 'review' ? 1 : 2)) : config.questionCount;
+  return { introduction, run: { kind: 'selection', config: { ...config, eligibleConceptIds: ask, targetConceptIds: ask, questionCount } } };
+}
+
 /**
  * Plans a step for one learner. In lesson order everything a step uses has
  * been met, and the plan is the authored one.
@@ -240,6 +266,7 @@ export function planStep(lesson: Lesson, step: LessonStep, context: RunContext, 
     };
   }
   if (run.kind !== 'selection') return { introduction: null, run };
+  if (run.config.activityId === 'tone-master') return planTones(step, context, met, run.config);
 
   const { skill } = SELECTION_RULES[run.config.activityId];
   const { ask, introduce, dropped } = chooseWords(step, skill, met);

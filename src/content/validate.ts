@@ -8,9 +8,10 @@
 import { ACTIVITY_DEFINITIONS, ACTIVITY_IDS, type ActivityId } from '../core/activities/definitions.js';
 import { generateMemoryRounds, isMemoryGrid, type MemoryDifficulty } from '../core/activities/memory-grid.js';
 import { generateSelectionQuestions, SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId } from '../core/activities/selection.js';
+import type { Tone } from '../core/activities/tones.js';
 import { knownBeforeSteps, stepKey } from '../core/curriculum/introductions.js';
 import { conceptSkillKey, type ConceptSkillRef, type Skill } from '../core/learning.js';
-import { createRegistry } from './registry.js';
+import { createRegistry, wordTones } from './registry.js';
 import type { AssetKind, AssetRecord, ContentSource, Lesson, Review } from './schema.js';
 
 export type IssueLevel = 'error' | 'pending' | 'warning';
@@ -135,6 +136,9 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
       add('error', 'CHARACTER_MISMATCH', v.id, 'characterIds do not spell the word');
     }
     if (new Set(v.skills).size !== v.skills.length) add('error', 'DUPLICATE_SKILL', v.id, 'skills repeat');
+    if (v.skills.includes('tone') && !wordTones(v.pinyin, chars.map((c) => c?.pinyin ?? []))) {
+      add('error', 'TONES', v.id, 'pinyin does not match the readings of its characters');
+    }
     if (v.skills.includes('writing') && chars.some((c) => c && !c.writingEnabled)) {
       add('error', 'NOT_WRITABLE', v.id, 'writing skill needs every character writing-enabled');
     }
@@ -217,8 +221,10 @@ function validateLessons(lessons: readonly Lesson[], registry: ReturnType<typeof
         add('error', 'EMPTY_STEP', where, 'a scored step needs concepts');
       }
       for (const ref of step.practices) {
-        if (!known.has(conceptSkillKey(ref))) {
-          add('error', 'NOT_INTRODUCED', where, `${conceptSkillKey(ref)} is practised before it is introduced`);
+        // The tone of any word the learner can hear may be asked, once the tones have been shown (ADR 0025).
+        const needed = ref.skill === 'tone' ? { ...ref, skill: 'listening' as const } : ref;
+        if (!known.has(conceptSkillKey(needed))) {
+          add('error', 'NOT_INTRODUCED', where, `${conceptSkillKey(needed)} is practised before it is introduced`);
         }
       }
       if (isSelection(step.activityId)) checkPlayable(step.activityId, step, known, facts, where, add);
@@ -253,8 +259,16 @@ function checkPlayable(
 ): void {
   const skill: Skill = SELECTION_RULES[activityId].skill;
   const difficulty = step.difficulty ?? 0;
-  const targets = step.practices.map((r) => r.conceptId);
-  const eligible = facts
+  const tone = skill === 'tone';
+  const targets = [...(tone ? step.introduces : []), ...step.practices].map((r) => r.conceptId);
+  if (tone) {
+    const heard = (id: string) => facts.find((f) => f.id === id)?.tones ?? [];
+    const shown = new Set([...known, ...step.introduces.map(conceptSkillKey)].filter((key) => key.endsWith('#tone')).flatMap((key) => heard(key.slice(0, -'#tone'.length))));
+    for (const t of [1, 2, 3, 4, ...targets.flatMap(heard)]) {
+      if (!shown.has(t as Tone)) add('error', 'TONE_NOT_SHOWN', where, `tone ${t} is asked before a word with it was shown`);
+    }
+  }
+  const eligible = tone ? targets : facts
     .filter((f) => known.has(conceptSkillKey({ conceptId: f.id, skill })) && (!step.contrast || targets.includes(f.id)))
     .map((f) => f.id);
   for (const id of targets) {

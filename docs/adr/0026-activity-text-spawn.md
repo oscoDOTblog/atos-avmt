@@ -10,6 +10,7 @@
 4. **Random letters are Latin letters and digits.** A wrong Chinese character is never shown to a beginner, even briefly.
 5. **The real text stays in the page.** `v-spawn` (`src/clients/web/text-spawn.ts`) only writes a `data-spawn` attribute, which CSS draws over the hidden text. Layout, Vue and screen readers see the final text from the start.
 6. **It never blocks.** Answers can be pressed while they settle. Reduced motion, from the setting or the device, shows the text at once.
+7. **One on/off toggle in Settings.** 动画 / Animations replaces the three-way Motion list and controls every animation, not only this one. The stored field is still `reducedMotion`: it follows the device until the toggle says otherwise, and setting the toggle back to what the device asks for follows the device again.
 
 ## Consequences
 

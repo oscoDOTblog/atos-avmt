@@ -3,6 +3,7 @@
 // monotonic timestamp, render the returned state and persist the result once.
 import type { ConceptSkillRef, InputKind, Mode, Purpose, Skill } from '../learning.js';
 import type { ActivityId } from './definitions.js';
+import type { Tone } from './tones.js';
 
 /**
  * What the core needs to know about a concept to build questions. The content
@@ -18,6 +19,8 @@ export interface ConceptFacts {
   visual: boolean;
   /** Prompt audio is authored for the concept. */
   audio: boolean;
+  /** Spoken tone of each syllable, for words whose tone can be asked (ADR 0025). */
+  tones?: readonly Tone[];
   /**
    * Concepts whose picture or sound could be taken for this one (e.g. 手 and
    * 又). They are never offered as each other's distractors.

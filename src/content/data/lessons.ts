@@ -63,6 +63,19 @@ const practise = (id: string, activityId: 'sound-hunt' | 'character-smash' | 'me
   ...details,
 });
 
+/**
+ * Hear words the learner knows and choose their tones (ADR 0025). The words in
+ * `first` are shown with their tones before the questions, and asked too.
+ */
+const tones = (id: string, purpose: LessonStep['purpose'], first: string[], words: string[], details: StepDetails): LessonStep => ({
+  id,
+  activityId: 'tone-master',
+  purpose,
+  introduces: refs('tone', ...first),
+  practices: refs('tone', ...words),
+  ...details,
+});
+
 export const LESSONS: readonly Lesson[] = [
   {
     id: 'lesson.foundations-01',
@@ -204,8 +217,8 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'd8-write', activityId: 'stroke-master', purpose: 'review', introduces: [], practices: refs('writing', ...WRITABLE), durationTargetSeconds: 180, variant: 'writing review 一二三十人口日月木大小' },
     ],
   },
-  // Week 2 (ADR 0024). Colour Conflict, Tone Master and Mandarin Market join
-  // Days 11 and 12 when they are built (M5).
+  // Week 2 (ADR 0024), with tones on Days 10, 11, 13 and 14 (ADR 0025). Colour
+  // Conflict and Mandarin Market join Days 11 and 12 when they are built (M5).
   {
     id: 'lesson.foundations-09',
     version: 1,
@@ -239,6 +252,7 @@ export const LESSONS: readonly Lesson[] = [
       practise('d10-hunt-b', 'sound-hunt', 'learn', [...DAY10_A, ...DAY10_B], { durationTargetSeconds: 120, variant: 'all eight actions against each other', difficulty: 1, questionCount: 8, contrast: true }),
       practise('d10-character-smash', 'character-smash', 'learn', [...DAY10_A, ...DAY10_B], { durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10, contrast: true }),
       practise('d10-write', 'stroke-master', 'practice', ['eating'], { durationTargetSeconds: 60, variant: '吃 from memory' }),
+      tones('d10-tones', 'learn', ['cat', 'tea', 'horse', 'big'], ['eight', 'person', 'five', 'six'], { durationTargetSeconds: 120, variant: 'meet the four tones; high against falling, rising against low', difficulty: 0, questionCount: 8 }),
     ],
   },
   {
@@ -256,6 +270,7 @@ export const LESSONS: readonly Lesson[] = [
       practise('d11-hunt-b', 'sound-hunt', 'learn', COLOURS, { durationTargetSeconds: 120, variant: 'six colours against each other', difficulty: 1, questionCount: 8, contrast: true }),
       practise('d11-character-smash', 'character-smash', 'learn', COLOURS, { durationTargetSeconds: 120, variant: 'the character before 色 tells them apart', difficulty: 1, questionCount: 8, contrast: true }),
       practise('d11-memory', 'memory-chamber', 'practice', COLOURS, { durationTargetSeconds: 120, variant: '3x2 grid, 5 s', difficulty: 1 }),
+      tones('d11-tones', 'practice', [], ['cat', 'tea', 'horse', 'big', 'seven', 'door', 'water', 'moon'], { durationTargetSeconds: 110, variant: 'all four tones', difficulty: 1, questionCount: 8 }),
     ],
   },
   {
@@ -291,6 +306,7 @@ export const LESSONS: readonly Lesson[] = [
       practise('d13-hunt-b', 'sound-hunt', 'learn', [...DAY13_A, ...DAY13_B], { durationTargetSeconds: 120, variant: 'people and wishes against each other', difficulty: 1, questionCount: 8, contrast: true }),
       practise('d13-character-smash', 'character-smash', 'learn', [...DAY13_A, ...DAY13_B], { durationTargetSeconds: 150, variant: 'untimed', difficulty: 1, questionCount: 10, contrast: true }),
       practise('d13-write', 'stroke-master', 'practice', ['me', 'you'], { durationTargetSeconds: 140, variant: '我、你 from memory' }),
+      tones('d13-tones', 'learn', ['chair'], ['apple', 'banana', 'table', 'red', 'rice', 'egg', 'bread'], { durationTargetSeconds: 130, variant: 'words of two syllables; the neutral tone', difficulty: 1, questionCount: 8 }),
     ],
   },
   // Week 2 review: no new items; every Week 2 concept is asked exactly once.
@@ -307,6 +323,7 @@ export const LESSONS: readonly Lesson[] = [
       practise('d14-hunt-b', 'sound-hunt', 'review', COLOURS, { durationTargetSeconds: 75, variant: 'review day 11', difficulty: 1, questionCount: 6, contrast: true }),
       practise('d14-smash-b', 'character-smash', 'review', MEASURES, { durationTargetSeconds: 75, variant: 'review measure words', difficulty: 1, questionCount: 5, contrast: true }),
       practise('d14-hunt-c', 'sound-hunt', 'review', [...DAY13_A, ...DAY13_B], { durationTargetSeconds: 110, variant: 'review day 13', difficulty: 1, questionCount: 8 }),
+      tones('d14-tones', 'review', [], ['book', 'ten', 'dog', 'two', 'milk', 'green', 'teacher', 'goodbye'], { durationTargetSeconds: 110, variant: 'tones of one and two syllables', difficulty: 1, questionCount: 8 }),
       practise('d14-write', 'stroke-master', 'review', WRITABLE_WEEK2, { durationTargetSeconds: 200, variant: 'writing review 上下山吃个本我你' }),
     ],
   },

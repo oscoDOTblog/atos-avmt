@@ -14,6 +14,7 @@ import {
   type WebSettings,
 } from '../../../shared/storage/settings.js';
 import { useWeb } from '../context.js';
+import { prefersReducedMotion } from '../../../shared/ui/reduced-motion.js';
 import { APPEARANCE_OPTIONS, COLOR_SCHEME_OPTIONS } from '../../../shared/ui/schemes.js';
 
 
@@ -65,6 +66,13 @@ const web = <K extends keyof WebSettings>(key: K, value: WebSettings[K]) =>
   data.updateSettings('web', { [key]: value } as Partial<WebSettings>);
 const ar = <K extends keyof ArSettings>(key: K, value: ArSettings[K]) =>
   data.updateSettings('ar', { [key]: value } as Partial<ArSettings>);
+
+const animated = computed(() => !prefersReducedMotion(settings.value.shared.reducedMotion));
+/** Stores a choice only where it differs from the device, which is followed otherwise. */
+function setAnimated(on: boolean): void {
+  const device = !prefersReducedMotion('system');
+  shared('reducedMotion', on === device ? 'system' : on ? 'no-preference' : 'reduce');
+}
 
 const num = (event: Event) => Number((event.target as HTMLInputElement).value);
 const checked = (event: Event) => (event.target as HTMLInputElement).checked;
@@ -196,16 +204,9 @@ const storageLabel = computed(() => {
           </label>
         </div>
       </div>
-      <label class="field field--stack">
-        <span>动画 / Motion</span>
-        <select
-          data-testid="reduced-motion" :value="settings.shared.reducedMotion"
-          @change="shared('reducedMotion', ($event.target as HTMLSelectElement).value as SharedSettings['reducedMotion'])"
-        >
-          <option value="system">跟随系统 / Follow system</option>
-          <option value="reduce">减少动画 / Reduce motion</option>
-          <option value="no-preference">正常动画 / Full motion</option>
-        </select>
+      <label class="field">
+        <input type="checkbox" data-testid="animations" :checked="animated" @change="setAnimated(checked($event))" />
+        <span>动画 / Animations</span>
       </label>
     </fieldset>
 
