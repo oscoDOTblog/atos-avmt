@@ -372,3 +372,19 @@ test('Family pack plays the family first, then the parents, without a Day 15 lab
   }
   await expect(page.getByTestId('result-learned')).toHaveText('家 爸爸 妈妈');
 });
+
+test('long family previews wrap below the activity label on a phone', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const step = page.getByTestId('step-family-read');
+    await expect(step).toBeVisible();
+    const metrics = await step.evaluate((el) => {
+      const label = el.querySelector('.lesson__label')!.getBoundingClientRect();
+      const preview = el.querySelector('.lesson__preview')!.getBoundingClientRect();
+      return { labelBottom: label.bottom, previewTop: preview.top, fits: el.scrollWidth <= el.clientWidth };
+    });
+    expect(metrics.previewTop).toBeGreaterThanOrEqual(metrics.labelBottom);
+    expect(metrics.fits).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});

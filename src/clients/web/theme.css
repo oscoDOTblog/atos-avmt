@@ -1712,6 +1712,7 @@ h1 [data-spawn]::after {
 }
 
 .lesson__steps {
+  container-type: inline-size;
   display: grid;
   gap: 8px;
   margin: 0;
@@ -1735,6 +1736,26 @@ h1 [data-spawn]::after {
 
 .lesson__preview {
   font-size: 1.15rem;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* Give long word lists their own line on small screens and large text settings. */
+@container (max-width: 34rem) {
+  .lesson__start {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+
+  .lesson__preview {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .lesson__check {
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 
 .lesson__check {
