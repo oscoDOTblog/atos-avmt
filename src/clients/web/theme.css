@@ -1325,6 +1325,31 @@ button.option {
   line-height: 1.2;
 }
 
+/* Pitch shapes in Tone Master and in the words that introduce them. */
+.tone-shape {
+  height: 76px;
+  max-width: 100%;
+}
+
+.tone-shape__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tone-shape__dot {
+  fill: currentColor;
+}
+
+.tone-shape__guide {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  opacity: 0.35;
+}
+
 .option__pinyin {
   font-size: 1.1rem;
 }

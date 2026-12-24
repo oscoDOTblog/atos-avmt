@@ -2,6 +2,7 @@
 // rest of the app may use: `ConceptFacts` for the core rules and
 // `ExerciseConcept` for activity views. Neither carries developer glosses.
 import type { ConceptFacts } from '../core/activities/contract.js';
+import type { Tone } from '../core/activities/tones.js';
 import { PLACEHOLDER_EMOJI } from './data/placeholders.js';
 import type { AssetRecord, CharacterItem, ContentSource, Lesson, VocabularyItem } from './schema.js';
 
@@ -21,6 +22,8 @@ export interface ExerciseConcept {
   placeholder?: string;
   /** Radical forms of a one-character word, shown in Object Discovery. */
   variants?: string[];
+  /** Tone of each syllable, for words whose tone can be asked. */
+  tones?: readonly Tone[];
   /** Text the placeholder voice speaks when it differs from `hanzi`. */
   spokenText?: string;
 }
@@ -37,6 +40,24 @@ export interface ContentRegistry {
   strokes(conceptId: string): string | undefined;
 }
 
+const TONE_MARKS = ['āēīōūǖ', 'áéíóúǘ', 'ǎěǐǒǔǚ', 'àèìòùǜ'];
+
+/** Tone of one pinyin syllable; neutral when it has no mark. */
+const toneOf = (syllable: string): Tone => (TONE_MARKS.findIndex((marks) => [...marks].some((m) => syllable.includes(m))) + 1 || 5) as Tone;
+
+/** The tones of a word, from the reading of each character that its pinyin spells; undefined if they do not. */
+export function wordTones(pinyin: string, readings: readonly (readonly string[])[]): Tone[] | undefined {
+  const spell = (rest: string, index: number): Tone[] | undefined => {
+    if (index === readings.length) return rest === '' ? [] : undefined;
+    for (const reading of readings[index]) {
+      const tail = rest.startsWith(reading) ? spell(rest.slice(reading.length), index + 1) : undefined;
+      if (tail) return [toneOf(reading), ...tail];
+    }
+    return undefined;
+  };
+  return spell(pinyin.replace(/[ ']/g, ''), 0);
+}
+
 const byId = <T extends { id: string }>(items: readonly T[]) => new Map(items.map((item) => [item.id, item]));
 
 export function createRegistry(source: ContentSource): ContentRegistry {
@@ -47,6 +68,8 @@ export function createRegistry(source: ContentSource): ContentRegistry {
     const asset = id ? assets.get(id) : undefined;
     return asset?.status === 'present' ? `/${asset.path}` : undefined;
   };
+  const tones = (v: VocabularyItem) =>
+    v.skills.includes('tone') ? wordTones(v.pinyin, v.characterIds.map((id) => characters.get(id)?.pinyin ?? [])) : undefined;
   return {
     vocabulary,
     characters,
@@ -55,6 +78,7 @@ export function createRegistry(source: ContentSource): ContentRegistry {
     conceptFacts: () =>
       source.vocabulary.map((v) => ({
         id: v.id,
+        ...(tones(v) ? { tones: tones(v) } : {}),
         category: v.category,
         ...(v.quantity !== undefined ? { quantity: v.quantity } : {}),
         visual: Boolean(v.imageId || v.cardId || v.modelId),
@@ -69,6 +93,8 @@ export function createRegistry(source: ContentSource): ContentRegistry {
       const variants = v.characterIds.length === 1 ? characters.get(v.characterIds[0])?.variants : undefined;
       if (variants?.length) view.variants = [...variants];
       if (v.spokenText) view.spokenText = v.spokenText;
+      const spoken = tones(v);
+      if (spoken) view.tones = spoken;
       const media = {
         audio: present(v.audioId),
         image: present(v.cardId) ?? present(v.imageId),

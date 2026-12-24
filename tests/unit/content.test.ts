@@ -90,7 +90,8 @@ describe('authored catalog (Weeks 1 and 2, draft)', () => {
     expect([...introduced].sort()).toEqual(words.map((v) => v.id).sort());
     const review = lesson(CONTENT as ContentSource, 14);
     expect(review.steps.every((s) => s.introduces.length === 0 && s.purpose === 'review')).toBe(true);
-    const scored = review.steps.filter((s) => s.activityId !== 'stroke-master');
+    // The tone review goes back over words of both weeks.
+    const scored = review.steps.filter((s) => s.activityId !== 'stroke-master' && s.activityId !== 'tone-master');
     for (const step of scored) expect(step.questionCount, step.id).toBe(step.practices.length);
     expect(scored.flatMap((s) => s.practices.map((r) => r.conceptId)).sort()).toEqual(words.map((v) => v.id).sort());
     const writing = review.steps.find((s) => s.activityId === 'stroke-master');
@@ -118,7 +119,8 @@ describe('authored catalog (Weeks 1 and 2, draft)', () => {
     let checked = 0;
     for (const lesson of CONTENT.lessons) {
       for (const step of lesson.steps) {
-        if (!(SELECTION_ACTIVITIES as readonly string[]).includes(step.activityId)) continue;
+        // Tone Master offers tones, not words: tone-master.test.ts.
+        if (!(SELECTION_ACTIVITIES as readonly string[]).includes(step.activityId) || step.activityId === 'tone-master') continue;
         const activityId = step.activityId as SelectionActivityId;
         const skill = SELECTION_RULES[activityId].skill;
         const eligible = facts
@@ -247,6 +249,7 @@ describe('content registry views', () => {
       if (present(v.audioId)) extra.push('audio');
       if (v.characterIds.length === 1 && CONTENT.characters.find((c) => c.id === v.characterIds[0])?.variants) extra.push('variants');
       if (v.spokenText) extra.push('spokenText');
+      if (v.skills.includes('tone')) extra.push('tones');
       expect(Object.keys(view).sort()).toEqual(['hanzi', 'id', 'pinyin', ...extra].sort());
       expect(view).not.toHaveProperty('devGloss');
       expect(view.hanzi).toMatch(/^\p{Script=Han}+$/u);
@@ -306,7 +309,7 @@ describe('content registry views', () => {
 
   it('derives concept facts from authored references, not file presence', () => {
     const facts = registry.conceptFacts();
-    expect(facts.find((f) => f.id === 'vocab.apple')).toEqual({ id: 'vocab.apple', category: 'food', visual: true, audio: true });
+    expect(facts.find((f) => f.id === 'vocab.apple')).toEqual({ id: 'vocab.apple', category: 'food', visual: true, audio: true, tones: [2, 3] });
     expect(facts.find((f) => f.id === 'vocab.three')).toMatchObject({ quantity: 3, visual: false });
     expect(facts.every((f) => !('devGloss' in f) && !('hanzi' in f))).toBe(true);
   });

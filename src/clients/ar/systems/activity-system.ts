@@ -64,6 +64,7 @@ import {
   type SelectionState,
   startSelection,
 } from '../../../core/activities/selection.js';
+import { optionTones } from '../../../core/activities/tones.js';
 import {
   currentItem,
   reduceStrokeMaster,
@@ -1425,7 +1426,9 @@ export class ActivitySystem extends createSystem({
       this.show(prompt, true, !s.clock.paused);
       const written = options[0];
       this.place(written, slots.written);
-      this.paint(written, writtenArt(concept, this.discoveryPinyin || this.promptMissing, true));
+      const art = writtenArt(concept, this.discoveryPinyin || this.promptMissing, true);
+      const tones = s.config.introduces.includes('tone') ? concept.tones : undefined;
+      this.paint(written, tones && art.kind === 'hanzi' ? { ...art, tones } : art);
       written.frameMaterial.color.setHex(this.frames.idle);
       written.faceMaterial.color.setHex(FACE_LIVE);
       this.show(written, true, !s.clock.paused);
@@ -1455,10 +1458,14 @@ export class ActivitySystem extends createSystem({
         this.show(card, false, false);
         continue;
       }
-      const concept = contentRegistry.exercise(id);
       this.place(card, slots[i]);
-      this.paint(card, q.optionKind === 'picture' ? this.picture(concept) : writtenArt(concept, pinyin));
-      const isTarget = id === q.targetConceptId;
+      const tones = optionTones(id);
+      if (tones) this.paint(card, { kind: 'tone', tones });
+      else {
+        const concept = contentRegistry.exercise(id);
+        this.paint(card, q.optionKind === 'picture' ? this.picture(concept) : writtenArt(concept, pinyin));
+      }
+      const isTarget = id === q.answer;
       const wrong = s.wrongOptions.includes(id);
       let frame = this.frames.idle;
       if (isTarget && resolved) frame = this.frames.ok;

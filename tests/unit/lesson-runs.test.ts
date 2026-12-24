@@ -68,7 +68,7 @@ describe('lesson run planning', () => {
     expect(plan('d1-write').kind).toBe('writing');
     expect(plan('d2-memory').kind).toBe('memory');
     const found = findStep('lesson.foundations-02', 'd2-memory')!;
-    const unbuilt = { ...found.step, activityId: 'tone-master' as const };
+    const unbuilt = { ...found.step, activityId: 'color-conflict' as const };
     expect(planRun(found.lesson, unbuilt, context())).toEqual({ kind: 'later', milestone: 'M5' });
   });
 });
