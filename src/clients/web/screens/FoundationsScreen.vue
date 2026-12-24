@@ -203,7 +203,7 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
 
     <template v-else>
       <h1 ref="heading" tabindex="-1" class="activity-title">
-        <Bi :text="ACTIVITY_LABELS[active.then ? 'object-discovery' : active.step.activityId]" />
+        <Bi spawn :text="ACTIVITY_LABELS[active.then ? 'object-discovery' : active.step.activityId]" />
       </h1>
 
       <div v-if="result" class="card result" data-testid="activity-result" :data-status="result.status">

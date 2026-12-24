@@ -159,7 +159,7 @@ Seated and standing users; no walking, artificial locomotion or forced head move
 
 ## 3. 2D experience and writing
 
-Responsive Vue application using DOM buttons, Canvas/SVG writing and illustrated vocabulary. Do not render the AR workstation as the mobile UI. Use the same core question IDs and rules; 2D presents grids, pictures, animations and drag-and-drop. Vocabulary objects with a model can be turned in place ([ADR 0021](adr/0021-2d-object-viewer.md)). Touch selection and keyboard activation work without dragging; offer tap-select then tap-destination alternatives. Tablet handwriting is a first-class feature. Canvas must account for device pixel ratio and resize/orientation, maintain normalized strokes, and avoid accidental page scroll inside drawing surface only.
+Responsive Vue application using DOM buttons, Canvas/SVG writing and illustrated vocabulary. Do not render the AR workstation as the mobile UI. Use the same core question IDs and rules; 2D presents grids, pictures, animations and drag-and-drop. Vocabulary objects with a model can be turned in place ([ADR 0021](adr/0021-2d-object-viewer.md)). Activity text decodes into place ([ADR 0026](adr/0026-activity-text-spawn.md)). Touch selection and keyboard activation work without dragging; offer tap-select then tap-destination alternatives. Tablet handwriting is a first-class feature. Canvas must account for device pixel ratio and resize/orientation, maintain normalized strokes, and avoid accidental page scroll inside drawing surface only.
 
 ### 3.1 Writing input contract
 
@@ -215,7 +215,7 @@ Pack install is transactional at the manifest level: fetch into temporary versio
 |---|---|---|
 | Master/effects/voice volume | 0.8 / 0.7 / 1.0 | Shared local profile |
 | Pinyin | No setting: hidden in activities, revealed per question by the pinyin hint ([ADR 0007](adr/0007-pinyin-hint.md)) | Shared |
-| Reduced motion | Follow system where available; user override | Shared |
+| Animations | On, or off where the device asks for reduced motion; one on/off toggle overrides the device, for every animation in the app | Shared |
 | Text scale | 1.0; options 1.25, 1.5 | Shared, verify AR separately |
 | Timer pressure | Off for learning; timed practice optional | Shared |
 | Pen preference | Auto detect; prefer pen while drawing | 2D |

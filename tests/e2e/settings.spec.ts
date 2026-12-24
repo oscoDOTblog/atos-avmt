@@ -129,7 +129,7 @@ test("learning progress and everything can be reset, each after a confirmation",
   await expect(page.getByTestId("timer-pressure")).not.toBeChecked();
 });
 
-test("A24: text size and reduced motion apply to the whole app", async ({
+test("A24: text size and the animations toggle apply to the whole app", async ({
   page,
 }) => {
   await skipWelcome(page);
@@ -141,10 +141,28 @@ test("A24: text size and reduced motion apply to the whole app", async ({
   const base = await rootSize();
   await page.getByTestId("text-scale-1.5").check();
   await expect.poll(rootSize).toBeCloseTo(base * 1.5, 1);
-  await page.getByTestId("reduced-motion").selectOption("reduce");
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
-  await page.getByTestId("reduced-motion").selectOption("system");
-  await expect(page.locator("html")).not.toHaveAttribute("data-motion", /.*/);
+  const html = page.locator("html");
+  await expect(page.getByTestId("animations")).toBeChecked();
+  await page.getByTestId("animations").uncheck();
+  await expect(html).toHaveAttribute("data-motion", "reduce");
+  await page.waitForTimeout(SAVE_DEBOUNCE_MS);
+  await page.reload();
+  await expect(page.getByTestId("animations")).not.toBeChecked();
+  await expect(html).toHaveAttribute("data-motion", "reduce");
+  await page.getByTestId("animations").check();
+  await expect(html).not.toHaveAttribute("data-motion", /.*/);
+});
+
+test("animations are off when the device asks for reduced motion, and can be turned on", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await skipWelcome(page);
+  await navigate(page, "settings");
+  await expect(page.getByTestId("animations")).not.toBeChecked();
+  await page.getByTestId("animations").check();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "no-preference");
+  await expect(page.getByTestId("animations")).toBeChecked();
 });
 
 test("A21: local audio plays from a user gesture without errors", async ({
