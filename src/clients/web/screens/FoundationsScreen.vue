@@ -37,6 +37,7 @@ import { recordResult, recordStart } from '../activities/session-log.js';
 import Bi from '../components/Bi.vue';
 import { useWeb } from '../context.js';
 import { bi, COPY, LESSON_ACTION, lessonComplete, lessonTitle, stepPreview as preview } from '../../../app/screen-copy.js';
+import { practicePicks } from '../../../app/practice-picks.js';
 import { lessonRequest } from './lesson-intent.js';
 
 const { data, dataState } = useWeb();
@@ -139,6 +140,10 @@ onMounted(() => {
   if (lesson) startLesson(lesson);
 });
 
+const picks = computed(() => practicePicks(dataState.value.lessons, {
+  profileId: dataState.value.profile?.id ?? 'temporary', localDate: localDate(new Date()), mode: '2d',
+}));
+
 const independent = computed(() => result.value?.score);
 const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
 </script>
@@ -157,6 +162,17 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
         </span>
       </p>
 
+      <section v-if="picks.length" class="card" data-testid="practice-picks">
+        <h2>今日复习 / Today's review</h2>
+        <div class="row">
+          <button
+            v-for="{ lesson, step } in picks" :key="step.id" type="button" :data-step="step.id"
+            @click="start(lesson, step)"
+          >
+            {{ bi(ACTIVITY_LABELS[step.activityId]) }} · {{ bi(lessonTitle(lesson)) }}
+          </button>
+        </div>
+      </section>
       <section v-for="lesson in LESSONS" :key="lesson.id" class="card lesson" :aria-labelledby="`${lesson.id}-title`" :data-testid="`lesson-${lesson.day}`">
         <div class="lesson__head">
           <h2 :id="`${lesson.id}-title`">

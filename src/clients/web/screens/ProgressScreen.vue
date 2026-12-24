@@ -2,6 +2,8 @@
 // 学习进度 / Progress: every lesson with its saved state. Real facts only, no
 // invented scores; completed steps are not mastery (M4).
 import { computed } from 'vue';
+import { contentRegistry, metConcepts } from '../../../app/lesson-runs.js';
+import { conceptSkillKey } from '../../../core/learning.js';
 import { bi, COPY, lessonSummaries, lessonTitle, startedLessons, TUTORIAL_STATUS } from '../../../app/screen-copy.js';
 import { useWeb } from '../context.js';
 import { TUTORIAL_STATUS_LABEL } from '../labels.js';
@@ -9,6 +11,12 @@ import { TUTORIAL_STATUS_LABEL } from '../labels.js';
 const { dataState } = useWeb();
 const lessons = computed(() => lessonSummaries((id) => dataState.value.lessons[id]));
 const started = computed(() => startedLessons((id) => dataState.value.lessons[id]).length > 0);
+// Count each word once even if the learner met it in several activities.
+const introduced = computed(() => {
+  const met = metConcepts((id) => dataState.value.lessons[id]);
+  return [...contentRegistry.vocabulary.values()].filter((word) =>
+    word.skills.some((skill) => met.has(conceptSkillKey({ conceptId: word.id, skill })))).length;
+});
 const created = computed(() => {
   const iso = dataState.value.profile?.createdAt;
   return iso ? new Date(iso).toLocaleDateString('zh-CN') : '-';
@@ -23,7 +31,10 @@ const created = computed(() => {
     </h1>
     <div class="card">
       <h2>{{ bi(COPY.foundations) }}</h2>
-      <p v-if="!started" data-testid="progress-empty">{{ bi(COPY.progressEmpty) }}</p>
+      <p v-if="introduced" data-testid="introduced-words">
+        已学词语 / Words introduced · {{ introduced }} / {{ contentRegistry.vocabulary.size }}
+      </p>
+      <p v-if="!started && !introduced" data-testid="progress-empty">{{ bi(COPY.progressEmpty) }}</p>
       <dl class="facts" data-testid="progress-lessons">
         <template v-for="entry in lessons" :key="entry.lesson.id">
           <dt>{{ bi(lessonTitle(entry.lesson)) }}</dt>

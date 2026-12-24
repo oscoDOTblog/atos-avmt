@@ -203,6 +203,8 @@ Save after meaningful state changes, not browser-close. Commit each completed tr
 
 Backup/import: export validated JSON with schema/content versions, profile, settings, lessons, sessions and attempts. V1 import supports same compatible version; preview counts and confirmation, offer merge by event ID or explicit replacement with backup recommendation. Rebuild skill state from unique ordered evidence; reject invalid references or retain known-version archived results separately; do not overwrite local device-specific preferences during merge unless chosen. This is manual transfer, not automatic sync. Future cloud is out of scope.
 
+The [schema 3 backup](adr/0031-daily-suggestions-and-backups.md) supports explicit replacement of the current profile, preferences, onboarding and lesson checkpoints. Restore validates the lesson versions and uses a single transaction. Future session and evidence stores will require a backup format update.
+
 ### 4.2 PWA/offline behavior
 
 Service worker on HTTPS, versioned app-shell precache and explicit pack downloads; IndexedDB holds metadata, Cache Storage holds assets. Standard cache-first for immutable hashed assets, network-first or update-aware navigation shell with offline fallback [R8]. Keep service worker disabled or isolated during managed development to avoid stale editor code. Cache only owned application resources; never cache credentials. App shell and first approved lesson pack can be downloaded initially with consent/size display. Offer separate shared Foundations assets and optional AR assets; avoid downloading AR chunks on 2D devices by default.

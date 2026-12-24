@@ -7,6 +7,7 @@
 // onboarding changes and lesson checkpoints (ADR 0013) are written immediately. A store that held an invalid
 // record is never written to until the user explicitly resets it.
 
+import { backupWrites, readBackup } from './backup.js';
 import {
   addIntroduced,
   completeStep as completeLessonStep,
@@ -287,6 +288,22 @@ export class LocalData {
       return true;
     } catch (error) {
       console.error('[AVMT] factory reset failed', error);
+      return false;
+    }
+  }
+
+  /** Called only after a file preview and explicit confirmation in Settings. */
+  async restoreBackup(text: string): Promise<boolean> {
+    const store = this.store;
+    if (!store || this.state.invalid.length || this.state.status !== 'saved') return false;
+    try {
+      const { data } = readBackup(text);
+      if (!(await this.flush())) return false;
+      await store.putMany(backupWrites(data));
+      this.set({ ...data, dirty: false, saveFailed: false });
+      return true;
+    } catch {
+      // The adapter commits the entire snapshot or nothing.
       return false;
     }
   }
