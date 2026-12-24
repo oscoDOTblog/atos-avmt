@@ -98,6 +98,8 @@ interface SceneEntry {
   confusable?: string[];
   /** A card alone, with no model to turn: colours, and left against right. */
   flat?: boolean;
+  /** Colours: the paint on the card. */
+  ink?: string;
   note?: string;
 }
 
@@ -115,6 +117,7 @@ function scene(e: SceneEntry): VocabularyItem {
     ...(e.flat ? {} : { modelId: `model.${e.key}` }),
     cardId: `image.card.${e.key}`,
     ...(e.confusable ? { confusableWith: e.confusable.map((k) => `vocab.${k}`) } : {}),
+    ...(e.ink ? { ink: e.ink } : {}),
     skills,
     tags: ['week-2'],
     devGloss: e.gloss,
@@ -237,13 +240,13 @@ const WORDS: VocabularyItem[] = [
   scene({ key: 'put', hanzi: '放', pinyin: 'fàng', category: 'action', gloss: 'put', confusable: ['take', 'apple', 'hand'] }),
   scene({ key: 'open', hanzi: '开', pinyin: 'kāi', category: 'action', gloss: 'open', confusable: ['door'] }),
   scene({ key: 'close', hanzi: '关', pinyin: 'guān', category: 'action', gloss: 'close', confusable: ['door'] }),
-  // Day 11: colours, each a splash of paint
-  scene({ key: 'red', hanzi: '红色', pinyin: 'hóngsè', category: 'color', gloss: 'red', flat: true }),
-  scene({ key: 'blue', hanzi: '蓝色', pinyin: 'lánsè', category: 'color', gloss: 'blue', flat: true }),
-  scene({ key: 'green', hanzi: '绿色', pinyin: 'lǜsè', category: 'color', gloss: 'green', flat: true }),
-  scene({ key: 'yellow', hanzi: '黄色', pinyin: 'huángsè', category: 'color', gloss: 'yellow', flat: true }),
-  scene({ key: 'black', hanzi: '黑色', pinyin: 'hēisè', category: 'color', gloss: 'black', flat: true }),
-  scene({ key: 'white', hanzi: '白色', pinyin: 'báisè', category: 'color', gloss: 'white', flat: true }),
+  // Day 11: colours, each a splash of paint. `ink` is the paint on the card.
+  scene({ key: 'red', hanzi: '红色', pinyin: 'hóngsè', category: 'color', gloss: 'red', flat: true, ink: '#d8322b' }),
+  scene({ key: 'blue', hanzi: '蓝色', pinyin: 'lánsè', category: 'color', gloss: 'blue', flat: true, ink: '#2563c9' }),
+  scene({ key: 'green', hanzi: '绿色', pinyin: 'lǜsè', category: 'color', gloss: 'green', flat: true, ink: '#2f9e44' }),
+  scene({ key: 'yellow', hanzi: '黄色', pinyin: 'huángsè', category: 'color', gloss: 'yellow', flat: true, ink: '#f7c61e' }),
+  scene({ key: 'black', hanzi: '黑色', pinyin: 'hēisè', category: 'color', gloss: 'black', flat: true, ink: '#17181a' }),
+  scene({ key: 'white', hanzi: '白色', pinyin: 'báisè', category: 'color', gloss: 'white', flat: true, ink: '#ffffff' }),
   // Day 12: food, then measure words shown with what they count
   scene({ key: 'rice', hanzi: '米饭', pinyin: 'mǐfàn', category: 'food', gloss: 'cooked rice', confusable: ['white'] }),
   scene({ key: 'bread', hanzi: '面包', pinyin: 'miànbāo', category: 'food', gloss: 'bread' }),

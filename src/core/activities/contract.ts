@@ -21,6 +21,8 @@ export interface ConceptFacts {
   audio: boolean;
   /** Spoken tone of each syllable, for words whose tone can be asked (ADR 0025). */
   tones?: readonly Tone[];
+  /** A colour word whose paint can be shown (ADR 0028). */
+  ink?: true;
   /**
    * Concepts whose picture or sound could be taken for this one (e.g. 手 and
    * 又). They are never offered as each other's distractors.

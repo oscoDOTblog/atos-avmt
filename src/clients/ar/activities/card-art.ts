@@ -3,8 +3,11 @@
 // stand-in or a counted set of dots, ADR 0006/0008/0017); a written card shows Hanzi, optional
 // pinyin and, in Object Discovery, the radical variant forms.
 import { PLACEHOLDER_EMOJI } from '../../../content/data/placeholders.js';
+import type { SelectionQuestion } from '../../../core/activities/selection.js';
 import type { ExerciseConcept } from '../../../content/registry.js';
 import type { Tone } from '../../../core/activities/tones.js';
+import type { ColorRule } from '../../../core/activities/color-conflict.js';
+import { COLOR_RULES, COLOR_SHEET, RULE_SIGN_CHARACTER, RULE_SIGN_DROP } from '../../../shared/ui/color-word.js';
 import { drawTones } from '../../../shared/ui/tone-contour.js';
 import { drawDemonstration, loadDemonstration, loadedDemonstration } from '../../../shared/ui/demonstration-art.js';
 
@@ -27,6 +30,8 @@ export type CardArt =
   | { kind: 'hanzi'; text: string; pinyin?: string; variants?: string; tones?: readonly Tone[] }
   /** Tone Master: an answer. */
   | { kind: 'tone'; tones: readonly Tone[] }
+  /** Color Conflict: `word` in `paint`, or a patch of paint; a word without paint shows `rest` faintly after it. */
+  | { kind: 'color'; rule: ColorRule; word?: string; rest?: string; paint?: string; pinyin?: string }
   | { kind: 'sound'; pinyin?: string }
   /** Mandarin Market: a filled order, one part to a line. */
   | { kind: 'order'; hanzi: string; pinyin?: string }
@@ -93,6 +98,18 @@ export function writtenArt(concept: ExerciseConcept, pinyin: boolean, variants =
   if (pinyin) art.pinyin = concept.pinyin;
   if (variants && concept.variants?.length) art.variants = concept.variants.join(' ');
   return art;
+}
+
+/** The question of a Color Conflict run. */
+export function colorArt(question: SelectionQuestion, exercise: (id: string) => ExerciseConcept, pinyin: boolean): CardArt {
+  const { kind, conceptId, ink } = question.prompt;
+  const concept = exercise(conceptId);
+  const rule = question.rule ?? 'word';
+  if (kind === 'paint') return { kind: 'color', rule, paint: concept.ink?.color };
+  const reading = pinyin && rule === 'word';
+  const word = concept.ink?.hanzi;
+  if (ink) return { kind: 'color', rule, word, paint: exercise(ink).ink?.color, ...(reading ? { pinyin: concept.ink?.pinyin } : {}) };
+  return { kind: 'color', rule, word, rest: [...concept.hanzi][1], ...(reading ? { pinyin: concept.pinyin } : {}) };
 }
 
 const failedImages = new Set<string>();
@@ -169,7 +186,7 @@ export function cardArtReady(art: CardArt): boolean {
   if (art.kind === 'image') return cardImageReady(art.url);
   if (art.kind === 'basket') return art.units.every(cardImageReady);
   if (art.kind === 'demonstration') return loadedDemonstration(art.url) !== undefined;
-  if (art.kind === 'hanzi' || art.kind === 'order' || art.kind === 'sequence' || (art.kind === 'sound' && art.pinyin)) return fontLoaded;
+  if (art.kind === 'hanzi' || art.kind === 'order' || art.kind === 'sequence' || art.kind === 'color' || (art.kind === 'sound' && art.pinyin)) return fontLoaded;
   return true;
 }
 
@@ -340,6 +357,67 @@ function drawSequence(ctx: CanvasRenderingContext2D, items: readonly string[], n
   ctx.setLineDash([]);
 }
 
+let drop: Path2D | undefined;
+
+/** The Color Conflict question on its own grey sheet, as ColorPrompt.vue. */
+function drawColorPrompt(ctx: CanvasRenderingContext2D, art: Extract<CardArt, { kind: 'color' }>): void {
+  ctx.fillStyle = COLOR_SHEET.sheet;
+  ctx.fillRect(0, 0, CARD_PX, CARD_PX);
+  if (!fontLoaded) return;
+  const side = 60;
+  ctx.lineWidth = 3;
+  COLOR_RULES.forEach((rule, i) => {
+    const x = CARD_PX / 2 + (i - 1) * (side + 12) + 6;
+    const y = 10;
+    const on = rule === art.rule;
+    ctx.beginPath();
+    ctx.roundRect(x, y, side, side, 10);
+    ctx.fillStyle = COLOR_SHEET.signOn;
+    ctx.strokeStyle = COLOR_SHEET.signOff;
+    if (on) ctx.fill();
+    else ctx.stroke();
+    ctx.fillStyle = on ? COLOR_SHEET.onSign : COLOR_SHEET.signOff;
+    if (rule === 'word') {
+      ctx.font = `40px "${FONT_FAMILY}", sans-serif`;
+      ctx.fillText(RULE_SIGN_CHARACTER, x + side / 2, y + side / 2 + 2);
+      return;
+    }
+    drop ??= new Path2D(RULE_SIGN_DROP);
+    ctx.save();
+    ctx.translate(x + side / 2 - 21, y + side / 2 - 21);
+    ctx.scale(42 / 24, 42 / 24);
+    ctx.fill(drop);
+    ctx.restore();
+  });
+  const cy = art.pinyin ? 144 : 164;
+  ctx.fillStyle = art.paint ?? COLOR_SHEET.plain;
+  ctx.strokeStyle = COLOR_SHEET.edge;
+  ctx.lineJoin = 'round';
+  if (!art.word) {
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(CARD_PX / 2, cy, 62, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (art.rest) {
+    ctx.font = `104px "${FONT_FAMILY}", sans-serif`;
+    ctx.fillText(art.word, CARD_PX / 2 - 54, cy);
+    ctx.globalAlpha = 0.4;
+    ctx.fillText(art.rest, CARD_PX / 2 + 54, cy);
+    ctx.globalAlpha = 1;
+  } else {
+    ctx.font = `132px "${FONT_FAMILY}", sans-serif`;
+    ctx.lineWidth = 8;
+    ctx.strokeText(art.word, CARD_PX / 2, cy);
+    ctx.fillText(art.word, CARD_PX / 2, cy);
+  }
+  if (art.pinyin) {
+    ctx.fillStyle = COLOR_SHEET.signOn;
+    ctx.font = `38px "${FONT_FAMILY}", sans-serif`;
+    ctx.fillText(art.pinyin, CARD_PX / 2, CARD_PX - 32);
+  }
+}
+
 /** The tile's accent edge, as 2D: a base line (HUD) or an outline (classic). */
 function drawEdge(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = palette.line;
@@ -398,6 +476,9 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt, seconds = 
     case 'tone':
       drawToneShapes(ctx, art.tones, CARD_PX / 2, 216, 150);
       break;
+    case 'color':
+      drawColorPrompt(ctx, art);
+      break;
     case 'sound':
       drawSpeaker(ctx, art.pinyin ? CARD_PX / 2 - 26 : CARD_PX / 2);
       if (art.pinyin && fontLoaded) {
@@ -425,6 +506,6 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt, seconds = 
     case 'blank':
       break;
   }
-  if (art.kind !== 'back') drawEdge(ctx);
+  if (art.kind !== 'back' && art.kind !== 'color') drawEdge(ctx);
   if ('caption' in art && art.caption && fontLoaded) drawCaption(ctx, art.caption);
 }
