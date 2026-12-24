@@ -1,4 +1,4 @@
-// The three standalone previews use the same player. Keep embedded artwork
+// Keep the four standalone previews, their embedded artwork
 // and the viewer's copy of Three out of the application module graph.
 import { readFileSync } from 'node:fs'
 import { buildSync } from 'esbuild'
@@ -60,6 +60,44 @@ function pack({id, en, zh}, items, code) {
     .replace('CODE_HERE', () => code)
 }
 
+// Build the mixed showcase from the same artwork as Cast and Motion. The
+// selection fixes the presentation order and supplies missing cast pinyin.
+function featuredPage() {
+  const root = 'scripts/gallery/featured/'
+  const entries = new Map([...catalogue('cast'), ...catalogue('motion')].map(item => [item.path, item]))
+  const metrics = json('art/motion/measurements.json')
+  const ids = new Set()
+  const catalog = json(root + 'selection.json').map(([key, pinyin]) => {
+    const motion = !pinyin
+    const path = motion ? 'art/motion/' + key : 'art/characters/' + key + '/' + key
+    const entry = entries.get(path)
+    const id = key.replace(/^\d\d-/, '')
+    if (!entry || ids.has(id)) throw new Error('Missing or duplicate featured asset: ' + key)
+    ids.add(id)
+    const info = motion ? metrics[key] : json('art/characters/' + key + '/metadata.json')
+    const group = key.startsWith('08-') ? 'nature' : key.startsWith('10-') || key === 'handover' ? 'market' : 'people'
+    return {
+      id, group, motion, han: entry.hanzi, en: entry.en, py: pinyin ?? entry.pinyin,
+      az: info.az ?? info.azimuth, el: info.elevation ?? 6, center: info.center, span: info.span,
+      tris: info.triangles, bytes: info.bytes, glb: url('model/gltf-binary', path + '.glb'), card: image(path),
+    }
+  })
+  const covers = Object.fromEntries(['market', 'people', 'nature'].map(id => [id, url('image/webp', root + id + '.webp')]))
+  const css = read(root + 'style.css').replace(/url\(([^)]+\.(otf|ttf))\)/g,
+    (_, file, type) => 'url(' + url('font/' + type, root + file) + ')')
+  const script = buildSync({
+    entryPoints: [root + 'app.js'], bundle: true, minify: true, write: false,
+  }).outputFiles[0].text
+  const licenses = [read('node_modules/three/LICENSE'), read(root + 'LICENSE-DMSans.txt'),
+    'HZ.otf uses Noto Sans CJK SC Bold.\n' + read('public/fonts/LICENSE-NotoSansCJK.txt').replace(/^[\s\S]*?Copyright notice/, 'Copyright notice')]
+  const html = read(root + 'index.html')
+    .replace('MARKET_COVER', url('image/webp', root + 'cover.webp'))
+    .replace('/* STYLES */', () => css)
+    .replace('DATA_HERE', () => JSON.stringify({catalog, covers}).replaceAll('<', '\\u003c'))
+    .replace('CODE_HERE', () => '/* ' + licenses.join('\n') + ' */\n' + script.replaceAll('</script', '<\\/script'))
+  return {html, count: catalog.length}
+}
+
 export function previews(only) {
   const script = buildSync({
     entryPoints: ['scripts/motion/player.js'], bundle: true, minify: true, write: false,
@@ -67,6 +105,21 @@ export function previews(only) {
   const code = '/* ' + read('node_modules/three/LICENSE') + ' */\n' + script.replaceAll('</script', '<\\/script')
   const pages = new Map()
   const cards = []
+  if (!only || only === 'featured') {
+    const {html, count} = featuredPage()
+    const file = 'AVMT-New-Assets.html'
+    const path = 'gallery/' + file
+    pages.set(path, html)
+    const size = (Buffer.byteLength(html) / 1e6).toFixed(1)
+    cards.push(`<article class="featured">
+      <a class="open" href="./${path}">
+        <div class="art"><img alt="" src="${url('image/webp', 'scripts/gallery/featured/cover.webp')}"></div>
+        <h2><span lang="zh-Hans">新增素材</span> New assets</h2>
+        <div class="meta">${count} models and animations <span aria-hidden="true">→</span></div>
+      </a>
+      <a class="download" href="./${path}" download="${file}" aria-label="Download New assets HTML">↓ 保存网页 / Save HTML · ${size} MB</a>
+    </article>`)
+  }
   for (const collection of collections) {
     const {id, file, zh, en, cover} = collection
     if (only && id !== only) continue

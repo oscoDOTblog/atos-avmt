@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { createServer, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, test } from '@playwright/test';
@@ -48,7 +49,7 @@ test('offline, a collection says it needs internet and opens once connected', as
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
   await page.getByTestId('home-gallery').click();
-  await expect(page.locator('article')).toHaveCount(3);
+  await expect(page.locator('article')).toHaveCount(4);
 
   await context.setOffline(true);
   await page.locator('article.objects .open').click();
@@ -155,4 +156,57 @@ test('full screen leaves only the model and its controls', async ({ page }) => {
   await expect(view).toHaveAttribute('data-shown', 'bird');
   await page.getByRole('button', { name: 'Exit full screen' }).click();
   await expect(page.locator('aside')).toBeVisible();
+});
+
+test('New assets opens from the gallery and filters the new models and animations together', async ({ page }) => {
+  await page.goto('/gallery.html');
+  const feature = page.locator('article.featured');
+  await expect(feature.locator('[download]')).toHaveAttribute('download', 'AVMT-New-Assets.html');
+  await feature.locator('.open').click();
+  const cards = page.locator('#cards article');
+  await expect(cards).toHaveCount(31);
+  await page.getByRole('button', { name: /^Models/ }).click();
+  await expect(cards).toHaveCount(18);
+  await page.getByRole('button', { name: /^Animations/ }).click();
+  await expect(cards).toHaveCount(13);
+  await page.locator('#query').fill('xihuan');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('喜欢');
+  await page.getByRole('button', { name: 'Save Like' }).click();
+  await page.reload();
+  await page.locator('#saved').click();
+  await expect(cards).toHaveCount(1);
+  await page.getByRole('button', { name: 'Open Like animation' }).click();
+  await expect(page.locator('#space')).toHaveAttribute('data-shown', 'like');
+  await expect(page.locator('#download')).toHaveAttribute('download', 'like.glb');
+  await expect(page.locator('#time')).toHaveText('2.0 s', { timeout: 10000 });
+  await page.locator('#scrub').press('Home');
+  await expect(page.locator('#time')).toHaveText('0.0 s');
+  await page.locator('#close').click();
+  await page.locator('#back').click();
+  await expect(feature).toBeVisible();
+});
+
+test('the saved showcase works offline, including its mixed market set and GLB viewer', async ({ page, context }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/gallery.html');
+  const download = page.waitForEvent('download');
+  await page.locator('.featured .download').click();
+  const html = await download;
+  const path = test.info().outputPath(html.suggestedFilename());
+  await html.saveAs(path);
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path).href);
+  await expect(page.locator('#back')).toBeHidden();
+  await expect(page.locator('#cards article')).toHaveCount(31);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#explore').click();
+  await expect(page.locator('#cards article')).toHaveCount(5);
+  await page.locator('#list').click();
+  await expect(page.locator('#cards')).toHaveClass(/rows/);
+  await page.getByRole('button', { name: 'Open Market stall model' }).click();
+  await expect(page.locator('#space')).toHaveAttribute('data-shown', 'stall');
+  await expect(page.locator('#playback')).toBeHidden();
+  await page.locator('#nextItem').click();
+  await expect(page.locator('#space')).toHaveAttribute('data-shown', 'vendor');
 });

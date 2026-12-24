@@ -34,6 +34,19 @@
     .download { display: block; border-top: 1px solid #e4e1d8; padding: 15px 20px; font-size: 13px }
     .download:hover { background: #f6efe2 }
     .download:focus-visible { outline-offset: -4px }
+    .featured { grid-column: 1 / -1; background: #e3f3ff; border-color: #d3e4ed }
+    .featured .open { display: grid; grid-template-columns: 1fr 55%; padding: 0 0 0 5% }
+    .featured .art { grid-area: 1 / 2 / 3 / 3; margin: 0; background: linear-gradient(90deg, #e3f3ff, #b9e7ff); aspect-ratio: auto; overflow: hidden }
+    .featured img { width: 100%; filter: none; mask-image: linear-gradient(90deg, transparent, black 20%) }
+    .featured h2 { align-self: end; font-size: clamp(22px, 3vw, 38px); margin-top: 0 }
+    .featured .meta { align-self: start; justify-content: flex-start; gap: 12px }
+    .featured .download { border-color: #d3e4ed; background: #f5fbff }
+    @media (max-width: 620px) {
+      .featured .open { display: flex; flex-direction: column; padding: 0 }
+      .featured h2, .featured .meta { align-self: center }
+      .featured .art { width: 100%; background: #c7eaff }
+      .featured img { mask-image: none }
+    }
     @media (max-width: 850px) {
       section { grid-template-columns: 1fr }
       .open { display: grid; grid-template-columns: 35% 1fr; column-gap: 16px; padding: 0 14px 0 0 }
