@@ -21,6 +21,7 @@ import type { Stroke } from '../../../core/writing/stroke.js';
 import DrawingPad from '../components/DrawingPad.vue';
 import { useWeb } from '../context.js';
 import type { PointerKind } from '../input/pointer-arbiter.js';
+import { vSpawn } from '../text-spawn.js';
 import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
 import ConceptVisual from './ConceptVisual.vue';
@@ -228,7 +229,7 @@ onBeforeUnmount(() => {
         >
           <ActIcon :name="audioMissing ? 'mute' : 'sound'" :size="36" />
         </button>
-        <p v-if="state.pinyinShown" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="writing-pinyin">{{ concept.pinyin }}</p>
+        <p v-if="state.pinyinShown" v-spawn="0" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="writing-pinyin">{{ concept.pinyin }}</p>
         <span v-if="phase === 'observe'" class="selection__demo-badge" data-testid="writing-demo"><ActIcon name="play" /> <span lang="zh-Hans">示范</span></span>
       </div>
 

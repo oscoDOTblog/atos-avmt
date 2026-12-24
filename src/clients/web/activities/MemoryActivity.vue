@@ -19,6 +19,7 @@ import {
   type MemoryGridState,
 } from '../../../core/activities/memory-grid.js';
 import { useWeb } from '../context.js';
+import { vSpawn } from '../text-spawn.js';
 import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
 import ConceptVisual from './ConceptVisual.vue';
@@ -287,7 +288,7 @@ const live = computed(() => !paused.value && phase.value === 'recall');
         <template v-if="ordering">
           <ol class="memory__sequence" data-testid="memory-sequence">
             <li v-for="item in sequence" :key="item.id" :class="{ 'memory__slot--next': item.next }" lang="zh-Hans">
-              {{ item.shown ? concept(item.id).hanzi : '' }}
+              <span v-if="item.shown" v-spawn="0">{{ concept(item.id).hanzi }}</span>
             </li>
           </ol>
         </template>
@@ -435,11 +436,5 @@ button.memory__cell.cell--empty.cell--up,
 .memory[data-peek] button.memory__cell.cell--empty {
   background: var(--bg);
   opacity: 0.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .memory__timer-bar {
-    animation: none;
-  }
 }
 </style>
