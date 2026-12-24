@@ -7,6 +7,7 @@ import { conceptFacts, contentRegistry } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import { currentOrder, MAX_BASKET, orderUnits, reduceMarket, startMarket, type MarketAction, type MarketConfig, type MarketState } from '../../../core/activities/market.js';
 import { useWeb } from '../context.js';
+import { vSpawn } from '../text-spawn.js';
 import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
 import ConceptVisual from './ConceptVisual.vue';
@@ -153,10 +154,10 @@ const itemState = (item: string) => ({
         >
           <ActIcon :name="promptMissing ? 'mute' : 'sound'" :size="56" />
         </button>
-        <p v-if="resolved" class="market__order hanzi" lang="zh-Hans" data-testid="market-order">{{ order.hanzi }}</p>
+        <p v-if="resolved" v-spawn="0" class="market__order hanzi" lang="zh-Hans" data-testid="market-order">{{ order.hanzi }}</p>
         <!-- Its line is kept free, so the stall does not move. -->
         <p v-else class="market__order" aria-hidden="true">&nbsp;</p>
-        <p v-if="promptMissing || state.pinyinShown" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="prompt-fallback">{{ order.pinyin }}</p>
+        <p v-if="promptMissing || state.pinyinShown" v-spawn="1" class="prompt__fallback pinyin" lang="zh-Latn-pinyin" data-testid="prompt-fallback">{{ order.pinyin }}</p>
       </div>
 
       <div class="options market__stall" :data-count="question.stall.length">
@@ -237,7 +238,10 @@ const itemState = (item: string) => ({
   justify-items: center;
 }
 
+/* A long order settles on one line before it wraps. */
 .market__prompt {
+  max-width: 100%;
+  overflow-x: clip;
   text-align: center;
 }
 
