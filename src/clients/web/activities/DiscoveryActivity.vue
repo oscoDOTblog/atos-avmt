@@ -8,11 +8,13 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { contentRegistry, planTrace, type WritingPlan } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import { reduceDiscovery, startDiscovery, type DiscoveryAction, type DiscoveryConfig } from '../../../core/activities/discovery.js';
+import { toneLabel } from '../../../shared/ui/tone-contour.js';
 import { useWeb } from '../context.js';
 import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
 import ObjectStage from '../viewer/ObjectStage.vue';
 import ConceptVisual from './ConceptVisual.vue';
+import ToneShape from './ToneShape.vue';
 import WritingActivity from './WritingActivity.vue';
 
 const props = defineProps<{ config: DiscoveryConfig; traces?: WritingPlan['characters'] }>();
@@ -28,6 +30,8 @@ const paused = computed(() => state.value.clock.paused);
 /** Set once a model cannot be shown here: the rest of the run keeps to pictures. */
 const flat = ref(false);
 const model = computed(() => (flat.value ? undefined : concept.value.model));
+/** The word's tones, when it is shown to teach them (ADR 0025). */
+const tones = computed(() => (props.config.introduces.includes('tone') ? concept.value.tones : undefined));
 const trace = computed(() => (state.value.tracing ? planTrace(props.config, props.traces ?? [], conceptId.value) : null));
 /** The next button traces this word before moving on. */
 const traceNext = computed(() => Boolean(props.config.traces?.includes(conceptId.value)) && !state.value.traced.includes(conceptId.value));
@@ -131,6 +135,7 @@ onBeforeUnmount(() => {
         <ConceptVisual v-if="!model" size="stage" :concept="concept" :play="plays" :paused="paused" />
         <span class="discovery__hanzi hanzi" lang="zh-Hans" data-testid="discovery-hanzi">{{ concept.hanzi }}</span>
         <span v-if="concept.variants" class="discovery__variants hanzi" lang="zh-Hans" data-testid="discovery-variants">{{ concept.variants.join(' ') }}</span>
+        <span v-if="tones" class="discovery__tones" role="img" :aria-label="toneLabel(tones)" data-testid="discovery-tones"><ToneShape :tones="tones" /></span>
         <span v-if="showPinyin || audioMissing" class="pinyin" lang="zh-Latn-pinyin" data-testid="discovery-pinyin">{{ concept.pinyin }}</span>
         <span class="discovery__sound"><ActIcon :name="audioMissing ? 'mute' : 'sound'" :size="28" /></span>
       </button>

@@ -137,7 +137,19 @@ const NUMBERS: [string, string, string, number][] = [
 ];
 const WRITABLE_NUMBERS = new Set(['一', '二', '三', '十']);
 
-export const VOCABULARY: readonly VocabularyItem[] = [
+/**
+ * Words whose tones Tone Master asks (ADR 0025). Left out: 一 and 不, whose tone
+ * changes in speech, and 你好, which is written with two low tones and spoken
+ * rising then low.
+ */
+const TONE_WORDS = new Set(
+  ['cat', 'tea', 'horse', 'big', 'eight', 'person', 'five', 'six', 'seven', 'door', 'water', 'moon', 'book', 'ten', 'dog', 'two']
+    .concat(['chair', 'apple', 'banana', 'table', 'red', 'rice', 'egg', 'bread', 'milk', 'green', 'teacher', 'goodbye'])
+    .map((key) => `vocab.${key}`),
+);
+const withTones = (v: VocabularyItem): VocabularyItem => (TONE_WORDS.has(v.id) ? { ...v, skills: [...v.skills, 'tone'] } : v);
+
+const WORDS: VocabularyItem[] = [
   // Day 1. 你好 is read nǐ hǎo; spoken with third-tone sandhi (ní hǎo).
   vocab({ key: 'hello', hanzi: '你好', pinyin: 'nǐ hǎo', category: 'greeting', gloss: 'hello', tags: ['social'] }),
   vocab({ key: 'apple', hanzi: '苹果', pinyin: 'píngguǒ', category: 'food', gloss: 'apple', visual: true, tags: ['countable', 'physical-object'] }),
@@ -247,3 +259,5 @@ export const VOCABULARY: readonly VocabularyItem[] = [
   scene({ key: 'thanks', hanzi: '谢谢', pinyin: 'xièxie', category: 'social', gloss: 'thank you', note: 'Could also read as giving a present.' }),
   scene({ key: 'goodbye', hanzi: '再见', pinyin: 'zàijiàn', category: 'social', gloss: 'goodbye', confusable: ['hello'], note: 'Must read as leaving, not greeting.' }),
 ];
+
+export const VOCABULARY: readonly VocabularyItem[] = WORDS.map(withTones);

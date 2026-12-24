@@ -1,21 +1,22 @@
 // Shared rules for the choose-one activities (docs/CONTENT_GUIDE.md §2):
 // Sound Hunt (hear a word, pick the referent), Character Smash (audio or
-// picture, pick the Hanzi) and Number Rush (audio or quantity, pick the
-// written number). One deterministic generator and one reducer serve both
+// picture, pick the Hanzi), Number Rush (audio or quantity, pick the written
+// number) and Tone Master (hear a word, pick its tones). One deterministic generator and one reducer serve both
 // clients, so the same seed gives the same questions and evidence in 2D and AR.
 import { ACTIVITY_DEFINITIONS } from './definitions.js';
 import type { Mode, Purpose, Skill, InputKind } from '../learning.js';
 import { createRng, hashSeed, shuffle, type Rng } from '../random.js';
 import { pauseClock, resumeClock, startClock, tick, type ActiveClock } from './clock.js';
+import { toneOption, toneOptions } from './tones.js';
 import type { ActivityResult, CommonAction, ConceptFacts, Evidence, HintKind } from './contract.js';
 
-export const SELECTION_ACTIVITIES = ['sound-hunt', 'character-smash', 'number-rush'] as const;
+export const SELECTION_ACTIVITIES = ['sound-hunt', 'character-smash', 'number-rush', 'tone-master'] as const;
 export type SelectionActivityId = (typeof SELECTION_ACTIVITIES)[number];
 
 export type PromptKind = 'audio' | 'picture' | 'quantity';
 /** The hints a choose-one activity offers (ADR 0007). */
 export type SelectionHintKind = Extract<HintKind, 'visual' | 'pinyin'>;
-export type OptionKind = 'picture' | 'hanzi';
+export type OptionKind = 'picture' | 'hanzi' | 'tone';
 export type Difficulty = 0 | 1 | 2;
 
 interface SelectionRules {
@@ -51,6 +52,13 @@ export const SELECTION_RULES: Readonly<Record<SelectionActivityId, SelectionRule
     candidate: (c, d) => c.quantity !== undefined && c.quantity <= NUMBER_RANGE[d],
     prompts: (c) => (c.audio ? ['audio', 'quantity'] : ['quantity']),
   },
+  'tone-master': {
+    skill: 'tone',
+    optionKind: 'tone',
+    optionCounts: [2, 4, 4],
+    candidate: (c) => c.audio && c.tones !== undefined,
+    prompts: () => ['audio'],
+  },
 };
 
 export interface SelectionConfig {
@@ -84,8 +92,10 @@ export interface SelectionQuestion {
   skill: Skill;
   prompt: SelectionPrompt;
   optionKind: OptionKind;
-  /** Option concept IDs in display order; each appears once. */
+  /** Options in display order, each once: concept IDs, or tones (`toneOption`). */
   options: string[];
+  /** The right option: the target concept, or its tones. */
+  answer: string;
 }
 
 export type GenerationResult =
@@ -121,12 +131,17 @@ function buildQuestion(
   idPrefix = '',
 ): SelectionQuestion {
   const rules = SELECTION_RULES[config.activityId];
-  const distractors = shuffle(
-    pool.filter((c) => c.id !== target.id && !confusable(target, c)),
-    rng,
-  ).slice(0, optionCount - 1).map((c) => c.id);
-  const options = [...distractors];
-  options.splice(position, 0, target.id);
+  const tones = rules.optionKind === 'tone' ? target.tones : undefined;
+  let options: string[];
+  if (tones) {
+    options = toneOptions(tones, optionCount, rng);
+  } else {
+    options = shuffle(
+      pool.filter((c) => c.id !== target.id && !confusable(target, c)),
+      rng,
+    ).slice(0, optionCount - 1).map((c) => c.id);
+    options.splice(position, 0, target.id);
+  }
   const kinds = rules.prompts(target);
   const kind = kinds[Math.floor(rng() * kinds.length)];
   return {
@@ -137,6 +152,7 @@ function buildQuestion(
     prompt: kind === 'quantity' ? { kind, conceptId: target.id, quantity: target.quantity } : { kind, conceptId: target.id },
     optionKind: rules.optionKind,
     options,
+    answer: tones ? toneOption(tones) : target.id,
   };
 }
 
@@ -156,7 +172,10 @@ export function generateSelectionQuestions(
   if (targets.length === 0 || config.questionCount < 1) return { ok: false, reason: 'no-targets' };
 
   const rng = createRng(hashSeed(config.seed, config.activityId, 'questions'));
-  const optionCount = Math.min(SELECTION_RULES[config.activityId].optionCounts[config.difficulty], pool.length);
+  const rules = SELECTION_RULES[config.activityId];
+  const wantedOptions = rules.optionCounts[config.difficulty];
+  // Tones are options by themselves; other activities can offer no more than the words in the pool.
+  const optionCount = rules.optionKind === 'tone' ? wantedOptions : Math.min(wantedOptions, pool.length);
   const nextPosition = positionDeck(optionCount, rng);
 
   // Cycle through shuffled targets so each is asked before any repeats and
@@ -171,7 +190,7 @@ export function generateSelectionQuestions(
     }
     const target = deck.shift() as ConceptFacts;
     previous = target.id;
-    const usable = pool.filter((c) => c.id === target.id || !confusable(target, c)).length;
+    const usable = rules.optionKind === 'tone' ? optionCount : pool.filter((c) => c.id === target.id || !confusable(target, c)).length;
     if (usable < 2) return { ok: false, reason: 'too-few-concepts' };
     // Confusable concepts can shrink the options; the position stays in range.
     const count = Math.min(optionCount, usable);
@@ -225,6 +244,7 @@ export type SelectionAction =
   | CommonAction
   | { type: 'start'; atMs: number }
   | { type: 'prompt-ready'; atMs: number; degraded?: boolean }
+  /** `conceptId` is the chosen option, which is a tone in Tone Master. */
   | { type: 'select'; conceptId: string; inputKind: InputKind; atMs: number }
   | { type: 'hint'; kind: SelectionHintKind; atMs: number }
   | { type: 'replay'; atMs: number }
@@ -294,10 +314,10 @@ function nextQuestion(state: SelectionState): SelectionState {
   return { ...state, index, phase: 'presenting', hiddenOptions: [], wrongOptions: [], hints: [], pinyinShown: false, promptDegraded: false, replays: 0 };
 }
 
-function answer(state: SelectionState, conceptId: string, inputKind: InputKind): SelectionState {
+function answer(state: SelectionState, option: string, inputKind: InputKind): SelectionState {
   const question = state.questions[state.index];
-  if (!question.options.includes(conceptId) || state.hiddenOptions.includes(conceptId)) return state;
-  const correct = conceptId === question.targetConceptId;
+  if (!question.options.includes(option) || state.hiddenOptions.includes(option)) return state;
+  const correct = option === question.answer;
   const evidence: Evidence = {
     eventId: `${state.config.runId}:${question.id}:1`,
     questionId: question.id,
@@ -314,7 +334,7 @@ function answer(state: SelectionState, conceptId: string, inputKind: InputKind):
     ...state,
     evidence: [...state.evidence, evidence],
     phase: correct ? 'feedback' : 'correction',
-    wrongOptions: correct ? state.wrongOptions : [...state.wrongOptions, conceptId],
+    wrongOptions: correct ? state.wrongOptions : [...state.wrongOptions, option],
   };
 }
 
@@ -352,8 +372,8 @@ export function reduceSelection(state: SelectionState, action: SelectionAction):
       if (state.phase !== 'answering' || state.hints.includes('visual')) return state;
       // Keep the answer and one distractor.
       const question = state.questions[state.index];
-      const keep = question.options.find((id) => id !== question.targetConceptId);
-      const hidden = question.options.filter((id) => id !== question.targetConceptId && id !== keep);
+      const keep = question.options.find((id) => id !== question.answer);
+      const hidden = question.options.filter((id) => id !== question.answer && id !== keep);
       return { ...timed, hints: [...state.hints, 'visual'], hiddenOptions: hidden };
     }
     case 'select': {
