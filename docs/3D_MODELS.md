@@ -6,10 +6,10 @@ Working reference of objects and props in AVMT that need or can use 3D models (`
 
 > **Source of truth:** Authored asset records live in [src/content/data/vocabulary.ts](../src/content/data/vocabulary.ts) and [src/content/data/assets.ts](../src/content/data/assets.ts). Curriculum scope and rules live in [CONTENT_GUIDE.md](CONTENT_GUIDE.md) and [V1_IMPLEMENTATION.md](V1_IMPLEMENTATION.md) (release target: ~30 reusable object models/illustrations). This document summarizes what exists and what can be modeled without changing milestone scope.
 
-**Status as of 2026-12-22.** All models are AVMT originals ([ADR 0015](adr/0015-original-vocabulary-objects.md)) and still draft until reviewed.
+**Status as of 2026-12-24.** All models are AVMT originals ([ADR 0015](adr/0015-original-vocabulary-objects.md)) and still draft until reviewed.
 
-- `[x]` used in lessons: `public/assets/models/<key>.glb` with a matching card (30 objects and 21 people and scenes).
-- `[~]` built as a study in [art/vocabulary](../art/vocabulary/README.md), waiting for a lesson that uses the word (8 models).
+- `[x]` used in lessons: `public/assets/models/<key>.glb` with a matching card (67 models). [Lesson motion](adr/0029-lesson-motion.md) adds 23 demonstrations and one market handoff.
+- `[~]` built as a study in [art/vocabulary](../art/vocabulary/README.md), without a dedicated vocabulary entry (8 models).
 - `[ ]` not built.
 
 ---
@@ -44,16 +44,16 @@ All nine are used in Week 2 ([ADR 0024](adr/0024-week-2-lessons.md)), and later 
 | [x] | `milk` | 牛奶 (`niúnǎi`) | milk | 12 | Milk carton or white bottle; clearly distinct from 水 (water) and 茶 (tea). |
 | [x] | `egg` | 鸡蛋 (`jīdàn`) | egg | 12 | Single egg or small nest/carton; distinct silhouette. |
 | [x] | `orange` | 橙子 (`chéngzi`) | orange | 12 | Textured orange citrus; distinct in color and silhouette from 苹果 (apple). |
-| [x] | `cup` *(optional)* | 杯 (`bēi`) | cup / glass | 12 | Measure-word prop for `两杯…` in Mandarin Market (distinct from 水/茶 alone). |
-| [x] | `bottle` *(optional)* | 瓶 (`píng`) | bottle | 12 | Measure-word prop for `一瓶…` in Mandarin Market. |
+| [x] | `cup` | 杯 (`bēi`) | cup / glass | 12 | Measure-word prop for `两杯…` in Mandarin Market (distinct from 水/茶 alone). |
+| [x] | `bottle` | 瓶 (`píng`) | bottle | 12 | Measure-word prop for `一瓶…` in Mandarin Market. |
 
 ---
 
-## 3. Optional — Week 1 `dtp-manny` Concrete Objects & Nature (Days 4–7)
+## 3. Week 1 `dtp-manny` Concrete Objects & Nature (Days 4–7)
 
-Thirteen Day 5–6 words now use 3D models, with their imported picture as the fallback. The other Days 4–7 words use imported 2D pixel-art cards (`imageId` in [vocabulary.ts](../src/content/data/vocabulary.ts), [ADR 0008](adr/0008-week-1-and-audio-script.md)) and have no model. Per [CONTENT_GUIDE.md §4.1](CONTENT_GUIDE.md#41-content-generation-tooling), AR may keep image cards where a 3D model adds no benefit, or we can promote more concrete objects to 3D models.
+All 29 people, body parts and concrete subjects in sections 3.1 and 3.2 have turnable models and rendered cards. The imported pictures remain fallbacks. See the [review sheet](art/expansion/README.md).
 
-### 3.1 Strong 3D Prop Candidates (20 items, 13 built)
+### 3.1 Concrete subjects (20 built)
 
 | Status | Concept Key | Hanzi (Pinyin) | Gloss | Day | Category | Confusable / Design Notes |
 |---|---|---|---|---|---|---|
@@ -62,33 +62,30 @@ Thirteen Day 5–6 words now use 3D models, with their imported picture as the f
 | [x] | `fire` | 火 (`huǒ`) | fire | 5 | nature | Stylized campfire / flame cluster. |
 | [x] | `tree` | 木 (`mù`) | wood / logs | 5 | nature | Shows cut wood; homophone of 目 (`mù`). |
 | [x] | `rain` | 雨 (`yǔ`) | rain | 5 | nature | Cloud + falling drops; must stay distinct from 水 (water). |
-| [ ] | `earth` | 土 (`tǔ`) | earth / soil | 5 | nature | Soil mound / clod; distinct from 田 (field). |
-| [ ] | `field` | 田 (`tián`) | field | 5 | nature | Divided 2×2 farm plot tile; distinct from 土 (earth). |
-| [ ] | `sunset` | 夕 (`xī`) | sunset | 5 | nature | Half-sun setting behind horizon ridge; distinct from 日 (sun). |
+| [x] | `earth` | 土 (`tǔ`) | earth / soil | 5 | nature | Soil mound / clod; distinct from 田 (field). |
+| [x] | `field` | 田 (`tián`) | field | 5 | nature | Divided 2×2 farm plot tile; distinct from 土 (earth). |
+| [x] | `sunset` | 夕 (`xī`) | sunset | 5 | nature | Half-sun setting behind horizon ridge; distinct from 日 (sun). |
 | [x] | `horse` | 马 (`mǎ`) | horse | 5 | animal | Full animal silhouette. |
 | [x] | `bird` | 鸟 (`niǎo`) | bird | 5 | animal | Long-tailed songbird; distinct from 隹 (short-tailed bird). |
 | [x] | `door` | 门 (`mén`) | door | 6 | object | Framed double or single door; also reusable for Day 10 开/关. |
 | [x] | `knife` | 刀 (`dāo`) | knife | 6 | object | Kitchen or utility knife; distinct from 戈 (dagger-axe). |
 | [x] | `bow` | 弓 (`gōng`) | bow | 6 | object | Curved wooden bow with string. |
-| [ ] | `dagger-axe` | 戈 (`gē`) | dagger-axe | 6 | object | Historical Chinese halberd/ge; distinct from 刀 (knife). |
+| [x] | `dagger-axe` | 戈 (`gē`) | dagger-axe | 6 | object | Historical Chinese halberd/ge; distinct from 刀 (knife). |
 | [x] | `clothing` | 衣 (`yī`) | clothing | 6 | object | Shirt/robe garment; distinct from 糸 (silk). |
 | [x] | `shell` | 贝 (`bèi`) | cowrie shell | 6 | object | Cowrie seashell; distinct from 钅 (gold) and 示 (show). |
-| [ ] | `gold` | 钅 (`jīn`) | gold / metal | 6 | object | Gold bar / yuanbao ingot; distinct from 贝 (shell) and 示 (show). |
+| [x] | `gold` | 钅 (`jīn`) | gold / metal | 6 | object | Gold bar / yuanbao ingot; distinct from 贝 (shell) and 示 (show). |
 | [x] | `silk` | 糸 (`mì`) | fine silk | 6 | object | Spool / twisted skein of silk thread; distinct from 衣 (clothing). |
-| [ ] | `eat` | 饣 (`shí`) | eat / food | 6 | food | Covered food bowl / rice dish (radical form of 食). |
-| [ ] | `short-tailed-bird` | 隹 (`zhuī`) | short-tailed bird | 6 | animal | Plump short-tailed bird (e.g., sparrow/quail); distinct from 鸟. |
+| [x] | `eat` | 饣 (`shí`) | eat / food | 6 | food | Covered food bowl / rice dish (radical form of 食). |
+| [x] | `short-tailed-bird` | 隹 (`zhuī`) | short-tailed bird | 6 | animal | Plump short-tailed bird (e.g., sparrow/quail); distinct from 鸟. |
 
-### 3.2 Stylized Character / Body Part Candidates (9 items, Day 4)
-
-Viable as simplified low-poly sculptures if desired, though 2D cards already cover them:
+### 3.2 People and body parts (9 built, Day 4)
 
 - **People (3):** `person` 人, `woman` 女, `child` 子 *(keep silhouettes clearly distinct from one another)*
 - **Body parts (6):** `mouth` 口, `hand` 手, `eye` 目, `ear` 耳, `heart` 心, `foot` 足 *(keep 手 distinct from 又; 足 distinct from 走)*
 
-### 3.3 Better Kept as 2D Cards or Multi-Object Vignettes (11 items, Days 4 & 7)
+### 3.3 Still illustrations for answer cards (11 items)
 
-Abstract, relational, or radical-only concepts where a single standalone 3D prop is ambiguous:
-- `power` 力, `walk` 走, `speech` 言, `work` 工, `right-hand` 又, `show` 示, `big` 大 *(needs large-vs-small contrast)*, `small` 小 *(needs contrast)*, `tiny` 幺, `inch` 寸 *(ruler span)*, `enclosure` 囗.
+Six concepts use animated introductions and illustrated answers. These are 力, 走, 言, 工, 又 and 示. The other five keep illustrated introductions as well. These are 大, 小, 幺, 寸 and 囗.
 
 *(Note: Numbers 一–十 use generated counted dots and should **not** use countable object models like apples to avoid confusion with 苹果; see [ADR 0008 §6](adr/0008-week-1-and-audio-script.md).)*
 
@@ -101,10 +98,10 @@ Abstract, relational, or radical-only concepts where a single standalone 3D prop
 | Status | Prop | Where Used | Milestone | Notes |
 |---|---|---|---|---|
 | [ ] | **Market serving tray** | `mandarin-market` (AR) | M5 | Grab-and-place drop zone where the learner places ordered items. Not needed while things are put in by ray press (ADR 0027). |
-| [~] | **Market basket / counter accent** *(optional)* | `mandarin-market` (AR) | M5 | Visual framing for the order zone (no rigid-body physics). `basket` is built as a study. |
+| [x] | **Market basket, stall and vendor** | Mandarin Market | M5 | The web stall uses rendered pictures. Both clients play the basket handoff after a correct order. |
 | [ ] | **House (`房子`)** | `number-rush` Head Count mode | M5 | Simple open-door house that figures/objects enter and exit (`ADR 0010`). |
 | [ ] | **Counting figure / token** | `number-rush` Head Count mode | M5 | Simple neutral figure (or reuses `person` / animal models) for counting in/out. |
-| [x] | **Greeting demo (`demo.hello`)** | Day 1 `你好` discovery | M2 | Built as a 2D vector scene, not a 3D prop: `public/assets/demos/hello.json` ([ADR 0017](adr/0017-demonstrations.md)). Owner and novice review pending. |
+| [x] | **Greeting demo** | Day 1 你好 | M2 | The hello clip plays first. The vector scene remains available as a fallback. |
 | [ ] | **Tutorial grab props** *(optional replacement)* | AR Controls Tutorial | M1 / polish | Currently use starter procedural `graphite-cube` and `graphite-gem` from [studio.scene-asset.ts](../src/scene-assets/studio.scene-asset.ts); can be swapped for AVMT-themed props (e.g., jade seal / carved wooden block). |
 | [ ] | **Virtual calligraphy brush tip** *(optional)* | `stroke-master` (AR) | M3+ (post-Quest test) | Deferred until Quest testing ([ADR 0011 §14](adr/0011-m3-start-and-stroke-data.md)). |
 

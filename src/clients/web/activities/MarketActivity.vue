@@ -7,6 +7,9 @@ import { conceptFacts, contentRegistry } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import { currentOrder, MAX_BASKET, orderUnits, reduceMarket, startMarket, type MarketAction, type MarketConfig, type MarketState } from '../../../core/activities/market.js';
 import { useWeb } from '../context.js';
+import { MOTIONS, motionPath } from '../../../content/data/motion.js';
+import { prefersReducedMotion } from '../../../shared/ui/reduced-motion.js';
+import ObjectView from '../viewer/ObjectView.vue';
 import { vSpawn } from '../text-spawn.js';
 import ActIcon from './ActIcon.vue';
 import ActivityFrame from './ActivityFrame.vue';
@@ -14,8 +17,9 @@ import ConceptVisual from './ConceptVisual.vue';
 
 const props = defineProps<{ config: MarketConfig }>();
 const emit = defineEmits<{ finished: [result: ActivityResult | null] }>();
-const { prompts, audio, assetUrl, capabilities } = useWeb();
+const { prompts, audio, assetUrl, capabilities, dataState } = useWeb();
 
+const reduced = computed(() => prefersReducedMotion(dataState.value.settings.shared.reducedMotion));
 const now = () => performance.now();
 const started = startMarket(props.config, conceptFacts(), now());
 const state = shallowRef<MarketState | null>(started.ok ? started.state : null);
@@ -142,8 +146,14 @@ const itemState = (item: string) => ({
     @resume="dispatch({ type: 'resume', atMs: now() })"
     @exit="exit"
   >
-    <div class="market" :data-phase="phase" :data-order="question.order.id" data-testid="market-activity">
+    <div class="market" :class="{ 'market--still': reduced }" :data-phase="phase" :data-order="question.order.id" data-testid="market-activity">
       <div class="prompt market__prompt" data-testid="activity-prompt">
+        <div class="market__vendor" aria-hidden="true">
+          <ObjectView v-if="phase === 'feedback'" :model="'/' + motionPath(MOTIONS.market.key)" :motion-azimuth="MOTIONS.market.azimuth" :paused="paused" tile>
+            <img :src="assetUrl('/assets/market/vendor.png')" alt="">
+          </ObjectView>
+          <img v-else :src="assetUrl('/assets/market/stall.png')" alt="">
+        </div>
         <button
           type="button"
           class="prompt__sound"
@@ -189,7 +199,7 @@ const itemState = (item: string) => ({
           :aria-label="`篮子：${state.basket.length} / Basket: ${state.basket.length}`"
           data-testid="market-basket"
         >
-          <ActIcon v-if="state.basket.length === 0" name="basket" :size="40" />
+          <img v-if="state.basket.length === 0" :src="assetUrl('/assets/market/basket.png')" class="market__empty" alt="">
           <button
             v-for="(item, i) in state.basket"
             :key="i"
@@ -240,7 +250,9 @@ const itemState = (item: string) => ({
 
 /* A long order settles on one line before it wraps. */
 .market__prompt {
-  max-width: 100%;
+  position: relative;
+  width: min(100%, 560px);
+  min-width: 0;
   overflow-x: clip;
   text-align: center;
 }
@@ -272,6 +284,21 @@ const itemState = (item: string) => ({
   align-items: center;
   justify-content: center;
   gap: 12px;
+}
+
+.market__vendor {
+  position: absolute;
+  width: min(24%, 92px);
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.market__vendor img { width: 100%; }
+.market__empty { width: 54px; }
+.market:not(.market--still) .market__unit { animation: enter-basket 260ms ease-out; }
+@keyframes enter-basket {
+  from { transform: translateY(-32px) scale(.72); opacity: .35; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 .market__basket {

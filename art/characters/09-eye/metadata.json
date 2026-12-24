@@ -1,0 +1,20 @@
+{
+  "file": "09-eye.glb",
+  "bytes": 68016,
+  "glbXYZmetres": [
+    0.13589587807655334,
+    0.06099940091371536,
+    0.02768534980714321
+  ],
+  "floorMetres": 1.862645149230957e-09,
+  "triangles": 1832,
+  "materials": 1,
+  "azimuth": 7,
+  "elevation": 6,
+  "card": "09-eye.png",
+  "status": "draft",
+  "sha256": {
+    "09-eye.glb": "628d7d4c380f6b3ebce5a387a88b0f297cff664c75a156eac6d21df82701b8f3",
+    "09-eye.png": "d19e3d005cb14d85fa09049d832129970c61106b5898083bae7b7ec124c35ec7"
+  }
+}

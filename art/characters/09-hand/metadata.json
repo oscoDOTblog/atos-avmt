@@ -1,0 +1,20 @@
+{
+  "file": "09-hand.glb",
+  "bytes": 36608,
+  "glbXYZmetres": [
+    0.13652631640434265,
+    0.196167454123497,
+    0.04001961648464203
+  ],
+  "floorMetres": 0.0,
+  "triangles": 1220,
+  "materials": 1,
+  "azimuth": 7,
+  "elevation": 6,
+  "card": "09-hand.png",
+  "status": "draft",
+  "sha256": {
+    "09-hand.glb": "1c6dc6ac4a891f595f3e0d6888267ca55395df0d7c5ae59798eba6fd999030ef",
+    "09-hand.png": "88f8343c91af1d82b1c58a7f8bfe275dac9e6360c35b0c5a50306adec20e435d"
+  }
+}

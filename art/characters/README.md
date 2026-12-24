@@ -2,7 +2,7 @@
 
 [Review the animated vocabulary studies](../motion/README.md) for the eight actions, greetings, thanks and family introductions.
 
-Nine characters and 37 static scenes, following the [seven concept sheets](../../docs/art/character-sets/README.md). Select a thumbnail for its model, full card and measurements. Each card comes from importing the exported GLB into Blender. These drafts live outside the app.
+The 64 studies include the [original cast](../../docs/art/character-sets/README.md) and the [Foundations expansion](../../docs/art/expansion/README.md). Select a thumbnail for its model, full card and measurements. Each card comes from importing the exported GLB into Blender. Selected drafts also appear in lessons.
 
 ## Family group
 
@@ -84,6 +84,36 @@ Use the boy in yellow as the point of reference. Compare the relative heights he
 |---|---|---|
 | [![07-bottle](07-bottle/07-bottle.png)](07-bottle/) | [![07-have](07-have/07-have.png)](07-have/) | [![07-empty](07-empty/07-empty.png)](07-empty/) |
 
+## 08 · Nature and tools
+
+| 夕 | 戈 | 钅 |
+| --- | --- | --- |
+| [![夕](08-sunset/08-sunset.png)](08-sunset/) | [![戈](08-dagger-axe/08-dagger-axe.png)](08-dagger-axe/) | [![钅](08-gold/08-gold.png)](08-gold/) |
+
+| 饣 | 隹 |
+| --- | --- |
+| [![饣](08-eat/08-eat.png)](08-eat/) | [![隹](08-short-tailed-bird/08-short-tailed-bird.png)](08-short-tailed-bird/) |
+
+## 09 · People and body
+
+| 人 | 女 | 子 |
+| --- | --- | --- |
+| [![人](09-person/09-person.png)](09-person/) | [![女](09-woman/09-woman.png)](09-woman/) | [![子](09-child/09-child.png)](09-child/) |
+
+| 口 | 手 | 目 |
+| --- | --- | --- |
+| [![口](09-mouth/09-mouth.png)](09-mouth/) | [![手](09-hand/09-hand.png)](09-hand/) | [![目](09-eye/09-eye.png)](09-eye/) |
+
+| 耳 | 心 | 足 |
+| --- | --- | --- |
+| [![耳](09-ear/09-ear.png)](09-ear/) | [![心](09-heart/09-heart.png)](09-heart/) | [![足](09-foot/09-foot.png)](09-foot/) |
+
+## 10 · Mandarin Market
+
+| 一杯水 | 一瓶水 | 摊位 | 摊主 |
+| --- | --- | --- | --- |
+| [![一杯水](10-cup/10-cup.png)](10-cup/) | [![一瓶水](10-bottle/10-bottle.png)](10-bottle/) | [![摊位](10-stall/10-stall.png)](10-stall/) | [![摊主](10-vendor/10-vendor.png)](10-vendor/) |
+
 ## Reviewing the poses
 
 - Compare the speaker with his older and younger siblings. Keep their shared floor and proportions when composing new pairs.
@@ -117,4 +147,4 @@ python3 scripts/cast/build.py
 python3 scripts/cast/verify.py artifacts/cast
 ```
 
-A full build also writes source.blend and reverse.png in each generated folder. The build replaces prior generated outputs for the selected keys. Preserve hand edits separately. After review, copy only the matching GLB, PNG and metadata.json together into the corresponding art/characters folder. Keep the [lesson catalog](../../docs/CONTENT_GUIDE.md) separate from these studies.
+A full build also writes source.blend and reverse.png in each generated folder. The build replaces prior generated outputs for the selected keys. Preserve hand edits separately. After review, copy only the matching GLB, PNG and metadata.json together into the corresponding art/characters folder. Run `python3 scripts/objects/adopt_cast.py art/characters` to refresh the models, cards and market pictures selected for the [lesson catalog](../../docs/CONTENT_GUIDE.md).

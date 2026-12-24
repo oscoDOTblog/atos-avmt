@@ -1,0 +1,20 @@
+{
+  "file": "08-dagger-axe.glb",
+  "bytes": 105140,
+  "glbXYZmetres": [
+    1.0269731283187866,
+    1.291560411453247,
+    0.13553760945796967
+  ],
+  "floorMetres": 0.0,
+  "triangles": 1536,
+  "materials": 1,
+  "azimuth": 7,
+  "elevation": 6,
+  "card": "08-dagger-axe.png",
+  "status": "draft",
+  "sha256": {
+    "08-dagger-axe.glb": "a69cfa57901b2e1825f277c4dc5075ef7c16fcd9c3d71116ada9a114392ba15d",
+    "08-dagger-axe.png": "938756bef3cdc5a6c0b22dcc8fb27407be3760be498ce8324423e9d17c8a18bb"
+  }
+}

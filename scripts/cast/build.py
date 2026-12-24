@@ -30,13 +30,16 @@ def export(key, fast):
         lean = dict(mother=-6, sister=5, teacher=-3, **{'little-brother': -7,'little-sister': 5})
         person(key,tilt=lean.get(key,0),mood='happy' if key in ('speaker','little-brother') else '')
         az,el = 12,5
+    elif key.startswith(('08-', '09-', '10-')):
+        from expansion import build
+        az,el = build(key)
     else:
         from scenes import scene
         az,el = scene(key)
     bpy.context.view_layer.update()
     parts = sorted(mark(),key=lambda o:o.name)
     deps = bpy.context.evaluated_depsgraph_get()
-    points = [ob.matrix_world @ v.co for ob in parts for v in ob.data.vertices]
+    points = [ob.matrix_world @ v.co for ob in parts for v in ob.evaluated_get(deps).data.vertices]
     lo,hi = (Vector(f(axis) for axis in zip(*points)) for f in (min,max))
     origin = (lo+hi)*.5
     if key in CAST:

@@ -1,0 +1,20 @@
+{
+  "file": "10-vendor.glb",
+  "bytes": 268332,
+  "glbXYZmetres": [
+    0.7792956829071045,
+    1.4884916543960571,
+    0.5205289125442505
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6804,
+  "materials": 1,
+  "azimuth": 8,
+  "elevation": 6,
+  "card": "10-vendor.png",
+  "status": "draft",
+  "sha256": {
+    "10-vendor.glb": "4b2b22f859365ad85c00714538f21bb64935378233b9a9507516f1ec94708bcc",
+    "10-vendor.png": "a3ce082665a3f63e0febda555c6c818ba949b29fa18714396c1aea3fa0ba9964"
+  }
+}

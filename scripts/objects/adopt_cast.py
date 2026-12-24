@@ -14,6 +14,24 @@ import sys
 APP = pathlib.Path(__file__).resolve().parents[2]
 DATA = APP / "src/content/data"
 MODELS = {
+    "sunset": "08-sunset",
+    "dagger-axe": "08-dagger-axe",
+    "gold": "08-gold",
+    "eat": "08-eat",
+    "short-tailed-bird": "08-short-tailed-bird",
+    "person": "09-person",
+    "woman": "09-woman",
+    "child": "09-child",
+    "mouth": "09-mouth",
+    "hand": "09-hand",
+    "eye": "09-eye",
+    "ear": "09-ear",
+    "heart": "09-heart",
+    "foot": "09-foot",
+    "cup": "10-cup",
+    "bottle": "10-bottle",
+    "earth": "06-soil",
+    "field": "06-field",
     "above": "06-above", "below": "06-below",
     "eating": "05-eat", "drinking": "05-drink", "look": "03-look", "listen": "03-listen",
     "take": "05-lift", "put": "05-place", "open": "05-open", "close": "05-close",
@@ -47,6 +65,20 @@ def main():
         shutil.copyfile(folder / f"{name}.glb", model)
         objects[key] = dict(azimuth=info["azimuth"], elevation=info["elevation"], triangles=info["triangles"],
                             modelSha256=sha256(model), cardSha256=sha256(card))
+    market = APP / "public/assets/market"
+    market.mkdir(exist_ok=True)
+    for key in ("vendor", "stall", "basket"):
+        if key == "basket":
+            folder = source.parent / "vocabulary" / "basket"
+            picture = folder / "basket.png"
+            digest = json.loads((folder / "metadata.json").read_text())["pngSha256"]
+        else:
+            folder = source / f"10-{key}"
+            picture = folder / f"10-{key}.png"
+            digest = json.loads((folder / "metadata.json").read_text())["sha256"][picture.name]
+        if sha256(picture) != digest:
+            raise SystemExit(f"{picture} does not match its metadata")
+        shutil.copyfile(picture, market / f"{key}.png")
     for name, records in [("object-manifest", objects), ("card-manifest", cards)]:
         (DATA / f"{name}.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
 

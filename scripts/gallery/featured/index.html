@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVMT · 3D Gallery</title>
+<meta name="description" content="Browse, rotate and play 31 original Mandarin vocabulary models and animations from AVMT.">
+<style>/* STYLES */</style>
+</head>
+<body>
+<div id="opening" role="status">Loading 3D gallery…</div>
+<header><div class="wrap top">
+<button class="brand" id="home" aria-label="AVMT gallery home"><svg width="37" height="38" viewBox="0 0 36 38" aria-hidden="true"><path fill="#ff815c" d="M16.7 1.2a3 3 0 0 1 2.6 0l14.3 8L18 18 2.4 9.2Z"/><path fill="#ff623f" d="m1 11.6 15.6 8.8v16.5L2.4 29A3 3 0 0 1 1 26.4Z"/><path fill="#df4832" d="m35 11.6-15.6 8.8v16.5L33.6 29a3 3 0 0 0 1.4-2.6Z"/></svg>AVMT<span>3D Gallery</span></button>
+<a class="back" id="back" href="../gallery.html"><i data-i="prev"></i>All collections</a>
+<label class="search"><i data-i="search"></i><input type="search" placeholder="Search assets" aria-label="Search assets by English, Hanzi or pinyin" id="query" autocomplete="off"><kbd>/</kbd></label>
+<button class="saved" id="saved" aria-pressed="false"><i data-i="bookmark"></i>Saved <b id="total">0</b></button>
+</div></header>
+<main class="wrap">
+<section class="hero" aria-label="Featured collections" aria-roledescription="carousel" id="hero">
+<svg class="land" viewBox="0 0 1280 320" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a3dfff"/><stop offset=".74" stop-color="#e1f6ff"/></linearGradient>
+<linearGradient id="mist"><stop stop-color="#e4f5ff"/><stop offset=".36" stop-color="#def3ff" stop-opacity=".91"/><stop offset=".63" stop-color="#def3ff" stop-opacity="0"/></linearGradient>
+<g id="cloud"><path fill="#fff" d="M0 42 13 28 34 26 53 5 76 0 96 8 111 27 130 29 144 42Z"/><path fill="#e5f7ff" d="m0 42 35-7 16-8 44 10 26-3 23 8Z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H1280V320H0Z"/>
+<g opacity=".86"><use href="#cloud" transform="translate(468 52) scale(1.06)"/><use href="#cloud" transform="translate(665 102) scale(.45)"/><use href="#cloud" transform="translate(1070 18) scale(.6)"/><use href="#cloud" transform="translate(1174 80) scale(1.2)"/></g>
+<path fill="#abd9e4" d="M0 256 235 154 418 225 498 192 544 201 675 121 755 193 950 136 1091 183 1219 128 1280 149V320H0Z"/>
+<path fill="#93cbda" d="m675 121-34 90 108-22ZM1219 128l-58 100 119-79Z"/>
+<path fill="#b0e0c8" d="M0 235 207 162 355 206 494 156 625 229 741 186 944 211 1125 191 1280 178V320H0Z"/>
+<path fill="#8dccaf" d="m494 156-63 75 170-13Zm786 22-101 14-45 62 146-30Z"/>
+<path fill="#93d286" d="M0 251 316 235 467 257 607 213 781 262 896 279 1100 262 1280 202V320H0Z"/>
+<path fill="#b5e387" d="M0 306 329 261 490 284 749 248 1044 299 1280 249V320H0Z"/>
+<path fill="url(#mist)" d="M0 0H1280V320H0Z"/>
+</svg>
+<div class="art"><img id="scene" src="MARKET_COVER" fetchpriority="high" alt="A fruit stall and its vendor on a grassy hillside"></div>
+<div class="intro"><div class="eyebrow"><i data-i="spark"></i>Featured collection</div><div aria-live="polite"><h1 id="title">Mandarin Market</h1><p id="summary">4 models <span>·</span> 1 animation</p></div>
+<button id="explore">Explore collection</button></div>
+<div class="pager"><button id="prev" aria-label="Previous collection"><i data-i="prev"></i></button><div id="dots"></div><button id="next" aria-label="Next collection"><i data-i="next"></i></button></div>
+</section>
+<section id="library" aria-label="Asset collection">
+<div class="toolbar">
+<div id="tabs" role="group" aria-label="Asset type"></div>
+<div class="right">
+<div class="filter"><button id="group" aria-expanded="false" aria-controls="options"><i data-i="filter"></i><span id="collection">All collections</span><i data-i="down"></i></button><div id="options" hidden></div></div>
+<div class="views"><button id="grid" aria-pressed="true" aria-label="Grid view" title="Grid view"><i data-i="grid"></i></button><button id="list" aria-pressed="false" aria-label="List view" title="List view"><i data-i="list"></i></button></div>
+</div></div>
+<div class="status" id="status" hidden><span id="result" aria-live="polite"></span><button id="reset">Clear filters</button></div>
+<div id="cards"></div>
+<div id="empty" hidden><i data-i="bookmark"></i><h2>No assets found</h2><p id="message"></p><button id="viewall">Show all assets</button></div>
+</section>
+<footer><span>AVMT &nbsp; / &nbsp; Foundations</span><button id="top">Back to top</button></footer>
+</main>
+<dialog id="viewer" aria-labelledby="heading">
+<div class="stage" id="stage">
+<div class="tools"><button id="close" aria-label="Close viewer"><i data-i="x"></i></button><button id="restore" title="Reset view" aria-label="Reset view"><i data-i="reset"></i></button><button id="full" aria-label="Toggle expanded view" title="Toggle expanded view"><i data-i="full"></i></button></div>
+<button class="nav" id="prevItem" aria-label="Previous asset"><i data-i="prev"></i></button>
+<div id="space"><img id="poster" alt=""><span id="loading" role="status">Loading 3D…</span></div>
+<button class="nav" id="nextItem" aria-label="Next asset"><i data-i="next"></i></button>
+<div id="playback" hidden><button id="play" aria-label="Play"></button><input id="scrub" type="range" step=".01" min="0" max="2" value="0" aria-label="Animation timeline"><output id="time">0.0 s</output><button id="speed" aria-label="Toggle playback speed">1×</button></div>
+<div id="hint">Drag to rotate · Scroll or pinch to zoom</div>
+</div>
+<div class="details"><div><h2 id="heading"></h2><div id="info"></div></div><div class="actions"><button id="keep" aria-label="Save asset"></button><a id="download" download><i data-i="download"></i>Download GLB</a></div></div>
+</dialog>
+<script type="application/json" id="data">DATA_HERE</script>
+<script>CODE_HERE</script>
+</body>
+</html>

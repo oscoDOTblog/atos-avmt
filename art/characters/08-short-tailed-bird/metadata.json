@@ -1,0 +1,20 @@
+{
+  "file": "08-short-tailed-bird.glb",
+  "bytes": 127280,
+  "glbXYZmetres": [
+    0.19460320472717285,
+    0.13736316561698914,
+    0.10060974210500717
+  ],
+  "floorMetres": 0.0,
+  "triangles": 4604,
+  "materials": 1,
+  "azimuth": 23,
+  "elevation": 11,
+  "card": "08-short-tailed-bird.png",
+  "status": "draft",
+  "sha256": {
+    "08-short-tailed-bird.glb": "909e32049e52c83487c56657a0cfbe7420a694355335f91bb5503af9fe92ab4c",
+    "08-short-tailed-bird.png": "820a663ad5e8993bc6688833eeb51b65acb682894d8b3741269e75f688b234b4"
+  }
+}

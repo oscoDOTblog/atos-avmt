@@ -8,6 +8,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { contentRegistry, planTrace, type WritingPlan } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import { reduceDiscovery, startDiscovery, type DiscoveryAction, type DiscoveryConfig } from '../../../core/activities/discovery.js';
+import { MOTIONS, motionPath } from '../../../content/data/motion.js';
 import { toneLabel } from '../../../shared/ui/tone-contour.js';
 import { useWeb } from '../context.js';
 import { vSpawn } from '../text-spawn.js';
@@ -30,7 +31,16 @@ const inspected = computed(() => state.value.inspected.includes(conceptId.value)
 const paused = computed(() => state.value.clock.paused);
 /** Set once a model cannot be shown here: the rest of the run keeps to pictures. */
 const flat = ref(false);
-const model = computed(() => (flat.value ? undefined : concept.value.model));
+const failedMotion = ref('');
+const motion = computed(() => failedMotion.value === conceptId.value ? undefined : MOTIONS[conceptId.value]);
+const model = computed(() => {
+  if (flat.value) return undefined;
+  return motion.value ? '/' + motionPath(motion.value.key) : concept.value.model;
+});
+function fallback(): void {
+  if (motion.value) failedMotion.value = conceptId.value;
+  else flat.value = true;
+}
 /** The word's tones, when it is shown to teach them (ADR 0025). */
 const tones = computed(() => (props.config.introduces.includes('tone') ? concept.value.tones : undefined));
 const trace = computed(() => (state.value.tracing ? planTrace(props.config, props.traces ?? [], conceptId.value) : null));
@@ -122,8 +132,10 @@ onBeforeUnmount(() => {
     @exit="stop(); dispatch({ type: 'cancel', atMs: now() })"
   >
     <div class="discovery" :data-concept="conceptId" data-testid="discovery-activity" :data-inspected="inspected">
-      <ObjectStage v-if="model" :model="model" :paused="paused" @tap="replay" @failed="flat = true">
-        <ConceptVisual size="stage" :concept="concept" />
+      <ObjectStage
+        v-if="model" :key="model" :model="model" :motion-azimuth="motion?.azimuth"
+        :play="plays" :paused="paused" @tap="replay" @failed="fallback">
+        <ConceptVisual v-if="!concept.demonstration" size="stage" :concept="concept" />
       </ObjectStage>
       <button
         type="button"

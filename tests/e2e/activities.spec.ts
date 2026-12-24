@@ -88,7 +88,32 @@ test('Object Discovery shows each item before moving on and lists what was intro
   await expect(page.getByTestId('step-d1-objects')).toContainText('已完成');
 });
 
+test('the animated greeting pauses, plays once and replays in 3D', async ({ page }) => {
+  await page.getByTestId('step-d1-greeting').click();
+  const canvas = page.getByTestId('object-view').locator('canvas');
+  await expect(canvas).toHaveAttribute('data-state', 'playing');
+  await page.getByTestId('activity-pause').click();
+  await expect(canvas).toHaveAttribute('data-state', 'paused');
+  const frame = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const paused = await frame();
+  await page.waitForTimeout(250);
+  expect(await frame()).toBe(paused);
+  await page.getByTestId('activity-resume').click();
+  await expect(canvas).toHaveAttribute('data-state', 'held', { timeout: 10000 });
+  const end = await frame();
+  await page.getByTestId('activity-replay').click();
+  await expect(canvas).toHaveAttribute('data-state', 'playing');
+  expect(await frame()).not.toBe(end);
+});
+
+test('reduced motion shows the last 3D pose without playing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByTestId('step-d1-greeting').click();
+  await expect(page.getByTestId('object-view').locator('canvas')).toHaveAttribute('data-state', 'held');
+});
+
 test('the 你好 demonstration plays once, pauses, replays and holds its last frame', async ({ page }) => {
+  await page.route('**/assets/motion/*.glb', route => route.abort());
   await page.addInitScript(stubVoice);
   await page.reload();
   await page.getByTestId('step-d1-greeting').click();
@@ -111,12 +136,14 @@ test('the 你好 demonstration plays once, pauses, replays and holds its last fr
 });
 
 test('reduced motion shows the finished 你好 demonstration at once', async ({ page }) => {
+  await page.route('**/assets/motion/*.glb', route => route.abort());
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByTestId('step-d1-greeting').click();
-  await expect(page.getByTestId('demonstration')).toHaveAttribute('data-state', 'held', { timeout: 1500 });
+  await expect(page.getByTestId('demonstration')).toHaveAttribute('data-state', 'held');
 });
 
 test('你好 falls back to the emoji when its demonstration cannot load', async ({ page }) => {
+  await page.route('**/assets/motion/*.glb', route => route.abort());
   await page.route('**/assets/demos/*.json', (route) => route.abort());
   await page.getByTestId('step-d1-greeting').click();
   await expect(page.getByTestId('discovery-activity').locator('[data-placeholder]')).toHaveText('👋');
@@ -133,7 +160,31 @@ test('Day 5 discovery shows the rendered object, and the old picture if it canno
   await expect(picture).toHaveAttribute('src', /assets\/images\/moon\.webp$/);
 });
 
-test('Day 4 discovery shows the dtp-manny picture and the radical variant form', async ({ page }) => {
+test('Day 4 shows the new person and mouth models', async ({ page }) => {
+  await page.getByTestId('step-d4-learn-a').click();
+  const view = page.getByTestId('object-view');
+  await expect(view).toHaveAttribute('data-ready', 'true');
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('人');
+  await nextWord(page);
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('口');
+  await expect(view).toHaveAttribute('data-ready', 'true');
+});
+
+test('a missing action falls back to the still model and the next action still plays', async ({ page }) => {
+  await page.route('**/assets/motion/pick-up.glb', route => route.abort());
+  await page.getByTestId('step-d10-learn-b').click();
+  const view = page.getByTestId('object-view');
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('拿');
+  await expect(view).toHaveAttribute('data-ready', 'true');
+  await expect(view.locator('canvas')).not.toHaveAttribute('data-state', 'playing');
+  await nextWord(page);
+  await expect(page.getByTestId('discovery-hanzi')).toHaveText('放');
+  await expect(view.locator('canvas')).toHaveAttribute('data-state', /playing|held/);
+});
+
+test('Day 4 falls back to the dtp-manny picture and keeps the radical variant', async ({ page }) => {
+  await page.route('**/assets/models/person.glb', route => route.abort());
+  await page.route('**/assets/cards/person.png', route => route.abort());
   await page.getByTestId('step-d4-learn-a').click();
   await expect(page.getByTestId('discovery-hanzi')).toHaveText('人');
   await expect(page.getByTestId('discovery-variants')).toHaveText('亻');

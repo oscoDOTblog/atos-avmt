@@ -27,7 +27,7 @@ try {
     window.visual.renderer=renderer
   })
   const report={}
-  for (const id of Object.keys(catalog)){
+  for (const id of process.argv.length > 4 ? process.argv.slice(4) : Object.keys(catalog)){
     const bytes=readFileSync(join(root,id+'.glb'))
     const {frames,...metrics}=await page.evaluate(async ({id,encoded})=>{
       const {T,GLTFLoader,renderer}=window.visual

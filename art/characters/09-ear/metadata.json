@@ -1,0 +1,20 @@
+{
+  "file": "09-ear.glb",
+  "bytes": 32704,
+  "glbXYZmetres": [
+    0.06413519382476807,
+    0.0987519770860672,
+    0.026322510093450546
+  ],
+  "floorMetres": 1.862645149230957e-09,
+  "triangles": 1164,
+  "materials": 1,
+  "azimuth": 7,
+  "elevation": 6,
+  "card": "09-ear.png",
+  "status": "draft",
+  "sha256": {
+    "09-ear.glb": "9446b43baa6204634c8e16bc043adc71968010797e52c220ac0096361eef9307",
+    "09-ear.png": "13e0b43d323868044fae002af941db3556b0e30ea4669a9193f8ca39f244a13b"
+  }
+}

@@ -10,7 +10,7 @@ import { prefersReducedMotion } from '../../../shared/ui/reduced-motion.js';
 import { useWeb } from '../context.js';
 import type { ObjectViewer, ViewerPose } from './object-viewer.js';
 
-const props = defineProps<{ model: string; tile?: boolean }>();
+const props = defineProps<{ model: string; tile?: boolean; paused?: boolean; play?: number; motionAzimuth?: number }>();
 /** `tap`: pressed without dragging. `used`: dragged. `failed`: no model can be shown here. */
 const emit = defineEmits<{ tap: []; used: []; failed: []; pose: [pose: ViewerPose]; ready: [ready: boolean] }>();
 const { assetUrl, dataState } = useWeb();
@@ -27,7 +27,8 @@ watch(ready, (value) => emit('ready', value));
 async function show(): Promise<void> {
   ready.value = false;
   const key = props.model.match(/([a-z-]+)\.glb$/)?.[1] as keyof typeof objects;
-  const { azimuth, elevation } = objects[key];
+  const { azimuth, elevation } = props.motionAzimuth === undefined
+    ? objects[key] : { azimuth: props.motionAzimuth, elevation: 6 };
   if (await viewer.value?.show({ url: assetUrl(props.model), azimuth, elevation })) ready.value = true;
 }
 
@@ -51,11 +52,14 @@ onMounted(async () => {
       },
       onLost: () => fail('WebGL context lost'),
     });
+    viewer.value.playback(Boolean(props.paused), false);
     await show();
   } catch (error) {
     fail(error);
   }
 });
+watch(() => props.paused, (paused) => viewer.value?.playback(Boolean(paused), false));
+watch(() => props.play, () => viewer.value?.playback(Boolean(props.paused), true));
 watch(
   () => props.model,
   () => void (viewer.value && show().catch(fail)),

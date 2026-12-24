@@ -1,0 +1,20 @@
+{
+  "file": "09-person.glb",
+  "bytes": 227804,
+  "glbXYZmetres": [
+    0.6074801087379456,
+    1.5351136922836304,
+    0.517204225063324
+  ],
+  "floorMetres": 0.0,
+  "triangles": 6120,
+  "materials": 1,
+  "azimuth": 11,
+  "elevation": 6,
+  "card": "09-person.png",
+  "status": "draft",
+  "sha256": {
+    "09-person.glb": "3346151ac186955609393fb4fb8fd1abcf28390eb9a52650829da0b3f5bb7fd0",
+    "09-person.png": "da76612b55f2a21b15385b1fb7d090b307ddc182f809e0e662e94f49c222b13f"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "file": "08-sunset.glb",
+  "bytes": 63812,
+  "glbXYZmetres": [
+    0.5208474397659302,
+    0.3279830813407898,
+    0.14648833870887756
+  ],
+  "floorMetres": 0.0,
+  "triangles": 1124,
+  "materials": 1,
+  "azimuth": 10,
+  "elevation": 7,
+  "card": "08-sunset.png",
+  "status": "draft",
+  "sha256": {
+    "08-sunset.glb": "4a471e9c48d43e96f3ad0bcbfe36a40b67723cfe7728fd541072f77dfe4555bd",
+    "08-sunset.png": "4d3166d062fc5a604476df2727b5b8ab4d0b43df4a5ecabd0729098cce041fce"
+  }
+}
