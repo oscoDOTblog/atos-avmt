@@ -11,4 +11,4 @@
 | [Introductions and gestures](../../../art/motion/README.md#people-and-gestures) | Hide labels. Check who indicates 我 and 你, who teaches and who learns, and the distinction between 要 and 喜欢. Ask a new learner to describe 力 on Day 4 and the five gestures on Day 7. |
 | [Mandarin Market](../../../art/characters/README.md#10--mandarin-market) | Compare 一杯水 with 一瓶水. Try one correct and one wrong order. The vendor accepts only the correct basket. |
 
-The [lesson decision](../../adr/0028-lesson-motion.md) records the fallbacks and review still needed. Art remains draft pending owner review.
+The [lesson decision](../../adr/0029-lesson-motion.md) records the fallbacks and review still needed. Art remains draft pending owner review.

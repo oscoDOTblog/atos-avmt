@@ -146,6 +146,9 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
     if ((v.quantity !== undefined) !== (v.category === 'number') || (v.quantity !== undefined && !(Number.isInteger(v.quantity) && v.quantity >= 0))) {
       add('error', 'QUANTITY', v.id, 'number words, and only number words, have a whole-number quantity');
     }
+    if ((v.ink !== undefined) !== (v.category === 'color') || (v.ink !== undefined && !(/^#[0-9a-f]{6}$/.test(v.ink) && /^.色$/u.test(v.hanzi)))) {
+      add('error', 'INK', v.id, 'colour words, and only colour words, have a paint colour and end in 色');
+    }
     if (!v.imageId && !v.cardId && !v.modelId && !v.demonstrationId && v.quantity === undefined) {
       add('error', 'NO_VISUAL', v.id, 'every concept needs a picture, model, demonstration or quantity');
     }

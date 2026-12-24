@@ -55,12 +55,12 @@ const meet = (id: string, words: string[], traced: string[], details: StepDetail
 });
 
 /** Practise or review words in one activity, for the skill that activity tests. */
-const practise = (id: string, activityId: 'sound-hunt' | 'character-smash' | 'memory-chamber' | 'stroke-master', purpose: LessonStep['purpose'], words: string[], details: StepDetails): LessonStep => ({
+const practise = (id: string, activityId: 'sound-hunt' | 'character-smash' | 'memory-chamber' | 'stroke-master' | 'color-conflict', purpose: LessonStep['purpose'], words: string[], details: StepDetails): LessonStep => ({
   id,
   activityId,
   purpose,
   introduces: [],
-  practices: refs(({ 'sound-hunt': 'listening', 'character-smash': 'reading', 'memory-chamber': 'visual-recall', 'stroke-master': 'writing' } as const)[activityId], ...words),
+  practices: refs(({ 'sound-hunt': 'listening', 'character-smash': 'reading', 'memory-chamber': 'visual-recall', 'stroke-master': 'writing', 'color-conflict': 'reading' } as const)[activityId], ...words),
   ...details,
 });
 
@@ -238,9 +238,9 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'd8-write', activityId: 'stroke-master', purpose: 'review', introduces: [], practices: refs('writing', ...WRITABLE), durationTargetSeconds: 180, variant: 'writing review 一二三十人口日月木大小' },
     ],
   },
-  // Week 2 (ADR 0024), with tones on Days 10, 11, 13 and 14 (ADR 0025)
-  // and the market on Days 12 and 14 (ADR 0027). Colour Conflict joins Day 11
-  // when it is built (M5).
+  // Week 2 (ADR 0024), with tones on Days 10, 11, 13 and 14 (ADR 0025),
+  // the market on Days 12 and 14 (ADR 0027) and Color Conflict on Day 11
+  // (ADR 0028).
   {
     id: 'lesson.foundations-09',
     version: 1,
@@ -291,7 +291,7 @@ export const LESSONS: readonly Lesson[] = [
       meet('d11-learn-b', DAY11_B, [], { durationTargetSeconds: 75, variant: 'yellow, black, white' }),
       practise('d11-hunt-b', 'sound-hunt', 'learn', COLOURS, { durationTargetSeconds: 120, variant: 'six colours against each other', difficulty: 1, questionCount: 8, contrast: true }),
       practise('d11-character-smash', 'character-smash', 'learn', COLOURS, { durationTargetSeconds: 120, variant: 'the character before 色 tells them apart', difficulty: 1, questionCount: 8, contrast: true }),
-      practise('d11-memory', 'memory-chamber', 'practice', COLOURS, { durationTargetSeconds: 120, variant: '3x2 grid, 5 s', difficulty: 1 }),
+      practise('d11-conflict', 'color-conflict', 'practice', COLOURS, { durationTargetSeconds: 120, variant: 'each rule alone, each with a conflict, then switching', difficulty: 1, questionCount: 12, contrast: true }),
       tones('d11-tones', 'practice', [], ['cat', 'tea', 'horse', 'big', 'seven', 'door', 'water', 'moon'], { durationTargetSeconds: 110, variant: 'all four tones', difficulty: 1, questionCount: 8 }),
     ],
   },

@@ -1,6 +1,6 @@
 # AVMT · Animated vocabulary studies
 
-Each thumbnail shows the final frame of a **two-second, one-shot** animation. Select it for the animated GLB. The [original cast](../characters/README.md) stays available as static models. The [lesson player](../../docs/adr/0028-lesson-motion.md) uses 23 demonstrations and one market handoff. The seven family studies remain in the gallery.
+Each thumbnail shows the final frame of a **two-second, one-shot** animation. Select it for the animated GLB. The [original cast](../characters/README.md) stays available as static models. The [lesson player](../../docs/adr/0029-lesson-motion.md) uses 23 demonstrations and one market handoff. The seven family studies remain in the gallery.
 
 ## Everyday actions
 

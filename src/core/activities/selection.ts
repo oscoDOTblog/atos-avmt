@@ -3,6 +3,7 @@
 // picture, pick the Hanzi), Number Rush (audio or quantity, pick the written
 // number) and Tone Master (hear a word, pick its tones). One deterministic generator and one reducer serve both
 // clients, so the same seed gives the same questions and evidence in 2D and AR.
+import { colorTrials, type ColorRule, type ColorTrial } from './color-conflict.js';
 import { ACTIVITY_DEFINITIONS } from './definitions.js';
 import type { Mode, Purpose, Skill, InputKind } from '../learning.js';
 import { createRng, hashSeed, shuffle, type Rng } from '../random.js';
@@ -10,10 +11,11 @@ import { pauseClock, resumeClock, startClock, tick, type ActiveClock } from './c
 import { toneOption, toneOptions } from './tones.js';
 import type { ActivityResult, CommonAction, ConceptFacts, Evidence, HintKind } from './contract.js';
 
-export const SELECTION_ACTIVITIES = ['sound-hunt', 'character-smash', 'number-rush', 'tone-master'] as const;
+export const SELECTION_ACTIVITIES = ['sound-hunt', 'character-smash', 'number-rush', 'tone-master', 'color-conflict'] as const;
 export type SelectionActivityId = (typeof SELECTION_ACTIVITIES)[number];
 
-export type PromptKind = 'audio' | 'picture' | 'quantity';
+/** `word` and `paint` belong to Color Conflict: a colour word, or paint without a word. */
+export type PromptKind = 'audio' | 'picture' | 'quantity' | 'word' | 'paint';
 /** The hints a choose-one activity offers (ADR 0007). */
 export type SelectionHintKind = Extract<HintKind, 'visual' | 'pinyin'>;
 export type OptionKind = 'picture' | 'hanzi' | 'tone';
@@ -59,6 +61,14 @@ export const SELECTION_RULES: Readonly<Record<SelectionActivityId, SelectionRule
     candidate: (c) => c.audio && c.tones !== undefined,
     prompts: () => ['audio'],
   },
+  // The rule of each question decides its prompt and options (colorQuestion).
+  'color-conflict': {
+    skill: 'reading',
+    optionKind: 'picture',
+    optionCounts: [2, 4, 6],
+    candidate: (c) => c.ink === true && c.visual,
+    prompts: () => ['word'],
+  },
 };
 
 export interface SelectionConfig {
@@ -82,6 +92,8 @@ export interface SelectionPrompt {
   conceptId: string;
   /** For quantity prompts: how many items to show. */
   quantity?: number;
+  /** For a word in a conflict: the concept whose colour it is written in. */
+  ink?: string;
 }
 
 export interface SelectionQuestion {
@@ -96,6 +108,10 @@ export interface SelectionQuestion {
   options: string[];
   /** The right option: the target concept, or its tones. */
   answer: string;
+  /** Color Conflict: what to go by. */
+  rule?: ColorRule;
+  /** Color Conflict: the option the other rule would make right. */
+  lure?: string;
 }
 
 export type GenerationResult =
@@ -156,6 +172,31 @@ function buildQuestion(
   };
 }
 
+/** A Color Conflict question: the target is the word to read, or the colour to name. */
+function colorQuestion(index: number, target: ConceptFacts, trial: ColorTrial, pool: readonly ConceptFacts[], optionCount: number, position: number, rng: Rng): SelectionQuestion {
+  const others = shuffle(pool.filter((c) => c.id !== target.id), rng).map((c) => c.id);
+  const lure = trial.conflict ? others[0] : undefined;
+  // The lure is always offered, in any of the other places.
+  const options = shuffle(others.slice(0, optionCount - 1), rng);
+  options.splice(position, 0, target.id);
+  const word = trial.rule === 'word';
+  let prompt: SelectionPrompt;
+  if (lure) prompt = { kind: 'word', conceptId: word ? target.id : lure, ink: word ? lure : target.id };
+  else prompt = { kind: word ? 'word' : 'paint', conceptId: target.id };
+  return {
+    id: `q${index + 1}-${target.id}`,
+    index,
+    targetConceptId: target.id,
+    skill: SELECTION_RULES['color-conflict'].skill,
+    prompt,
+    optionKind: word ? 'picture' : 'hanzi',
+    options,
+    answer: target.id,
+    rule: trial.rule,
+    ...(lure ? { lure } : {}),
+  };
+}
+
 /**
  * Deterministic question generation. Distractors come only from the eligible
  * pool (never unintroduced concepts); with a small pool the option count is
@@ -180,6 +221,7 @@ export function generateSelectionQuestions(
 
   // Cycle through shuffled targets so each is asked before any repeats and
   // the same concept is never asked twice in a row.
+  const trials = config.activityId === 'color-conflict' ? colorTrials(config.questionCount, config.difficulty > 0, rng) : undefined;
   const questions: SelectionQuestion[] = [];
   let deck: ConceptFacts[] = [];
   let previous: string | undefined;
@@ -194,7 +236,8 @@ export function generateSelectionQuestions(
     if (usable < 2) return { ok: false, reason: 'too-few-concepts' };
     // Confusable concepts can shrink the options; the position stays in range.
     const count = Math.min(optionCount, usable);
-    questions.push(buildQuestion(config, index, target, pool, count, nextPosition() % count, rng));
+    const position = nextPosition() % count;
+    questions.push(trials ? colorQuestion(index, target, trials[index], pool, count, position, rng) : buildQuestion(config, index, target, pool, count, position, rng));
   }
 
   if (!config.demo) return { ok: true, questions };
@@ -236,6 +279,8 @@ export interface SelectionState {
   promptDegraded: boolean;
   replays: number;
   evidence: Evidence[];
+  /** Answers by the other rule in Color Conflict: wrong, but they say nothing about the word (ADR 0028). */
+  ruleSlips: number;
   skippedQuestionIds: string[];
   result?: ActivityResult;
 }
@@ -275,6 +320,7 @@ export function startSelection(
       promptDegraded: false,
       replays: 0,
       evidence: [],
+      ruleSlips: 0,
       skippedQuestionIds: [],
     },
   };
@@ -302,7 +348,7 @@ function finish(state: SelectionState, status: 'completed' | 'abandoned'): Selec
       activeMs: state.clock.activeMs,
       score: {
         correct: firstAttempts.filter((e) => e.correct && !e.assisted).length,
-        answered: firstAttempts.length,
+        answered: firstAttempts.length + state.ruleSlips,
       },
     },
   };
@@ -318,6 +364,9 @@ function answer(state: SelectionState, option: string, inputKind: InputKind): Se
   const question = state.questions[state.index];
   if (!question.options.includes(option) || state.hiddenOptions.includes(option)) return state;
   const correct = option === question.answer;
+  if (option === question.lure) {
+    return { ...state, ruleSlips: state.ruleSlips + 1, phase: 'correction', wrongOptions: [...state.wrongOptions, option] };
+  }
   const evidence: Evidence = {
     eventId: `${state.config.runId}:${question.id}:1`,
     questionId: question.id,
@@ -370,9 +419,9 @@ export function reduceSelection(state: SelectionState, action: SelectionAction):
         return { ...timed, pinyinShown: true, hints: unanswered ? [...state.hints, 'pinyin'] : state.hints };
       }
       if (state.phase !== 'answering' || state.hints.includes('visual')) return state;
-      // Keep the answer and one distractor.
+      // Keep the answer and one distractor: in a conflict, the one that makes it a question.
       const question = state.questions[state.index];
-      const keep = question.options.find((id) => id !== question.answer);
+      const keep = question.lure ?? question.options.find((id) => id !== question.answer);
       const hidden = question.options.filter((id) => id !== question.answer && id !== keep);
       return { ...timed, hints: [...state.hints, 'visual'], hiddenOptions: hidden };
     }

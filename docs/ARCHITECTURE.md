@@ -159,7 +159,7 @@ Seated and standing users; no walking, artificial locomotion or forced head move
 
 ## 3. 2D experience and writing
 
-[Demonstrations](adr/0028-lesson-motion.md) use the shared motion player in both 3D clients. Presentation controls the playback clock independently from activity progress.
+[Demonstrations](adr/0029-lesson-motion.md) use the shared motion player in both 3D clients. Presentation controls the playback clock independently from activity progress.
 
 Responsive Vue application using DOM buttons, Canvas/SVG writing and illustrated vocabulary. Do not render the AR workstation as the mobile UI. Use the same core question IDs and rules; 2D presents grids, pictures, animations and drag-and-drop. Vocabulary objects with a model can be turned in place ([ADR 0021](adr/0021-2d-object-viewer.md)). Activity text decodes into place ([ADR 0026](adr/0026-activity-text-spawn.md)). Touch selection and keyboard activation work without dragging; offer tap-select then tap-destination alternatives. Tablet handwriting is a first-class feature. Canvas must account for device pixel ratio and resize/orientation, maintain normalized strokes, and avoid accidental page scroll inside drawing surface only.
 

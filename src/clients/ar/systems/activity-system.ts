@@ -103,6 +103,7 @@ import {
   artKey,
   setCardPalette,
   cardArtReady,
+  colorArt,
   cardImageReady,
   drawCard,
   loadCardFont,
@@ -1638,6 +1639,7 @@ export class ActivitySystem extends createSystem({
     this.place(prompt, promptSlot());
     let promptArt: CardArt;
     if (s.phase === 'feedback') promptArt = writtenArt(target, pinyin);
+    else if (q.rule) promptArt = colorArt(q, (id) => contentRegistry.exercise(id), pinyin);
     else if (q.prompt.kind === 'audio') promptArt = this.promptMissing || pinyin ? { kind: 'sound', pinyin: target.pinyin } : { kind: 'sound' };
     else promptArt = this.picture(contentRegistry.exercise(q.prompt.conceptId), q.prompt.quantity);
     this.paint(prompt, promptArt);

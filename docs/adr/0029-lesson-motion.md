@@ -1,4 +1,4 @@
-# ADR 0028 — Demonstrations and market feedback
+# ADR 0029 — Demonstrations and market feedback
 
 Proposed on 2026-12-24 for the Foundations art expansion. Merging the pull request accepts this decision.
 
