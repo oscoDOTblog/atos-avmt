@@ -20,7 +20,7 @@ import { pauseClock, resumeClock, startClock, tick, type ActiveClock } from './c
 import type { ActivityResult, CommonAction, ConceptFacts, Evidence, HintKind } from './contract.js';
 import { ACTIVITY_DEFINITIONS } from './definitions.js';
 
-export const MEMORY_GRID_ACTIVITIES = ['memory-chamber', 'number-order'] as const;
+export const MEMORY_GRID_ACTIVITIES = ['memory-chamber', 'number-order', 'whats-missing'] as const;
 export type MemoryGridActivityId = (typeof MEMORY_GRID_ACTIVITIES)[number];
 export const isMemoryGrid = (id: string): id is MemoryGridActivityId => (MEMORY_GRID_ACTIVITIES as readonly string[]).includes(id);
 
@@ -56,6 +56,16 @@ export const MEMORY_GRID_RULES: Readonly<Record<MemoryGridActivityId, MemoryGrid
     studyMs: 5000,
     candidate: (c) => c.visual && c.quantity === undefined,
   },
+  'whats-missing': {
+    // The final row is reserved for choices, within the 12-card AR budget.
+    levels: [
+      { columns: 3, rows: 2, items: 3 },
+      { columns: 3, rows: 3, items: 5 },
+      { columns: 4, rows: 3, items: 7 },
+    ],
+    studyMs: 5000,
+    candidate: (c) => c.visual && c.quantity === undefined,
+  },
   'number-order': {
     levels: [
       { columns: 3, rows: 2, items: 3 },
@@ -87,6 +97,8 @@ export interface MemoryRound {
   cells: readonly (string | null)[];
   /** Concepts in the order they are asked for. */
   targets: readonly string[];
+  /** What's Missing keeps choices in the last row. The study cells never accept input. */
+  choicesFrom?: number;
 }
 
 export type MemoryGridGeneration = { ok: true; rounds: MemoryRound[] } | { ok: false; reason: string };
@@ -102,10 +114,23 @@ export function generateMemoryRounds(config: MemoryGridConfig, facts: readonly C
   });
   if (spec.items > spec.columns * spec.rows) return { ok: false, reason: 'more items than cells' };
   if (pool.length < spec.items) return { ok: false, reason: `needs ${spec.items} concepts, has ${pool.length}` };
+  const missing = config.activityId === 'whats-missing';
+  if (missing && pool.length < spec.items + 2) return { ok: false, reason: 'needs two distractors outside the study set' };
   const rounds: MemoryRound[] = [];
   for (let r = 0; r < ROUNDS_PER_RUN; r++) {
     const rng = createRng(hashSeed(config.seed, config.activityId, 'round', r));
-    const chosen = shuffle(pool, rng).slice(0, spec.items);
+    const deck = shuffle(pool, rng);
+    const chosen = deck.slice(0, spec.items);
+    if (missing) {
+      const choicesFrom = spec.columns * (spec.rows - 1);
+      const target = chosen[0];
+      const choices = shuffle([target, ...deck.slice(spec.items, spec.items + spec.columns - 1)], rng);
+      const cells: (string | null)[] = Array(spec.columns * spec.rows).fill(null);
+      cells.splice(0, chosen.length, ...shuffle(chosen, rng));
+      cells.splice(choicesFrom, choices.length, ...choices);
+      rounds.push({ columns: spec.columns, rows: spec.rows, cells, targets: [target], choicesFrom });
+      continue;
+    }
     const places = shuffle(
       Array.from({ length: spec.columns * spec.rows }, (_, i) => i),
       rng,
@@ -193,7 +218,21 @@ export function currentTarget(state: MemoryGridState): string | undefined {
 }
 
 /** The cell holding a concept in the current round. */
-export const cellOf = (state: MemoryGridState, conceptId: string): number => currentRound(state).cells.indexOf(conceptId);
+export function cellOf(state: MemoryGridState, conceptId: string): number {
+  const round = currentRound(state);
+  return round.cells.indexOf(conceptId, round.choicesFrom ?? 0);
+}
+
+/** Shared visibility and answer slots. Neither view receives a hidden image to draw. */
+export function missingCell(state: MemoryGridState, index: number, peeking: boolean) {
+  const { cells, choicesFrom, targets } = currentRound(state);
+  const id = cells[index];
+  if (choicesFrom === undefined || !id) return null;
+  const choice = index >= choicesFrom;
+  const gap = !choice && state.phase === 'recall' && !peeking && id === targets[0];
+  const hidden = choice && (state.phase === 'study' || state.phase === 'demo');
+  return { choice, gap, id: gap || hidden ? null : id, live: choice && state.phase === 'recall' && !state.clock.paused };
+}
 
 /** Stable question ID, identical on both clients. */
 export const memoryQuestionId = (state: MemoryGridState): string =>
@@ -261,6 +300,7 @@ function evidenceFor(state: MemoryGridState, correct: boolean, inputKind: InputK
 function select(state: MemoryGridState, cell: number, inputKind: InputKind): MemoryGridState {
   const round = currentRound(state);
   if (cell < 0 || cell >= round.cells.length || state.found.includes(cell)) return state;
+  if (round.choicesFrom !== undefined && !missingCell(state, cell, false)?.live) return state;
   const target = cellOf(state, round.targets[state.step]);
   if (cell === target) {
     return advance({ ...state, evidence: [...state.evidence, evidenceFor(state, true, inputKind)] }, [...state.found, cell]);

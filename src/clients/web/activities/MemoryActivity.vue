@@ -8,6 +8,7 @@ import { conceptFacts, contentRegistry } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import {
   cellOf,
+  missingCell,
   currentRound,
   currentTarget,
   MEMORY_GRID_RULES,
@@ -38,6 +39,8 @@ const phase = computed(() => state.value?.phase);
 const paused = computed(() => Boolean(state.value?.clock.paused));
 const round = computed(() => (state.value ? currentRound(state.value) : undefined));
 const target = computed(() => (state.value ? currentTarget(state.value) : undefined));
+const missing = props.config.activityId === 'whats-missing';
+const spoken = props.config.activityId === 'memory-chamber';
 const ordering = props.config.activityId === 'number-order';
 const studyMs = MEMORY_GRID_RULES[props.config.activityId].studyMs;
 const perRound = computed(() => round.value?.targets.length ?? 0);
@@ -157,7 +160,7 @@ watch(
 watch(
   () => (phase.value === 'recall' || phase.value === 'demo' ? `${state.value?.round}:${state.value?.step}:${phase.value}` : ''),
   (key) => {
-    if (key && !ordering && target.value && !paused.value) void speak(target.value);
+    if (key && spoken && target.value && !paused.value) void speak(target.value);
   },
 );
 
@@ -191,7 +194,7 @@ function peek(): void {
 }
 
 function replay(): void {
-  if (target.value && !ordering) void speak(target.value);
+  if (target.value && spoken) void speak(target.value);
 }
 function skip(): void {
   stopPeek();
@@ -257,6 +260,12 @@ const sequence = computed(() => {
   });
 });
 
+const board = computed(() => {
+  const s = state.value;
+  if (!s || !missing) return [];
+  return currentRound(s).cells.map((_, index) => missingCell(s, index, peeking.value));
+});
+
 const live = computed(() => !paused.value && phase.value === 'recall');
 </script>
 
@@ -269,7 +278,7 @@ const live = computed(() => !paused.value && phase.value === 'recall');
     :current="current"
     :total="total"
     :paused="paused"
-    :can-replay="!ordering && (phase === 'recall' || phase === 'correction' || phase === 'demo')"
+    :can-replay="spoken && (phase === 'recall' || phase === 'correction' || phase === 'demo')"
     :can-hint="phase === 'recall' && !peeking && state.hints.length === 0"
     :can-skip="phase === 'recall'"
     @replay="replay"
@@ -292,13 +301,30 @@ const live = computed(() => !paused.value && phase.value === 'recall');
             </li>
           </ol>
         </template>
-        <ConceptVisual v-else-if="target && phase !== 'study'" size="stage" turnable :concept="concept(target)" />
+        <span v-else-if="missing && phase === 'recall'" class="zh" lang="zh-Hans">少了什么？</span>
+        <ConceptVisual v-else-if="!missing && target && phase !== 'study'" size="stage" turnable :concept="concept(target)" />
         <div v-if="phase === 'study'" class="memory__timer" data-testid="memory-timer">
           <span :key="`${state.round}`" class="memory__timer-bar" :style="{ animationDuration: `${studyLeft}ms`, animationPlayState: paused ? 'paused' : 'running' }" />
         </div>
       </div>
 
-      <div class="memory__grid" :style="{ gridTemplateColumns: `repeat(${round.columns}, minmax(0, 1fr))` }" data-testid="memory-grid">
+      <div v-if="missing" class="memory__grid" :style="{ gridTemplateColumns: `repeat(${round.columns}, minmax(0, 1fr))` }" data-testid="missing-grid">
+        <template v-for="(item, index) in board" :key="`${state.round}-${index}`">
+          <button
+            v-if="item?.choice && item.id" type="button" class="option memory__cell cell--up"
+            :class="{ 'option--correct': phase === 'correction' && item.id === target, 'option--wrong': state.wrongCell === index }"
+            :data-concept="item.id" data-testid="missing-option" :aria-label="`选择 ${index - (round.choicesFrom ?? 0) + 1}`"
+            :disabled="!item.live" @click="pick(index, $event)">
+            <ConceptVisual :concept="concept(item.id)" />
+            <span v-if="state.wrongCell === index" class="option__mark option__mark--no"><ActIcon name="cross" /></span>
+          </button>
+          <div v-else class="missing-picture" :class="{ gap: item?.gap }" :data-concept="item?.id ?? undefined" data-testid="missing-study">
+            <ConceptVisual v-if="item?.id" :concept="concept(item.id)" />
+            <span v-if="item?.gap">?</span>
+          </div>
+        </template>
+      </div>
+      <div v-else class="memory__grid" :style="{ gridTemplateColumns: `repeat(${round.columns}, minmax(0, 1fr))` }" data-testid="memory-grid">
         <button
           v-for="(id, cell) in round.cells"
           :key="`${state.round}-${cell}`"
@@ -411,6 +437,9 @@ const live = computed(() => !paused.value && phase.value === 'recall');
   display: grid;
   gap: 12px;
 }
+
+.missing-picture { display: grid; place-items: center; min-height: 104px; }
+.missing-picture.gap { border: 2px dashed var(--gold); border-radius: 12px; font-size: 2rem; }
 
 button.memory__cell {
   min-height: 104px;

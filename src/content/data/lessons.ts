@@ -120,7 +120,7 @@ export const LESSONS: readonly Lesson[] = [
   },
   {
     id: 'lesson.foundations-02',
-    version: 1,
+    version: 2,
     day: 2,
     titleZh: '猫和狗',
     prerequisiteLessonIds: ['lesson.foundations-01'],
@@ -131,6 +131,7 @@ export const LESSONS: readonly Lesson[] = [
       { id: 'd2-objects', activityId: 'object-discovery', purpose: 'learn', introduces: each(OBJECT, ...DAY2_OBJECTS), practices: [], durationTargetSeconds: 120, variant: 'five objects' },
       { id: 'd2-sound-hunt', activityId: 'sound-hunt', purpose: 'learn', introduces: [], practices: refs('listening', ...DAY2_OBJECTS), durationTargetSeconds: 120, variant: 'untimed, day 1 objects as distractors', difficulty: 1, questionCount: 8 },
       { id: 'd2-memory', activityId: 'memory-chamber', purpose: 'practice', introduces: [], practices: refs('visual-recall', 'apple', 'book', 'cat', 'dog'), durationTargetSeconds: 120, variant: '2x2 grid, 5 s' },
+      { id: 'd2-missing', activityId: 'whats-missing', purpose: 'practice', introduces: [], practices: refs('visual-recall', ...DAY2_OBJECTS), durationTargetSeconds: 75, variant: 'three pictures, one missing', difficulty: 0 },
       { id: 'd2-character-smash', activityId: 'character-smash', purpose: 'learn', introduces: [], practices: refs('reading', ...DAY2_OBJECTS), durationTargetSeconds: 120, variant: 'untimed', difficulty: 1, questionCount: 8 },
     ],
   },

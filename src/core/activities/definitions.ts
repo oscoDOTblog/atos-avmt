@@ -38,7 +38,7 @@ export const ACTIVITY_DEFINITIONS: Readonly<Record<ActivityId, ActivityDefinitio
   'memory-chamber': { id: 'memory-chamber', version: 1, skills: ['visual-recall'], scored: true, milestone: 'M3' },
   'tone-master': { id: 'tone-master', version: 1, skills: ['tone'], scored: true, milestone: 'M5' },
   'color-conflict': { id: 'color-conflict', version: 1, skills: ['reading'], scored: true, milestone: 'M5' },
-  'whats-missing': { id: 'whats-missing', version: 1, skills: ['visual-recall', 'listening'], scored: true, milestone: 'M5' },
+  'whats-missing': { id: 'whats-missing', version: 1, skills: ['visual-recall'], scored: true, milestone: 'M5' },
   'mandarin-market': { id: 'mandarin-market', version: 1, skills: ['listening', 'context'], scored: true, milestone: 'M5' },
   'number-order': { id: 'number-order', version: 1, skills: ['visual-recall'], scored: true, milestone: 'M3' },
 };

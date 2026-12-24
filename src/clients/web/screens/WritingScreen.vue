@@ -46,7 +46,8 @@ async function closePractice() {
       <details data-testid="trace-picker">
         <summary>描写汉字 / Guided tracing ({{ characters.length }})</summary>
         <div class="glyphs" lang="zh-Hans">
-          <button v-for="item in characters" :key="item.concept.id" type="button" class="hanzi"
+          <button
+            v-for="item in characters" :key="item.concept.id" type="button" class="hanzi"
             @click="start(item, $event)">{{ item.concept.hanzi }}</button>
         </div>
       </details>

@@ -18,7 +18,7 @@ The following is a seed authoring plan, not a production-complete, language-revi
 | Day | New/featured concepts (examples) | Writing / exercise | Exit evidence |
 |---|---|---|---|
 | 01 | 你好、苹果、水、书、一、二、三 | Observe/trace 横; write 一二三; object discovery/sound hunt | Match three objects by audio; quantities 1–3; guided writing |
-| 02 | 猫、狗、茶、香蕉、椅子 | Review 一二三; memory grid and object/word association | Independent matching on introduced items |
+| 02 | 猫、狗、茶、香蕉、椅子 | Review 一二三; memory grid, [What’s Missing](adr/0030-guided-family-and-practice.md) and object/word association | Independent matching on introduced items |
 | 03 | 零、四、五 / 六、七、八、九、十 | 竖; write 十; count and Number Rush (untimed until eligible) | Recognize counts 0–10 in small chunks; trace 十 |
 | 04 | 人口手目耳 / 女子心足力 | 撇、捺; write 人、口 | Match people and body parts by audio and Hanzi |
 | 05 | 日月火木雨 / 土田夕马鸟 | 横折; write 日、月、木 | Match nature items and animals; 雨 distinct from 水 |

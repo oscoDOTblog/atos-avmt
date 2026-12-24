@@ -9,7 +9,7 @@ Working reference of objects and props in AVMT that need or can use 3D models (`
 **Status as of 2026-12-24.** All models are AVMT originals ([ADR 0015](adr/0015-original-vocabulary-objects.md)) and still draft until reviewed.
 
 - `[x]` used in lessons: `public/assets/models/<key>.glb` with a matching card (79 models). [Lesson motion](adr/0029-lesson-motion.md) adds 30 demonstrations and one market handoff.
-- `[~]` built as a study in [art/vocabulary](../art/vocabulary/README.md), without a dedicated vocabulary entry (8 models).
+- `[~]` built for review in [vocabulary studies](../art/vocabulary/README.md) or [activity props](../art/characters/README.md), outside lessons.
 - `[ ]` not built.
 
 ---

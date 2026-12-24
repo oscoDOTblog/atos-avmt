@@ -15,7 +15,7 @@ import { ACTIVITY_DEFINITIONS, type ActivityId } from '../core/activities/defini
 import type { DiscoveryConfig } from '../core/activities/discovery.js';
 import type { MarketConfig } from '../core/activities/market.js';
 import { isMemoryGrid, type MemoryDifficulty, type MemoryGridConfig } from '../core/activities/memory-grid.js';
-import { generateSelectionQuestions, SELECTION_ACTIVITIES, SELECTION_RULES, type SelectionActivityId, type SelectionConfig } from '../core/activities/selection.js';
+import { generateSelectionQuestions, SELECTION_RULES, type SelectionConfig } from '../core/activities/selection.js';
 import type { StrokeMasterConfig } from '../core/activities/stroke-master.js';
 import { conceptSkillKey, type ConceptSkillRef, type Mode, type Skill } from '../core/learning.js';
 import { hashSeed } from '../core/random.js';
@@ -69,12 +69,10 @@ export type PlannedRun =
  * update. The sets differ only while an activity is built one client at a time.
  */
 const PLAYABLE: Readonly<Record<Mode, ReadonlySet<ActivityId>>> = {
-  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master', 'mandarin-market', 'color-conflict']),
-  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'tone-master', 'mandarin-market', 'color-conflict']),
+  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'whats-missing', 'tone-master', 'mandarin-market', 'color-conflict']),
+  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'whats-missing', 'tone-master', 'mandarin-market', 'color-conflict']),
 };
 export const isPlayable = (step: LessonStep, mode: Mode): boolean => PLAYABLE[mode].has(step.activityId);
-
-const isSelection = (id: ActivityId): id is SelectionActivityId => (SELECTION_ACTIVITIES as readonly string[]).includes(id);
 
 /** Concept IDs a step works with, in authored order, without repeats. */
 export function stepConcepts(step: LessonStep): string[] {
@@ -173,7 +171,6 @@ export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): 
       },
     };
   }
-  if (!isSelection(step.activityId)) return { kind: 'later', milestone: ACTIVITY_DEFINITIONS[step.activityId].milestone };
   const skill = SELECTION_RULES[step.activityId].skill;
   const known = KNOWN_BEFORE.get(stepKey(lesson.id, step.id)) ?? new Set<string>();
   return {

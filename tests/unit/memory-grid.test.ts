@@ -9,6 +9,7 @@ import {
   currentTarget,
   generateMemoryRounds,
   layoutShown,
+  missingCell,
   MEMORY_GRID_RULES,
   PEEK_MS,
   reduceMemoryGrid,
@@ -172,5 +173,37 @@ describe('memory grid', () => {
       if (run.kind !== 'memory') throw new Error('expected memory');
       expect(startMemoryGrid(run.config, conceptFacts(), 0).ok).toBe(true);
     }
+  });
+});
+
+describe("What's Missing", () => {
+  const ids = [...'abcdefghij'];
+  const pictures = ids.map(picture);
+  const base = config({ activityId: 'whats-missing', conceptIds: ids, demo: false });
+  it.each([0, 1, 2] as const)('hides one item and only offers absent choices at level %i', (difficulty) => {
+    const run = { ...base, difficulty };
+    const result = startMemoryGrid(run, pictures, 0);
+    if (!result.ok) throw new Error(result.reason);
+    const ar = startMemoryGrid({ ...run, mode: 'ar' }, pictures, 0);
+    expect(ar.ok && ar.state.rounds).toEqual(result.state.rounds);
+    for (const [i, round] of result.state.rounds.entries()) {
+      const s = { ...result.state, round: i };
+      const project = (state: MemoryGridState) => round.cells.map((_, index) => missingCell(state, index, false));
+      const study = project(s).flatMap((item) => item?.id ? [item.id] : []);
+      expect(study).toHaveLength([3, 5, 7][difficulty]);
+      const recall = act(s, { type: 'hide' });
+      const cells = project(recall);
+      expect(cells.filter((c) => c?.gap)).toHaveLength(1);
+      const choices = cells.filter((c) => c?.live).map((c) => c?.id);
+      expect(new Set(choices).size).toBeGreaterThanOrEqual(3);
+      expect(study.filter((id) => choices.includes(id))).toEqual(round.targets);
+      expect(act(recall, { type: 'select', cell: 0, inputKind: 'mouse' })).toBe(recall);
+      const hinted = act(recall, { type: 'hint', kind: 'peek' });
+      expect(missingCell(hinted, cells.findIndex((c) => c?.gap), true)?.id).toBe(round.targets[0]);
+      expect(solveRound(hinted).evidence).toMatchObject([{ conceptId: round.targets[0], skill: 'visual-recall', correct: true, assisted: true }]);
+    }
+  });
+  it('requires two distinct distractors outside the study set', () => {
+    expect(generateMemoryRounds(base, pictures.slice(0, 4)).ok).toBe(false);
   });
 });
