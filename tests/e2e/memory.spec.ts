@@ -124,8 +124,13 @@ test("What's Missing uses the pictures remembered during study, without revealin
     const answer = options.and(page.locator(`[data-concept="${missing}"]`));
     if (i === 0) {
       await options.and(page.locator(`:not([data-concept="${missing}"])`)).first().click();
+      // Shown at full strength, with no praise, and one Next goes on.
       await expect(answer).toHaveClass(/option--correct/);
+      await expect(answer).toHaveCSS('opacity', '1');
+      await expect(page.locator('.selection__ok')).toHaveCount(0);
       await page.getByTestId('activity-continue').click();
+      await expect(activity(page)).toHaveAttribute('data-round', '2');
+      continue;
     } else {
       if (i === 1) {
         await page.getByTestId('activity-hint').click();

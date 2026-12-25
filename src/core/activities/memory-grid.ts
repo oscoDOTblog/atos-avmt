@@ -116,14 +116,17 @@ export function generateMemoryRounds(config: MemoryGridConfig, facts: readonly C
   if (pool.length < spec.items) return { ok: false, reason: `needs ${spec.items} concepts, has ${pool.length}` };
   const missing = config.activityId === 'whats-missing';
   if (missing && pool.length < spec.items + 2) return { ok: false, reason: 'needs two distractors outside the study set' };
+  // A different item goes missing in every round.
+  const order = missing ? shuffle(pool, createRng(hashSeed(config.seed, config.activityId, 'missing'))) : [];
   const rounds: MemoryRound[] = [];
   for (let r = 0; r < ROUNDS_PER_RUN; r++) {
     const rng = createRng(hashSeed(config.seed, config.activityId, 'round', r));
-    const deck = shuffle(pool, rng);
+    const target = order[r % pool.length];
+    const shuffled = shuffle(pool, rng);
+    const deck = missing ? [target, ...shuffled.filter((id) => id !== target)] : shuffled;
     const chosen = deck.slice(0, spec.items);
     if (missing) {
       const choicesFrom = spec.columns * (spec.rows - 1);
-      const target = chosen[0];
       const choices = shuffle([target, ...deck.slice(spec.items, spec.items + spec.columns - 1)], rng);
       const cells: (string | null)[] = Array(spec.columns * spec.rows).fill(null);
       cells.splice(0, chosen.length, ...shuffle(chosen, rng));
@@ -223,6 +226,12 @@ export function cellOf(state: MemoryGridState, conceptId: string): number {
   return round.cells.indexOf(conceptId, round.choicesFrom ?? 0);
 }
 
+/**
+ * What's Missing asks one question a round. Its feedback is praise for that
+ * answer, so a wrong or skipped one goes straight on to the next round.
+ */
+const asksOnce = (state: MemoryGridState): boolean => currentRound(state).choicesFrom !== undefined;
+
 /** Shared visibility and answer slots. Neither view receives a hidden image to draw. */
 export function missingCell(state: MemoryGridState, index: number, peeking: boolean) {
   const { cells, choicesFrom, targets } = currentRound(state);
@@ -281,6 +290,13 @@ function advance(state: MemoryGridState, found: readonly number[]): MemoryGridSt
   };
 }
 
+/** The next round, or the end of the run. */
+function nextRound(state: MemoryGridState): MemoryGridState {
+  const round = state.round + 1;
+  if (round >= state.rounds.length) return finish(state, 'completed');
+  return { ...state, round, step: 0, phase: 'study', found: [], wrongCell: null, hints: [], peekAtMs: null };
+}
+
 function evidenceFor(state: MemoryGridState, correct: boolean, inputKind: InputKind): Evidence {
   const questionId = memoryQuestionId(state);
   return {
@@ -337,14 +353,14 @@ export function reduceMemoryGrid(state: MemoryGridState, action: MemoryGridActio
       if (state.phase !== 'recall') return state;
       // Skipped: neither right nor wrong; the item's place is shown.
       const cell = cellOf(state, currentRound(state).targets[state.step]);
-      return advance({ ...timed, skippedQuestionIds: [...state.skippedQuestionIds, memoryQuestionId(state)] }, [...state.found, cell]);
+      const skipped = { ...timed, skippedQuestionIds: [...state.skippedQuestionIds, memoryQuestionId(state)] };
+      return asksOnce(state) ? nextRound(skipped) : advance(skipped, [...state.found, cell]);
     }
     case 'continue': {
+      if (state.phase === 'correction' && asksOnce(state)) return nextRound(timed);
       if (state.phase === 'correction') return advance(timed, [...state.found, cellOf(state, currentRound(state).targets[state.step])]);
       if (state.phase !== 'feedback') return state;
-      const round = state.round + 1;
-      if (round >= state.rounds.length) return finish(timed, 'completed');
-      return { ...timed, round, step: 0, phase: 'study', found: [], wrongCell: null, hints: [], peekAtMs: null };
+      return nextRound(timed);
     }
   }
 }
