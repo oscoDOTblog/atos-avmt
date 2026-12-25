@@ -62,5 +62,13 @@
   "10-cup": "Glass of water",
   "10-bottle": "Bottle of water",
   "10-stall": "Market stall",
-  "10-vendor": "Vendor"
+  "10-vendor": "Vendor",
+  "11-big": "Big",
+  "11-small": "Small",
+  "11-tiny": "Tiny",
+  "11-inch": "Short span",
+  "11-enclosure": "Enclosure",
+  "12-house": "House",
+  "12-tray": "Serving tray",
+  "12-brush": "Writing brush"
 }

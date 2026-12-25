@@ -1,6 +1,12 @@
 # AVMT · Animated vocabulary studies
 
-Each thumbnail shows the final frame of a **two-second, one-shot** animation. Select it for the animated GLB. The [original cast](../characters/README.md) stays available as static models. The [lesson player](../../docs/adr/0029-lesson-motion.md) uses 23 demonstrations and one market handoff. The seven family studies remain in the gallery.
+Each thumbnail shows the final frame of a **two-second, one-shot** animation. Select it for the animated GLB. The [original cast](../characters/README.md) stays available as static models. The [lesson player](../../docs/adr/0029-lesson-motion.md) uses 30 demonstrations including seven family introductions, plus one market handoff.
+
+## Classroom pilot
+
+[![The speaker points to himself, nods and writes](i-am-a-student.png)](i-am-a-student.glb)
+
+This silent study of 我是学生。 is for the [beginner check](../../GALLERY.md#beginner-check). Keep it out of learner assessments pending review.
 
 ## Everyday actions
 

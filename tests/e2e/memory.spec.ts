@@ -106,3 +106,40 @@ test('Day 3 Number Order: numbers are recalled smallest first; the study timer h
   await page.getByTestId('activity-resume').click();
   await page.getByTestId('activity-exit').click();
 });
+
+test("What's Missing uses the pictures remembered during study, without revealing them by sound", async ({ page }) => {
+  await page.getByTestId('step-d2-missing').click();
+  const pictures = page.locator('[data-testid="missing-study"][data-concept]');
+  const options = page.getByTestId('missing-option');
+  for (let i = 0; i < 3; i++) {
+    await expect(pictures).toHaveCount(3);
+    await expect(options).toHaveCount(0);
+    const shown = await pictures.evaluateAll((nodes) => nodes.map((el) => el.getAttribute('data-concept')));
+    await page.getByTestId('memory-ready').click();
+    await expect(pictures).toHaveCount(2);
+    await expect(options).toHaveCount(3);
+    await expect(page.getByTestId('activity-replay')).toHaveCount(0);
+    const left = await pictures.evaluateAll((nodes) => nodes.map((el) => el.getAttribute('data-concept')));
+    const missing = shown.find((id) => !left.includes(id));
+    const answer = options.and(page.locator(`[data-concept="${missing}"]`));
+    if (i === 0) {
+      await options.and(page.locator(`:not([data-concept="${missing}"])`)).first().click();
+      // Shown at full strength, with no praise, and one Next goes on.
+      await expect(answer).toHaveClass(/option--correct/);
+      await expect(answer).toHaveCSS('opacity', '1');
+      await expect(page.locator('.selection__ok')).toHaveCount(0);
+      await page.getByTestId('activity-continue').click();
+      await expect(activity(page)).toHaveAttribute('data-round', '2');
+      continue;
+    } else {
+      if (i === 1) {
+        await page.getByTestId('activity-hint').click();
+        await expect(pictures).toHaveCount(3);
+      }
+      await answer.click();
+    }
+    await expect(activity(page)).toHaveAttribute('data-phase', 'feedback');
+    await page.getByTestId('activity-continue').click();
+  }
+  await expect(page.getByTestId('result-score')).toContainText('1 / 3');
+});

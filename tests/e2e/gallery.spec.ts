@@ -20,8 +20,8 @@ test('Gallery is separate from startup and opens each interactive collection on 
   expect(requests).toEqual(['/gallery.html']);
   for (const [id, file, count, first, second] of [
     ['objects', 'AVMT-3D-viewer.html', 30, 'horse', 'bird'],
-    ['cast', 'AVMT-Cast.html', 64, 'father', 'brother'],
-    ['motion', 'AVMT-Motion.html', 31, 'pick-up', 'put-down'],
+    ['cast', 'AVMT-Cast.html', 72, 'father', 'brother'],
+    ['motion', 'AVMT-Motion.html', 32, 'pick-up', 'put-down'],
   ] as const) {
     const card = page.locator('article.' + id);
     await expect(card.locator('[download]')).toHaveAttribute('download', file);
@@ -35,6 +35,12 @@ test('Gallery is separate from startup and opens each interactive collection on 
       await expect(page.locator('#play')).toBeEnabled();
       await page.locator('#freeze').check();
       await expect(page.locator('#time')).toHaveText('2.00 s');
+      await page.goto('/gallery/AVMT-Motion.html?wordless#i-am-a-student');
+      await expect(page.locator('#view')).toHaveAttribute('data-shown', 'i-am-a-student');
+      await expect(page.locator('#hanzi')).toBeEmpty();
+      await expect(page.locator('#gloss')).toBeEmpty();
+      await page.locator('#hide').click();
+      await expect(page.locator('#hanzi')).toHaveText('我是学生。');
     } else {
       await expect(page.locator('#bar')).toBeHidden();
     }

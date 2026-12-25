@@ -15,7 +15,9 @@ const DAY_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '
 export const dayZh = (day: number): string => `第${DAY_ZH[day] ?? day}天`;
 
 /** A lesson's card title: 第一天 · 你好 / Day 1. */
-export const lessonTitle = (lesson: Lesson): BilingualText => ({ zh: `${dayZh(lesson.day)} · ${lesson.titleZh}`, en: `Day ${lesson.day}` });
+export const lessonTitle = (lesson: Lesson): BilingualText => lesson.id === 'lesson.family'
+  ? { zh: lesson.titleZh, en: 'Family pack' }
+  : ({ zh: `${dayZh(lesson.day)} · ${lesson.titleZh}`, en: `Day ${lesson.day}` });
 
 /** The lesson button: Start, Resume, or Replay a completed lesson (ADR 0013). */
 export const LESSON_ACTION: Readonly<Record<LessonStatus, BilingualText>> = {
@@ -69,13 +71,18 @@ export const startedLessons = (progressOf: (lessonId: string) => LessonProgress 
 
 /** "继续第一天 / Resume Day 1" or "开始第一天 / Start Day 1". */
 export function resumeLabel(next: { lesson: Lesson; status: LessonStatus }): BilingualText {
+  if (next.lesson.id === 'lesson.family') return next.status === 'in-progress'
+    ? { zh: '继续家人', en: 'Resume Family pack' }
+    : { zh: '开始家人', en: 'Start Family pack' };
   const day = next.lesson.day;
   return next.status === 'in-progress'
     ? { zh: `继续${dayZh(day)}`, en: `Resume Day ${day}` }
     : { zh: `开始${dayZh(day)}`, en: `Start Day ${day}` };
 }
 
-export const lessonComplete = (day: number): BilingualText => ({ zh: `${dayZh(day)}完成`, en: `Day ${day} complete` });
+export const lessonComplete = (day: number): BilingualText => day === 15
+  ? { zh: '家人完成', en: 'Family pack complete' }
+  : ({ zh: `${dayZh(day)}完成`, en: `Day ${day} complete` });
 
 export const TUTORIAL_STATUS: Readonly<Record<OnboardingStatus, BilingualText>> = {
   'not-started': { zh: '未开始', en: 'Not started' },
@@ -96,7 +103,7 @@ export const COPY = {
   menu: { zh: '菜单', en: 'Menu' },
   foundations: { zh: '入门学习', en: 'Foundations' },
   allLessons: { zh: '所有课程', en: 'All lessons' },
-  homeDraft: { zh: '第一周和第二周，第一到十四天（草稿）。', en: 'Weeks 1 and 2, Days 1-14 (draft).' },
+  homeDraft: { zh: '第一周和第二周，第一到十四天和家人（草稿）。', en: 'Weeks 1 and 2, Days 1-14 and Family pack (draft).' },
   draftNotice: { zh: '草稿内容：尚未审核。', en: 'Draft content: not yet reviewed.' },
   spatial: { zh: '空间学习', en: 'Spatial Training' },
   arTutorial: { zh: '空间教程', en: 'AR tutorial' },

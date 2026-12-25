@@ -82,6 +82,7 @@ import {
 } from '../../../core/activities/stroke-master.js';
 import {
   cellOf,
+  missingCell,
   currentRound,
   currentTarget,
   MEMORY_GRID_RULES,
@@ -879,7 +880,7 @@ export class ActivitySystem extends createSystem({
       this.paint(prompt, { kind: 'sequence', items, next: s.phase === 'recall' || s.phase === 'correction' ? s.step : -1 });
       prompt.frameMaterial.color.setHex(s.phase === 'feedback' ? this.frames.ok : this.frames.idle);
       this.show(prompt, true, false);
-    } else if (target && s.phase !== 'study') {
+    } else if (target && s.phase !== 'study' && s.config.activityId === 'memory-chamber') {
       this.paint(prompt, this.picture(contentRegistry.exercise(target)));
       prompt.frameMaterial.color.setHex(s.phase === 'demo' ? this.frames.demo : this.frames.idle);
       this.show(prompt, true, !paused);
@@ -894,6 +895,22 @@ export class ActivitySystem extends createSystem({
       const id = round.cells[i];
       if (id === undefined) {
         this.show(card, false, false);
+        continue;
+      }
+      if (round.choicesFrom !== undefined) {
+        const item = missingCell(s, i, this.peekLeftMs > 0);
+        if (!item || (!item.gap && !item.id)) {
+          this.show(card, false, false);
+          continue;
+        }
+        this.place(card, slots[i], scale);
+        this.paint(card, item.id ? this.picture(contentRegistry.exercise(item.id)) : { kind: 'hanzi', text: '?' });
+        const frame = i === correcting || s.found.includes(i) ? this.frames.ok
+          : s.wrongCell === i ? this.frames.wrong : item.live ? this.frames.demo : this.frames.idle;
+        card.frameMaterial.color.setHex(frame);
+        // The pictures to remember are as bright as the choices; the frames tell them apart.
+        card.faceMaterial.color.setHex(FACE_LIVE);
+        this.show(card, true, item.live);
         continue;
       }
       const found = s.found.includes(i);

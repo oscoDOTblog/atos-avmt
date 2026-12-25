@@ -6,6 +6,7 @@
 // the reference outline, a rejected one is shown in red until the next try.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
 import { contentRegistry, type WritingPlan } from '../../../app/lesson-runs.js';
+import type { ExerciseConcept } from '../../../content/registry.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import {
   currentItem,
@@ -27,7 +28,7 @@ import ActivityFrame from './ActivityFrame.vue';
 import ConceptVisual from './ConceptVisual.vue';
 
 /** `within`: this trace is part of another activity, whose progress it shows (ADR 0022). */
-const props = defineProps<{ plan: WritingPlan; within?: { current: number; total: number } }>();
+const props = defineProps<{ plan: WritingPlan; standalone?: ExerciseConcept; within?: { current: number; total: number } }>();
 const emit = defineEmits<{ finished: [result: ActivityResult | null] }>();
 const { prompts, audio, assetUrl, dataState } = useWeb();
 
@@ -54,7 +55,7 @@ const penOnly = computed(() => dataState.value.settings.web.penPreference === 'p
 const phase = computed(() => state.value?.phase);
 const paused = computed(() => Boolean(state.value?.clock.paused));
 const item = computed(() => (state.value ? currentItem(state.value) : undefined));
-const concept = computed(() => (item.value ? contentRegistry.exercise(item.value.conceptId) : undefined));
+const concept = computed(() => (item.value ? props.standalone ?? contentRegistry.exercise(item.value.conceptId) : undefined));
 const writing = computed(() => (phase.value === 'trace' || phase.value === 'recall') && !paused.value);
 const strokes = computed(() => item.value?.template.strokes ?? []);
 const accepted = computed(() => (phase.value === 'feedback' ? strokes.value.length : (state.value?.accepted ?? 0)));
@@ -218,7 +219,8 @@ onBeforeUnmount(() => {
   >
     <div class="writing" :data-phase="phase" :data-accepted="accepted" :data-concept="item.conceptId" :data-character="item.template.character" data-testid="writing-activity">
       <div class="writing__prompt" data-testid="writing-prompt">
-        <ConceptVisual turnable :concept="concept" />
+        <span v-if="standalone" class="hanzi sample" lang="zh-Hans">{{ concept.hanzi }}</span>
+        <ConceptVisual v-else turnable :concept="concept" />
         <button
           type="button"
           class="prompt__sound writing__sound"
@@ -296,6 +298,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.sample { font-size: 4rem; }
 .writing {
   display: grid;
   gap: 16px;

@@ -359,3 +359,32 @@ test('Day 2 uses all five matching cards; each word loads its own model once (AD
   }
   expect(models.map((url) => new URL(url).pathname)).toEqual(['cat', 'dog', 'tea', 'banana', 'chair'].map((key) => `/assets/models/${key}.glb`));
 });
+
+test('Family pack plays the family first, then the parents, without a Day 15 label', async ({ page }) => {
+  const family = page.getByTestId('lesson-15');
+  await expect(family).toContainText('Family pack');
+  await expect(family).not.toContainText('Day 15');
+  await page.getByTestId('step-family-home').click();
+  for (const word of ['家', '爸爸', '妈妈']) {
+    await expect(page.getByTestId('discovery-hanzi')).toHaveText(word);
+    await expect(page.getByTestId('object-view').locator('canvas')).toHaveAttribute('data-state', /playing|held/);
+    await nextWord(page);
+  }
+  await expect(page.getByTestId('result-learned')).toHaveText('家 爸爸 妈妈');
+});
+
+test('long family previews wrap below the activity label on a phone', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const step = page.getByTestId('step-family-read');
+    await expect(step).toBeVisible();
+    const metrics = await step.evaluate((el) => {
+      const label = el.querySelector('.lesson__label')!.getBoundingClientRect();
+      const preview = el.querySelector('.lesson__preview')!.getBoundingClientRect();
+      return { labelBottom: label.bottom, previewTop: preview.top, fits: el.scrollWidth <= el.clientWidth };
+    });
+    expect(metrics.previewTop).toBeGreaterThanOrEqual(metrics.labelBottom);
+    expect(metrics.fits).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});

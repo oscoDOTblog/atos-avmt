@@ -43,6 +43,34 @@
     "key": "thanks",
     "azimuth": 7
   },
+  "vocab.family": {
+    "key": "family",
+    "azimuth": 0
+  },
+  "vocab.father": {
+    "key": "father",
+    "azimuth": 7
+  },
+  "vocab.mother": {
+    "key": "mother",
+    "azimuth": 7
+  },
+  "vocab.brother": {
+    "key": "brother",
+    "azimuth": 7
+  },
+  "vocab.sister": {
+    "key": "sister",
+    "azimuth": 7
+  },
+  "vocab.little-brother": {
+    "key": "little-brother",
+    "azimuth": 7
+  },
+  "vocab.little-sister": {
+    "key": "little-sister",
+    "azimuth": 7
+  },
   "vocab.me": {
     "key": "me",
     "azimuth": 7

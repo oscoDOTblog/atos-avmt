@@ -17,6 +17,13 @@ The [local showcase](http://127.0.0.1:4180/gallery/AVMT-New-Assets.html) runs
 after the build and server steps below. **Save HTML** on its gallery card
 downloads the complete showcase for offline use.
 
+## Beginner check
+
+Open [the silent classroom scene](http://127.0.0.1:4180/gallery/AVMT-Motion.html?wordless#i-am-a-student)
+after starting the local server below. Ask a beginner what the speaker is saying.
+Record their first answer before selecting **Show words**. Check whether they
+recognize the speaker identifying himself as a student or see only writing.
+
 ## Full collections
 
 Search by Hanzi or English, and by pinyin (with or without tones) in Objects and
@@ -27,7 +34,7 @@ In the full collections, **Copy link** gives the address of one model, such as `
 | [物品 / Objects](art/vocabulary/) | [人物与场景 / Cast & scenes](art/characters/) | [动作 / Motion studies](art/motion/) |
 | --- | --- | --- |
 | [![马 Horse](art/vocabulary/horse/horse.png)](art/vocabulary/horse/) | [![家 Family](art/characters/01-family/01-family.png)](art/characters/01-family/) | [![你好 Hello](art/motion/hello.png)](art/motion/) |
-| 30 models | 64 models | 31 animated clips |
+| 30 models | 72 models | 32 animated clips |
 
 For the [Foundations expansion](docs/art/expansion/README.md), open **Cast & scenes** and choose **Nature and tools**, **People and body** or **Mandarin Market**. In **Motion studies**, search for 我, 你, 走 or 交给 to see a new clip.
 

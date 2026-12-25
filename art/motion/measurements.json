@@ -432,5 +432,19 @@
     "tracks": 2,
     "bytes": 550552,
     "sha256": "bae301516386c7a7b08f868dc8d15d77eaad86ef19aef7c74364b605d88c3227"
+  },
+  "i-am-a-student": {
+    "az": 7,
+    "span": 1.424921634889384,
+    "center": [
+      -0.09023887291550636,
+      0.5985195597082711,
+      0.11841215193271637
+    ],
+    "triangles": 8510,
+    "calls": 9,
+    "tracks": 8,
+    "bytes": 353940,
+    "sha256": "c7a2eaad620ef7c0ac5e11c0ad77ade041a1932a85e64db16e6a855f864b37f6"
   }
 }

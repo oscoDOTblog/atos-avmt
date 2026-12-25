@@ -8,8 +8,8 @@ Working reference of objects and props in AVMT that need or can use 3D models (`
 
 **Status as of 2026-12-24.** All models are AVMT originals ([ADR 0015](adr/0015-original-vocabulary-objects.md)) and still draft until reviewed.
 
-- `[x]` used in lessons: `public/assets/models/<key>.glb` with a matching card (67 models). [Lesson motion](adr/0029-lesson-motion.md) adds 23 demonstrations and one market handoff.
-- `[~]` built as a study in [art/vocabulary](../art/vocabulary/README.md), without a dedicated vocabulary entry (8 models).
+- `[x]` used in lessons: `public/assets/models/<key>.glb` with a matching card (79 models). [Lesson motion](adr/0029-lesson-motion.md) adds 30 demonstrations and one market handoff.
+- `[~]` built for review in [vocabulary studies](../art/vocabulary/README.md) or [activity props](../art/characters/README.md), outside lessons.
 - `[ ]` not built.
 
 ---
@@ -83,9 +83,9 @@ All 29 people, body parts and concrete subjects in sections 3.1 and 3.2 have tur
 - **People (3):** `person` 人, `woman` 女, `child` 子 *(keep silhouettes clearly distinct from one another)*
 - **Body parts (6):** `mouth` 口, `hand` 手, `eye` 目, `ear` 耳, `heart` 心, `foot` 足 *(keep 手 distinct from 又; 足 distinct from 走)*
 
-### 3.3 Still illustrations for answer cards (11 items)
+### 3.3 Illustrated answers and contrasts
 
-Six concepts use animated introductions and illustrated answers. These are 力, 走, 言, 工, 又 and 示. The other five keep illustrated introductions as well. These are 大, 小, 幺, 寸 and 囗.
+Six concepts use animated introductions and illustrated answers. These are 力, 走, 言, 工, 又 and 示. Five other concepts now use [models with rendered cards](../art/characters/README.md#size-shape-and-props) for 大, 小, 幺, 寸 and 囗. The family pack uses the group and six relatives from the same cast.
 
 *(Note: Numbers 一–十 use generated counted dots and should **not** use countable object models like apples to avoid confusion with 苹果; see [ADR 0008 §6](adr/0008-week-1-and-audio-script.md).)*
 
@@ -97,13 +97,13 @@ Six concepts use animated introductions and illustrated answers. These are 力, 
 
 | Status | Prop | Where Used | Milestone | Notes |
 |---|---|---|---|---|
-| [ ] | **Market serving tray** | `mandarin-market` (AR) | M5 | Grab-and-place drop zone where the learner places ordered items. Not needed while things are put in by ray press (ADR 0027). |
+| [~] | [**Market serving tray**](../art/characters/12-tray/) | `mandarin-market` (AR) | M5 | Grab-and-place drop zone where the learner places ordered items. Not needed while things are put in by ray press (ADR 0027). |
 | [x] | **Market basket, stall and vendor** | Mandarin Market | M5 | The web stall uses rendered pictures. Both clients play the basket handoff after a correct order. |
-| [ ] | **House (`房子`)** | `number-rush` Head Count mode | M5 | Simple open-door house that figures/objects enter and exit (`ADR 0010`). |
+| [~] | [**House (`房子`)**](../art/characters/12-house/) | `number-rush` Head Count mode | M5 | Simple open-door house that figures/objects enter and exit (`ADR 0010`). |
 | [ ] | **Counting figure / token** | `number-rush` Head Count mode | M5 | Simple neutral figure (or reuses `person` / animal models) for counting in/out. |
 | [x] | **Greeting demo** | Day 1 你好 | M2 | The hello clip plays first. The vector scene remains available as a fallback. |
 | [ ] | **Tutorial grab props** *(optional replacement)* | AR Controls Tutorial | M1 / polish | Currently use starter procedural `graphite-cube` and `graphite-gem` from [studio.scene-asset.ts](../src/scene-assets/studio.scene-asset.ts); can be swapped for AVMT-themed props (e.g., jade seal / carved wooden block). |
-| [ ] | **Virtual calligraphy brush tip** *(optional)* | `stroke-master` (AR) | M3+ (post-Quest test) | Deferred until Quest testing ([ADR 0011 §14](adr/0011-m3-start-and-stroke-data.md)). |
+| [~] | [**Virtual calligraphy brush tip**](../art/characters/12-brush/) *(optional)* | `stroke-master` (AR) | M3+ (post-Quest test) | Deferred until Quest testing ([ADR 0011 §14](adr/0011-m3-start-and-stroke-data.md)). |
 
 Studies with no word planned in this list: `lantern` 灯笼, `dumpling` 饺子, `noodles` 面条, `peach` 桃子, `bowl` 碗, `chopsticks` 筷子, `teapot` 茶壶.
 

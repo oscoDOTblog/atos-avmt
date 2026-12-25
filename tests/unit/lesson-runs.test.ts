@@ -64,11 +64,9 @@ describe('lesson run planning', () => {
     expect(questions({ localDate: '2026-12-04' })).not.toEqual(questions({}));
   });
 
-  it('plans writing and memory steps (M3) and leaves unbuilt activities unplayable', () => {
+  it('plans writing and memory steps (M3) including the missing picture', () => {
     expect(plan('d1-write').kind).toBe('writing');
     expect(plan('d2-memory').kind).toBe('memory');
-    const found = findStep('lesson.foundations-02', 'd2-memory')!;
-    const unbuilt = { ...found.step, activityId: 'whats-missing' as const };
-    expect(planRun(found.lesson, unbuilt, context())).toEqual({ kind: 'later', milestone: 'M5' });
+    expect(plan('d2-missing')).toMatchObject({ kind: 'memory', config: { activityId: 'whats-missing' } });
   });
 });

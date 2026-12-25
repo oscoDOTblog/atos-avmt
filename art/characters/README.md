@@ -2,7 +2,15 @@
 
 [Review the animated vocabulary studies](../motion/README.md) for the eight actions, greetings, thanks and family introductions.
 
-The 64 studies include the [original cast](../../docs/art/character-sets/README.md) and the [Foundations expansion](../../docs/art/expansion/README.md). Select a thumbnail for its model, full card and measurements. Each card comes from importing the exported GLB into Blender. Selected drafts also appear in lessons.
+The 72 studies include the [original cast](../../docs/art/character-sets/README.md) and the [Foundations expansion](../../docs/art/expansion/README.md). Select a thumbnail for its model, full card and measurements. Each card comes from importing the exported GLB into Blender. Selected drafts also appear in lessons.
+
+## Size, shape and props
+
+| 大 | 小 | 幺 | 寸 | 囗 |
+|---|---|---|---|---|
+| [![Big](11-big/11-big.png)](11-big/) | [![Small](11-small/11-small.png)](11-small/) | [![Tiny](11-tiny/11-tiny.png)](11-tiny/) | [![Inch](11-inch/11-inch.png)](11-inch/) | [![Enclosure](11-enclosure/11-enclosure.png)](11-enclosure/) |
+
+The gold ring identifies which acorn to compare. The [house](12-house/), [tray](12-tray/) and [brush](12-brush/) are gallery studies.
 
 ## Family group
 

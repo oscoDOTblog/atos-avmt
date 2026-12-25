@@ -63,6 +63,11 @@ try {
         if(previous)motion+=state.reduce((a,v,i)=>a+Math.abs(v-previous[i]),0)
         previous=state
         bounds.expandByObject(root,true)
+        if(id==='i-am-a-student'){
+          check(point('Hand').distanceTo(point('Pencil'))<.00025,'pencil grip')
+          if(step===24) check(point('Hand').x<.055, 'indicate self')
+          if(step===96) check(point('Hand').x>.13, 'write across page')
+        }
         if(prop){
           const gripPoint=prop.worldToLocal(point('Hand'))
           gripLocal??=gripPoint.clone()

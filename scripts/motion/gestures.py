@@ -47,6 +47,31 @@ def furnished(action):
             bpy.data.objects.remove(ob,do_unlink=True)
 
 
+def student_intro(_action):
+    # One speaker, one continuous take. Indicate self, nod, then lower the
+    # pencil to the exercise book. Keep the fingers and pencil together.
+    part('Classroom', lambda: furnished('student'))
+    actor = Speaker('happy', mobile=True)
+    pen = part('Pencil', pencil)
+    for f in range(END + 1):
+        reach = ease(f, 0, 10)
+        nod = sin(pi * ease(f, 10, 22))
+        lower_hand = ease(f, 20, 32)
+        write = ease(f, 32, 46)
+        start = Vector((.86, -.43, 1.72))
+        tap = Vector((.092, -.475 + .044 * nod, 1.53))
+        page = Vector((.17 + .238 * write, -.765 - .032 * sin(6 * pi * write), 1.461))
+        wrist = start.lerp(tap, reach).lerp(page, lower_hand)
+        hand = rotation(y=-26 * reach * (1 - lower_hand), z=-67 * lower_hand)
+        actor.at(f, wrist, rotation(14 * nod + 18 * lower_hand, 0, 6 * lower_hand), hand)
+        pose(pen, f, wrist, rotation(y=-28 * reach * (1 - lower_hand)))
+
+
+def pencil():
+    line('Pencil','gold',.033,(.063,.077,.205),(-.036,-.056,-.093))
+    line('Lead','ink',.016,(-.036,-.056,-.093),(-.049,-.077,-.133))
+
+
 def classroom(action):
     teacher=action=='teacher'
     part('Classroom',lambda:furnished(action))
@@ -74,9 +99,6 @@ def classroom(action):
         shoulder=base+Vector((.319,0,1.926))
     else:
         actor=Speaker(mobile=True)
-        def pencil():
-            line('Pencil','gold',.033,(.063,.077,.205),(-.036,-.056,-.093))
-            line('Lead','ink',.016,(-.036,-.056,-.093),(-.049,-.077,-.133))
         pen=part('Pencil',pencil)
     for f in range(END+1):
         if teacher:

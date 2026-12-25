@@ -14,6 +14,18 @@ import sys
 APP = pathlib.Path(__file__).resolve().parents[2]
 DATA = APP / "src/content/data"
 MODELS = {
+    "big": "11-big",
+    "small": "11-small",
+    "tiny": "11-tiny",
+    "inch": "11-inch",
+    "enclosure": "11-enclosure",
+    "family": "01-family",
+    "father": "02-father",
+    "mother": "02-mother",
+    "brother": "02-brother",
+    "sister": "02-sister",
+    "little-brother": "02-little-brother",
+    "little-sister": "02-little-sister",
     "sunset": "08-sunset",
     "dagger-axe": "08-dagger-axe",
     "gold": "08-gold",

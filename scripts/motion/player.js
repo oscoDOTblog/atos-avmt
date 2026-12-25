@@ -12,7 +12,7 @@ const speech=new Audio()
 const kind=document.documentElement.dataset.kind
 const motion=kind==='motion'
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,30)
-let current=0,token=0,hide=false,speed=1,seconds=0,running=false,muted=false
+let current=0,token=0,hide=new URLSearchParams(location.search).has('wordless'),speed=1,seconds=0,running=false,muted=false
 let renderer,controls,model,mixer,action,last,raf
 still.checked=matchMedia('(prefers-reduced-motion: reduce)').matches
 let grid
