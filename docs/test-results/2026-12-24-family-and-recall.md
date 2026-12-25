@@ -11,4 +11,5 @@
 
 - Fixed: a wrong or skipped answer ended with the check mark, the chime and a second Next; the pictures could not be turned in 2D; the same picture could go missing more than once in a run; the right choice was faded after a mistake.
 - `npm run check` and the memory browser tests passed. Looked at in Chromium at tablet and phone sizes: dragging turns an object without choosing it.
+- Fixed in AR: the pictures to remember were dimmer than the choices.
 - IWER (Quest 3 profile, right controller), Day 2: one right and two wrong answers to the result, with one Next after each. Not run in AR: peek, skip, the left controller and hands. No physical device.

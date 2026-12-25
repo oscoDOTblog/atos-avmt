@@ -908,7 +908,8 @@ export class ActivitySystem extends createSystem({
         const frame = i === correcting || s.found.includes(i) ? this.frames.ok
           : s.wrongCell === i ? this.frames.wrong : item.live ? this.frames.demo : this.frames.idle;
         card.frameMaterial.color.setHex(frame);
-        card.faceMaterial.color.setHex(item.choice ? FACE_LIVE : FACE_DIM);
+        // The pictures to remember are as bright as the choices; the frames tell them apart.
+        card.faceMaterial.color.setHex(FACE_LIVE);
         this.show(card, true, item.live);
         continue;
       }
