@@ -13,6 +13,7 @@ import {
   type SharedSettings,
   type WebSettings,
 } from '../../../shared/storage/settings.js';
+import BackupControls from '../components/BackupControls.vue';
 import { useWeb } from '../context.js';
 import { prefersReducedMotion } from '../../../shared/ui/reduced-motion.js';
 import { APPEARANCE_OPTIONS, COLOR_SCHEME_OPTIONS } from '../../../shared/ui/schemes.js';
@@ -262,6 +263,7 @@ const storageLabel = computed(() => {
     <section class="card" aria-labelledby="storage-title">
       <h2 id="storage-title"><span class="zh">本地存储</span> / Local storage</h2>
       <p data-testid="storage-status">{{ storageLabel }}</p>
+      <BackupControls />
       <dl v-if="dataState.profile" class="facts">
         <dt>档案 / Profile</dt>
         <dd data-testid="profile-id">{{ dataState.profile.id.slice(0, 8) }}</dd>

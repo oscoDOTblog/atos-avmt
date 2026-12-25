@@ -1,0 +1,19 @@
+# ADR 0031 — Daily review suggestions and local backups
+
+Proposed 2026-12-24 for the first progress and recovery features after the family pack.
+
+## Daily review
+
+In 2D, Foundations offers up to three completed activities. The seed combines the local date, profile, mode and suggestion version. Each activity type appears once at most. Only offer a step whose target skills have been introduced. Check the actual lesson plan too, in case a contrast or tone example still needs an introduction. Replaying a suggestion follows normal lesson rules. It cannot award another completion for the same step.
+
+Progress counts distinct vocabulary words introduced, including early introductions. This count does not imply independent recall. The app still needs persisted answer history before it can prioritize mistakes or award retention stages. These suggestions do not complete a scheduled workout.
+
+## Backup and restore
+
+In 2D, go to **Settings → Local storage → Save backup**. Keep the JSON file private. It includes the local profile ID, device preferences, both tutorial states and each lesson checkpoint. The app sends none of these records over the network. Models, speech and other cached files stay outside the backup.
+
+To restore, save a current copy first. Select **Restore backup**, choose a compatible file, review its date and step count, then cancel or choose **Replace and reload**. Replacement includes the settings on this device. Keep one app tab open during restore. Both clients read the restored state on reload.
+
+The importer accepts the current format, IndexedDB schema 3 and matching lesson IDs and versions. It validates the complete snapshot before preview and again before replacement. A single IndexedDB transaction writes all known keys, including empty checkpoints. It never clears the database first. A failed transaction leaves existing records intact.
+
+Separate sessions, attempts and mastery stores do not exist in schema 3. Adding one requires a new backup compatibility decision. Event-based merging, automatic synchronization and cross-version migration remain outside this change.

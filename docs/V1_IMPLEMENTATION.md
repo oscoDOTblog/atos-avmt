@@ -169,7 +169,7 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 - [ ] Implement versioned mastery transitions and interval scheduler, injected clock and seeded generator.
 - [ ] Persist unique attempts/checkpoints and materialized progress; test idempotency and migrations.
 - [ ] Quick/full workouts with eligibility, reallocation, variety and pause/resume.
-- [ ] Progress screen, per-mode/input records, manual backup/restore, daily consistency.
+- [ ] Progress screen, per-mode/input records, manual backup/restore, daily consistency. *([Daily review suggestions and current-schema backups](adr/0031-daily-suggestions-and-backups.md) in 2D. Progress counts introduced words. Attempt history and consistency remain open.)*
 - [x] Open lesson order ([ADR 0019](adr/0019-textbook-alignment.md), [ADR 0020](adr/0020-open-lesson-order.md)): Home resumes the lesson the learner used last, not the earliest unfinished one; questions treat a word as known only if this learner has met it, instead of assuming every earlier day was done; Progress lists every lesson with its saved state (AR: those started). *(2026-12-22, both clients; [evidence](test-results/2026-12-22-m4-open-lessons.md), IWER only; Quest not run)*
 - [ ] Daily routine ([ADR 0010](adr/0010-brain-training-activities.md)): completion stamp calendar, activities unlocking when their content is eligible, per-activity personal-best history, suggested activities for the day.
 

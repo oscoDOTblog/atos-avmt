@@ -7,7 +7,7 @@ import { InvalidRecordError, isIsoDate, isRecord } from './records.js';
 export { InvalidRecordError } from './records.js';
 
 export const PROFILE_SCHEMA_VERSION = 1;
-const PROFILE_KEY = 'local-player';
+export const PROFILE_KEY = 'local-player';
 
 export interface Profile {
   id: string;
