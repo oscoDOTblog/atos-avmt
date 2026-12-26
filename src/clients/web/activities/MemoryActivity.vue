@@ -312,14 +312,14 @@ const live = computed(() => !paused.value && phase.value === 'recall');
         <template v-for="(item, index) in board" :key="`${state.round}-${index}`">
           <button
             v-if="item?.choice && item.id" type="button" class="option memory__cell cell--up"
-            :class="{ 'option--correct': phase === 'correction' && item.id === target, 'option--wrong': state.wrongCell === index }"
+            :class="{ 'option--correct': state.found.includes(index) || (phase === 'correction' && item.id === target), 'option--wrong': state.wrongCell === index }"
             :data-concept="item.id" data-testid="missing-option" :aria-label="`选择 ${index - (round.choicesFrom ?? 0) + 1}`"
-            :disabled="!item.live" @click="pick(index, $event)">
-            <ConceptVisual :concept="concept(item.id)" />
+            :aria-disabled="!item.live || undefined" @click="pick(index, $event)">
+            <ConceptVisual turnable :concept="concept(item.id)" />
             <span v-if="state.wrongCell === index" class="option__mark option__mark--no"><ActIcon name="cross" /></span>
           </button>
           <div v-else class="missing-picture" :class="{ gap: item?.gap }" :data-concept="item?.id ?? undefined" data-testid="missing-study">
-            <ConceptVisual v-if="item?.id" :concept="concept(item.id)" />
+            <ConceptVisual v-if="item?.id" turnable :concept="concept(item.id)" />
             <span v-if="item?.gap">?</span>
           </div>
         </template>

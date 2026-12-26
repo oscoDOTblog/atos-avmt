@@ -203,6 +203,33 @@ describe("What's Missing", () => {
       expect(solveRound(hinted).evidence).toMatchObject([{ conceptId: round.targets[0], skill: 'visual-recall', correct: true, assisted: true }]);
     }
   });
+  const recallFrom = (seed = 1) => {
+    const started = startMemoryGrid({ ...base, seed }, pictures, at());
+    if (!started.ok) throw new Error(started.reason);
+    return act(started.state, { type: 'hide' });
+  };
+  it('goes straight on after a wrong or skipped answer, and stops for a right one', () => {
+    let s = recallFrom();
+    const wrong = currentRound(s).cells.findIndex((id, i) => i >= currentRound(s).choicesFrom! && id !== currentTarget(s));
+    s = act(s, { type: 'select', cell: wrong, inputKind: 'mouse' });
+    expect(s.phase).toBe('correction');
+    s = act(s, { type: 'continue' });
+    expect(s).toMatchObject({ phase: 'study', round: 1, wrongCell: null, found: [] });
+    s = act(act(s, { type: 'hide' }), { type: 'skip' });
+    expect(s).toMatchObject({ phase: 'study', round: 2 });
+    s = solveRound(act(s, { type: 'hide' }));
+    expect(s.phase).toBe('feedback');
+    s = act(s, { type: 'continue' });
+    expect(s.result).toMatchObject({ status: 'completed', score: { correct: 1, answered: 2 } });
+    expect(s.result!.skippedQuestionIds).toHaveLength(1);
+  });
+  it('never hides the same item twice in a run, even from the five of Day 2', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const made = generateMemoryRounds({ ...base, seed, conceptIds: ids.slice(0, 5) }, pictures);
+      if (!made.ok) throw new Error(made.reason);
+      expect(new Set(made.rounds.map((r) => r.targets[0])).size).toBe(3);
+    }
+  });
   it('requires two distinct distractors outside the study set', () => {
     expect(generateMemoryRounds(base, pictures.slice(0, 4)).ok).toBe(false);
   });
