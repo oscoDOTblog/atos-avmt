@@ -217,6 +217,8 @@ const onVisibility = () => {
 };
 document.addEventListener('visibilitychange', onVisibility);
 onBeforeUnmount(() => {
+  // Leaving the screen mid-run keeps the answers given so far (ADR 0032).
+  if (state.value && state.value.phase !== 'complete') dispatch({ type: 'cancel', atMs: now() });
   document.removeEventListener('visibilitychange', onVisibility);
   stopAll();
 });

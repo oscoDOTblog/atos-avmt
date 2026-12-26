@@ -46,7 +46,7 @@ const RESETS: readonly Reset[] = [
   {
     id: 'progress',
     label: '重置学习进度 / Reset learning progress',
-    about: '清除所有课程的学习记录，不能恢复。设置和教程状态会保留。 / Clear your progress in every lesson. This cannot be undone. Settings and tutorial status are kept.',
+    about: '清除所有课程的学习记录和回答，不能恢复。设置和教程状态会保留。 / Clear your progress and answers in every lesson. This cannot be undone. Settings and tutorial status are kept.',
     question: '清除所有学习进度？ / Clear all learning progress?',
     run: () => data.resetProgress(),
   },

@@ -1281,6 +1281,12 @@ input[type='range'] {
   font-size: 1.6rem;
 }
 
+/* Missed words on a suggestion of Today's review. */
+.review-words {
+  display: block;
+  color: var(--muted);
+}
+
 /* The Color Conflict question: a grey sheet in every theme (shared/ui/color-word.ts). */
 .color-prompt {
   width: min(300px, 78vw);

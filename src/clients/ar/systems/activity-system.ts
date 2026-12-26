@@ -96,7 +96,6 @@ import { currentOrder, orderUnits, reduceMarket, startMarket, type MarketAction,
 import type { InputKind } from '../../../core/learning.js';
 import { isCharacterStrokes, type CharacterStrokes } from '../../../core/writing/evaluate.js';
 import type { StrokePoint } from '../../../core/writing/stroke.js';
-import { stepKey } from '../../../core/curriculum/introductions.js';
 import {
   type CardArt,
   type PictureArt,
@@ -202,9 +201,6 @@ const DEMO_STEP_SECONDS = 0.9;
 /** The finished character stays on screen briefly after the animation. */
 const ANIMATION_HOLD_SECONDS = 0.4;
 
-/** Starts per step in this page session (seeds; progress storage is M4). */
-const attempts = new Map<string, number>();
-
 interface Card {
   entity: Entity;
   frame: Mesh;
@@ -291,6 +287,8 @@ export class ActivitySystem extends createSystem({
   private waiting: DiscoveryRun | null = null;
   /** While unmet words are introduced: the step and its own run, which follows (ADR 0020). */
   private following: { lesson: Lesson; step: LessonStep; planned: PlannedRun } | null = null;
+  /** The step being played and the date it was started, until its answers are saved. */
+  private started: { stepId: string; date: string } | null = null;
   private promptToken = 0;
   private promptMissing = false;
   /** Discovery pinyin for the current item (free: discovery is not scored). */
@@ -415,24 +413,24 @@ export class ActivitySystem extends createSystem({
     const found = findStep(lessonId, stepId);
     const context = this.context;
     if (!found || !context) return false;
-    const key = stepKey(lessonId, stepId);
-    const attempt = attempts.get(key) ?? 0;
+    const date = localDate(new Date());
+    const attempt = context.beginRun(stepId, date);
     const { introduction, run: planned } = planStep(
       found.lesson,
       found.step,
-      { profileId: context.profileId(), localDate: localDate(new Date()), attempt, mode: 'ar' },
+      { profileId: context.profileId(), localDate: date, attempt, mode: 'ar' },
       metConcepts((id) => context.lessonProgress(id)),
     );
     // Checked before the introduction, so it never leads to a step that cannot run.
     const run = this.createRun(planned);
     if (!run) return false;
-    attempts.set(key, attempt + 1);
     if (introduction) {
       this.beginRun({ kind: 'discovery', state: startDiscovery(introduction, performance.now()) }, 'object-discovery');
       this.following = { ...found, planned };
     } else {
       this.beginRun(run, found.step.activityId);
     }
+    this.started = { stepId, date };
     return true;
   }
 
@@ -1392,7 +1390,15 @@ export class ActivitySystem extends createSystem({
     this.emit();
   }
 
+  /** Saves the answers of the step's own run, once; an introduction asks nothing. */
+  private saveAnswers(result: ActivityResult | undefined): void {
+    if (!result || !this.started || this.run?.kind === 'discovery' || this.waiting) return;
+    this.context?.recordRun(this.started.stepId, this.started.date, result);
+    this.started = null;
+  }
+
   private finish(result: ActivityResult | undefined): void {
+    this.saveAnswers(result);
     this.stopPrompt();
     this.cancelStroke();
     this.result = result ?? null;
@@ -1410,6 +1416,8 @@ export class ActivitySystem extends createSystem({
       else if (this.run?.kind === 'writing' && this.run.state) this.run.state = reduceStrokeMaster(this.run.state, { type: 'cancel', atMs });
       else if (this.run?.kind === 'memory') this.run.state = reduceMemoryGrid(this.run.state, { type: 'cancel', atMs });
       else if (this.run?.kind === 'market') this.run.state = reduceMarket(this.run.state, { type: 'cancel', atMs });
+      // Leaving mid-run keeps the answers given so far.
+      this.saveAnswers(this.run?.state?.result);
     }
     this.cancelStroke();
     this.rejectedCount = 0;

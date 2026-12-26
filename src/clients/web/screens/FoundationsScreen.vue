@@ -14,11 +14,11 @@ import {
   isPlayable,
   localDate,
   metConcepts,
+  focusPlan,
   planStep,
   type PlannedRun,
 } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
-import { stepKey } from '../../../core/curriculum/introductions.js';
 import {
   completedSteps,
   emptyLessonProgress,
@@ -33,10 +33,10 @@ import MarketActivity from '../activities/MarketActivity.vue';
 import MemoryActivity from '../activities/MemoryActivity.vue';
 import SelectionActivity from '../activities/SelectionActivity.vue';
 import WritingActivity from '../activities/WritingActivity.vue';
-import { recordResult, recordStart } from '../activities/session-log.js';
 import Bi from '../components/Bi.vue';
 import { useWeb } from '../context.js';
 import { bi, COPY, LESSON_ACTION, lessonComplete, lessonTitle, stepPreview as preview } from '../../../app/screen-copy.js';
+import { skillsToReview } from '../../../core/curriculum/history.js';
 import { practicePicks } from '../../../app/practice-picks.js';
 import { lessonRequest } from './lesson-intent.js';
 
@@ -48,7 +48,10 @@ interface Active {
   run: PlannedRun;
   /** While unmet words are introduced: the step's own run, which follows. */
   then: PlannedRun | null;
-  key: string;
+  /** Local date the run was started on. */
+  date: string;
+  /** Words to review that the run asks first. */
+  focus: readonly string[];
   /** In a lesson run: the steps still to play after this one. */
   queue: string[] | null;
 }
@@ -84,22 +87,21 @@ function nextStep(): void {
   if (current && step) start(current.lesson, step, rest);
 }
 
-function start(lesson: Lesson, step: LessonStep, queue: string[] | null = null): void {
-  const key = stepKey(lesson.id, step.id);
-  const attempt = recordStart(key);
+function start(lesson: Lesson, step: LessonStep, queue: string[] | null = null, focus: readonly string[] = []): void {
+  const date = localDate(new Date());
   const context = {
     profileId: dataState.value.profile?.id ?? 'temporary',
-    localDate: localDate(new Date()),
-    attempt,
+    localDate: date,
+    attempt: data.beginRun(step.id, date),
     mode: '2d',
   } as const;
-  const { introduction, run } = planStep(lesson, step, context, metConcepts((id) => dataState.value.lessons[id]));
+  const { introduction, run } = focusPlan(planStep(lesson, step, context, metConcepts((id) => dataState.value.lessons[id])), focus);
   result.value = null;
   lessonFinished.value = false;
   runNumber.value++;
   active.value = introduction
-    ? { lesson, step, run: { kind: 'discovery', config: introduction }, then: run, key, queue }
-    : { lesson, step, run, then: null, key, queue };
+    ? { lesson, step, run: { kind: 'discovery', config: introduction }, then: run, date, focus, queue }
+    : { lesson, step, run, then: null, date, focus, queue };
   void focusHeading();
 }
 
@@ -114,7 +116,8 @@ function finished(outcome: ActivityResult | null): void {
     void focusHeading();
     return;
   }
-  if (outcome) recordResult(current.key, outcome);
+  // An introduction asks nothing; leaving mid-run keeps the answers so far (ADR 0032).
+  if (outcome && !current.then) void data.recordRun(current.step.id, current.date, outcome);
   if (outcome?.status === 'completed') {
     const before = statusOf(current.lesson);
     // Updates the checkpoint at once; the save itself finishes in the background.
@@ -142,7 +145,13 @@ onMounted(() => {
 
 const picks = computed(() => practicePicks(dataState.value.lessons, {
   profileId: dataState.value.profile?.id ?? 'temporary', localDate: localDate(new Date()), mode: '2d',
-}));
+}, skillsToReview(dataState.value.history)));
+/** The first few missed words of a suggestion. */
+const MAX_SHOWN = 6;
+const words = (concepts: readonly string[]) => {
+  const ids = [...new Set(concepts)];
+  return ids.slice(0, MAX_SHOWN).map((id) => contentRegistry.exercise(id).hanzi).join('、') + (ids.length > MAX_SHOWN ? '…' : '');
+};
 
 const independent = computed(() => result.value?.score);
 const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
@@ -166,10 +175,11 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
         <h2>今日复习 / Today's review</h2>
         <div class="row">
           <button
-            v-for="{ lesson, step } in picks" :key="step.id" type="button" :data-step="step.id"
-            @click="start(lesson, step)"
+            v-for="{ lesson, step, focus } in picks" :key="step.id" type="button" :data-step="step.id"
+            @click="start(lesson, step, null, focus)"
           >
             {{ bi(ACTIVITY_LABELS[step.activityId]) }} · {{ bi(lessonTitle(lesson)) }}
+            <span v-if="focus.length" class="review-words" lang="zh-Hans" data-testid="pick-words">{{ words(focus) }}</span>
           </button>
         </div>
       </section>
@@ -237,7 +247,7 @@ const hasNext = computed(() => (active.value?.queue?.length ?? 0) > 0);
           <button v-if="hasNext" type="button" class="primary" data-testid="result-next" @click="nextStep">
             <ActIcon name="next" /> {{ bi(COPY.nextStep) }}
           </button>
-          <button type="button" :class="{ primary: !hasNext }" data-testid="result-again" @click="start(active.lesson, active.step, active.queue)">
+          <button type="button" :class="{ primary: !hasNext }" data-testid="result-again" @click="start(active.lesson, active.step, active.queue, active.focus)">
             <ActIcon name="again" /> {{ bi(COPY.playAgain) }}
           </button>
           <button type="button" data-testid="result-back" @click="back">{{ bi(COPY.backToLessons) }}</button>
