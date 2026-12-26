@@ -6,12 +6,13 @@ you can also replay, slow down and scrub each action or inspect its final pose.
 
 ## 新增素材 / New assets
 
-Choose **Home → 3D Gallery → New assets** for the 18 models and 13 animations
-from the [Foundations expansion](docs/art/expansion/README.md). These 31
-items also appear in the full collections below. Use **Explore collection**
-for the market, people and gestures, or nature and tools. Search in English,
-Hanzi or pinyin, switch between grid and list views, or bookmark an item
-under **Saved**. Bookmarks stay in this browser when storage is available.
+Choose **Home → 3D Gallery → New assets** for 24 models and 13 animations:
+the six [first phrases](art/characters/README.md#phrases) and the
+[Foundations expansion](docs/art/expansion/README.md). These 37 items also
+appear in the full collections below. Use **Explore collection** for the
+market, first phrases, people and gestures, or nature and tools. Search in
+English, Hanzi or pinyin, switch between grid and list views, or bookmark an
+item under **Saved**. Bookmarks stay in this browser when storage is available.
 
 The [local showcase](http://127.0.0.1:4180/gallery/AVMT-New-Assets.html) runs
 after the build and server steps below. **Save HTML** on its gallery card
