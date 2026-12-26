@@ -117,6 +117,7 @@ tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
 2026-12-24 Tone Master (ADR 0025): docs/test-results/2026-12-24-tone-master.md; IWER only.
 2026-12-24 Mandarin Market (ADR 0027): docs/test-results/2026-12-24-mandarin-market.md; IWER only, order clips missing.
 2026-12-24 Color Conflict (ADR 0028): docs/test-results/2026-12-24-color-conflict.md; IWER only.
+2026-12-26 Saved answers (ADR 0032): database schema 4, backup format 2; docs/test-results/2026-12-26-saved-answers.md.
 
 ## Next actions
 

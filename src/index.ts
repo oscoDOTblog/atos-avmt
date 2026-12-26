@@ -43,6 +43,8 @@ const arContext: ArClientContext = {
   lessonProgress: (lessonId) => data.lessonProgress(lessonId),
   completeStep: (lesson, stepId, introduced) => void data.completeStep(lesson, stepId, introduced),
   recordIntroduced: (lessonId, introduced) => void data.recordIntroduced(lessonId, introduced),
+  beginRun: (stepId, date) => data.beginRun(stepId, date),
+  recordRun: (stepId, date, result) => void data.recordRun(stepId, date, result),
   assetUrl,
   debug,
 };

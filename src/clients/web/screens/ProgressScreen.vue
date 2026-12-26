@@ -3,6 +3,7 @@
 // invented scores; completed steps are not mastery (M4).
 import { computed } from 'vue';
 import { contentRegistry, metConcepts } from '../../../app/lesson-runs.js';
+import { answerTotals, skillsToReview } from '../../../core/curriculum/history.js';
 import { conceptSkillKey } from '../../../core/learning.js';
 import { bi, COPY, lessonSummaries, lessonTitle, startedLessons, TUTORIAL_STATUS } from '../../../app/screen-copy.js';
 import { useWeb } from '../context.js';
@@ -16,6 +17,12 @@ const introduced = computed(() => {
   const met = metConcepts((id) => dataState.value.lessons[id]);
   return [...contentRegistry.vocabulary.values()].filter((word) =>
     word.skills.some((skill) => met.has(conceptSkillKey({ conceptId: word.id, skill })))).length;
+});
+const totals = computed(() => answerTotals(dataState.value.history));
+/** Each word or character once, whichever skill was missed; content that was removed is left out. */
+const review = computed(() => {
+  const ids = [...new Set(skillsToReview(dataState.value.history).map((ref) => ref.conceptId))];
+  return ids.filter((id) => contentRegistry.vocabulary.has(id)).map((id) => contentRegistry.exercise(id).hanzi);
 });
 const created = computed(() => {
   const iso = dataState.value.profile?.createdAt;
@@ -41,6 +48,21 @@ const created = computed(() => {
           <dd :data-testid="`progress-lesson-${entry.lesson.day}`" :data-status="entry.status">
             {{ entry.done }} / {{ entry.total }} · {{ bi(TUTORIAL_STATUS[entry.status]) }}
           </dd>
+        </template>
+      </dl>
+    </div>
+    <div v-if="totals.answered" class="card" data-testid="answer-history">
+      <h2><span class="zh">练习记录</span> / Practice so far</h2>
+      <dl class="facts">
+        <dt>练习天数 / Days practised</dt>
+        <dd data-testid="history-days">{{ totals.days }}</dd>
+        <dt>回答 / Answers</dt>
+        <dd data-testid="history-answered">{{ totals.answered }}</dd>
+        <dt>独立答对 / Correct without help</dt>
+        <dd data-testid="history-correct">{{ totals.correct }}</dd>
+        <template v-if="review.length">
+          <dt>要复习 / To review</dt>
+          <dd data-testid="history-review" lang="zh-Hans">{{ review.join('、') }}</dd>
         </template>
       </dl>
     </div>

@@ -186,24 +186,23 @@ Implementation: resample polylines by arc length (e.g. 32 points), compare to th
 
 ### 4.1 Storage
 
-Database `avmt-local`, schema version 3, versioned migrations. `attempts`, `skillProgress`, `sessions` and `packIndex` are planned (M4 and M5); the others exist. Use an IndexedDB repository with in-memory test adapter. Keep settings, content progress and per-mode onboarding separate. Store versioned practice evidence events; use globally unique IDs generated once per commit to support idempotent saves and future cross-device merging. No account, name, room data or raw microphone input required.
+Database `avmt-local`, schema version 4, versioned migrations. `skillProgress` and `packIndex` are planned (M4 and M5); the others exist. Use an IndexedDB repository with in-memory test adapter. Keep settings, content progress and per-mode onboarding separate. Store versioned practice evidence events; use globally unique IDs generated once per commit to support idempotent saves and future cross-device merging. No account, name, room data or raw microphone input required.
 
 | Store | Key | Data |
 |---|---|---|
 | `profile` | local-player | profile UUID, created/updated time, schema version |
 | `settings` | scope | shared audio/accessibility; 2D pen preference; AR height/scale/hand preference |
 | `onboarding` | mode | not-started/in-progress/skipped/completed, current step |
-| `attempts` | eventId | completed trial evidence, run ID, sequence, timestamp, mode/input, protocol version |
 | `skillProgress` | conceptId + skill | materialized mastery and due date |
 | `lessonProgress` | lessonId | completed steps, completion, last change, words introduced early ([ADR 0020](adr/0020-open-lesson-order.md)) |
-| `sessions` | runId | seed, purpose, content version, checkpoint, status, result, local date |
+| `sessions` | runId | one run with all its answers: step, activity version, mode, purpose, status, score, local date, finish time ([ADR 0032](adr/0032-saved-answers.md)) |
 | `packIndex` | packId + version | downloaded state, manifest/hash, bytes, modes |
 
-Save after meaningful state changes, not browser-close. Commit each completed trial's unique evidence, resulting skill state and session checkpoint in one transaction. Replaying a committed event must be a no-op. Save settings with short debounce and flush on route/session exit. Distinguish active vs completed vs abandoned sessions; reload at completed-question boundary, never duplicate a result. Do not persist transient controller poses, physical desk transforms, raw stroke paths or XR camera images. Handle unavailable DB with explicit temporary-session warning; never imply fallback data is saved. Validate stored fields and ranges; on incompatible schema preserve original data/export where possible instead of destructive reset. Settings resets settings, learning progress, or everything (factory reset: progress, settings, tutorial status and profile), each after a confirmation. The resets are in the 2D Settings screen and also apply to AR.
+Save after meaningful state changes, not browser-close. Commit a run and its answers in one record, when the run ends or the learner leaves it. Replaying a committed event must be a no-op. Save settings with short debounce and flush on route/session exit. Distinguish active vs completed vs abandoned sessions; reload at completed-question boundary, never duplicate a result. Do not persist transient controller poses, physical desk transforms, raw stroke paths or XR camera images. Handle unavailable DB with explicit temporary-session warning; never imply fallback data is saved. Validate stored fields and ranges; on incompatible schema preserve original data/export where possible instead of destructive reset. Settings resets settings, learning progress, or everything (factory reset: progress, settings, tutorial status and profile), each after a confirmation. The resets are in the 2D Settings screen and also apply to AR.
 
 Backup/import: export validated JSON with schema/content versions, profile, settings, lessons, sessions and attempts. V1 import supports same compatible version; preview counts and confirmation, offer merge by event ID or explicit replacement with backup recommendation. Rebuild skill state from unique ordered evidence; reject invalid references or retain known-version archived results separately; do not overwrite local device-specific preferences during merge unless chosen. This is manual transfer, not automatic sync. Future cloud is out of scope.
 
-The [schema 3 backup](adr/0031-daily-suggestions-and-backups.md) supports explicit replacement of the current profile, preferences, onboarding and lesson checkpoints. Restore accepts backups of the same or an older course and uses a single transaction. Future session and evidence stores will require a backup format update.
+The [backup](adr/0031-daily-suggestions-and-backups.md) supports explicit replacement of the current profile, preferences, onboarding, lesson checkpoints and, since format 2, answers ([ADR 0032](adr/0032-saved-answers.md)). Restore accepts backups of the same or an older course and uses a single transaction. A new store requires a backup format update.
 
 ### 4.2 PWA/offline behavior
 

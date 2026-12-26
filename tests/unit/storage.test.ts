@@ -62,7 +62,7 @@ function seedV1(factory: IDBFactory): Promise<void> {
 describe('local store', () => {
   it('uses the documented database name and schema version', () => {
     expect(DB_NAME).toBe('avmt-local');
-    expect(DB_VERSION).toBe(3);
+    expect(DB_VERSION).toBe(4);
   });
 
   it('persists profile, settings and onboarding across reopen (IndexedDB)', async () => {

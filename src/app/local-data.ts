@@ -7,7 +7,10 @@
 // onboarding changes and lesson checkpoints (ADR 0013) are written immediately. A store that held an invalid
 // record is never written to until the user explicitly resets it.
 
-import { backupWrites, readBackup } from './backup.js';
+import { BACKUP_REPLACES, backupWrites, readBackup } from './backup.js';
+import { runPrefix } from './lesson-runs.js';
+import type { ActivityResult } from '../core/activities/contract.js';
+import { type SavedRun, savedRun } from '../core/curriculum/history.js';
 import {
   addIntroduced,
   completeStep as completeLessonStep,
@@ -15,6 +18,7 @@ import {
   type LessonProgress,
   type LessonSteps,
 } from '../core/curriculum/lesson-progress.js';
+import { historyWrites, loadHistory } from '../shared/storage/history.js';
 import { loadLessonProgress, saveLessonProgress } from '../shared/storage/lesson-progress.js';
 import { type LocalStore, STORE_NAMES, type StoreName } from '../shared/storage/local-store.js';
 import {
@@ -44,6 +48,8 @@ export interface LocalDataState {
   onboarding: OnboardingState;
   /** Checkpoint per Foundations lesson, keyed by lesson ID. */
   lessons: Readonly<Record<string, LessonProgress>>;
+  /** Every saved run with its answers (ADR 0032). */
+  history: readonly SavedRun[];
   /** Stores whose stored record was invalid; left untouched and not written. */
   invalid: StoreName[];
   /** The last write failed; changes are kept in memory until a retry. */
@@ -70,6 +76,7 @@ export class LocalData {
     settings: defaultSettings(),
     onboarding: { '2d': { ...NOT_STARTED }, ar: { ...NOT_STARTED } },
     lessons: {},
+    history: [],
     invalid: [],
     saveFailed: false,
     dirty: false,
@@ -77,6 +84,8 @@ export class LocalData {
   private store: LocalStore | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private pending: Promise<boolean> | null = null;
+  /** Next attempt per step and date; both clients count here. */
+  private readonly attempts = new Map<string, number>();
   private readonly listeners = new Set<Listener>();
 
   constructor(private readonly deps: LocalDataDeps) {}
@@ -122,11 +131,13 @@ export class LocalData {
       };
       const onboarding = await guard('onboarding', () => loadOnboarding(store), this.state.onboarding);
       const lessons = await guard('lessonProgress', () => loadLessonProgress(store, this.deps.lessonIds ?? []), {});
+      const history = await guard('sessions', () => loadHistory(store), []);
       this.set({
         profile,
         settings,
         onboarding,
         lessons,
+        history,
         invalid,
         status: invalid.length > 0 ? 'invalid' : store.persistent ? 'saved' : 'temporary',
       });
@@ -209,6 +220,36 @@ export class LocalData {
     return this.saveLesson(addIntroduced(this.lessonProgress(lessonId), introduced, this.deps.now().toISOString()));
   }
 
+  /**
+   * Counts a new attempt at a step and returns its number: one past every
+   * attempt started on this page or saved before, so no two runs share an ID.
+   */
+  beginRun(stepId: string, date: string): number {
+    const prefix = runPrefix(this.state.profile?.id ?? 'temporary', stepId, date);
+    const saved = this.state.history.filter((run) => run.runId.startsWith(prefix)).map((run) => Number(run.runId.slice(prefix.length)) + 1).filter(Number.isInteger);
+    const attempt = Math.max(this.attempts.get(prefix) ?? 0, 0, ...saved);
+    this.attempts.set(prefix, attempt + 1);
+    return attempt;
+  }
+
+  /** Saves the answers of a finished or abandoned run, once (ADR 0032). */
+  async recordRun(stepId: string, date: string, result: ActivityResult): Promise<boolean> {
+    const run = savedRun(result, { stepId, localDate: date, finishedAt: this.deps.now().toISOString() });
+    if (!run || this.state.history.some(({ runId }) => runId === run.runId)) return true;
+    this.set({ history: [...this.state.history, run] });
+    const store = this.writableStore('sessions');
+    if (!store) return false;
+    try {
+      await store.putMany(historyWrites([run]));
+      this.set({ saveFailed: false });
+      return true;
+    } catch (error) {
+      console.error('[AVMT] answers save failed', error);
+      this.set({ saveFailed: true });
+      return false;
+    }
+  }
+
   private async saveLesson(after: LessonProgress): Promise<boolean> {
     if (after === this.lessonProgress(after.lessonId)) return true;
     this.set({ lessons: { ...this.state.lessons, [after.lessonId]: after } });
@@ -247,18 +288,19 @@ export class LocalData {
   }
 
   /**
-   * Explicit, user-confirmed reset of all learning progress. Settings and
-   * tutorial status stay. Also the recovery path for an invalid lesson record.
+   * Explicit, user-confirmed reset of all learning progress: checkpoints and
+   * answers. Settings and tutorial status stay. Also the recovery path for an
+   * invalid lesson or answer record.
    */
   async resetProgress(): Promise<boolean> {
     if (!this.store) return false;
     try {
-      await this.store.clear(['lessonProgress']);
+      await this.store.clear(['lessonProgress', 'sessions']);
     } catch (error) {
       console.error('[AVMT] progress reset failed', error);
       return false;
     }
-    this.set({ lessons: {}, ...this.recovered(['lessonProgress']) });
+    this.set({ lessons: {}, history: [], ...this.recovered(['lessonProgress', 'sessions']) });
     return true;
   }
 
@@ -281,6 +323,7 @@ export class LocalData {
         settings: defaultSettings(),
         onboarding: { '2d': { ...NOT_STARTED }, ar: { ...NOT_STARTED } },
         lessons: {},
+        history: [],
         dirty: false,
         saveFailed: false,
         ...this.recovered(STORE_NAMES),
@@ -299,7 +342,7 @@ export class LocalData {
     try {
       const { data } = readBackup(text);
       if (!(await this.flush())) return false;
-      await store.putMany(backupWrites(data));
+      await store.putMany(backupWrites(data), BACKUP_REPLACES);
       this.set({ ...data, dirty: false, saveFailed: false });
       return true;
     } catch {

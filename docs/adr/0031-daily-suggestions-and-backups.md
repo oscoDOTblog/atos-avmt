@@ -14,7 +14,7 @@ In 2D, go to **Settings → Local storage → Save backup**. Keep the JSON file 
 
 To restore, save a current copy first. Select **Restore backup**, choose a compatible file, review its date and step count, then cancel or choose **Replace and reload**. Replacement includes the settings on this device. Keep one app tab open during restore. Both clients read the restored state on reload.
 
-The importer accepts the current format and IndexedDB schema 3. The course may have changed since the backup (amended 2026-12-26):
+The importer accepts the current format, and format 1 from IndexedDB schema 3 ([ADR 0032](0032-saved-answers.md)). The course may have changed since the backup (amended 2026-12-26):
 
 - Lessons added since then restore as empty, and settings added since then take their defaults.
 - A completed step or an introduced word that the course no longer has stays in the record, as in the app's own storage, and does not count in the preview. Replacing a step therefore never blocks a backup.
@@ -22,4 +22,4 @@ The importer accepts the current format and IndexedDB schema 3. The course may h
 
 It validates the complete snapshot before preview and again before replacement. A single IndexedDB transaction writes all known keys, including empty checkpoints. It never clears the database first. A failed transaction leaves existing records intact.
 
-Separate sessions, attempts and mastery stores do not exist in schema 3. Adding one requires a new backup compatibility decision. Event-based merging, automatic synchronization and migration between database versions remain outside this change.
+Schema 4 added saved answers and backup format 2 ([ADR 0032](0032-saved-answers.md)). A mastery store would need another compatibility decision. Event-based merging, automatic synchronization and migration between database versions remain outside this change.

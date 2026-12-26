@@ -2,6 +2,7 @@
 // callbacks: shared settings, its own tutorial record, the shared audio
 // service and spoken prompts. Keeps the AR client independent of the web client and storage.
 
+import type { ActivityResult } from '../core/activities/contract.js';
 import type { LessonProgress, LessonSteps } from '../core/curriculum/lesson-progress.js';
 import type { AudioChannel } from '../shared/audio.js';
 import type { PromptOutcome, SpokenPrompt } from '../shared/prompt-audio.js';
@@ -29,6 +30,10 @@ export interface ArClientContext {
   completeStep(lesson: LessonSteps, stepId: string, introduced?: readonly string[]): void;
   /** Records words introduced before a step (ADR 0020); saved at once. */
   recordIntroduced(lessonId: string, introduced: readonly string[]): void;
+  /** Counts a new attempt at a step on a date, across both clients. */
+  beginRun(stepId: string, date: string): number;
+  /** Saves the answers of a finished or abandoned run (ADR 0032); saved at once. */
+  recordRun(stepId: string, date: string, result: ActivityResult): void;
   /** Resolved URL of a public asset (respects the deploy base). */
   assetUrl(path: string): string;
   /** Dev diagnostics (frame rate, input owner) on the spatial panel. */

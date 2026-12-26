@@ -1,32 +1,40 @@
-// Portable snapshot of every record in database v3. A new store needs an
-// explicit format decision before accepting older snapshots. Lessons may change:
+// Portable snapshot of every record in database v4. A new store needs an
+// explicit format decision before accepting older snapshots: format 1 (database
+// v3) had no saved answers and restores with none (ADR 0032). Lessons may change:
 // a backup made by an older version of the course is still read (ADR 0031).
 import type { LocalDataState } from './local-data.js';
 import { LESSONS } from './lesson-runs.js';
 import { AR_TUTORIAL_STEPS, WEB_TUTORIAL_STEPS } from './tutorial.js';
 import { completedSteps, emptyLessonProgress, type LessonProgress } from '../core/curriculum/lesson-progress.js';
+import type { SavedRun } from '../core/curriculum/history.js';
 import { SKILLS } from '../core/learning.js';
 import { isLessonProgress } from '../shared/storage/lesson-progress.js';
-import { DB_VERSION, type StoreWrite } from '../shared/storage/local-store.js';
+import { historyWrites, isSavedRun } from '../shared/storage/history.js';
+import { DB_VERSION, type StoreName, type StoreWrite } from '../shared/storage/local-store.js';
 import { isOnboardingRecord, ONBOARDING_MODES, type OnboardingState } from '../shared/storage/onboarding.js';
 import { isProfile, type Profile, PROFILE_KEY } from '../shared/storage/profile.js';
 import { isRecord, isIsoDate } from '../shared/storage/records.js';
 import { parseScope, settingsWrites, type Settings } from '../shared/storage/settings.js';
 
-const format = 'avmt-local/1';
+const format = 'avmt-local/2';
+const FIRST_FORMAT = 'avmt-local/1';
 // Force an explicit compatibility review whenever IndexedDB gains another store.
-const database: 3 = DB_VERSION;
+const database: 4 = DB_VERSION;
 const catalog = LESSONS.map((l) => l.id + '@' + l.version).join(',');
 /** The lesson each current step belongs to. */
 const lessonOfStep = new Map(LESSONS.flatMap((l) => l.steps.map((s) => [s.id, l.id] as const)));
 const introducedKey = new RegExp(`^[a-z][\\w.-]*#(${SKILLS.join('|')})$`);
-export const MAX_BACKUP_BYTES = 1024 * 1024;
+/** Years of daily practice: a run takes about 2 KB. */
+export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
+/** Stores a restore empties first, so nothing of the replaced profile stays. */
+export const BACKUP_REPLACES: readonly StoreName[] = ['sessions'];
 
 interface BackupData {
   profile: Profile;
   settings: Settings;
   onboarding: OnboardingState;
   lessons: Record<string, LessonProgress>;
+  history: SavedRun[];
 }
 
 function requireValid(valid: unknown): asserts valid {
@@ -53,7 +61,11 @@ function catalogLessons(value: unknown): Set<string> {
 export function readBackup(text: string) {
   requireValid(text.length <= MAX_BACKUP_BYTES);
   const file: unknown = JSON.parse(text);
-  requireValid(isRecord(file) && file.format === format && file.database === database && isIsoDate(file.savedAt));
+  requireValid(isRecord(file) && isIsoDate(file.savedAt));
+  const first = file.format === FIRST_FORMAT && file.database === 3;
+  requireValid(first || (file.format === format && file.database === database));
+  const history: unknown = first ? [] : file.history;
+  requireValid(Array.isArray(history) && history.every(isSavedRun) && new Set(history.map((run) => run.runId)).size === history.length);
   const saved = catalogLessons(file.catalog);
   const { profile, settings, onboarding, lessons } = file;
   requireValid(isProfile(profile) && isRecord(settings) && isRecord(onboarding) && isRecord(lessons));
@@ -90,9 +102,9 @@ export function readBackup(text: string) {
   const data: BackupData = {
     profile: { id: profile.id, schemaVersion: profile.schemaVersion, createdAt: profile.createdAt, updatedAt: profile.updatedAt },
     settings: { shared: parseScope('shared', settings.shared), web: parseScope('web', settings.web), ar: parseScope('ar', settings.ar) },
-    onboarding: tutorials, lessons: checkpoints,
+    onboarding: tutorials, lessons: checkpoints, history,
   };
-  return { data, steps, savedAt: file.savedAt };
+  return { data, steps, answers: history.reduce((sum, run) => sum + run.answers.length, 0), savedAt: file.savedAt };
 }
 
 export function backupText(state: Readonly<LocalDataState>, now: Date): string {
@@ -100,7 +112,7 @@ export function backupText(state: Readonly<LocalDataState>, now: Date): string {
   const lessons = Object.fromEntries(LESSONS.map(({ id }) => [id, state.lessons[id] ?? emptyLessonProgress(id)]));
   const text = JSON.stringify({
     format, database, catalog, savedAt: now.toISOString(),
-    profile: state.profile, settings: state.settings, onboarding: state.onboarding, lessons,
+    profile: state.profile, settings: state.settings, onboarding: state.onboarding, lessons, history: state.history,
   });
   readBackup(text);
   return text;
@@ -113,5 +125,6 @@ export function backupWrites(data: BackupData): StoreWrite[] {
     ...settingsWrites(data.settings),
     ...ONBOARDING_MODES.map((mode) => ({ store: 'onboarding' as const, key: mode, value: data.onboarding[mode] })),
     ...Object.values(data.lessons).map((record) => ({ store: 'lessonProgress' as const, key: record.lessonId, value: record })),
+    ...historyWrites(data.history),
   ];
 }

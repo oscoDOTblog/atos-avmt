@@ -44,7 +44,7 @@ export interface RunContext {
   profileId: string;
   /** Local calendar date, YYYY-MM-DD. */
   localDate: string;
-  /** How many times this step was started before in this session. */
+  /** Attempts at this step before on this date (LocalData.beginRun). */
   attempt: number;
   mode: Mode;
 }
@@ -107,8 +107,11 @@ const marketOrder = (id: string) => {
   return { id, lines };
 };
 
+/** Start of the IDs of every run of a step on a date; the attempt follows. */
+export const runPrefix = (profileId: string, stepId: string, date: string): string => `${profileId}:${stepId}:${date}:`;
+
 export function planRun(lesson: Lesson, step: LessonStep, context: RunContext): PlannedRun {
-  const runId = `${context.profileId}:${step.id}:${context.localDate}:${context.attempt}`;
+  const runId = `${runPrefix(context.profileId, step.id, context.localDate)}${context.attempt}`;
   if (step.activityId === 'object-discovery') {
     const traces = strokePaths(step.introduces);
     return {
@@ -345,6 +348,21 @@ export function planStep(lesson: Lesson, step: LessonStep, context: RunContext, 
     }
   }
   return { introduction: introductionFor(step, context, introduce), run: { kind: 'selection', config } };
+}
+
+/**
+ * The same plan, asking `focus` first: the words to review, with enough other
+ * words of the step between them, so that each comes up about twice.
+ */
+export function focusPlan(plan: StepPlan, focus: readonly string[]): StepPlan {
+  if (plan.run.kind !== 'selection') return plan;
+  const { config } = plan.run;
+  const targets = config.targetConceptIds ?? config.eligibleConceptIds;
+  const first = targets.filter((id) => focus.includes(id));
+  if (first.length === 0) return plan;
+  const size = Math.min(config.questionCount, Math.max(first.length, Math.ceil(config.questionCount / 2), MIN_REVIEW_WORDS));
+  const focused = { ...config, targetConceptIds: [...first, ...targets.filter((id) => !first.includes(id))].slice(0, size) };
+  return generateSelectionQuestions(focused, FACTS).ok ? { ...plan, run: { kind: 'selection', config: focused } } : plan;
 }
 
 /** Concept-skills a run introduced that its step does not introduce by itself, to be saved with it. */
