@@ -203,7 +203,7 @@ Save after meaningful state changes, not browser-close. Commit each completed tr
 
 Backup/import: export validated JSON with schema/content versions, profile, settings, lessons, sessions and attempts. V1 import supports same compatible version; preview counts and confirmation, offer merge by event ID or explicit replacement with backup recommendation. Rebuild skill state from unique ordered evidence; reject invalid references or retain known-version archived results separately; do not overwrite local device-specific preferences during merge unless chosen. This is manual transfer, not automatic sync. Future cloud is out of scope.
 
-The [schema 3 backup](adr/0031-daily-suggestions-and-backups.md) supports explicit replacement of the current profile, preferences, onboarding and lesson checkpoints. Restore validates the lesson versions and uses a single transaction. Future session and evidence stores will require a backup format update.
+The [schema 3 backup](adr/0031-daily-suggestions-and-backups.md) supports explicit replacement of the current profile, preferences, onboarding and lesson checkpoints. Restore accepts backups of the same or an older course and uses a single transaction. Future session and evidence stores will require a backup format update.
 
 ### 4.2 PWA/offline behavior
 

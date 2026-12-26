@@ -46,11 +46,56 @@ describe('local backups', () => {
     for (const update of [
       { format: 'other' }, { database: 99 }, { catalog: 'old' }, { lessons: {} }, { settings: {} }, { onboarding: {} },
       { profile: null }, { settings: { ...file.settings, web: { penPreference: 'bad' } } },
-      ...[{ introduced: ['vocab.fake#reading'] }, { completedStepIds: ['d2-memory'] }, { completedStepIds: ['d1-write', 'd1-write'] }]
+      ...[{ introduced: ['vocab.dog'] }, { introduced: ['vocab.dog#guessing'] }, { completedStepIds: ['d2-memory'] }, { completedStepIds: ['d1-write', 'd1-write'] }]
         .map((record) => ({ lessons: { ...file.lessons, [first.id]: { ...file.lessons[first.id], ...record } } })),
     ]) expect(await data.restoreBackup(JSON.stringify({ ...file, ...update }))).toBe(false);
     expect(await data.restoreBackup('{')).toBe(false);
     expect(put).not.toHaveBeenCalled();
+  });
+
+  /** A learner's stored progress with a step of a day that the course has since replaced. */
+  const day12 = LESSONS.find((l) => l.day === 12)!;
+  const withOldStep = async () => {
+    const store = memory();
+    const record = { lessonId: day12.id, completedStepIds: [day12.steps[0].id, 'd12-memory'], completedAt: null, updatedAt: now().toISOString() };
+    await store.put('lessonProgress', day12.id, record);
+    return init(store);
+  };
+
+  it('saves and restores progress that holds a step the course no longer has', async () => {
+    const text = backupText((await withOldStep()).snapshot, now());
+    // The preview counts what the app shows; the old step is kept, not counted.
+    expect(readBackup(text).steps).toBe(1);
+    const target = await init(memory(), 'two');
+    expect(await target.restoreBackup(text)).toBe(true);
+    expect(target.lessonProgress(day12.id).completedStepIds).toEqual([day12.steps[0].id, 'd12-memory']);
+  });
+
+  it('restores a backup made before the latest lessons and settings, and empties those lessons', async () => {
+    const latest = LESSONS.at(-1)!;
+    const original = await init(memory());
+    await original.completeStep(first, 'd1-objects');
+    const file = JSON.parse(backupText(original.snapshot, now()));
+    file.catalog = LESSONS.slice(0, -1).map((l) => `${l.id}@1`).join(',');
+    delete file.lessons[latest.id];
+    delete file.settings.shared.appearance;
+    file.onboarding.ar = { status: 'completed', step: 99, updatedAt: null };
+    const target = await init(memory(), 'two');
+    await target.completeStep(latest, latest.steps[0].id);
+    expect(await target.restoreBackup(JSON.stringify(file))).toBe(true);
+    expect(target.lessonProgress(first.id).completedStepIds).toEqual(['d1-objects']);
+    expect(target.lessonProgress(latest.id).completedStepIds).toEqual([]);
+    expect(target.snapshot.settings.shared.appearance).toBe('dark');
+    expect(target.snapshot.onboarding.ar.step).toBeLessThan(99);
+  });
+
+  it('refuses a backup from a newer course, or one whose lessons do not match its catalog', async () => {
+    const text = backupText((await init(memory())).snapshot, now());
+    const file = JSON.parse(text);
+    for (const catalog of [
+      `${file.catalog},lesson.foundations-99@1`, file.catalog.replace(/@\d+$/, '@99'), `${file.catalog},${first.id}@1`,
+      LESSONS.slice(0, -1).map((l) => `${l.id}@1`).join(','), '', null,
+    ]) expect(() => readBackup(JSON.stringify({ ...file, catalog }))).toThrow(RangeError);
   });
 
   it('keeps the active profile when the single transaction fails', async () => {

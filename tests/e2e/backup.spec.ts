@@ -6,6 +6,10 @@ test('download, preview, cancel, reject and restore in a fresh browser profile',
   await storeLessons(page, [{
     lessonId: 'lesson.foundations-01', completedStepIds: ['d1-objects', 'd1-sound-hunt'],
     completedAt: null, updatedAt: '2026-12-24T09:00:00Z',
+  }, {
+    // A step that Color Conflict replaced (ADR 0028): kept in the backup, not counted.
+    lessonId: 'lesson.foundations-11', completedStepIds: ['d11-memory'],
+    completedAt: null, updatedAt: '2026-12-24T09:00:00Z',
   }]);
   await navigate(page, 'settings');
   const original = await page.getByTestId('profile-id').innerText();
