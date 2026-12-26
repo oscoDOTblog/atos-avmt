@@ -7,6 +7,7 @@
 // introduced earlier as a distractor, so a lesson needs its whole
 // dependency chain, not just its own words.
 import { MOTIONS } from './data/motion.js';
+import { REPLY_PICTURES } from './data/phrases.js';
 import type { Mode } from '../core/learning.js';
 import type { ContentManifest, ContentPack, ContentSource, Lesson, PackFile } from './schema.js';
 
@@ -31,6 +32,7 @@ const VERSION_LENGTH = 12;
 /** Asset IDs a lesson's own steps can show or play, split by who needs them. */
 function lessonAssets(source: ContentSource, lesson: Lesson): { shared: Set<string>; ar: Set<string> } {
   const vocabulary = new Map(source.vocabulary.map((v) => [v.id, v]));
+  const phrases = new Map(source.phrases.map((p) => [p.id, p]));
   const characters = new Map(source.characters.map((c) => [c.id, c]));
   const shared = new Set<string>();
   const ar = new Set<string>();
@@ -43,6 +45,19 @@ function lessonAssets(source: ContentSource, lesson: Lesson): { shared: Set<stri
     }
     add(shared, ...(step.orders ?? []).map((id) => orders.get(id)?.audioId));
     for (const { conceptId, skill } of [...step.introduces, ...step.practices]) {
+      const p = phrases.get(conceptId);
+      if (p) {
+        add(shared, p.audioId, p.cardId);
+        add(ar, p.modelId);
+        // Quick Reply shows the person who is asked, and that person answering.
+        const replies = step.activityId === 'quick-reply' && p.asks ? REPLY_PICTURES[p.asks] : undefined;
+        if (p.asks && replies) {
+          const person = vocabulary.get(p.asks);
+          add(shared, person?.cardId, `image.card.${replies.yes}`, `image.card.${replies.no}`);
+          add(ar, person?.modelId, `model.${replies.yes}`, `model.${replies.no}`);
+        }
+        continue;
+      }
       const v = vocabulary.get(conceptId);
       if (!v) throw new RangeError(`${step.id}: unknown concept ${conceptId}`);
       // The imported picture stays: it stands in when the rendered card fails.

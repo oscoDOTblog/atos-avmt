@@ -21,6 +21,10 @@ export interface ConceptFacts {
   audio: boolean;
   /** Spoken tone of each syllable, for words whose tone can be asked (ADR 0025). */
   tones?: readonly Tone[];
+  /** A yes-or-no question: the person it is true of (ADR 0033). */
+  asks?: string;
+  /** An answer to such a question. */
+  reply?: 'yes' | 'no';
   /** A colour word whose paint can be shown (ADR 0028). */
   ink?: true;
   /**

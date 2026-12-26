@@ -54,6 +54,9 @@ def render(args):
         lamp.data.energy, lamp.data.angle = energy, .45
     scene.world = bpy.data.worlds.new("Soft fill")
     scene.world.color = (.34, .34, .34)
+    # Blender 5 lights the scene from the world nodes and ignores the plain colour.
+    if scene.world.node_tree and "Background" in scene.world.node_tree.nodes:
+        scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.34, .34, .34, 1)
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = 80
     scene.cycles.seed = 17

@@ -34,7 +34,7 @@ In the full collections, **Copy link** gives the address of one model, such as `
 | [物品 / Objects](art/vocabulary/) | [人物与场景 / Cast & scenes](art/characters/) | [动作 / Motion studies](art/motion/) |
 | --- | --- | --- |
 | [![马 Horse](art/vocabulary/horse/horse.png)](art/vocabulary/horse/) | [![家 Family](art/characters/01-family/01-family.png)](art/characters/01-family/) | [![你好 Hello](art/motion/hello.png)](art/motion/) |
-| 30 models | 72 models | 32 animated clips |
+| 30 models | 78 models | 32 animated clips |
 
 For the [Foundations expansion](docs/art/expansion/README.md), open **Cast & scenes** and choose **Nature and tools**, **People and body** or **Mandarin Market**. In **Motion studies**, search for 我, 你, 走 or 交给 to see a new clip.
 

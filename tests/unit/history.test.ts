@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
 import { backupText, readBackup } from '../../src/app/backup';
-import { conceptFacts, findStep, focusPlan, LESSONS, metConcepts, planStep } from '../../src/app/lesson-runs';
+import { conceptFacts, contentRegistry, findStep, focusPlan, LESSONS, metConcepts, planStep } from '../../src/app/lesson-runs';
 import { LocalData } from '../../src/app/local-data';
 import { practicePicks } from '../../src/app/practice-picks';
 import type { ActivityResult, Evidence } from '../../src/core/activities/contract';
@@ -192,7 +192,7 @@ describe("today's review", () => {
     for (const lesson of LESSONS) for (const step of lesson.steps) {
       const plan = planStep(lesson, step, { ...context, attempt: 3 }, met);
       if (plan.run.kind !== 'selection') continue;
-      const targets = plan.run.config.targetConceptIds!;
+      const targets = plan.run.config.targetConceptIds!.filter((id) => !contentRegistry.phrases.get(id)?.reply);
       for (const focus of [[targets[0]], targets.slice(-3)]) {
         const focused = focusPlan(plan, focus);
         if (focused.run.kind !== 'selection') throw new Error('kind');

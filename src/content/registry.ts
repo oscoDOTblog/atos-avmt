@@ -5,13 +5,16 @@ import type { ConceptFacts } from '../core/activities/contract.js';
 import type { Tone } from '../core/activities/tones.js';
 import { PLACEHOLDER_EMOJI } from './data/placeholders.js';
 import type { MarketOrder } from '../core/activities/market.js';
-import type { AssetRecord, CharacterItem, ContentSource, Lesson, VocabularyItem } from './schema.js';
+import { REPLY_PICTURES } from './data/phrases.js';
+import type { AssetRecord, CharacterItem, ContentSource, Lesson, PhraseItem, VocabularyItem } from './schema.js';
 
 /** What an activity view may show for a concept: Mandarin, pinyin and media. */
 export interface ExerciseConcept {
   id: string;
   hanzi: string;
   pinyin: string;
+  /** Phrases: `hanzi`, broken where a small card may break it. */
+  lines?: readonly string[];
   quantity?: number;
   /** Paths under the site root, only for assets that are present. */
   audio?: string;
@@ -41,12 +44,17 @@ export interface OrderView extends MarketOrder {
 
 export interface ContentRegistry {
   readonly vocabulary: ReadonlyMap<string, VocabularyItem>;
+  readonly phrases: ReadonlyMap<string, PhraseItem>;
+  /** What a lesson step can refer to: a word or a phrase. */
+  concept(id: string): VocabularyItem | PhraseItem | undefined;
   readonly characters: ReadonlyMap<string, CharacterItem>;
   readonly assets: ReadonlyMap<string, AssetRecord>;
   readonly lessons: ReadonlyMap<string, Lesson>;
   /** Facts for the core rules. Depends on authored references, not on file presence, so seeds stay stable while assets are produced. */
   conceptFacts(): ConceptFacts[];
   exercise(conceptId: string): ExerciseConcept;
+  /** An answer (是。 or 不是。) as given by the person who was asked. */
+  reply(answerId: string, personId: string): ExerciseConcept;
   /** A market order by ID; a concept ID is an order of one of that thing, by its noun alone. */
   order(id: string): OrderView;
   /** Path of the stroke data of a one-character, writable concept, once present. */
@@ -75,6 +83,7 @@ const byId = <T extends { id: string }>(items: readonly T[]) => new Map(items.ma
 
 export function createRegistry(source: ContentSource): ContentRegistry {
   const vocabulary = byId(source.vocabulary);
+  const phrases = byId(source.phrases);
   const characters = byId(source.characters);
   const assets = byId(source.assets);
   const present = (id?: string) => {
@@ -86,11 +95,13 @@ export function createRegistry(source: ContentSource): ContentRegistry {
   const orders = byId(source.orders);
   const registry: ContentRegistry = {
     vocabulary,
+    phrases,
+    concept: (id) => vocabulary.get(id) ?? phrases.get(id),
     characters,
     assets,
     lessons: byId(source.lessons),
-    conceptFacts: () =>
-      source.vocabulary.map((v) => ({
+    conceptFacts: () => [
+      ...source.vocabulary.map((v) => ({
         id: v.id,
         ...(tones(v) ? { tones: tones(v) } : {}),
         category: v.category,
@@ -100,7 +111,23 @@ export function createRegistry(source: ContentSource): ContentRegistry {
         audio: assets.get(v.audioId)?.kind === 'audio',
         ...(v.confusableWith?.length ? { confusable: [...v.confusableWith] } : {}),
       })),
+      ...source.phrases.map((p) => ({
+        id: p.id,
+        category: 'phrase',
+        visual: true,
+        audio: assets.get(p.audioId)?.kind === 'audio',
+        ...(p.asks ? { asks: p.asks } : {}),
+        ...(p.reply ? { reply: p.reply } : {}),
+      })),
+    ],
     exercise(conceptId) {
+      const p = phrases.get(conceptId);
+      if (p) {
+        const media = { audio: present(p.audioId), image: present(p.cardId), model: present(p.modelId) };
+        const view: ExerciseConcept = { id: p.id, hanzi: p.hanzi, lines: p.lines, pinyin: p.pinyin };
+        for (const [key, path] of Object.entries(media)) if (path) view[key as keyof typeof media] = path;
+        return view;
+      }
       const v = vocabulary.get(conceptId);
       if (!v) throw new RangeError(`Unknown concept ${conceptId}`);
       const view: ExerciseConcept = { id: v.id, hanzi: v.hanzi, pinyin: v.pinyin };
@@ -123,6 +150,13 @@ export function createRegistry(source: ContentSource): ContentRegistry {
       const placeholder = PLACEHOLDER_EMOJI[v.id];
       if (placeholder && !view.image && !view.demonstration) view.placeholder = placeholder;
       return view;
+    },
+    reply(answerId, personId) {
+      const view = registry.exercise(answerId);
+      const slug = REPLY_PICTURES[personId]?.[phrases.get(answerId)?.reply ?? 'yes'];
+      if (!slug) throw new RangeError(`No pictures of ${personId} answering`);
+      const [image, model] = [present(`image.card.${slug}`), present(`model.${slug}`)];
+      return { ...view, ...(image ? { image } : {}), ...(model ? { model } : {}) };
     },
     order(id) {
       const order = orders.get(id);

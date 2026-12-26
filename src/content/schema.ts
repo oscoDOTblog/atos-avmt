@@ -266,11 +266,35 @@ export interface OrderItem {
   review: Review;
 }
 
+/** A phrase pattern with its scene (docs/CONTENT_GUIDE.md §1.4, ADR 0033). */
+export interface PhraseItem {
+  id: string;
+  hanzi: string;
+  /** `hanzi`, broken where a small card may break it. */
+  lines: string[];
+  /** As spoken: 不 and 一 with the tone they take here. */
+  pinyin: string;
+  audioId: string;
+  modelId: string;
+  cardId: string;
+  /** Words the learner must have met before this phrase. */
+  wordIds: string[];
+  /** A yes-or-no question about who someone is: the person it is true of. */
+  asks?: string;
+  /** An answer to such a question. */
+  reply?: 'yes' | 'no';
+  skills: Skill[];
+  /** Developer-only English gloss. Never rendered in learning views. */
+  devGloss: string;
+  review: Review;
+}
+
 export interface ContentSource {
   licenses: readonly License[];
   assets: readonly AssetRecord[];
   characters: readonly CharacterItem[];
   vocabulary: readonly VocabularyItem[];
+  phrases: readonly PhraseItem[];
   orders: readonly OrderItem[];
   /** Everything a market stall can sell. */
   stock: readonly StockItem[];

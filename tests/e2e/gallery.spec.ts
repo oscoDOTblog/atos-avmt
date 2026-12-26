@@ -20,7 +20,7 @@ test('Gallery is separate from startup and opens each interactive collection on 
   expect(requests).toEqual(['/gallery.html']);
   for (const [id, file, count, first, second] of [
     ['objects', 'AVMT-3D-viewer.html', 30, 'horse', 'bird'],
-    ['cast', 'AVMT-Cast.html', 72, 'father', 'brother'],
+    ['cast', 'AVMT-Cast.html', 78, 'father', 'brother'],
     ['motion', 'AVMT-Motion.html', 32, 'pick-up', 'put-down'],
   ] as const) {
     const card = page.locator('article.' + id);

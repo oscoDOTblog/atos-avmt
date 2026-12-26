@@ -12,6 +12,7 @@ import { CHARACTERS } from './characters.js';
 import IMAGE_MANIFEST from './image-manifest.json';
 import STROKE_MANIFEST from './stroke-manifest.json';
 import { ORDERS } from './orders.js';
+import { PHRASES, REPLY_PICTURES } from './phrases.js';
 import { VOCABULARY } from './vocabulary.js';
 
 const CLIPS = AUDIO_MANIFEST as Readonly<Record<string, AudioClipRecord>>;
@@ -22,7 +23,7 @@ const MANNY_REPO = 'https://github.com/oscodotblog/dtp-manny/blob';
 const DRAFT = { status: 'draft' } as const;
 const key = (id: string) => id.slice(id.indexOf('.') + 1);
 
-const spoken = [...VOCABULARY.map((v) => ({ audioId: v.audioId, text: v.spokenText ?? v.hanzi })), ...ORDERS.map((o) => ({ audioId: o.audioId, text: o.hanzi }))];
+const spoken = [...VOCABULARY.map((v) => ({ audioId: v.audioId, text: v.spokenText ?? v.hanzi })), ...[...ORDERS, ...PHRASES].map((o) => ({ audioId: o.audioId, text: o.hanzi }))];
 const speech = spoken.map<AssetRecord>(({ audioId, text }) => {
   const path = `assets/audio/zh/${key(audioId)}.mp3`;
   const clip = CLIPS[audioId];
@@ -57,8 +58,10 @@ const images = VOCABULARY.filter((v) => v.imageId).map<AssetRecord>((v) => {
   };
 });
 
-const objects = VOCABULARY.flatMap<AssetRecord>((v) => {
-  if (!v.modelId || !v.cardId) return [];
+const words = VOCABULARY.flatMap((v) => (v.modelId && v.cardId ? [{ modelId: v.modelId, cardId: v.cardId }] : []));
+// A phrase and a reply may share a scene, so each is listed once.
+const scenes = [...new Set([...PHRASES.map((p) => key(p.modelId)), ...Object.values(REPLY_PICTURES).flatMap(({ yes, no }) => [yes, no])])];
+const objects = [...words, ...scenes.map((slug) => ({ modelId: `model.${slug}`, cardId: `image.card.${slug}` }))].flatMap<AssetRecord>((v) => {
   const slug = key(v.modelId);
   const common = {
     status: Object.hasOwn(OBJECTS, slug) ? 'present' : 'planned',

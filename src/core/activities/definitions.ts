@@ -15,6 +15,7 @@ export const ACTIVITY_IDS = [
   'whats-missing',
   'mandarin-market',
   'number-order',
+  'quick-reply',
 ] as const;
 export type ActivityId = (typeof ACTIVITY_IDS)[number];
 
@@ -41,4 +42,5 @@ export const ACTIVITY_DEFINITIONS: Readonly<Record<ActivityId, ActivityDefinitio
   'whats-missing': { id: 'whats-missing', version: 1, skills: ['visual-recall'], scored: true, milestone: 'M5' },
   'mandarin-market': { id: 'mandarin-market', version: 1, skills: ['listening', 'context'], scored: true, milestone: 'M5' },
   'number-order': { id: 'number-order', version: 1, skills: ['visual-recall'], scored: true, milestone: 'M3' },
+  'quick-reply': { id: 'quick-reply', version: 1, skills: ['listening'], scored: true, milestone: 'M5' },
 };
