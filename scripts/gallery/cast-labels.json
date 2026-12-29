@@ -70,5 +70,11 @@
   "11-enclosure": "Enclosure",
   "12-house": "House",
   "12-tray": "Serving tray",
-  "12-brush": "Writing brush"
+  "12-brush": "Writing brush",
+  "13-i-student": "I am a student.",
+  "13-i-teacher": "I am a teacher.",
+  "13-you-student": "Are you a student?",
+  "13-you-teacher": "Are you a teacher?",
+  "13-teacher-yes": "Yes.",
+  "13-teacher-no": "No."
 }

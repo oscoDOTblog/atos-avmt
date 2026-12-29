@@ -94,7 +94,7 @@ export function pictureArt(concept: ExerciseConcept, resolve: (path: string) => 
 }
 
 export function writtenArt(concept: ExerciseConcept, pinyin: boolean, variants = false): CardArt {
-  const art: CardArt = { kind: 'hanzi', text: concept.hanzi };
+  const art: CardArt = { kind: 'hanzi', text: concept.lines?.join('\n') ?? concept.hanzi };
   if (pinyin) art.pinyin = concept.pinyin;
   if (variants && concept.variants?.length) art.variants = concept.variants.join(' ');
   return art;
@@ -456,10 +456,13 @@ export function drawCard(ctx: CanvasRenderingContext2D, art: CardArt, seconds = 
       break;
     case 'hanzi': {
       if (!fontLoaded) break;
-      const size = (art.text.length <= 1 ? 160 : art.text.length === 2 ? 104 : 72) * (art.tones ? 0.62 : 1);
+      const lines = art.text.split('\n');
+      const longest = Math.max(...lines.map((line) => line.length));
+      const size = (longest <= 1 ? 160 : longest === 2 ? 104 : lines.length > 1 ? Math.min(72, 236 / longest) : 72) * (art.tones ? 0.62 : 1);
       ctx.fillStyle = palette.ink;
       ctx.font = `${size}px "${FONT_FAMILY}", sans-serif`;
-      ctx.fillText(art.text, CARD_PX / 2, art.tones ? 66 : art.pinyin ? CARD_PX / 2 - 22 : CARD_PX / 2 + 6);
+      const middle = art.tones ? 66 : art.pinyin ? CARD_PX / 2 - 22 : CARD_PX / 2 + 6;
+      lines.forEach((line, i) => ctx.fillText(line, CARD_PX / 2, middle + (i - (lines.length - 1) / 2) * size * 1.2));
       if (art.tones) drawToneShapes(ctx, art.tones, art.pinyin ? 158 : 178, 200, art.pinyin ? 76 : 110);
       if (art.variants) {
         ctx.font = `44px "${FONT_FAMILY}", sans-serif`;

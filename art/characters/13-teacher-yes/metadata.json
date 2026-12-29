@@ -1,0 +1,20 @@
+{
+  "file": "13-teacher-yes.glb",
+  "bytes": 260760,
+  "glbXYZmetres": [
+    0.6514401435852051,
+    1.6080082654953003,
+    0.5532820224761963
+  ],
+  "floorMetres": 0.0,
+  "triangles": 7188,
+  "materials": 1,
+  "azimuth": 0,
+  "elevation": 5,
+  "card": "13-teacher-yes.png",
+  "status": "draft",
+  "sha256": {
+    "13-teacher-yes.glb": "28604666678bb92b9d6864df5b31ca5f43766aa0f1a5da7d15d8c956ead9456f",
+    "13-teacher-yes.png": "e813ea031c2c9d161fcb3eed93777e93d1f84672bdf6d1c3c6c5c9d80597a9a6"
+  }
+}

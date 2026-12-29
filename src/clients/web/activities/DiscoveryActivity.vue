@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
         @click="replay"
       >
         <ConceptVisual v-if="!model" size="stage" :concept="concept" :play="plays" :paused="paused" />
-        <span v-spawn="0" class="discovery__hanzi hanzi" lang="zh-Hans" data-testid="discovery-hanzi">{{ concept.hanzi }}</span>
+        <span v-spawn="0" class="discovery__hanzi hanzi" lang="zh-Hans" data-testid="discovery-hanzi"><span v-for="line in concept.lines ?? [concept.hanzi]" :key="line" class="option__line">{{ line }}</span></span>
         <span v-if="concept.variants" v-spawn="1" class="discovery__variants hanzi" lang="zh-Hans" data-testid="discovery-variants">{{ concept.variants.join(' ') }}</span>
         <span v-if="tones" class="discovery__tones" role="img" :aria-label="toneLabel(tones)" data-testid="discovery-tones"><ToneShape :tones="tones" /></span>
         <span v-if="showPinyin || audioMissing" v-spawn="0" class="pinyin" lang="zh-Latn-pinyin" data-testid="discovery-pinyin">{{ concept.pinyin }}</span>

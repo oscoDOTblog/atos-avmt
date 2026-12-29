@@ -100,6 +100,17 @@ const market = (id: string, purpose: LessonStep['purpose'], orders: string[], de
   };
 };
 
+/** Meet phrases, or practise them (ADR 0033). */
+const phraseRefs = (skills: readonly Skill[], ...keys: string[]): ConceptSkillRef[] => keys.flatMap((key) => skills.map((skill) => ({ conceptId: `phrase.${key}`, skill })));
+const meetPhrases = (id: string, phrases: string[], details: StepDetails): LessonStep => ({
+  id, activityId: 'object-discovery', purpose: 'learn', introduces: phraseRefs(['listening', 'reading'], ...phrases), practices: [], ...details,
+});
+const practisePhrases = (id: string, activityId: 'sound-hunt' | 'character-smash' | 'quick-reply', phrases: string[], details: StepDetails): LessonStep => ({
+  id, activityId, purpose: 'learn', introduces: [], practices: phraseRefs([activityId === 'character-smash' ? 'reading' : 'listening'], ...phrases), ...details,
+});
+const I_AM = ['i-am-student', 'i-am-teacher'];
+const ARE_YOU = ['are-you-student', 'are-you-teacher'];
+
 export const LESSONS: readonly Lesson[] = [
   {
     id: 'lesson.foundations-01',
@@ -368,6 +379,22 @@ export const LESSONS: readonly Lesson[] = [
       meet('family-siblings', SIBLINGS, [], { durationTargetSeconds: 120, variant: 'older and younger siblings' }),
       practise('family-hunt', 'sound-hunt', 'learn', FAMILY, { durationTargetSeconds: 105, variant: 'relatives together', difficulty: 1, questionCount: 7, contrast: true }),
       practise('family-read', 'character-smash', 'learn', FAMILY, { durationTargetSeconds: 105, variant: 'untimed', difficulty: 1, questionCount: 7, contrast: true }),
+    ],
+  },
+  // The first phrase patterns, 我是…。 and 你是…吗？ (ADR 0033). To be tried with a beginner before the others are written.
+  {
+    id: 'lesson.phrases-1',
+    version: 1,
+    day: 16,
+    titleZh: '我是学生',
+    prerequisiteLessonIds: ['lesson.foundations-13'],
+    review: DRAFT,
+    steps: [
+      meetPhrases('phrases1-meet-a', I_AM, { durationTargetSeconds: 45, variant: 'who is speaking: 我是…' }),
+      meetPhrases('phrases1-meet-b', [...ARE_YOU, 'yes', 'no'], { durationTargetSeconds: 75, variant: 'asking someone: 你是…吗？ and the two answers' }),
+      practisePhrases('phrases1-hunt', 'sound-hunt', [...I_AM, ...ARE_YOU], { durationTargetSeconds: 120, variant: 'the four scenes against each other', difficulty: 1, questionCount: 8, contrast: true }),
+      practisePhrases('phrases1-reply', 'quick-reply', [...ARE_YOU, 'yes', 'no'], { durationTargetSeconds: 120, variant: 'answer for the person who is asked', questionCount: 8 }),
+      practisePhrases('phrases1-read', 'character-smash', [...I_AM, ...ARE_YOU], { durationTargetSeconds: 100, variant: 'untimed', difficulty: 1, questionCount: 6, contrast: true }),
     ],
   },
 ];

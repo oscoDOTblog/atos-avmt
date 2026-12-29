@@ -38,6 +38,7 @@ export const ACTIVITY_LABELS: Readonly<Record<ActivityId, BilingualText>> = {
   'whats-missing': { zh: '少了什么', en: "What's Missing" },
   'mandarin-market': { zh: '中文市场', en: 'Mandarin Market' },
   'number-order': { zh: '数字排序', en: 'Number Order' },
+  'quick-reply': { zh: '一问一答', en: 'Quick Reply' },
 };
 
 export interface RunContext {
@@ -69,8 +70,8 @@ export type PlannedRun =
  * update. The sets differ only while an activity is built one client at a time.
  */
 const PLAYABLE: Readonly<Record<Mode, ReadonlySet<ActivityId>>> = {
-  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'whats-missing', 'tone-master', 'mandarin-market', 'color-conflict']),
-  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'whats-missing', 'tone-master', 'mandarin-market', 'color-conflict']),
+  '2d': new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'whats-missing', 'tone-master', 'mandarin-market', 'color-conflict', 'quick-reply']),
+  ar: new Set(['object-discovery', 'sound-hunt', 'character-smash', 'number-rush', 'stroke-master', 'memory-chamber', 'number-order', 'whats-missing', 'tone-master', 'mandarin-market', 'color-conflict', 'quick-reply']),
 };
 export const isPlayable = (step: LessonStep, mode: Mode): boolean => PLAYABLE[mode].has(step.activityId);
 
@@ -309,6 +310,15 @@ function planTones(step: LessonStep, context: RunContext, met: ReadonlySet<strin
  * been met, and the plan is the authored one.
  */
 export function planStep(lesson: Lesson, step: LessonStep, context: RunContext, met: ReadonlySet<string>): StepPlan {
+  const plan = planKnown(lesson, step, context, met);
+  // A phrase comes after the words in it (ADR 0033), so those the learner has not met lead the introduction.
+  const words = [...new Set(stepConcepts(step).flatMap((id) => contentRegistry.phrases.get(id)?.wordIds ?? []))];
+  const unmet = words.filter((conceptId) => !met.has(conceptSkillKey({ conceptId, skill: 'listening' })));
+  if (unmet.length === 0) return plan;
+  return { ...plan, introduction: introductionFor(step, context, [...unmet, ...(plan.introduction?.conceptIds ?? [])]) };
+}
+
+function planKnown(lesson: Lesson, step: LessonStep, context: RunContext, met: ReadonlySet<string>): StepPlan {
   const run = planRun(lesson, step, context);
   if (run.kind === 'memory') {
     const { ask, introduce } = chooseWords(step, 'visual-recall', met);

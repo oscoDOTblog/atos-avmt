@@ -50,6 +50,11 @@ MODELS = {
     "piece": "07-apple", "volume": "07-book", "pair": "07-tea",
     "me": "03-self", "you": "03-you", "teacher": "03-teacher", "student": "03-student",
     "want": "04-want", "like": "04-like", "thanks": "04-thanks", "goodbye": "04-bye",
+    # Phrases and replies (ADR 0033)
+    "phrase-i-student": "13-i-student", "phrase-i-teacher": "13-i-teacher",
+    "phrase-you-student": "13-you-student", "phrase-you-teacher": "13-you-teacher",
+    "reply-student-yes": "04-good", "reply-student-no": "04-no",
+    "reply-teacher-yes": "13-teacher-yes", "reply-teacher-no": "13-teacher-no",
 }
 CARDS = {"left": "06-left", "right": "06-right"}
 

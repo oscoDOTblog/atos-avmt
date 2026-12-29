@@ -26,7 +26,7 @@ function catalogue(kind) {
   }
   if (kind === 'cast') {
     const labels = json('scripts/gallery/cast-labels.json')
-    const groups = ['Cast', 'Family', 'Introductions', 'Classroom', 'Conversation', 'Actions', 'Position', 'Market', 'Nature and tools', 'People and body', 'Mandarin Market', 'Size and shape', 'Activity props']
+    const groups = ['Cast', 'Family', 'Introductions', 'Classroom', 'Conversation', 'Actions', 'Position', 'Market', 'Nature and tools', 'People and body', 'Mandarin Market', 'Size and shape', 'Activity props', 'Phrases']
     return Object.entries(json('scripts/cast/catalog.json')).map(([id, hanzi]) => {
       if (!labels[id]) throw new Error('Missing cast label for ' + id)
       return {id, hanzi, en: labels[id], group: groups[Number(id.slice(0, 2)) || 0], path: 'art/characters/' + id + '/' + id}
@@ -75,14 +75,14 @@ function featuredPage() {
     if (!entry || ids.has(id)) throw new Error('Missing or duplicate featured asset: ' + key)
     ids.add(id)
     const info = motion ? metrics[key] : json('art/characters/' + key + '/metadata.json')
-    const group = key.startsWith('08-') ? 'nature' : key.startsWith('10-') || key === 'handover' ? 'market' : 'people'
+    const group = key.startsWith('13-') ? 'phrases' : key.startsWith('08-') ? 'nature' : key.startsWith('10-') || key === 'handover' ? 'market' : 'people'
     return {
       id, group, motion, han: entry.hanzi, en: entry.en, py: pinyin ?? entry.pinyin,
       az: info.az ?? info.azimuth, el: info.elevation ?? 6, center: info.center, span: info.span,
       tris: info.triangles, bytes: info.bytes, glb: url('model/gltf-binary', path + '.glb'), card: image(path),
     }
   })
-  const covers = Object.fromEntries(['market', 'people', 'nature'].map(id => [id, url('image/webp', root + id + '.webp')]))
+  const covers = Object.fromEntries(['market', 'phrases', 'people', 'nature'].map(id => [id, url('image/webp', root + id + '.webp')]))
   const css = read(root + 'style.css').replace(/url\(([^)]+\.(otf|ttf))\)/g,
     (_, file, type) => 'url(' + url('font/' + type, root + file) + ')')
   const script = buildSync({
@@ -92,6 +92,7 @@ function featuredPage() {
     'HZ.otf uses Noto Sans CJK SC Bold.\n' + read('public/fonts/LICENSE-NotoSansCJK.txt').replace(/^[\s\S]*?Copyright notice/, 'Copyright notice')]
   const html = read(root + 'index.html')
     .replace('MARKET_COVER', url('image/webp', root + 'cover.webp'))
+    .replace('ITEM_COUNT', String(catalog.length))
     .replace('/* STYLES */', () => css)
     .replace('DATA_HERE', () => JSON.stringify({catalog, covers}).replaceAll('<', '\\u003c'))
     .replace('CODE_HERE', () => '/* ' + licenses.join('\n') + ' */\n' + script.replaceAll('</script', '<\\/script'))

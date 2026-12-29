@@ -1260,6 +1260,22 @@ input[type='range'] {
   gap: 8px;
 }
 
+/* Quick Reply: the person who is asked, beside the question. */
+.prompt--person {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: 20px;
+}
+
+.prompt--person > .pinyin {
+  grid-column: 1 / -1;
+}
+
+.prompt--person .visual--turnable.visual--stage,
+.prompt--person .visual--stage {
+  width: min(40vw, 184px);
+}
+
 .prompt__sound {
   width: 112px;
   height: 112px;
@@ -1365,6 +1381,22 @@ button.option {
 .option__hanzi {
   font-size: 2.6rem;
   line-height: 1.2;
+}
+
+/* A phrase breaks only where it is authored to (ADR 0033). */
+.option__line {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .option__hanzi:has(.option__line + .option__line) {
+    font-size: 2rem;
+  }
+}
+
+.options--reply .option__hanzi {
+  font-size: 1.8rem;
 }
 
 /* Pitch shapes in Tone Master and in the words that introduce them. */

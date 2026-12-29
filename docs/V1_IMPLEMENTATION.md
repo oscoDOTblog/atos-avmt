@@ -48,7 +48,7 @@ AVMT is a daily Mandarin practice application inspired by Brain Age's short repe
 
 - 14 ordered Foundations lessons, including two review checkpoints.
 - At least 100 vocabulary items available in the release library, with no upper limit; 50 characters with validated stroke data; 20 contextual phrase/sentence patterns; approximately 30 reusable object models/illustrations.
-- Twelve activity types supported on both 2D and AR, using shared rules and mode-specific presentation: the original ten plus Number Order and Radical Finder, and a Head Count mode of Number Rush ([ADR 0010](adr/0010-brain-training-activities.md)).
+- Thirteen activity types supported on both 2D and AR, using shared rules and mode-specific presentation: the original ten plus Number Order, Radical Finder and Quick Reply ([ADR 0033](adr/0033-first-phrases.md)), and a Head Count mode of Number Rush ([ADR 0010](adr/0010-brain-training-activities.md)).
 - A daily session generator, practice library, writing practice, weekly assessment, progress, settings and local backup.
 - 14 lessons do **not** guarantee mastery of 100 words or writing 50 characters. Foundations introduce 98 words and a smaller writable set; a guided family pack adds seven ([ADR 0019](adr/0019-textbook-alignment.md)). Textbook packs (§1.3) add more. No item becomes test-eligible until introduced. Counts are content production targets, not claims of proficiency.
 
@@ -179,14 +179,14 @@ Evidence: [2026-12-02-m2.md](test-results/2026-12-02-m2.md).
 
 - [ ] Tone Master, Color Conflict, What's Missing, Mandarin Market, Radical Finder and the Head Count mode of Number Rush on both clients ([ADR 0010](adr/0010-brain-training-activities.md)). *(Tone Master built 2026-12-24, levels 1–4, [ADR 0025](adr/0025-tone-master.md), [evidence](test-results/2026-12-24-tone-master.md); Mandarin Market built the same day, without dragging or grabbing, [ADR 0027](adr/0027-mandarin-market.md), [evidence](test-results/2026-12-24-mandarin-market.md); Color Conflict built the same day, [ADR 0028](adr/0028-color-conflict.md), [evidence](test-results/2026-12-24-color-conflict.md); [What's Missing](adr/0030-guided-family-and-practice.md) added to Day 2. Radical Finder and Head Count remain open)*
 - [ ] Author Days 4–14 and the guided family pack (105 words), 50 writable characters, 20 reviewed phrase patterns and visual asset inventory. Days 10 and 13, the patterns and the characters follow [ADR 0019](adr/0019-textbook-alignment.md). *(Days 4–7 drafted early at the owner's request, 2026-12-03, with all dtp-manny V1 cards and pictures, ADR 0008; 13 of those pictures replaced by original objects 2026-12-22, ADR 0015; Day 8 Week 1 review day added the same day; Days 9–14 drafted 2026-12-22 with 38 words and 8 characters to write, from existing activities, [ADR 0024](adr/0024-week-2-lessons.md), [evidence](test-results/2026-12-22-week-2.md); the family pack and all 50 stroke files drafted, with a [wordless pilot](../GALLERY.md#beginner-check). Still open are the reviewed patterns, recordings, glyph and language review)*
-- [ ] Before writing all 20 patterns, build one (我是…。 / 你是…吗？) as a wordless scene and try it with a beginner ([ADR 0019](adr/0019-textbook-alignment.md)).
+- [ ] Before writing all 20 patterns, build one (我是…。 / 你是…吗？) as a wordless scene and try it with a beginner ([ADR 0019](adr/0019-textbook-alignment.md)). *(Built 2026-12-26 with a small new activity, Quick Reply, [ADR 0033](adr/0033-first-phrases.md), [evidence](test-results/2026-12-26-first-phrases.md); the [beginner trial](PHRASE_TRIAL.md) and the voice clips are open)*
 - [ ] Author the textbook packs in book order (§1.3), starting with Lessons 1–2. Not required for the V1 gate.
 - [x] Add the side forms 讠 (言) and ⻊ (足) before Radical Finder.
 - [x] Draw people including 老师, 学生 and the [family](../art/characters/README.md#family-group). The family pack uses seven animated introductions.
 - [ ] Add prerequisites/variants, instructional demonstrations and correction paths; audit for ambiguous visuals, unlearned grammar and pronunciation quality.
 - [ ] Build mode-specific offline packs and install/remove/recovery flow.
 
-**Gate:** All twelve activities (and the Head Count mode) playable in both modes; all 14 lessons and guided catalog items reachable, reviewed and valid; no missing assets or dead-end prerequisites. Every required lesson can complete without hit testing or hand tracking. If content targets cannot be met, record scope change rather than mark complete.
+**Gate:** All thirteen activities (and the Head Count mode) playable in both modes; all 14 lessons and guided catalog items reachable, reviewed and valid; no missing assets or dead-end prerequisites. Every required lesson can complete without hit testing or hand tracking. If content targets cannot be met, record scope change rather than mark complete.
 
 ### M6 — Assessment, release and polish (Phases 8–9)
 

@@ -105,7 +105,54 @@ def scene(key):
         from people import UNIT
         place(start,'Market',scale=factor[name]/UNIT)
         return angles
+    if group=='13':
+        phrase(name)
     return (15,13) if name=='student' else (0,5)
+
+
+def bubble(x, z, side, question):
+    """A speech bubble whose tail points at the speaker. The mark is the only sign
+    in it: it separates asking from telling without a word."""
+    y = -.35
+    oval('Bubble','white',(x,y,z),(.62,.16,.44),n=20)
+    tube('Tail','white',[(x-side*.12,y,z-.28,.17),(x-side*.3,y,z-.5,.09),(x-side*.4,y,z-.68,.02)],10)
+    if question:
+        line('Question','red',.062,*[(x+.15*sin(a),y-.17,z+.1+.15*cos(a)) for a in (-1.5,-.9,-.3,.3,.9,1.5,2.1,2.7)],
+             (x,y-.17,z-.12))
+        oval('Dot','red',(x,y-.17,z-.25),(.066,.05,.066))
+    else:
+        for i in (-1,0,1):
+            oval('Dot','ink',(x+i*.24,y-.15,z),(.072,.05,.072))
+
+
+def phrase(name):
+    """Two people who keep their places and props. Only the speaker's bubble and
+    gesture change: a hand to the chest means me, a stretched arm means you."""
+    if name in ('teacher-yes','teacher-no'):
+        reply = 'good' if name.endswith('yes') else 'no'
+        person('teacher',gesture=reply,mood=reply,tilt=5 if reply=='good' else 0)
+        return
+    form,noun = name.split('-')
+    me = form=='i'
+    speaker = noun if me else dict(student='teacher',teacher='student')[noun]
+    for role,who,x,side in (('student','speaker',-.83,1),('teacher','teacher',.83,-1)):
+        talks = role==speaker
+        asks = talks and not me
+        person(who,(x,-.25 if role=='student' else 0,0),side*(24 if asks else 6),gesture=('self' if me else 'ask') if talks else '',
+               mood='open' if talks else '',tilt=side*(8 if asks else 0),gaze=side*(12 if asks or not talks else 0),hand=side)
+    # Above the student there is room. The teacher is taller, so hers stands outside.
+    if speaker=='student':
+        bubble(-1.02,3.56,-1,not me)
+    else:
+        bubble(1.72,4.12,1,not me)
+    # As on their word cards: the student's rucksack and book, the teacher's board.
+    box('Rucksack','blue',(-1.62,.05,.46),(.62,.53,.92),.18)
+    box('Outside pocket','denim',(-1.62,-.23,.33),(.5,.19,.45),.086)
+    box('Buckle','cream',(-1.62,-.33,.46),(.11,.05,.16))
+    box('Board frame','oak',(.95,.95,1.75),(2.1,.16,1.6),.08)
+    box('Slate','chalk',(.95,.86,1.75),(1.9,.09,1.4),.04)
+    for i in SIDES:
+        box('Easel','wood',(.95+i*.8,.96,.5),(.12,.11,1.0))
 
 
 def social(name):

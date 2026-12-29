@@ -22,7 +22,7 @@ const totals = computed(() => answerTotals(dataState.value.history));
 /** Each word or character once, whichever skill was missed; content that was removed is left out. */
 const review = computed(() => {
   const ids = [...new Set(skillsToReview(dataState.value.history).map((ref) => ref.conceptId))];
-  return ids.filter((id) => contentRegistry.vocabulary.has(id)).map((id) => contentRegistry.exercise(id).hanzi);
+  return ids.filter((id) => contentRegistry.concept(id)).map((id) => contentRegistry.exercise(id).hanzi);
 });
 const created = computed(() => {
   const iso = dataState.value.profile?.createdAt;

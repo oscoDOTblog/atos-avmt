@@ -7,8 +7,8 @@ $('opening').remove();
 if (location.protocol === 'file:')
   $('back').hidden = true;
 document.querySelectorAll('[data-i]').forEach(e => e.outerHTML = icon(e.dataset.i));
-const groups = { all: 'All collections', market: 'Mandarin Market', people: 'People & gestures', nature: 'Nature & tools' };
-const features = Object.keys(groups).slice(1), captions = ['A fruit stall and its vendor on a grassy hillside', 'Three figures on a path among green trees', 'A short-tailed bird beside a lidded bowl and a gold ingot'];
+const groups = { all: 'All collections', market: 'Mandarin Market', phrases: 'First phrases', people: 'People & gestures', nature: 'Nature & tools' };
+const features = Object.keys(groups).slice(1), captions = ['A fruit stall and its vendor on a grassy hillside', 'A teacher asks a student a question, and the student answers', 'Three figures on a path among green trees', 'A short-tailed bird beside a lidded bowl and a gold ingot'];
 const colors = ['#e4f2ff', '#fff0d4', '#e2f4e6', '#f8e5ee', '#eee9ff', '#fff1dc', '#fbe4db', '#dff3f7', '#e2effe', '#fff0d8', '#f4ecff', '#e2f3e9', '#fce8d9', '#def1fd', '#ffecee'];
 catalog.forEach((d, i) => d.bg = colors[i % colors.length]);
 let saved = new Set();

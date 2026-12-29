@@ -58,7 +58,7 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
 
   // ---- IDs ------------------------------------------------------------------
   const seen = new Set<string>();
-  for (const { id } of [...source.assets, ...source.characters, ...source.vocabulary, ...source.orders, ...source.lessons]) {
+  for (const { id } of [...source.assets, ...source.characters, ...source.vocabulary, ...source.phrases, ...source.orders, ...source.lessons]) {
     if (seen.has(id)) add('error', 'DUPLICATE_ID', id, 'ID is used more than once');
     seen.add(id);
   }
@@ -167,6 +167,25 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
     checkReview(v.id, v.review);
   }
 
+  // ---- Phrases (ADR 0033) ---------------------------------------------------------
+  for (const p of source.phrases) {
+    const approved = p.review.status === 'approved';
+    if (!p.id.startsWith('phrase.')) add('error', 'ID_FORMAT', p.id, 'phrase IDs start with phrase.');
+    if (!HAN.test(p.hanzi.replace(/[，。？！]/g, ''))) add('error', 'HANZI', p.id, 'a phrase is Han characters and Chinese punctuation');
+    if (p.lines.join('') !== p.hanzi) add('error', 'PHRASE_LINES', p.id, 'the lines do not make up the phrase');
+    if (!PINYIN_SYLLABLES.test(p.pinyin)) add('error', 'PINYIN', p.id, `invalid pinyin "${p.pinyin}"`);
+    for (const id of [...p.wordIds, ...(p.asks ? [p.asks] : [])]) {
+      const word = registry.vocabulary.get(id);
+      if (!word) add('error', 'UNKNOWN_CONCEPT', p.id, `${id} does not exist`);
+      else if (!p.hanzi.includes(word.hanzi)) add('error', 'PHRASE_WORDS', p.id, `${word.hanzi} is not in the phrase`);
+    }
+    if (p.asks && p.reply) add('error', 'PHRASE_KIND', p.id, 'a phrase asks or answers, not both');
+    assetOfKind(p.id, p.audioId, 'audio', approved);
+    assetOfKind(p.id, p.cardId, 'image', approved);
+    assetOfKind(p.id, p.modelId, 'model', approved);
+    checkReview(p.id, p.review);
+  }
+
   // ---- Market orders (ADR 0027) ------------------------------------------------
   const sold = new Map(source.stock.map((s) => [s.item, s.noun]));
   for (const { item, noun } of source.stock) {
@@ -192,7 +211,7 @@ export function validateContent(source: ContentSource, options: ValidateOptions 
 
   // ---- Coverage -------------------------------------------------------------
   const used = new Set(source.lessons.flatMap((l) => l.steps.flatMap((s) => [...s.introduces, ...s.practices].map((r) => r.conceptId))));
-  for (const v of source.vocabulary) if (!used.has(v.id)) add('warning', 'UNUSED', v.id, 'not used by any lesson');
+  for (const v of [...source.vocabulary, ...source.phrases]) if (!used.has(v.id)) add('warning', 'UNUSED', v.id, 'not used by any lesson');
 
   return options.release ? issues.map((i) => (i.level === 'pending' ? { ...i, level: 'error' } : i)) : issues;
 }
@@ -232,12 +251,16 @@ function validateLessons(lessons: readonly Lesson[], registry: ReturnType<typeof
       }
       const definition = ACTIVITY_DEFINITIONS[step.activityId];
       const checkRef = (ref: ConceptSkillRef) => {
-        const concept = registry.vocabulary.get(ref.conceptId);
+        const concept = registry.concept(ref.conceptId);
         if (!concept) add('error', 'UNKNOWN_CONCEPT', where, `${ref.conceptId} does not exist`);
         else if (!concept.skills.includes(ref.skill)) add('error', 'SKILL', where, `${ref.conceptId} has no ${ref.skill} skill`);
         if (!definition.skills.includes(ref.skill)) add('error', 'ACTIVITY_SKILL', where, `${step.activityId} cannot teach or test ${ref.skill}`);
       };
       step.introduces.forEach(checkRef);
+      for (const conceptId of new Set(step.introduces.map((ref) => ref.conceptId))) {
+        const unmet = (registry.phrases.get(conceptId)?.wordIds ?? []).filter((id) => !known.has(conceptSkillKey({ conceptId: id, skill: 'listening' })));
+        if (unmet.length > 0) add('error', 'PHRASE_BEFORE_WORDS', where, `${conceptId} needs ${unmet.join(', ')} first`);
+      }
       step.practices.forEach(checkRef);
       if (!definition.scored && (step.practices.length > 0 || step.introduces.length === 0)) {
         add('error', 'DISCOVERY_STEP', where, 'discovery introduces concepts and practises none');
@@ -311,6 +334,8 @@ function checkPlayable(
     .map((f) => f.id);
   for (const id of targets) {
     const fact = facts.find((f) => f.id === id);
+    // The two answers of Quick Reply are practised, but never the question.
+    if (fact?.reply) continue;
     if (fact && !SELECTION_RULES[activityId].candidate(fact, difficulty)) {
       add('error', 'NOT_A_CANDIDATE', where, `${id} cannot be asked in ${activityId} at difficulty ${difficulty}`);
     }

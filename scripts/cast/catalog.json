@@ -40,5 +40,8 @@
   "11-enclosure": "囗",
   "12-house": "房子",
   "12-tray": "托盘",
-  "12-brush": "毛笔"
+  "12-brush": "毛笔",
+  "13-i-student": "我是学生。", "13-i-teacher": "我是老师。",
+  "13-you-student": "你是学生吗？", "13-you-teacher": "你是老师吗？",
+  "13-teacher-yes": "是。", "13-teacher-no": "不是。"
 }

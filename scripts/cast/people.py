@@ -105,6 +105,7 @@ def arm(s, key, coat, pose):
         'place': ((.689,-.16,1.462),(1.045,-.191,1.285)),
         'write': ((.487,-.298,1.297),(.238,-.624,1.392)),
         'point': ((.592,-.137,1.324),(.91,-.272,1.561)),
+        'ask': ((.66,-.13,1.47),(1.17,-.24,1.6)),
         'good': ((.538,-.093,1.348),(.647,-.489,1.565)),
         'no': ((.406,-.25,1.246),(-.248,-.452+.0710*s,1.568))
     }
@@ -126,14 +127,15 @@ def arm(s, key, coat, pose):
     oval('Thumb','skin',thumb,(.054,.05,.096 if pose=='good' else .067),-.25*s,n=9)
 
 
-def person(key='speaker', pos=(0,0,0), turn=0, gesture='', mood='', tilt=0, nod=0, gaze=0):
+def person(key='speaker', pos=(0,0,0), turn=0, gesture='', mood='', tilt=0, nod=0, gaze=0, hand=1):
+    """`hand` is the side that makes a one-handed gesture: 1 is the viewer's right."""
     _, stature, leg, coat, pants, shoe, ratio = CAST[key]
     start = mark()
     lower(key,leg,pants,shoe)
     top = mark()
     clothes(key,coat,pants)
     for s in SIDES:
-        gesture_side = gesture if s==1 or gesture in ('hold','eat','sip','gift','reach','no') else ''
+        gesture_side = gesture if s==hand or gesture in ('hold','eat','sip','gift','reach','no') else ''
         arm(s,key,coat,gesture_side)
     head = mark()
     face(key,mood)

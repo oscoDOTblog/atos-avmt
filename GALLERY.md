@@ -6,12 +6,13 @@ you can also replay, slow down and scrub each action or inspect its final pose.
 
 ## 新增素材 / New assets
 
-Choose **Home → 3D Gallery → New assets** for the 18 models and 13 animations
-from the [Foundations expansion](docs/art/expansion/README.md). These 31
-items also appear in the full collections below. Use **Explore collection**
-for the market, people and gestures, or nature and tools. Search in English,
-Hanzi or pinyin, switch between grid and list views, or bookmark an item
-under **Saved**. Bookmarks stay in this browser when storage is available.
+Choose **Home → 3D Gallery → New assets** for 24 models and 13 animations:
+the six [first phrases](art/characters/README.md#phrases) and the
+[Foundations expansion](docs/art/expansion/README.md). These 37 items also
+appear in the full collections below. Use **Explore collection** for the
+market, first phrases, people and gestures, or nature and tools. Search in
+English, Hanzi or pinyin, switch between grid and list views, or bookmark an
+item under **Saved**. Bookmarks stay in this browser when storage is available.
 
 The [local showcase](http://127.0.0.1:4180/gallery/AVMT-New-Assets.html) runs
 after the build and server steps below. **Save HTML** on its gallery card
@@ -34,7 +35,7 @@ In the full collections, **Copy link** gives the address of one model, such as `
 | [物品 / Objects](art/vocabulary/) | [人物与场景 / Cast & scenes](art/characters/) | [动作 / Motion studies](art/motion/) |
 | --- | --- | --- |
 | [![马 Horse](art/vocabulary/horse/horse.png)](art/vocabulary/horse/) | [![家 Family](art/characters/01-family/01-family.png)](art/characters/01-family/) | [![你好 Hello](art/motion/hello.png)](art/motion/) |
-| 30 models | 72 models | 32 animated clips |
+| 30 models | 78 models | 32 animated clips |
 
 For the [Foundations expansion](docs/art/expansion/README.md), open **Cast & scenes** and choose **Nature and tools**, **People and body** or **Mandarin Market**. In **Motion studies**, search for 我, 你, 走 or 交给 to see a new clip.
 

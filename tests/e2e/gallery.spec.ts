@@ -20,7 +20,7 @@ test('Gallery is separate from startup and opens each interactive collection on 
   expect(requests).toEqual(['/gallery.html']);
   for (const [id, file, count, first, second] of [
     ['objects', 'AVMT-3D-viewer.html', 30, 'horse', 'bird'],
-    ['cast', 'AVMT-Cast.html', 72, 'father', 'brother'],
+    ['cast', 'AVMT-Cast.html', 78, 'father', 'brother'],
     ['motion', 'AVMT-Motion.html', 32, 'pick-up', 'put-down'],
   ] as const) {
     const card = page.locator('article.' + id);
@@ -170,9 +170,9 @@ test('New assets opens from the gallery and filters the new models and animation
   await expect(feature.locator('[download]')).toHaveAttribute('download', 'AVMT-New-Assets.html');
   await feature.locator('.open').click();
   const cards = page.locator('#cards article');
-  await expect(cards).toHaveCount(31);
+  await expect(cards).toHaveCount(37);
   await page.getByRole('button', { name: /^Models/ }).click();
-  await expect(cards).toHaveCount(18);
+  await expect(cards).toHaveCount(24);
   await page.getByRole('button', { name: /^Animations/ }).click();
   await expect(cards).toHaveCount(13);
   await page.locator('#query').fill('xihuan');
@@ -193,6 +193,19 @@ test('New assets opens from the gallery and filters the new models and animation
   await expect(feature).toBeVisible();
 });
 
+test('New assets has the first phrases as a collection of their own', async ({ page }) => {
+  await page.goto('/gallery/AVMT-New-Assets.html');
+  await page.getByRole('button', { name: 'Next collection' }).click();
+  await expect(page.locator('#title')).toHaveText('First phrases');
+  await expect(page.locator('#summary')).toHaveText('6 models');
+  await page.locator('#explore').click();
+  const cards = page.locator('#cards article');
+  await expect(cards).toHaveCount(6);
+  await expect(cards.first()).toContainText('我是学生。');
+  await page.getByRole('button', { name: 'Open Are you a student? model' }).click();
+  await expect(page.locator('#space')).toHaveAttribute('data-shown', 'you-student');
+});
+
 test('the saved showcase works offline, including its mixed market set and GLB viewer', async ({ page, context }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/gallery.html');
@@ -204,7 +217,7 @@ test('the saved showcase works offline, including its mixed market set and GLB v
   await context.setOffline(true);
   await page.goto(pathToFileURL(path).href);
   await expect(page.locator('#back')).toBeHidden();
-  await expect(page.locator('#cards article')).toHaveCount(31);
+  await expect(page.locator('#cards article')).toHaveCount(37);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('#explore').click();
   await expect(page.locator('#cards article')).toHaveCount(5);

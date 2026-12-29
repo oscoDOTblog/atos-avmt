@@ -2,7 +2,15 @@
 
 [Review the animated vocabulary studies](../motion/README.md) for the eight actions, greetings, thanks and family introductions.
 
-The 72 studies include the [original cast](../../docs/art/character-sets/README.md) and the [Foundations expansion](../../docs/art/expansion/README.md). Select a thumbnail for its model, full card and measurements. Each card comes from importing the exported GLB into Blender. Selected drafts also appear in lessons.
+The 78 studies include the [original cast](../../docs/art/character-sets/README.md) and the [Foundations expansion](../../docs/art/expansion/README.md). Select a thumbnail for its model, full card and measurements. Each card comes from importing the exported GLB into Blender. Selected drafts also appear in lessons.
+
+## Phrases
+
+| 我是学生。 | 我是老师。 | 你是学生吗？ | 你是老师吗？ |
+|---|---|---|---|
+| [![I am a student](13-i-student/13-i-student.png)](13-i-student/) | [![I am a teacher](13-i-teacher/13-i-teacher.png)](13-i-teacher/) | [![Are you a student?](13-you-student/13-you-student.png)](13-you-student/) | [![Are you a teacher?](13-you-teacher/13-you-teacher.png)](13-you-teacher/) |
+
+The speaker has the speech bubble. The teacher also answers [是。](13-teacher-yes/) and [不是。](13-teacher-no/); the student's answers are [04-good](04-good/) and [04-no](04-no/) ([ADR 0033](../../docs/adr/0033-first-phrases.md)).
 
 ## Size, shape and props
 

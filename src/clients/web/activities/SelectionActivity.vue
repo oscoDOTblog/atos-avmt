@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// Sound Hunt, Character Smash, Number Rush, Tone Master and Color Conflict in 2D. All rules, question
+// Sound Hunt, Character Smash, Number Rush, Tone Master, Color Conflict and Quick Reply in 2D. All rules, question
 // order and evidence come from the shared core reducer; this component only
 // presents state, plays prompts and turns taps/keys into semantic actions.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { conceptFacts, contentRegistry } from '../../../app/lesson-runs.js';
 import type { ActivityResult } from '../../../core/activities/contract.js';
 import {
+  answerToSay,
   currentQuestion,
   reduceSelection,
   startSelection,
@@ -124,7 +125,7 @@ async function select(conceptId: string, event: MouseEvent): Promise<void> {
     audio.play(assetUrl('audio/chime.mp3'), 'effect').catch(() => undefined);
   }
   // Right or wrong, the answer is named and Next is ready (ADR 0023).
-  void speak(q.targetConceptId);
+  void speak(answerToSay(q));
   await nextTick();
   continueButton.value?.focus();
 }
@@ -197,7 +198,9 @@ const optionsLive = computed(() => phase.value === 'answering');
         <ActIcon name="play" /> <span class="zh" lang="zh-Hans">示范</span>
       </div>
 
-      <div class="prompt" :data-kind="question.prompt.kind" :data-concept="question.prompt.conceptId" data-testid="activity-prompt">
+      <div class="prompt" :class="{ 'prompt--person': question.prompt.person }" :data-kind="question.prompt.kind" :data-concept="question.prompt.conceptId" :data-person="question.prompt.person" data-testid="activity-prompt">
+        <!-- Quick Reply: the person who is asked. -->
+        <ConceptVisual v-if="question.prompt.person" :key="question.id" size="stage" turnable :concept="concept(question.prompt.person)" />
         <button
           v-if="question.prompt.kind === 'audio'"
           type="button"
@@ -237,10 +240,11 @@ const optionsLive = computed(() => phase.value === 'answering');
           @click="select(id, $event)"
         >
           <ConceptVisual v-if="question.optionKind === 'picture'" turnable :concept="concept(id)" />
-          <ToneShape v-else-if="question.optionKind === 'tone'" :tones="optionTones(id) ?? []" />
+          <ConceptVisual v-if="question.optionKind === 'reply' && question.prompt.person" turnable :concept="contentRegistry.reply(id, question.prompt.person)" />
+          <ToneShape v-if="question.optionKind === 'tone'" :tones="optionTones(id) ?? []" />
           <!-- Color Conflict words appear at once: the animation has a colour of its own (ADR 0028). -->
-          <span v-else class="option__text">
-            <span v-spawn="question.rule ? undefined : i" class="option__hanzi" lang="zh-Hans">{{ concept(id).hanzi }}</span>
+          <span v-if="question.optionKind === 'hanzi' || question.optionKind === 'reply'" class="option__text">
+            <span v-spawn="question.rule ? undefined : i" class="option__hanzi" lang="zh-Hans"><span v-for="line in concept(id).lines ?? [concept(id).hanzi]" :key="line" class="option__line">{{ line }}</span></span>
             <span v-if="showPinyin" v-spawn="i" class="option__pinyin pinyin" lang="zh-Latn-pinyin" data-testid="option-pinyin">{{ concept(id).pinyin }}</span>
           </span>
           <span v-if="optionState(id)['option--correct']" class="option__mark option__mark--ok"><ActIcon name="check" /></span>
@@ -256,7 +260,7 @@ const optionsLive = computed(() => phase.value === 'answering');
       </div>
       <div v-else-if="phase === 'feedback' || phase === 'correction'" class="selection__feedback" data-testid="activity-feedback">
         <span v-if="phase === 'feedback'" class="selection__ok"><ActIcon name="check" :size="40" /></span>
-        <span v-spawn="0" class="hanzi" lang="zh-Hans">{{ concept(question.targetConceptId).hanzi }}</span>
+        <span v-spawn="0" class="hanzi" lang="zh-Hans">{{ concept(question.targetConceptId).hanzi }}{{ question.optionKind === 'reply' ? concept(question.answer).hanzi : '' }}</span>
         <span v-if="showPinyin" v-spawn="1" class="pinyin" lang="zh-Latn-pinyin">{{ concept(question.targetConceptId).pinyin }}</span>
         <button ref="continueButton" type="button" class="primary icon-button icon-button--wide" data-testid="activity-continue" aria-label="继续 / Continue" @click="dispatch({ type: 'continue', atMs: now() })">
           <ActIcon name="next" :size="28" />

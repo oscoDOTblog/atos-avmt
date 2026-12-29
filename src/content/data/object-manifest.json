@@ -384,6 +384,34 @@
     "modelSha256": "3346151ac186955609393fb4fb8fd1abcf28390eb9a52650829da0b3f5bb7fd0",
     "triangles": 6120
   },
+  "phrase-i-student": {
+    "azimuth": 0,
+    "cardSha256": "23e82c04033ee74e901962950c2199fade7ed76e11a5ac6501736707835e267f",
+    "elevation": 5,
+    "modelSha256": "9e09e103304673245a8081e6126d05e2894f07a0ceff2b3de62828aeab2b7ba9",
+    "triangles": 15458
+  },
+  "phrase-i-teacher": {
+    "azimuth": 0,
+    "cardSha256": "95d17bb6b380e52225ff6c13e2b7e78bbe440e55e4aaa6856537381ba3fb86c0",
+    "elevation": 5,
+    "modelSha256": "ac86dc7cdda902509b9e5e06b769ea74ea6958ffdb8d748c703039461d500958",
+    "triangles": 15458
+  },
+  "phrase-you-student": {
+    "azimuth": 0,
+    "cardSha256": "06bb10f5328ecaf4a220d5ceb2fd93a94a751df8df93ac4f139014ee340e71bf",
+    "elevation": 5,
+    "modelSha256": "adbbc81911de6a7cb8f1d1019e96032d73a6c2916c8b6964500056f53049726f",
+    "triangles": 15270
+  },
+  "phrase-you-teacher": {
+    "azimuth": 0,
+    "cardSha256": "8a9d2866c9d2fad09bb6291d61d56ad6b92e616769c75f70fa9a5a33636c9d33",
+    "elevation": 5,
+    "modelSha256": "d97910d5f4a429604901131aa2cbeff6b761c4fddeb40e9bd9778066669f9a25",
+    "triangles": 15270
+  },
   "piece": {
     "azimuth": 13,
     "cardSha256": "3fac384f8823d3997a49072c73f37948c8a28a2c49b7d42278e0129e29f743fc",
@@ -404,6 +432,34 @@
     "elevation": 6,
     "modelSha256": "b97778477ac1e2712f6c309c5906015b759603c0a1ff2d085668cc1a00d6de36",
     "triangles": 1020
+  },
+  "reply-student-no": {
+    "azimuth": 0,
+    "cardSha256": "8f58e5ef5e6e85aa1324c81d7adcad070d7edb583f216f3ba5e300576b337236",
+    "elevation": 5,
+    "modelSha256": "52ad88695fa6680ded11961edb4a3b8deaa1d40edf43571f3fefe076d81b1469",
+    "triangles": 6530
+  },
+  "reply-student-yes": {
+    "azimuth": 0,
+    "cardSha256": "7e99908338073aaafd218fb5fcef085a0a3d16bcc520713ce06ba6e92e8f5343",
+    "elevation": 5,
+    "modelSha256": "1afc09b8d61e99b294417c07a64ea194322eaccb300f966ff94210504596dc50",
+    "triangles": 6530
+  },
+  "reply-teacher-no": {
+    "azimuth": 0,
+    "cardSha256": "470c5253394e34c028093c81ae8612d450a8a7e2a6dc809125e083cb7a637069",
+    "elevation": 5,
+    "modelSha256": "306bdc4c9fd77601f4d286cdf6a66266c4e19520bad0aae852171c3f3dcf9ddd",
+    "triangles": 7188
+  },
+  "reply-teacher-yes": {
+    "azimuth": 0,
+    "cardSha256": "e813ea031c2c9d161fcb3eed93777e93d1f84672bdf6d1c3c6c5c9d80597a9a6",
+    "elevation": 5,
+    "modelSha256": "28604666678bb92b9d6864df5b31ca5f43766aa0f1a5da7d15d8c956ead9456f",
+    "triangles": 7188
   },
   "rice": {
     "azimuth": 15,

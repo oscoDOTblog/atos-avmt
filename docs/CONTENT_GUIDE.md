@@ -29,7 +29,7 @@ The following is a seed authoring plan, not a production-complete, language-revi
 | 10 | 吃、喝、看、听 / 拿、放、开、关 | Write 吃; Tone Master, two tones apart; [animated introductions](adr/0029-lesson-motion.md) and still action choices | Identify actions in multiple contexts |
 | 11 | 红色、蓝色、绿色、黄色、黑色、白色; tone contrasts | Color matching against the other colors; Color Conflict, with the short forms 红、蓝… ([ADR 0028](adr/0028-color-conflict.md)). Tone Master, all four tones | Match colors with unambiguous swatches; distinguish reviewed sounds, no speaking grade |
 | 12 | 米饭、面包、牛奶、鸡蛋、橙子 / 个、杯、瓶、本; 两 in quantity context | Write 个、本; food discovery; measure words shown with what they count; Mandarin Market, plain nouns then one amount ([ADR 0027](adr/0027-mandarin-market.md)) | Identify food/drink without translation; fulfill reviewed one- and two-item orders |
-| 13 | 我、你、老师、学生 / 要、喜欢、谢谢、再见 | Write 我、你; scene/audio matching; Tone Master, two syllables and the neutral tone. With M5: simple patterns such as 我是学生 and 我要水 | Understand introduced phrases in context |
+| 13 | 我、你、老师、学生 / 要、喜欢、谢谢、再见 | Write 我、你; scene/audio matching; Tone Master, two syllables and the neutral tone. Phrases follow in their own packs (§1.4) | Understand introduced phrases in context |
 | 14 | Review only | Sound Hunt and Character Smash ask every Week 2 word once; writing review 上下山吃个本我你; Tone Master review; Mandarin Market, up to two amounts. Workout and benchmark with M4/M6 | Completion summary, targeted review plan |
 
 Days 4–7 introduce every card of the owner's dtp-manny V1 set (39 radicals and 鸟; the numbers, 猫, 狗, 水 and 子 come earlier), ten a day in two chunks of five, with Manny's pictures and the radical variant forms shown in discovery ([ADR 0008](adr/0008-week-1-and-audio-script.md)). Many are taught as characters rather than everyday words (e.g. 目 rather than 眼睛); confusable pictures and homophones (手/又, 木/目, 大/小/幺/寸) are never each other's options. Day 8 is a review-only day for Week 1 (the first of the two review checkpoints, with Day 14); the food pack moves to Day 12, where the market orders use it with measure words.
@@ -71,6 +71,8 @@ Twenty patterns, grouped by book lesson. Draft until the owner's language review
 | 3 | 我喜欢…。 · 你喜欢…还是…？ |
 | 5 | 我要…。 · 请给我…。 · 你喝什么？ · …在桌子上。 · …在哪儿？ |
 
+The first pair, 我是…。 and 你是…吗？, is built as the pack 我是学生 (First phrases), with the answers 是。 and 不是。 ([ADR 0033](adr/0033-first-phrases.md)). The others wait until a beginner has tried it ([trial sheet](PHRASE_TRIAL.md)). A scene has no writing, except the question mark in the bubble of someone who asks.
+
 不 and 一 change tone in speech: 不是 is bú shì and 一个 is yí gè. As in the book, pinyin shows the spoken tone for these two words, while two third tones keep their written marks (nǐ hǎo). The reviewer checks each clip.
 
 ### 1.5 Writing characters
@@ -89,7 +91,7 @@ In 2D, **Writing Practice → Guided tracing** offers all 50 characters in strok
 
 ## 2. V1 minigames
 
-Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-training-activities.md)): Number Order reuses the memory grid, Radical Finder the selection generator and Head Count is a Number Rush mode. Implement reusable discovery, selection, memory, writing and placement patterns only when a second real consumer exists. No mandatory timer during discovery/guided learning. Initial benchmark variants 60–120 seconds; correctness first, speed only for familiar content. Audio replay always available in learning; assessment uses standardized replay policy. Each game must be playable without a demonstration, and after a wrong answer show the right one and let the learner go on ([ADR 0023](adr/0023-no-demos-and-no-forced-corrections.md)), keyboard/tap alternative in 2D as appropriate, and both-controller support in AR.
+Thirteen configurations, not thirteen unrelated engines ([ADR 0010](adr/0010-brain-training-activities.md), [ADR 0033](adr/0033-first-phrases.md)): Number Order reuses the memory grid, Radical Finder the selection generator and Head Count is a Number Rush mode. Implement reusable discovery, selection, memory, writing and placement patterns only when a second real consumer exists. No mandatory timer during discovery/guided learning. Initial benchmark variants 60–120 seconds; correctness first, speed only for familiar content. Audio replay always available in learning; assessment uses standardized replay policy. Each game must be playable without a demonstration, and after a wrong answer show the right one and let the learner go on ([ADR 0023](adr/0023-no-demos-and-no-forced-corrections.md)), keyboard/tap alternative in 2D as appropriate, and both-controller support in AR.
 
 | ID / activity | Shared rule | 2D | AR | Initial difficulty / scoring |
 |---|---|---|---|---|
@@ -105,6 +107,7 @@ Twelve configurations, not twelve unrelated engines ([ADR 0010](adr/0010-brain-t
 | `mandarin-market` | Fulfill spoken quantity/item order | Tap into basket (dragging later) | Ray press into basket (grabbing later) | One item, then multiple; item/quantity correctness, not physics |
 | `number-order` | Numerals flash in a grid, then hide; tap their places from smallest to largest | Grid | Spatial grid in reach | 3 → 5 → 7 known numerals; order accuracy; memory performance separate from numeral reading ([ADR 0010](adr/0010-brain-training-activities.md), [ADR 0012](adr/0012-memory-grid.md)) |
 | `radical-finder` | Choose the characters that contain an introduced radical (or its variant form) | Character tiles | Spatial tiles | 1 of 4 → 2 of 6; look-alike components only at higher levels; evidence on the radical only ([ADR 0010](adr/0010-brain-training-activities.md)) |
+| `quick-reply` | Hear a question put to a person; choose that person's answer ([ADR 0033](adr/0033-first-phrases.md)) | Person and two answers | Person and two answers | 是。 or 不是。, equally often; listening evidence for the question only |
 
 `number-rush` also has a **Head Count** mode: people or things go in and out of a house, then the learner chooses how many are inside. It starts untimed with 1–5, and uses measure words (三个人) after Day 12.
 

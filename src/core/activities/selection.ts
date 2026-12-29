@@ -11,14 +11,15 @@ import { pauseClock, resumeClock, startClock, tick, type ActiveClock } from './c
 import { toneOption, toneOptions } from './tones.js';
 import type { ActivityResult, CommonAction, ConceptFacts, Evidence, HintKind } from './contract.js';
 
-export const SELECTION_ACTIVITIES = ['sound-hunt', 'character-smash', 'number-rush', 'tone-master', 'color-conflict'] as const;
+export const SELECTION_ACTIVITIES = ['sound-hunt', 'character-smash', 'number-rush', 'tone-master', 'color-conflict', 'quick-reply'] as const;
 export type SelectionActivityId = (typeof SELECTION_ACTIVITIES)[number];
 
 /** `word` and `paint` belong to Color Conflict: a colour word, or paint without a word. */
 export type PromptKind = 'audio' | 'picture' | 'quantity' | 'word' | 'paint';
 /** The hints a choose-one activity offers (ADR 0007). */
 export type SelectionHintKind = Extract<HintKind, 'visual' | 'pinyin'>;
-export type OptionKind = 'picture' | 'hanzi' | 'tone';
+/** `reply`: the person asked, giving that answer. */
+export type OptionKind = 'picture' | 'hanzi' | 'tone' | 'reply';
 export type Difficulty = 0 | 1 | 2;
 
 interface SelectionRules {
@@ -69,6 +70,14 @@ export const SELECTION_RULES: Readonly<Record<SelectionActivityId, SelectionRule
     candidate: (c) => c.ink === true && c.visual,
     prompts: () => ['word'],
   },
+  // Quick Reply asks a question to a person; the answers are always the same two (replyQuestions).
+  'quick-reply': {
+    skill: 'listening',
+    optionKind: 'reply',
+    optionCounts: [2, 2, 2],
+    candidate: (c) => c.asks !== undefined && c.audio,
+    prompts: () => ['audio'],
+  },
 };
 
 export interface SelectionConfig {
@@ -94,6 +103,8 @@ export interface SelectionPrompt {
   quantity?: number;
   /** For a word in a conflict: the concept whose colour it is written in. */
   ink?: string;
+  /** Quick Reply: the person who is asked. */
+  person?: string;
 }
 
 export interface SelectionQuestion {
@@ -172,6 +183,46 @@ function buildQuestion(
   };
 }
 
+/**
+ * Quick Reply (ADR 0033): every question is put to the person it is true of and
+ * to someone else equally often, so neither the person nor the question gives
+ * the answer away. Undefined without both answers or a second person.
+ */
+function replyQuestions(config: SelectionConfig, targets: readonly ConceptFacts[], pool: readonly ConceptFacts[], concepts: readonly ConceptFacts[], rng: Rng): SelectionQuestion[] | undefined {
+  const answers = (['yes', 'no'] as const).map((reply) => concepts.find((c) => c.reply === reply)?.id);
+  const [yes, no] = answers;
+  const people = [...new Set(pool.map((c) => c.asks as string))];
+  if (!yes || !no || people.length < 2) return undefined;
+  const questions: SelectionQuestion[] = [];
+  let deck: { target: ConceptFacts; person: string }[] = [];
+  let previous = '';
+  for (let index = 0; index < config.questionCount; index++) {
+    if (deck.length === 0) {
+      deck = shuffle(targets.flatMap((target) => [
+        { target, person: target.asks as string },
+        { target, person: shuffle(people.filter((id) => id !== target.asks), rng)[0] },
+      ]), rng);
+      if (`${deck[0].target.id} ${deck[0].person}` === previous) deck.push(deck.shift()!);
+    }
+    const { target, person } = deck.shift()!;
+    previous = `${target.id} ${person}`;
+    questions.push({
+      id: `q${index + 1}-${target.id}`,
+      index,
+      targetConceptId: target.id,
+      skill: SELECTION_RULES['quick-reply'].skill,
+      prompt: { kind: 'audio', conceptId: target.id, person },
+      optionKind: 'reply',
+      options: [yes, no],
+      answer: person === target.asks ? yes : no,
+    });
+  }
+  return questions;
+}
+
+/** What is said once a question is answered: the word or phrase, or the right reply. */
+export const answerToSay = (question: SelectionQuestion): string => (question.optionKind === 'reply' ? question.answer : question.targetConceptId);
+
 /** A Color Conflict question: the target is the word to read, or the colour to name. */
 function colorQuestion(index: number, target: ConceptFacts, trial: ColorTrial, pool: readonly ConceptFacts[], optionCount: number, position: number, rng: Rng): SelectionQuestion {
   const others = shuffle(pool.filter((c) => c.id !== target.id), rng).map((c) => c.id);
@@ -213,6 +264,10 @@ export function generateSelectionQuestions(
   if (targets.length === 0 || config.questionCount < 1) return { ok: false, reason: 'no-targets' };
 
   const rng = createRng(hashSeed(config.seed, config.activityId, 'questions'));
+  if (config.activityId === 'quick-reply') {
+    const questions = replyQuestions(config, targets, pool, concepts, rng);
+    return questions ? { ok: true, questions } : { ok: false, reason: 'too-few-concepts' };
+  }
   const rules = SELECTION_RULES[config.activityId];
   const wantedOptions = rules.optionCounts[config.difficulty];
   // Tones are options by themselves; other activities can offer no more than the words in the pool.

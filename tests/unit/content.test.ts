@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../src/content/catalog';
+import { REPLY_PICTURES } from '../../src/content/data/phrases';
 import { createRegistry } from '../../src/content/registry';
 import type { AssetRecord, ContentSource, Lesson, VocabularyItem } from '../../src/content/schema';
 import { validateContent } from '../../src/content/validate';
@@ -25,8 +26,8 @@ const WEEK2 = CONTENT.vocabulary.filter((v) => v.tags.includes('week-2')).map((v
 const inPublic = (path: string) => existsSync(join(process.cwd(), 'public', path));
 
 describe('authored catalog (Weeks 1 and 2, draft)', () => {
-  // 零, the Week 2 words and the market orders wait for their clips (`npm run content:audio` on the owner's machine). Once they are there, empty this list.
-  const MISSING = [...['zero', ...WEEK2, ...CONTENT.vocabulary.filter((v) => v.tags.includes('family')).map((v) => v.id.slice(6))].map((key) => `audio.${key}`), ...CONTENT.orders.map((o) => o.audioId)];
+  // 零, the Week 2 words, the market orders and the phrases wait for their clips (`npm run content:audio` on the owner's machine). Once they are there, empty this list.
+  const MISSING = [...['zero', ...WEEK2, ...CONTENT.vocabulary.filter((v) => v.tags.includes('family')).map((v) => v.id.slice(6))].map((key) => `audio.${key}`), ...[...CONTENT.orders, ...CONTENT.phrases].map((o) => o.audioId)];
 
   it('has no errors and only the known missing assets; draft items are pending', () => {
     const issues = validateContent(CONTENT, { fileExists: inPublic });
@@ -83,7 +84,7 @@ describe('authored catalog (Weeks 1 and 2, draft)', () => {
   });
 
   it('covers the Week 2 plan, and Day 14 reviews each of its concepts once (ADR 0024)', () => {
-    expect(CONTENT.lessons.filter((l) => l.id !== 'lesson.family').map((l) => l.day)).toEqual([...Array(14).keys()].map((i) => i + 1));
+    expect(CONTENT.lessons.filter((l) => l.id.startsWith('lesson.foundations-')).map((l) => l.day)).toEqual([...Array(14).keys()].map((i) => i + 1));
     const words = CONTENT.vocabulary.filter((v) => v.tags.includes('week-2'));
     expect(words.map((v) => v.hanzi).join(' ')).toBe(
       '上 下 左 右 桌子 山 吃 喝 看 听 拿 放 开 关 红色 蓝色 绿色 黄色 黑色 白色 米饭 面包 牛奶 鸡蛋 橙子 个 杯 瓶 本 两 我 你 老师 学生 要 喜欢 谢谢 再见',
@@ -260,13 +261,15 @@ describe('content registry views', () => {
   });
 
   it('pairs every original with the exact card and GLB generated together', () => {
-    const keys = CONTENT.vocabulary.filter((v) => v.modelId).map((v) => v.modelId!.slice(6));
+    // The phrase scenes and the answering people (ADR 0033) are published the same way.
+    const scenes = [...CONTENT.phrases.map((p) => p.modelId), ...Object.values(REPLY_PICTURES).flatMap((r) => [`model.${r.yes}`, `model.${r.no}`])];
+    const keys = [...new Set([...CONTENT.vocabulary.map((v) => v.modelId), ...scenes].flatMap((id) => (id ? [id.slice(6)] : [])))];
     expect(Object.keys(objects).sort()).toEqual(keys.sort());
     for (const [key, spec] of Object.entries(objects)) {
-      const view = registry.exercise(`vocab.${key}`);
+      const view = { image: `/${registry.assets.get(`image.card.${key}`)?.path}`, model: `/${registry.assets.get(`model.${key}`)?.path}` };
       expect(view.image).toBe(`/assets/cards/${key}.png`);
       expect(view.model).toBe(`/assets/models/${key}.glb`);
-      for (const [path, digest] of [[view.image!, spec.cardSha256], [view.model!, spec.modelSha256]]) {
+      for (const [path, digest] of [[view.image, spec.cardSha256], [view.model, spec.modelSha256]]) {
         const bytes = readFileSync(join(process.cwd(), 'public', path));
         expect(createHash('sha256').update(bytes).digest('hex'), path).toBe(digest);
         if (path.endsWith('.png')) {

@@ -1,4 +1,10 @@
 [
+  ["13-i-student", "wǒ shì xuésheng"],
+  ["13-you-student", "nǐ shì xuésheng ma"],
+  ["13-teacher-yes", "shì"],
+  ["13-i-teacher", "wǒ shì lǎoshī"],
+  ["13-you-teacher", "nǐ shì lǎoshī ma"],
+  ["13-teacher-no", "bú shì"],
   ["08-short-tailed-bird", "zhuī"],
   ["like"],
   ["10-stall", "tānwèi"],

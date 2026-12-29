@@ -63,6 +63,7 @@ import {
   startDiscovery,
 } from '../../../core/activities/discovery.js';
 import {
+  answerToSay,
   currentQuestion,
   reduceSelection,
   type SelectionAction,
@@ -650,9 +651,9 @@ export class ActivitySystem extends createSystem({
     if (run.state === s || phase === s.phase) return;
     if (phase === 'feedback') {
       this.context?.play(this.context.assetUrl('audio/chime.mp3'), 'effect');
-      void this.speak(q.targetConceptId);
+      void this.speak(answerToSay(q));
     } else if (phase === 'correction') {
-      void this.speak(q.targetConceptId);
+      void this.speak(answerToSay(q));
     }
   }
 
@@ -1665,6 +1666,7 @@ export class ActivitySystem extends createSystem({
     let promptArt: CardArt;
     if (s.phase === 'feedback') promptArt = writtenArt(target, pinyin);
     else if (q.rule) promptArt = colorArt(q, (id) => contentRegistry.exercise(id), pinyin);
+    else if (q.prompt.person) promptArt = { ...this.picture(contentRegistry.exercise(q.prompt.person)), ...(this.promptMissing || pinyin ? { caption: target.pinyin } : {}) };
     else if (q.prompt.kind === 'audio') promptArt = this.promptMissing || pinyin ? { kind: 'sound', pinyin: target.pinyin } : { kind: 'sound' };
     else promptArt = this.picture(contentRegistry.exercise(q.prompt.conceptId), q.prompt.quantity);
     this.paint(prompt, promptArt);
@@ -1682,6 +1684,10 @@ export class ActivitySystem extends createSystem({
       this.place(card, slots[i]);
       const tones = optionTones(id);
       if (tones) this.paint(card, { kind: 'tone', tones });
+      else if (q.optionKind === 'reply' && q.prompt.person) {
+        const answer = contentRegistry.reply(id, q.prompt.person);
+        this.paint(card, { ...this.picture(answer), caption: pinyin ? `${answer.hanzi} ${answer.pinyin}` : answer.hanzi });
+      }
       else {
         const concept = contentRegistry.exercise(id);
         this.paint(card, q.optionKind === 'picture' ? this.picture(concept) : writtenArt(concept, pinyin));
