@@ -57,6 +57,8 @@ test('scenes, replies and written phrases fit a phone, without English', async (
     await open(page, step);
     await expect(page.getByTestId('activity-option').first()).toBeVisible();
     expect(await english(page)).toEqual([]);
+    // Text decodes out of random letters, which can be wider than the phrase (ADR 0026). Measure what stays.
+    await expect(page.locator('[data-spawn]')).toHaveCount(0);
     for (const box of await page.getByTestId('activity-option').all()) {
       expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
     }

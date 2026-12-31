@@ -28,7 +28,6 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run content:validate && npm run build && npm run content:build",
     "build": "vite build",
     "preview": "vite preview",
-    "agents": "iwsdk-agent-kit batch",
     "runtime": "iwsdk-agent-kit runtime",
     "perf": "iwsdk-agent-kit perf"
   },
@@ -55,7 +54,7 @@
     "fake-indexeddb": "^6.2.8",
     "globals": "^16.5.0",
     "harfbuzzjs": "^0.4.15",
-    "iwsdk-agent-kit": "github:oscoDOTblog/iwsdk-agent-kit#semver:^0.7.2",
+    "iwsdk-agent-kit": "github:oscoDOTblog/iwsdk-agent-kit#semver:^0.8.0",
     "typescript": "^5.5.0",
     "typescript-eslint": "^8.74.0",
     "vite": "^7.1.4",

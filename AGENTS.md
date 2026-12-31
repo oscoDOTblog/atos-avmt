@@ -264,10 +264,9 @@ skill directory and state when they apply.
 
 <!-- iwsdk-agent-kit:start -->
 ## IWSDK Agent Kit
-- Work solo. Do not start subagents, agent teams, feature workers or the conductor unless the user has enabled delegation (`npm run agents -- mode` shows it). Never enable it yourself: `npm run agents -- subagents enable --approve` needs the user's approval.
-- Read AGENT_CONTEXT.md before changing code. Only the coordinator edits it, between batches.
+- Work solo in this session. Do not start subagents or agent teams, or run another AI CLI, unless the user asks for it.
+- Read AGENT_CONTEXT.md before changing code, and update it when something in it stops being true.
 - Check the installed IWSDK version and the project config before using an API. Never assume grabbing, locomotion or physics is enabled, and never invent SDK APIs.
-- Feature workers use the backend in iwsdk-agent-kit.config.json. Never run another provider's CLI yourself, and with backend "auto" never guess the coordinating CLI from installed tools or keys. `--allow-cross-provider BACKEND --approve` needs the user's approval for each command. A worker never starts other agents.
 - Before any emulator, runtime smoke or GPU check, use the iwsdk-runtime skill; for FPS measurements, the iwsdk-perf skill. Never use, restart or stop a runtime you did not start, and never take over a headset.
-- Do not overwrite unrelated work or claim checks you did not run. Do not push, merge or deploy without approval. Model-written review notes are not evidence, and nothing integrates automatically.
+- Do not overwrite unrelated work or claim checks you did not run. Do not push, merge or deploy without approval.
 <!-- iwsdk-agent-kit:end -->
