@@ -268,5 +268,6 @@ skill directory and state when they apply.
 - Read AGENT_CONTEXT.md before changing code, and update it when something in it stops being true.
 - Check the installed IWSDK version and the project config before using an API. Never assume grabbing, locomotion or physics is enabled, and never invent SDK APIs.
 - Before any emulator, runtime smoke or GPU check, use the iwsdk-runtime skill; for FPS measurements, the iwsdk-perf skill. Never use, restart or stop a runtime you did not start, and never take over a headset.
+- If HANDOFF.md exists, or the user is switching tools or stopping mid-task, use the iwsdk-handoff skill.
 - Do not overwrite unrelated work or claim checks you did not run. Do not push, merge or deploy without approval.
 <!-- iwsdk-agent-kit:end -->
