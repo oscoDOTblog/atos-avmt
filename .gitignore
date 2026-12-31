@@ -50,3 +50,5 @@ pids/
 /playwright-report/
 artifacts/
 __pycache__/
+HANDOFF.md
+.agents/mcp_config.json
