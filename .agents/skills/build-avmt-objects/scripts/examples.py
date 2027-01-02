@@ -105,8 +105,11 @@ def build(level, rng):
         if name not in palette:
             spec = profile[name]
             mat = bpy.data.materials.new(name)
-            mat.diffuse_color = (*spec["linearRGB"], 1)
-            mat.metallic, mat.roughness = spec["metallic"], spec["roughness"]
+            mat.use_nodes = True
+            shader = mat.node_tree.nodes["Principled BSDF"]
+            shader.inputs["Base Color"].default_value = (*spec["linearRGB"], 1)
+            shader.inputs["Metallic"].default_value = spec["metallic"]
+            shader.inputs["Roughness"].default_value = spec["roughness"]
             palette[name] = mat
         return palette[name]
 
