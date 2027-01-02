@@ -1,0 +1,7 @@
+{
+  "perRound": 5,
+  "openChecks": 10,
+  "smoke": "npm run runtime -- smoke node",
+  "health": ["npm run typecheck", "npm run build", "smoke:*", "size:dist<20"],
+  "fps": { "target": 72, "headset": "Quest 2", "everyRounds": 2 }
+}

@@ -1,0 +1,15 @@
+{
+  "perRound": 5,
+  "openChecks": 10,
+  "smoke": "npm run runtime -- run --require-server -- node",
+  "health": [
+    "npm run check",
+    "npm run test:e2e",
+    "smoke:*",
+    "size:dist/assets<60"
+  ],
+  "fps": {
+    "target": 72,
+    "everyRounds": 2
+  }
+}
