@@ -1,35 +1,74 @@
 ---
 name: build-avmt-objects
-description: Draft character sheets and word illustrations, or create and refine original 3D vocabulary objects and matching text-free 2D cards for A Very Mandarin Time (AVMT, atos-avmt). Use for Mandarin lesson props, Chinese painting-inspired Blender recipes, GLB asset batches and checking whether a learner can distinguish similar concepts on web and Quest AR.
+description: Create and refine original 3D vocabulary objects, people and phrase scenes with matching text-free 2D cards for A Very Mandarin Time (AVMT, atos-avmt), from word to concept art to a Quest-ready model. Use for Mandarin lesson props, character sheets and word sketches, scenes that show who is speaking, Chinese painting-inspired Blender recipes, GLB asset batches and checking whether a learner can distinguish similar concepts on web and Quest AR.
 ---
 
 # Build AVMT Objects
 
-Use Astra 6.3 High when selected by the caller. Keep generation in the authoring environment. A skill invocation does not switch models.
+This skill holds what only AVMT needs: its words, look, cards and app rules. The general steps come from the shared skills. Install them together:
 
-## Image drafts
+```sh
+npx skills add oscoDOTblog/osco-skills --skill build-avmt-objects model-from-concept-art direct-xr-art build-xr-assets audit-xr-glb
+```
 
-For a request for sketches, character sets or concept images, stop after this section.
+| Step | Skill |
+| --- | --- |
+| 1. Pick the words and their lookalikes | This one |
+| 2. Draw the concepts and agree on them | model-from-concept-art |
+| 3. Build and refine | model-from-concept-art with build-xr-assets |
+| 4. Check colors, then merge and check the file | direct-xr-art, build-xr-assets, audit-xr-glb |
+| 5. Make the cards and test the lookalikes | This one |
+| 6. Hand over, or add to the app | This one |
 
-1. Read [the project guidance](references/avmt.md) and compare the requested set to the current lesson plan. Distinguish people, written characters and words. Identify which already have a picture or demonstration.
-2. Use [the character sheets](../../../docs/art/character-sets/README.md) for cast continuity and [the object studies](../../../docs/art/vocabulary-concepts/README.md) for props. Generate original, text-free images. Keep one clear gesture per panel, consistent proportions, broad shapes and a warm paper background. For contrasts, keep the cast and framing steady and vary the teaching cue.
-3. Inspect each panel for identity, hand contact, relative age, counts and direction at card size. Pair abstract words with context. Flag anything that needs audio or motion to read clearly.
-4. Put numbered sheets and a reading key under docs/art/ for review. Record the proposed word, existing fallback, review questions and provenance. Keep the runtime catalog and production art untouched.
+**Sketches only, or anything with people in it?** Read [people-and-scenes.md](references/people-and-scenes.md) first. It covers character sheets, word sketches and scenes that stand for a phrase.
 
-## Models and rendered cards
+If one of the shared skills isn't installed, follow the same step by hand and say what couldn't be checked. Keep generation in the authoring environment. A skill can't switch models, so the caller picks the model.
 
+## 1. Pick the words
 
-1. Resolve the requested concept, desired output and branch. Read [AVMT integration](references/avmt.md) for catalog work or repository access. Default to standalone draft assets. A request for a model alone leaves the application unchanged. For a full batch enumerate current model IDs. When offline, use [the proposed direction](references/direction.md) for the known starter set and label the catalog unverified.
-2. Read [direction.md](references/direction.md). Pick one silhouette cue, one identifying detail and the nearest possible confusion for each concept. Start with [ink.json](references/ink.json) unless the user or an approved family overrides it. Compare the [apple](assets/apple.png) and [book](assets/book.png) for framing and level of detail. Treat these as proposals. For a batch, inspect two different shapes first, fix shared issues, then finish all requested items.
-3. Build real geometry in Blender 4.x. Use metres, Z up in Blender, Y up in GLB and a stable base-centred origin unless the use requires a different pivot. Keep named opaque materials, closed volumes, an editable recipe and reproducible settings. Prefer a single lightweight mesh set for a small card. Add LODs or sockets only when useful. Keep all writing in the UI.
-4. For the included examples run the commands below. For any other key write a new recipe in the work area. Adapt the example's geometry, function dispatch and palette path, or use build-xr-assets with build(level, rng). Keep the installed examples unchanged. For a recipe using the shared exporter, pass AVMT_KEY explicitly for these examples, use its lod0.glb as the card input and name the delivery copy after the key.
-5. Render text-free cards from the exported GLBs. Inspect both views for clipping, seams, floating pieces, reversed faces and recognizability. Check the small silhouette on light and dark tiles and compare confusable pairs with color removed. Correct ambiguous cues in the geometry and rerender. Report uncertainty pending learner review.
-6. Use direct-xr-art's style.py with --project AVMT and --profile pointing at the chosen JSON. Use audit-xr-glb for Three.js previews, dimensions, triangle counts, materials and draw calls when available. Inspect the actual runtime for integration work. Record missing checks precisely. If Blender is absent, deliver the recipe and identify which files remain unbuilt.
-7. Return a folder per key with the GLB, editable .blend, recipe and its dependencies, transparent card, reverse preview and a short record of concept ID, proposed status, inputs, dimensions, pivot, camera, palette revision, measured cost and outstanding checks. Keep authoring files out of public/. Follow [AVMT integration](references/avmt.md) for requested adoption.
+- Resolve the words, the output wanted and the branch. Read [avmt.md](references/avmt.md) for catalog work or repository access. For a full batch, list the current model IDs. Offline, use the starter set in [direction.md](references/direction.md) and label the catalog unverified.
+- Default to standalone draft assets. A request for a model alone leaves the app unchanged.
+- For each word, note one outline cue, one identifying detail and its closest wrong answer, such as apple and tomato.
+
+## 2. Draw the concepts
+
+Use [project.json](references/project.json) as the project's settings. The first two objects get the full rounds and set the style. After that, draw six words per sheet with two options each, and let the user choose the whole sheet at once. Pick two very different shapes for the first two.
+
+Follow [direction.md](references/direction.md), and add these to every prompt:
+
+- One object on a plain background, with no writing, seals or scenery. All text stays in the app.
+- **Draw the closest wrong answer beside it, in gray and at card size.** If they can be confused as pictures, change the concept now. A model won't fix it.
+
+The [apple](assets/apple.png) and [book](assets/book.png) show the framing and level of detail. The direction, palette and pictures are proposals until the user approves a family.
+
+## 3. Build and refine
+
+- Build real geometry in Blender: metres, Z up in Blender and Y up in the GLB, origin at the center of the base unless the use needs another pivot. Use closed shapes, named opaque materials from [ink.json](references/ink.json), and an editable recipe.
+- `apple` and `book` have finished recipes, with commands below. For any other word, write a new recipe with `build(level, rng)`, or adapt the examples in the work area. Leave the installed examples unchanged. If you run the examples through build-xr-assets' exporter, set `AVMT_KEY` and use `lod0.glb` for the card.
+- Set `role` in each `target.json`: `word` for an object, `person` for one figure, `scene` for two people with props. Six word options and a prompt can be in view together, which is why that limit is low. A question with scenes shows at most four and a prompt. Add simpler versions or sockets only when they're useful.
+
+## 4. Check, then get it ready for the headset
+
+1. Run direct-xr-art's `style.py` with `--project AVMT --profile` and the chosen palette. Do this first, because merging replaces the material names.
+2. If the object has textures, compress them to KTX2, before merging and not after.
+3. Merge the draw calls with build-xr-assets' `merge-draws.mjs`. The apple goes from 3 to 1.
+4. Run audit-xr-glb on the merged file for size, triangles, materials and a Three.js preview.
+
+If Blender isn't available, deliver the recipe and say which files haven't been built.
+
+## 5. Make the cards and test the lookalikes
+
+1. Render text-free cards from the exported GLBs with the commands below. Check both views for clipping, seams, floating pieces and reversed faces.
+2. Look at the small version on light and dark tiles, then compare each lookalike pair with the color removed. Fix unclear cues in the geometry and render again.
+3. Mark anything uncertain for a learner to judge.
+
+## 6. Hand over
+
+Return one folder per word: the GLB, merged GLB, `.blend`, recipe and what it needs, the approved concept, transparent card, reverse view, and a short record. The record holds the concept ID, proposed status, dimensions, pivot, camera, palette revision, measured cost and checks still open. Keep authoring files out of `public/`. To add an object to the app, follow [avmt.md](references/avmt.md).
 
 ## Run the starters
 
-Set S to this skill directory and OUT to a new working directory. Run in a shell with Blender 4.x and Cycles available. Use fresh destinations for each pass.
+Set S to this skill directory and OUT to a new working directory. Run in a shell with Blender 4.x or later and Cycles available. Use fresh destinations for each pass.
 
 ```sh
 set -e

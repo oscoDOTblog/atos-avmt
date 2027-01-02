@@ -30,9 +30,11 @@ profile=json.loads(Path(__file__).with_name("kit.json").read_text())
 def surface(name):
     spec=profile["materials"][name]
     material=bpy.data.materials.new(name)
-    material.diffuse_color=(*spec["linearRGB"],1)
-    material.metallic=spec["metallic"]
-    material.roughness=spec["roughness"]
+    material.use_nodes=True
+    shader=material.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value=(*spec["linearRGB"],1)
+    shader.inputs["Metallic"].default_value=spec["metallic"]
+    shader.inputs["Roughness"].default_value=spec["roughness"]
     return material
 ```
 

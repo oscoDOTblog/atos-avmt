@@ -1,0 +1,11 @@
+{
+  "name": "A Very Mandarin Time",
+  "style": "ink.json",
+  "concepts": { "rounds": [4, 3, 1], "fullRoundsFor": 2, "thenSheetOf": 6, "optionsEach": 2 },
+  "scene": { "maxTriangles": 750000, "maxDrawCalls": 200 },
+  "roles": {
+    "word": { "maxTriangles": 1500, "maxDrawCalls": 4, "maxTextureMB": 1.5, "maxSeeThrough": 0, "viewFrom": 0.6, "copies": 7 },
+    "person": { "maxTriangles": 8000, "maxDrawCalls": 1, "maxTextureMB": 0, "maxSeeThrough": 0, "viewFrom": 0.6, "copies": 5 },
+    "scene": { "maxTriangles": 16000, "maxDrawCalls": 1, "maxTextureMB": 0, "maxSeeThrough": 0, "viewFrom": 0.6, "copies": 5 }
+  }
+}

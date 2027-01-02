@@ -1,0 +1,6 @@
+interface:
+  display_name: "Model From Concept Art"
+  short_description: "Turn concept art into a 3D model, refined in rounds"
+  default_prompt: "Use $model-from-concept-art to build the object in this picture and keep refining it until it matches."
+policy:
+  allow_implicit_invocation: true

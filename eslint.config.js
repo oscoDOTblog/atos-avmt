@@ -16,6 +16,8 @@ export default tseslint.config(
       'test-results/**',
       'playwright-report/**',
       '.iwsdk/**',
+      // Installed agent skills, kept as published (skills-lock.json).
+      '.agents/skills/**',
       // iwsdk-agent-kit managed tooling (not project code).
       'scripts/*.mjs',
       '!scripts/subset-cjk-font.mjs',

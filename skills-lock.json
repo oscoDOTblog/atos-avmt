@@ -1,23 +1,37 @@
 {
   "skills": {
     "audit-xr-glb": {
-      "commit": "17e0219909926748d53464af6666bb0b8a921ced",
-      "computedHash": "0da029430b4387ac5c9237713674f94f98ec17a8400b27245bd1568c75f8050b",
-      "skillPath": "skills/web-3d/audit-xr-glb/SKILL.md",
+      "commit": "96f7bd1beecfd08cd401891a3a61b0de3e7e79d9",
+      "computedHash": "e6a132a4992fda20e046b5582eb64d9e56f226b26a2cd07384cc9c85d70c2f41",
+      "skillPath": "skills/xr-art/audit-xr-glb/SKILL.md",
+      "source": "oscoDOTblog/osco-skills",
+      "sourceType": "github"
+    },
+    "build-avmt-objects": {
+      "commit": "96f7bd1beecfd08cd401891a3a61b0de3e7e79d9",
+      "computedHash": "6d06caa38bc2d85f19930a637eeb50333d6bcac13b98812e6888f9a2f8d1cd91",
+      "skillPath": "skills/xr-art/avmt/build-avmt-objects/SKILL.md",
       "source": "oscoDOTblog/osco-skills",
       "sourceType": "github"
     },
     "build-xr-assets": {
-      "commit": "17e0219909926748d53464af6666bb0b8a921ced",
-      "computedHash": "e9e02ea087126f3a5f158314bcbfd44f26eb3b191494054a008c46ab75502c68",
-      "skillPath": "skills/web-3d/build-xr-assets/SKILL.md",
+      "commit": "96f7bd1beecfd08cd401891a3a61b0de3e7e79d9",
+      "computedHash": "1882accc3301621ca79e0f925535608795c53aa8af02b3d8ce1d37e5c01b55df",
+      "skillPath": "skills/xr-art/build-xr-assets/SKILL.md",
       "source": "oscoDOTblog/osco-skills",
       "sourceType": "github"
     },
     "direct-xr-art": {
-      "commit": "17e0219909926748d53464af6666bb0b8a921ced",
-      "computedHash": "2b39d21544736730d32681afd6cdeef079357ff96bb02da960d80f9ff3355493",
-      "skillPath": "skills/web-3d/direct-xr-art/SKILL.md",
+      "commit": "96f7bd1beecfd08cd401891a3a61b0de3e7e79d9",
+      "computedHash": "bfcfc16383f70b98e9e5e79c9a59d8c22e55cec813fd7f7a89089bd31ff0d243",
+      "skillPath": "skills/xr-art/direct-xr-art/SKILL.md",
+      "source": "oscoDOTblog/osco-skills",
+      "sourceType": "github"
+    },
+    "model-from-concept-art": {
+      "commit": "96f7bd1beecfd08cd401891a3a61b0de3e7e79d9",
+      "computedHash": "c85b560dc78b8d0ab072c4b31e5d9a4532a6646e95d336c12de0bfdaaebd6e2c",
+      "skillPath": "skills/xr-art/model-from-concept-art/SKILL.md",
       "source": "oscoDOTblog/osco-skills",
       "sourceType": "github"
     },
@@ -25,6 +39,13 @@
       "computedHash": "909e7b09d1d598b61f6d7111e80add364f2d0f4364ca6449287a1acbab2c5058",
       "skillPath": "skills/sao-ux-web/SKILL.md",
       "source": "oscoDOTblog/skills",
+      "sourceType": "github"
+    },
+    "stress-test-ai-work": {
+      "commit": "96f7bd1beecfd08cd401891a3a61b0de3e7e79d9",
+      "computedHash": "f9ca5da8cf6bb50c1f24914b052b0a4c74060e3887af360d6f63a796b969753f",
+      "skillPath": "skills/ai-workflows/stress-test-ai-work/SKILL.md",
+      "source": "oscoDOTblog/osco-skills",
       "sourceType": "github"
     }
   },
