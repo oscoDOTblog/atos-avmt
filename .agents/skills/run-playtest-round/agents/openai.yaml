@@ -1,0 +1,6 @@
+interface:
+  display_name: "Run Playtest Round"
+  short_description: "Turn headset notes into up to five checked changes and a short list for the next test"
+  default_prompt: "Use $run-playtest-round with my notes. Sort them, show me the list and wait for my pick."
+policy:
+  allow_implicit_invocation: true

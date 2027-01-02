@@ -1,0 +1,38 @@
+{
+  "rounds": [
+    {
+      "notes": "playtest/notes-1.md",
+      "by": "Robot learner (no person has played this round)",
+      "at": "2027-01-02T07:18:32.987Z",
+      "build": "709af9f"
+    }
+  ],
+  "items": {
+    "word-fits-tablet": {},
+    "writing-fits-tablet": {},
+    "answers-fit-tablet": {},
+    "word-fits-phone": {},
+    "next-step": {},
+    "basket-size": {},
+    "controllers-offline": {},
+    "everything-finishes": {}
+  },
+  "fps": [],
+  "health": {
+    "commit": "03c6dc3",
+    "at": "2027-01-02T07:42:15.847Z",
+    "passed": {
+      "npm run check": 0,
+      "npm run test:e2e": 0,
+      "smoke:ar-lesson": 0,
+      "size:dist/assets<60": 0
+    },
+    "gone": []
+  },
+  "lastHealth": {
+    "commit": "03c6dc3",
+    "at": "2027-01-02T07:42:15.846Z",
+    "failed": [],
+    "gone": []
+  }
+}

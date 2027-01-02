@@ -1,0 +1,64 @@
+[
+  {
+    "id": "word-fits-tablet",
+    "round": 1,
+    "kind": "bug",
+    "quote": "On a sideways tablet the new-word screen does not fit: the word and the Next button are up to 299 px below the screen.",
+    "do": "On a sideways tablet, a new word shows its picture, its characters and Next without scrolling",
+    "ask": "Hold the tablet sideways and open Day 1, step 2. Do you see the picture, the word and the arrow without scrolling?"
+  },
+  {
+    "id": "writing-fits-tablet",
+    "round": 1,
+    "kind": "bug",
+    "quote": "On a sideways tablet the writing sheet is cut off and its button is up to 204 px below the screen.",
+    "do": "On a sideways tablet, the whole writing sheet and its buttons are visible",
+    "ask": "Hold the tablet sideways and write 一. Is the whole sheet on the screen?"
+  },
+  {
+    "id": "answers-fit-tablet",
+    "round": 1,
+    "kind": "bug",
+    "quote": "On a sideways tablet the lower answers in Sound Hunt, Character Smash and the market are partly below the screen.",
+    "do": "On a sideways tablet, every answer is visible together with the question",
+    "ask": "Hold the tablet sideways and play a Sound Hunt. Do you see all the pictures without scrolling?"
+  },
+  {
+    "id": "word-fits-phone",
+    "round": 1,
+    "kind": "bug",
+    "quote": "On a phone the Next button for a new word is 33 to 173 px below the screen, so every word needs a scroll.",
+    "do": "On a phone, a new word shows its picture, its characters and Next without scrolling",
+    "ask": "Open Day 1, step 2 on your phone. Can you go through the words without scrolling?"
+  },
+  {
+    "id": "next-step",
+    "round": 1,
+    "kind": "idea",
+    "quote": "After opening one step by itself, the main button is Play Again and nothing leads to the next step.",
+    "do": "After a step opened by itself, the main button goes to the next step of that day",
+    "ask": "Open any one step and finish it. Does the big button take you to the next step?"
+  },
+  {
+    "id": "basket-size",
+    "round": 1,
+    "kind": "feel",
+    "quote": "In the market on a phone, the things in the basket are 33 to 41 px, which is small for taking one out again.",
+    "do": "Things in the basket are at least 44 px on a phone",
+    "ask": "Put four things in the market basket on your phone. Is it easy to take one out?"
+  },
+  {
+    "id": "controllers-offline",
+    "round": 1,
+    "kind": "bug",
+    "quote": "In AR the controllers are missing when the site that hosts their models cannot be reached. Only the pointer lines show.",
+    "do": "The controllers show in AR without the other website, from files that come with the app",
+    "ask": "Enter AR with the Wi-Fi off. Do you see your controllers?"
+  },
+  {
+    "id": "everything-finishes",
+    "round": 1,
+    "kind": "keep",
+    "quote": "All 114 steps could be finished at both sizes, with no errors, dead ends, broken pictures or English inside an activity."
+  }
+]

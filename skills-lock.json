@@ -35,6 +35,13 @@
       "source": "oscoDOTblog/osco-skills",
       "sourceType": "github"
     },
+    "run-playtest-round": {
+      "commit": "b087d7776f47a11cafb9bd67a7ccdc4651fc6c2a",
+      "computedHash": "8f5812086892cd03a1c5bac90ad4b5c8fbe25a5194c0614520b0e85cc478db37",
+      "skillPath": "skills/ai-workflows/run-playtest-round/SKILL.md",
+      "source": "oscoDOTblog/osco-skills",
+      "sourceType": "github"
+    },
     "sao-ux-web": {
       "computedHash": "909e7b09d1d598b61f6d7111e80add364f2d0f4364ca6449287a1acbab2c5058",
       "skillPath": "skills/sao-ux-web/SKILL.md",

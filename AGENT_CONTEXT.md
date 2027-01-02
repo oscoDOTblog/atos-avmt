@@ -117,6 +117,7 @@ tests, E2E 127 passed/1 skipped; no physical tablet or Quest testing. Slice 4
 2026-12-26 Saved answers (ADR 0032): database schema 4, backup format 2; docs/test-results/2026-12-26-saved-answers.md.
 2026-12-26 First phrases (ADR 0033): phrases are their own content kind, new quick-reply activity; docs/test-results/2026-12-26-first-phrases.md; IWER only, 6 clips missing.
 2027-01-01 Art skills installed unedited from osco-skills 96f7bd1 (skills-lock.json); change them there, not here. Update with `npx skills update -p`.
+2027-01-02 Playtest rounds live in `playtest/` (skill run-playtest-round; start with its `rounds.mjs next`). `scripts/playtest-learner.mjs` taps through every 2D step; `scripts/smoke-ar-lesson.mjs` plays one AR question and needs the emulator.
 
 ## Next actions
 
